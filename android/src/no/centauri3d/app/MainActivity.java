@@ -7,6 +7,7 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Intent;
+import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageInfo;
@@ -123,6 +124,7 @@ public final class MainActivity extends Activity {
     private long nextUpdateCheck;
     private boolean checkingUpdates;
     private Remote checkedServer;
+    private boolean reopenSettings;
     private final Runnable clock = new Runnable() {
         @Override public void run() {
             if (!visible) return;
@@ -141,6 +143,10 @@ public final class MainActivity extends Activity {
             timer.postDelayed(this,4200);
         }
     };
+
+    @Override protected void attachBaseContext(Context base) {
+        super.attachBaseContext(AppLanguage.wrap(base));
+    }
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -169,13 +175,15 @@ public final class MainActivity extends Activity {
                         Vault.open(prefs.getString("secret", "")));
                 enter(true);
             } catch (Exception e) {
-                connectionNote = "Serveren må pares på nytt.";
+                connectionNote = getString(R.string.serveren_ma_pares_pa_nytt);
                 welcome();
             }
         } else {
             welcome();
         }
-        if (getIntent().getBooleanExtra("showUpdates",false)) updatesPage();
+        if (AppLanguage.firstRun(this)) pickLanguage(true);
+        else if (state!=null && state.getBoolean("reopenSettings")) showSettings();
+        else if (getIntent().getBooleanExtra("showUpdates",false)) updatesPage();
     }
 
     @Override protected void onStart() {
@@ -240,6 +248,7 @@ public final class MainActivity extends Activity {
             case "welcome": super.onBackPressed(); break;
             case "overview": case "add": case "discover": showPrinters(); break;
             case "updates": closeUpdates(); break;
+            case "settings": closeSettings(); break;
             case "printers": case "pair": case "local-pair": case "find-server": case "diagnostics": welcome(); break;
             default: dashboard("overview"); break;
         }
@@ -348,7 +357,7 @@ public final class MainActivity extends Activity {
             nav.setPadding(0,0,0,0);
             nav.setBackground(new android.graphics.drawable.RippleDrawable(
                     ColorStateList.valueOf(0x2c36f34f), shape(PANEL, EDGE, 12), null));
-            nav.setContentDescription("Tilbake");
+            nav.setContentDescription(getString(R.string.tilbake));
             nav.setOnClickListener(v -> back.run());
             bar.addView(nav, dp(48), dp(46));
             View gap = new View(this);
@@ -379,7 +388,7 @@ public final class MainActivity extends Activity {
         operationNotice.setPadding(dp(16), dp(3), dp(16), dp(5));
         operationNotice.setVisibility(View.GONE);
         root.addView(operationNotice);
-        if (busy) showOperation("Arbeider …");
+        if (busy) showOperation(getString(R.string.arbeider));
     }
     private void showOperation(String message) {
         if (operationNotice == null) return;
@@ -388,19 +397,19 @@ public final class MainActivity extends Activity {
     }
 
     private void welcome() {
-        scaffold("welcome","3D-UTSKRIFT","Centauri3D",null);
+        scaffold("welcome",getString(R.string.heading_3d_utskrift),"Centauri3D",null);
         space(body, 8);
         LinearLayout card = card(body);
-        card.addView(text("Velg tilkobling", 21, TEXT, true));
+        card.addView(text(getString(R.string.velg_tilkobling), 21, TEXT, true));
         space(card,7);
-        paragraph(card,"Styr skriveren på hjemmenettet, eller koble til en paret server når du er ute.");
+        paragraph(card,getString(R.string.styr_skriveren_pa_hjemmenettet_eller_koble_til));
         space(card,14);
-        full(card,"Lokalt nettverk",true,() -> {
+        full(card,getString(R.string.lokalt_nettverk),true,() -> {
             if (local == null) { showError(connectionNote); return; }
             prefs.edit().putString("mode","local").apply();
             enter(false);
         });
-        full(card,prefs.contains("secret") ? "Bruk paret server" : "Par med server",false,() -> {
+        full(card,prefs.contains("secret") ? getString(R.string.bruk_paret_server) : getString(R.string.par_med_server),false,() -> {
             if (prefs.contains("secret")) {
                 try {
                     remote = Mobile.connect(prefs.getString("address",""),prefs.getString("pin",""),
@@ -408,11 +417,12 @@ public final class MainActivity extends Activity {
                     prefs.edit().putString("mode","remote").apply();
                     enter(true);
                     return;
-                } catch (Exception ignored) { connectionNote = "Par serveren på nytt."; }
+                } catch (Exception ignored) { connectionNote = getString(R.string.par_serveren_pa_nytt); }
             }
             localPair("");
         });
-        full(body,"Diagnostikk",false,() -> diagnosticsPage(this::welcome));
+        full(body,getString(R.string.diagnostikk),false,() -> diagnosticsPage(this::welcome));
+        full(body,getString(R.string.innstillinger),false,this::showSettings);
         addUpdateSummary();
         if (!connectionNote.isEmpty()) paragraph(body,connectionNote);
     }
@@ -438,15 +448,15 @@ public final class MainActivity extends Activity {
         return field;
     }
     private void manualPair(String selectedAddress) {
-        scaffold("pair","FJERNTILGANG","Manuell paring",() -> localPair(selectedAddress));
+        scaffold("pair",getString(R.string.heading_fjerntilgang),getString(R.string.manuell_paring),() -> localPair(selectedAddress));
         LinearLayout c = card(body);
-        EditText address = input(c,"Adresse","skriver.mittdomene.no:8553",selectedAddress.isEmpty()?prefs.getString("address",""):selectedAddress,false);
-        EditText user = input(c,"Brukernavn","admin","",false);
-        EditText password = input(c,"Passord","","",true);
-        EditText pin = input(c,"Serverens fingeravtrykk","64 tegn fra serveren",prefs.getString("pin",""),false);
-        full(c,"Par server",true,() -> {
+        EditText address = input(c,getString(R.string.adresse),"skriver.mittdomene.no:8553",selectedAddress.isEmpty()?prefs.getString("address",""):selectedAddress,false);
+        EditText user = input(c,getString(R.string.brukernavn),"admin","",false);
+        EditText password = input(c,getString(R.string.passord),"","",true);
+        EditText pin = input(c,getString(R.string.serverens_fingeravtrykk),getString(R.string.text_64_tegn_fra_serveren),prefs.getString("pin",""),false);
+        full(c,getString(R.string.par_server),true,() -> {
             String endpoint = value(address), fingerprint = value(pin), name = value(user), pw = password.getText().toString();
-            operation("Parer med server …",() -> {
+            operation(getString(R.string.parer_med_server),() -> {
                 Remote next = Mobile.connect(endpoint,fingerprint,"");
                 String key = next.pair(name,pw);
                 String sealed;
@@ -457,58 +467,58 @@ public final class MainActivity extends Activity {
                 return next;
             }, next -> { remote = next; enter(true); });
         });
-        paragraph(body,"Bruk fingeravtrykket som vises på din Debian-server.");
+        paragraph(body,getString(R.string.bruk_fingeravtrykket_som_vises_pa_din_debian));
     }
     private void localPair(String address) {
-        scaffold("local-pair","SERVER","Par med server",this::welcome);
+        scaffold("local-pair","SERVER",getString(R.string.par_med_server),this::welcome);
         LinearLayout c=card(body);
         if (!address.isEmpty()) {
             c.addView(text(address,17,TEXT,true));
             space(c,6);
         }
-        full(c,"Finn server på lokalnettet",false,this::findServers);
-        full(c,"Skann QR-kode",true,() -> {
+        full(c,getString(R.string.finn_server_pa_lokalnettet),false,this::findServers);
+        full(c,getString(R.string.skann_qr_kode),true,() -> {
             scannedServer=address;
             startActivityForResult(new Intent(this,QrScanActivity.class),SCAN_PAIR);
         });
-        paragraph(c,"Lag en engangskode på serveren med centauri3d pair-code.");
+        paragraph(c,getString(R.string.lag_en_engangskode_pa_serveren_med_centauri3d));
         space(c,10);
-        EditText code=input(c,"Engangskode","Lim inn koden fra serveren","",true);
-        full(c,"Bruk engangskode",false,() -> useInvitation(value(code),address));
-        full(body,"Par manuelt",false,() -> manualPair(address));
+        EditText code=input(c,getString(R.string.engangskode),getString(R.string.lim_inn_koden_fra_serveren),"",true);
+        full(c,getString(R.string.bruk_engangskode),false,() -> useInvitation(value(code),address));
+        full(body,getString(R.string.par_manuelt),false,() -> manualPair(address));
     }
 
     private void findServers() {
-        scaffold("find-server","LOKALT NETTVERK","Finn server",() -> localPair(""));
-        paragraph(body,"Leter etter Centauri3D-servere …");
+        scaffold("find-server",getString(R.string.heading_lokalt_nettverk),getString(R.string.finn_server),() -> localPair(""));
+        paragraph(body,getString(R.string.leter_etter_centauri3d_servere));
         long token=page;
         async(() -> new JSONArray(Mobile.discoverServers(lanAddresses())), list -> {
             if (page!=token) return;
             body.removeAllViews();
-            if (list.length()==0) paragraph(body,"Fant ingen server på samme lokalnett.");
+            if (list.length()==0) paragraph(body,getString(R.string.fant_ingen_server_pa_samme_lokalnett));
             for (int i=0;i<list.length();i++) {
                 JSONObject offer=list.optJSONObject(i);
                 if (offer==null) continue;
                 String address=offer.optString("address");
                 String name=offer.optString("name");
                 LinearLayout c=card(body);
-                full(c,name.isEmpty()?"Centauri3D-server":name,true,() -> localPair(address));
+                full(c,name.isEmpty()?getString(R.string.centauri3d_server):name,true,() -> localPair(address));
                 paragraph(c,address);
             }
             space(body,8);
-            full(body,"Skann eller lim inn kode",false,() -> localPair(""));
-            full(body,"Par manuelt",false,() -> manualPair(""));
+            full(body,getString(R.string.skann_eller_lim_inn_kode),false,() -> localPair(""));
+            full(body,getString(R.string.par_manuelt),false,() -> manualPair(""));
         }, error -> {
             if (page!=token) return;
             body.removeAllViews();
             paragraph(body,message(error));
-            full(body,"Skann eller lim inn kode",true,() -> localPair(""));
-            full(body,"Par manuelt",false,() -> manualPair(""));
+            full(body,getString(R.string.skann_eller_lim_inn_kode),true,() -> localPair(""));
+            full(body,getString(R.string.par_manuelt),false,() -> manualPair(""));
         });
     }
 
     private void useInvitation(String code,String address) {
-        operation("Parer lokalt …",() -> {
+        operation(getString(R.string.parer_lokalt),() -> {
             Pairing result=Mobile.pairLocal(code,address);
             String endpoint=result.getAddress(), pin=result.getFingerprint();
             Remote connection=Mobile.connect(endpoint,pin,result.getToken());
@@ -516,7 +526,7 @@ public final class MainActivity extends Activity {
             try {
                 sealed=Vault.seal(result.getToken());
                 if (!prefs.edit().putString("address",endpoint).putString("pin",pin).putString("secret",sealed)
-                        .putString("mode","remote").commit()) throw new IllegalStateException("Kunne ikke lagre paringen");
+                        .putString("mode","remote").commit()) throw new IllegalStateException(getString(R.string.kunne_ikke_lagre_paringen));
             } catch (Exception e) {
                 try { connection.logout(); } catch (Exception ignored) {}
                 throw e;
@@ -526,24 +536,24 @@ public final class MainActivity extends Activity {
     }
 
     private void diagnosticsPage(Runnable back) {
-        scaffold("diagnostics","APP","Diagnostikk",back);
+        scaffold("diagnostics","APP",getString(R.string.diagnostikk),back);
         LinearLayout c=card(body);
         Switch detailed=new Switch(this);
-        detailed.setText("Detaljert logging");
+        detailed.setText(getString(R.string.detaljert_logging));
         detailed.setTextColor(TEXT);
         detailed.setChecked(diagnostics.enabled());
         detailed.setThumbTintList(toggleColors());
         detailed.setMinHeight(dp(46));
         c.addView(detailed);
         Switch preview=new Switch(this);
-        preview.setText("Kameraforhåndsvisning");
+        preview.setText(getString(R.string.kameraforhandsvisning));
         preview.setTextColor(TEXT);
         preview.setChecked(prefs.getBoolean("cameraPreview",true));
         preview.setThumbTintList(toggleColors());
         preview.setMinHeight(dp(46));
         c.addView(preview);
         preview.setOnCheckedChangeListener((button,checked) -> prefs.edit().putBoolean("cameraPreview",checked).apply());
-        paragraph(c,"Loggen lagres på telefonen. Bruk Del rapport når du vil sende den videre.");
+        paragraph(c,getString(R.string.loggen_lagres_pa_telefonen_bruk_del_rapport));
         space(c,8);
         TextView report=text(diagnostics.report(),13,MUTED,false);
         report.setTextIsSelectable(true);
@@ -551,14 +561,14 @@ public final class MainActivity extends Activity {
             diagnostics.setEnabled(checked);
             report.setText(diagnostics.report());
         });
-        full(c,"Del rapport",true,() -> {
+        full(c,getString(R.string.del_rapport),true,() -> {
             Intent intent=new Intent(Intent.ACTION_SEND).setType("text/plain")
-                    .putExtra(Intent.EXTRA_SUBJECT,"Centauri3D diagnostikk")
+                    .putExtra(Intent.EXTRA_SUBJECT,getString(R.string.centauri3d_diagnostikk))
                     .putExtra(Intent.EXTRA_TEXT,diagnostics.report());
-            startActivity(Intent.createChooser(intent,"Del rapport"));
+            startActivity(Intent.createChooser(intent,getString(R.string.del_rapport)));
         });
         full(c,"Oppdater rapport",false,() -> report.setText(diagnostics.report()));
-        full(c,"Tøm rapport",false,() -> confirm("Tøm rapport","Diagnostikkloggen på denne telefonen fjernes.",() -> {
+        full(c,getString(R.string.tom_rapport),false,() -> confirm(getString(R.string.tom_rapport),getString(R.string.diagnostikkloggen_pa_denne_telefonen_fjernes),() -> {
             diagnostics.clear();
             report.setText(diagnostics.report());
         }));
@@ -578,7 +588,7 @@ public final class MainActivity extends Activity {
         checkUpdates(false);
     }
     private void showPrinters() {
-        scaffold("printers",modeName(),"Skrivere",this::welcome);
+        scaffold("printers",modeName(),getString(R.string.skrivere),this::welcome);
         renderPrinters();
         long token = page;
         boolean mode = useRemote;
@@ -602,12 +612,12 @@ public final class MainActivity extends Activity {
     private void renderPrinters() {
         body.removeAllViews();
         printerSummaries.clear();
-        label(body, "DINE SKRIVERE");
+        label(body, getString(R.string.heading_dine_skrivere));
         if (printers.length() == 0) {
             LinearLayout c = card(body);
-            c.addView(text("Ingen skrivere lagt til",17,TEXT,true));
+            c.addView(text(getString(R.string.ingen_skrivere_lagt_til),17,TEXT,true));
             space(c,5);
-            paragraph(c,useRemote ? "Søket kjøres på nettverket der serveren står." : "Søk på Wi-Fi eller skriv inn skriverens IP-adresse.");
+            paragraph(c,useRemote ? getString(R.string.soket_kjores_pa_nettverket_der_serveren_star) : getString(R.string.sok_pa_wi_fi_eller_skriv_inn));
         }
         for (int i=0;i<printers.length();i++) {
             JSONObject item = printers.optJSONObject(i);
@@ -616,7 +626,7 @@ public final class MainActivity extends Activity {
             LinearLayout actions=row();
             tile(actions,item.optString("name"),false,() -> select(item));
             Button menu=button("⋯",false,() -> removePrinter(item));
-            menu.setContentDescription("Fjern "+item.optString("name"));
+            menu.setContentDescription((getString(R.string.fjern)+" ")+item.optString("name"));
             LinearLayout.LayoutParams menuSize=new LinearLayout.LayoutParams(dp(48),-2);
             menuSize.leftMargin=dp(8);
             actions.addView(menu,menuSize);
@@ -627,22 +637,23 @@ public final class MainActivity extends Activity {
             printerSummaries.put(item.optString("id"),new PrinterSummary(c));
         }
         LinearLayout tools = row();
-        tile(tools,"Søk på nettverket",true,this::discover);
-        tile(tools,"Oppgi IP",false,() -> add(new JSONObject()));
+        tile(tools,getString(R.string.sok_pa_nettverket),true,this::discover);
+        tile(tools,getString(R.string.oppgi_ip),false,() -> add(new JSONObject()));
         body.addView(tools);
         space(body,12);
         refreshPrinterSummaries();
-        full(body,"Diagnostikk",false,() -> diagnosticsPage(this::showPrinters));
+        full(body,getString(R.string.diagnostikk),false,() -> diagnosticsPage(this::showPrinters));
+        full(body,getString(R.string.innstillinger),false,this::showSettings);
         addUpdateSummary();
         if (useRemote) {
-            full(body,"Par på nytt",false,() -> localPair(""));
-            full(body,"Fjern serverparing",false,() -> confirm("Fjern serverparing",
-                    "Denne telefonen mister tilgangen til serveren.",() -> operation("Fjerner paring …",() -> {
+            full(body,getString(R.string.par_pa_nytt),false,() -> localPair(""));
+            full(body,getString(R.string.fjern_serverparing),false,() -> confirm(getString(R.string.fjern_serverparing),
+                    getString(R.string.denne_telefonen_mister_tilgangen_til_serveren),() -> operation(getString(R.string.fjerner_paring),() -> {
                         remote.logout();
                         return true;
                     }, done -> forget())));
-            full(body,"Glem server på telefonen",false,() -> confirm("Glem server på telefonen",
-                    "Paringen på serveren utløper etter 90 dager. Du kan trekke den tilbake på serveren.",this::forget));
+            full(body,getString(R.string.glem_server_pa_telefonen),false,() -> confirm(getString(R.string.glem_server_pa_telefonen),
+                    getString(R.string.paringen_pa_serveren_utloper_etter_90_dager),this::forget));
         }
     }
     private final class PrinterSummary {
@@ -650,7 +661,7 @@ public final class MainActivity extends Activity {
         final TextView remaining;
         final ProgressBar progress;
         PrinterSummary(LinearLayout card) {
-            description=text("Henter status …",14,MUTED,true);
+            description=text(getString(R.string.henter_status),14,MUTED,true);
             remaining=text("",13,MUTED,false);
             progress=progressBar();
             card.addView(description);
@@ -669,10 +680,10 @@ public final class MainActivity extends Activity {
             if (Double.isFinite(pct)) progress.setProgress((int)Math.round(Math.max(0,Math.min(100,pct))));
             double eta=current.optDouble("remaining");
             remaining.setVisibility(running?View.VISIBLE:View.GONE);
-            remaining.setText(Double.isFinite(eta) ? (current.optBoolean("remaining_estimated")?"Ca. ":"")+duration(eta)+" igjen" : "Gjenstående tid ukjent");
+            remaining.setText(Double.isFinite(eta) ? getString(current.optBoolean("remaining_estimated")?R.string.remaining_estimate:R.string.remaining_time,duration(eta)) : getString(R.string.gjenstaende_tid_ukjent));
         }
         void offline() {
-            description.setText("Frakoblet");
+            description.setText(getString(R.string.frakoblet));
             description.setTextColor(MUTED);
             progress.setVisibility(View.GONE);
             remaining.setVisibility(View.GONE);
@@ -723,9 +734,9 @@ public final class MainActivity extends Activity {
         if (updateSummary==null) return;
         updateSummary.removeAllViews();
         String appLatest=availableVersion(appUpdate), serverLatest=useRemote?availableVersion(serverUpdate):"";
-        if (!appLatest.isEmpty()) paragraph(updateSummary,"Appversjon "+appLatest+" er tilgjengelig.");
-        if (!serverLatest.isEmpty()) paragraph(updateSummary,"Serveroppdatering "+serverLatest+" er tilgjengelig.");
-        full(updateSummary,"Oppdateringer",!appLatest.isEmpty()||!serverLatest.isEmpty(),this::updatesPage);
+        if (!appLatest.isEmpty()) paragraph(updateSummary,(getString(R.string.appversjon)+" ")+appLatest+(" "+getString(R.string.er_tilgjengelig)));
+        if (!serverLatest.isEmpty()) paragraph(updateSummary,(getString(R.string.serveroppdatering)+" ")+serverLatest+(" "+getString(R.string.er_tilgjengelig)));
+        full(updateSummary,getString(R.string.oppdateringer),!appLatest.isEmpty()||!serverLatest.isEmpty(),this::updatesPage);
     }
 
     private static String availableVersion(JSONObject status) {
@@ -734,7 +745,7 @@ public final class MainActivity extends Activity {
     }
 
     private void updatesPage() {
-        scaffold("updates","CENTAURI3D","Oppdateringer",this::closeUpdates);
+        scaffold("updates","CENTAURI3D",getString(R.string.oppdateringer),this::closeUpdates);
         showUpdateDetails();
         checkUpdates(false);
     }
@@ -744,26 +755,78 @@ public final class MainActivity extends Activity {
         else welcome();
     }
 
+    private void closeSettings() {
+        if (prefs.contains("mode")) showPrinters();
+        else welcome();
+    }
+
+    private void showSettings() {
+        scaffold("settings","Centauri3D",getString(R.string.innstillinger),this::closeSettings);
+        LinearLayout card=card(body);
+        String selected=AppLanguage.choice(this);
+        String language=AppLanguage.SYSTEM.equals(selected)?getString(R.string.systemsprak):AppLanguage.choices.get(selected);
+        label(card,getString(R.string.sprak));
+        paragraph(card,language==null?getString(R.string.systemsprak):language);
+        full(card,getString(R.string.velg_sprak),true,() -> pickLanguage(false));
+    }
+
+    private void pickLanguage(boolean firstRun) {
+        Context labels=firstRun?AppLanguage.wrap(this,"en"):this;
+        LinearLayout content=column();
+        content.setPadding(dp(18),dp(6),dp(18),0);
+        paragraph(content,labels.getString(R.string.du_kan_endre_sprak_senere_i_innstillinger));
+        ArrayList<String> tags=new ArrayList<>();
+        tags.add(AppLanguage.SYSTEM);
+        tags.addAll(AppLanguage.choices.keySet());
+        ArrayList<String> names=new ArrayList<>();
+        names.add(labels.getString(R.string.systemsprak));
+        names.addAll(AppLanguage.choices.values());
+        String selected=firstRun?AppLanguage.resolve(AppLanguage.systemTag()):AppLanguage.choice(this);
+        ListView list=new ListView(this);
+        list.setChoiceMode(ListView.CHOICE_MODE_SINGLE);
+        list.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_list_item_single_choice,names));
+        list.setItemChecked(Math.max(0,tags.indexOf(selected)),true);
+        int height=Math.min(415,Math.max(130,getResources().getConfiguration().screenHeightDp-190));
+        content.addView(list,new LinearLayout.LayoutParams(-1,dp(height)));
+        AlertDialog.Builder picker=new AlertDialog.Builder(this).setTitle(labels.getString(R.string.velg_sprak))
+                .setView(content).setCancelable(!firstRun)
+                .setPositiveButton(labels.getString(firstRun?R.string.fortsett:R.string.lagre),null);
+        if (!firstRun) picker.setNegativeButton(R.string.avbryt,null);
+        AlertDialog dialog=picker.show();
+        if (!firstRun) dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setAllCaps(false);
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setAllCaps(false);
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            int index=list.getCheckedItemPosition();
+            if (index<0 || !AppLanguage.save(this,tags.get(index))) {
+                Toast.makeText(this,labels.getString(R.string.kunne_ikke_lagre_sprakvalget),Toast.LENGTH_LONG).show();
+                return;
+            }
+            reopenSettings=!firstRun;
+            dialog.dismiss();
+            recreate();
+        });
+    }
+
     private void showUpdateDetails() {
         body.removeAllViews();
         LinearLayout app=card(body);
         label(app,"ANDROID");
-        paragraph(app,"Installert versjon "+installedVersion());
+        paragraph(app,(getString(R.string.installert_versjon)+" ")+installedVersion());
         String latest=availableVersion(appUpdate);
         if (!latest.isEmpty()) {
-            paragraph(app,"Versjon "+latest+" er tilgjengelig.");
-            full(app,"Last ned og installer",true,this::downloadAppUpdate);
-        } else paragraph(app,!appUpdateError.isEmpty()?appUpdateError:appUpdate==null?"Henter oppdateringsstatus …":"Appen er oppdatert.");
+            paragraph(app,(getString(R.string.versjon)+" ")+latest+(" "+getString(R.string.er_tilgjengelig)));
+            full(app,getString(R.string.last_ned_og_installer),true,this::downloadAppUpdate);
+        } else paragraph(app,!appUpdateError.isEmpty()?appUpdateError:appUpdate==null?getString(R.string.henter_oppdateringsstatus):getString(R.string.appen_er_oppdatert));
         if (useRemote && remote!=null) {
             LinearLayout server=card(body);
-            label(server,"PARET SERVER");
-            if (serverUpdate!=null) paragraph(server,"Installert versjon "+serverUpdate.optString("installed"));
+            label(server,getString(R.string.heading_paret_server));
+            if (serverUpdate!=null) paragraph(server,(getString(R.string.installert_versjon)+" ")+serverUpdate.optString("installed"));
             String serverLatest=availableVersion(serverUpdate);
             if (!serverLatest.isEmpty()) {
-                paragraph(server,"Versjon "+serverLatest+" er tilgjengelig. Velg Oppdateringer → Last ned oppdatering i serverens kontrollpanel.");
-            } else paragraph(server,!serverUpdateError.isEmpty()?serverUpdateError:serverUpdate==null?"Henter serverstatus …":"Serveren er oppdatert.");
+                paragraph(server,(getString(R.string.versjon)+" ")+serverLatest+(" "+getString(R.string.er_tilgjengelig_velg_oppdateringer_last_ned_oppdatering)));
+            } else paragraph(server,!serverUpdateError.isEmpty()?serverUpdateError:serverUpdate==null?getString(R.string.henter_serverstatus):getString(R.string.serveren_er_oppdatert));
         }
-        full(body,checkingUpdates?"Sjekker …":"Sjekk etter oppdateringer",false,() -> checkUpdates(true));
+        full(body,checkingUpdates?getString(R.string.sjekker):getString(R.string.sjekk_etter_oppdateringer),false,() -> checkUpdates(true));
     }
 
     private String installedVersion() {
@@ -785,8 +848,8 @@ public final class MainActivity extends Activity {
                 try { report.put("server",new JSONObject(paired.serverUpdate())); }
                 catch (Exception e) {
                     String error=message(e);
-                    report.put("serverError",error.equals("Serveren svarte HTTP 404")
-                            ?"Denne serverversjonen støtter ikke oppdateringssjekk ennå. Installer versjon 0.3.5 eller nyere fra GitHub.":error);
+                    report.put("serverError","Serveren svarte HTTP 404".equals(e.getMessage())
+                            ?getString(R.string.denne_serverversjonen_stotter_ikke_oppdateringssjekk_enna_installer):error);
                 }
             }
             return report;
@@ -819,19 +882,19 @@ public final class MainActivity extends Activity {
         if (!manager.areNotificationsEnabled()) return;
         String channel="server_updates";
         if (Build.VERSION.SDK_INT>=26)
-            manager.createNotificationChannel(new NotificationChannel(channel,"Serveroppdateringer",NotificationManager.IMPORTANCE_DEFAULT));
+            manager.createNotificationChannel(new NotificationChannel(channel,getString(R.string.serveroppdateringer),NotificationManager.IMPORTANCE_DEFAULT));
         Notification.Builder notification=Build.VERSION.SDK_INT>=26?new Notification.Builder(this,channel):new Notification.Builder(this);
         Intent open=new Intent(this,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP)
                 .putExtra("showUpdates",true);
-        manager.notify(1286,notification.setSmallIcon(R.drawable.ic_print_notification).setContentTitle("Centauri3D-serveroppdatering")
-                .setContentText("Versjon "+version+" er tilgjengelig.").setAutoCancel(true)
+        manager.notify(1286,notification.setSmallIcon(R.drawable.ic_print_notification).setContentTitle(getString(R.string.centauri3d_serveroppdatering))
+                .setContentText((getString(R.string.versjon)+" ")+version+(" "+getString(R.string.er_tilgjengelig))).setAutoCancel(true)
                 .setContentIntent(PendingIntent.getActivity(this,1286,open,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT)).build());
         prefs.edit().putString("notifiedServerUpdate",marker).apply();
     }
 
     private void downloadAppUpdate() {
         File apk=UpdatePackageProvider.file(this);
-        operation("Laster ned og kontrollerer APK …",() -> {
+        operation(getString(R.string.laster_ned_og_kontrollerer_apk),() -> {
             Mobile.downloadUpdate(installedVersion(),apk.getAbsolutePath());
             try { validateUpdatePackage(apk); }
             catch (Exception error) { apk.delete(); throw error; }
@@ -850,14 +913,14 @@ public final class MainActivity extends Activity {
         PackageInfo installed=pm.getPackageInfo(getPackageName(),signatures);
         PackageInfo archive=pm.getPackageArchiveInfo(file.getAbsolutePath(),signatures);
         if (archive==null || !getPackageName().equals(archive.packageName))
-            throw new IllegalStateException("Den nedlastede APK-en har feil pakkenavn.");
+            throw new IllegalStateException(getString(R.string.den_nedlastede_apk_en_har_feil_pakkenavn));
         Signature[] expected=Build.VERSION.SDK_INT>=28 && installed.signingInfo!=null?installed.signingInfo.getApkContentsSigners():installed.signatures;
         Signature[] received=Build.VERSION.SDK_INT>=28 && archive.signingInfo!=null?archive.signingInfo.getApkContentsSigners():archive.signatures;
         if (expected==null || expected.length==0 || !Arrays.equals(expected,received))
-            throw new IllegalStateException("Oppdateringen er signert med en annen nøkkel.");
+            throw new IllegalStateException(getString(R.string.oppdateringen_er_signert_med_en_annen_nokkel));
         long current=Build.VERSION.SDK_INT>=28?installed.getLongVersionCode():installed.versionCode;
         long next=Build.VERSION.SDK_INT>=28?archive.getLongVersionCode():archive.versionCode;
-        if (next<=current) throw new IllegalStateException("Den nedlastede APK-en har ikke et nyere versjonsnummer.");
+        if (next<=current) throw new IllegalStateException(getString(R.string.den_nedlastede_apk_en_har_ikke_et));
     }
 
     private void launchPackageInstaller() {
@@ -865,9 +928,9 @@ public final class MainActivity extends Activity {
         Intent install=new Intent(Intent.ACTION_VIEW).setDataAndType(UpdatePackageProvider.uri(this),UpdatePackageProvider.MIME)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         try { startActivity(install); }
-        catch (android.content.ActivityNotFoundException e) { showError("Android fant ingen pakkeinstallatør."); }
+        catch (android.content.ActivityNotFoundException e) { showError(getString(R.string.android_fant_ingen_pakkeinstallator)); }
     }
-    private String modeName() { return useRemote ? "PARET SERVER" : "LOKALT NETTVERK"; }
+    private String modeName() { return useRemote ? getString(R.string.heading_paret_server) : getString(R.string.heading_lokalt_nettverk); }
     private String model(String kind) {
         switch (kind) {
             case "cc1": return "ELEGOO SDCP";
@@ -906,7 +969,7 @@ public final class MainActivity extends Activity {
     private void startPrintMonitor() {
         if (printerId.isEmpty() || !monitorEnabled()) return;
         Intent request=new Intent(this,PrintMonitorService.class)
-                .putExtra(PrintMonitorService.PRINTER,printerId).putExtra("printerName",printer.optString("name","Skriver"))
+                .putExtra(PrintMonitorService.PRINTER,printerId).putExtra("printerName",printer.optString("name",getString(R.string.skriver)))
                 .putExtra("printerKind",printer.optString("kind")).putExtra("remoteMode",useRemote);
         try {
             if (Build.VERSION.SDK_INT>=26) startForegroundService(request);
@@ -924,8 +987,8 @@ public final class MainActivity extends Activity {
     }
     private void removePrinter(JSONObject item) {
         boolean mode = useRemote;
-        confirm("Fjern " + item.optString("name"), "Skriveren fjernes fra listen.",() ->
-                operation("Fjerner skriver …",() -> call(mode,"remove",item.optString("id"),null),
+        confirm((getString(R.string.fjern)+" ") + item.optString("name"), getString(R.string.skriveren_fjernes_fra_listen),() ->
+                operation(getString(R.string.fjerner_skriver),() -> call(mode,"remove",item.optString("id"),null),
                         result -> {
                             if (printerId.equals(item.optString("id"))) {
                                 printerId="";
@@ -935,15 +998,15 @@ public final class MainActivity extends Activity {
                         }));
     }
     private void discover() {
-        scaffold("discover",modeName(),"Søk etter skrivere",this::showPrinters);
-        paragraph(body,"Leter etter CC1, Klipper og OctoPrint …");
+        scaffold("discover",modeName(),getString(R.string.sok_etter_skrivere),this::showPrinters);
+        paragraph(body,getString(R.string.leter_etter_cc1_klipper_og_octoprint));
         boolean mode = useRemote;
         long token = page;
         async(() -> new JSONArray(mode ? call(true,"discover","",null) : local.discover(lanAddresses())), list -> {
             if (page != token) return;
             body.removeAllViews();
             if (list.length()==0) {
-                paragraph(body,"Fant ingen skrivere. Kontroller at skriveren er på samme nett, eller oppgi IP-adressen.");
+                paragraph(body,getString(R.string.fant_ingen_skrivere_kontroller_at_skriveren_er));
                 space(body,10);
             }
             for (int i=0;i<list.length();i++) {
@@ -951,9 +1014,9 @@ public final class MainActivity extends Activity {
                 if (item != null) full(body,item.optString("name")+"  ·  "+item.optString("address"),
                         false,() -> add(item));
             }
-            full(body,"Oppgi IP manuelt",true,() -> add(new JSONObject()));
+            full(body,getString(R.string.oppgi_ip_manuelt),true,() -> add(new JSONObject()));
         }, e -> { if (page == token) { body.removeAllViews(); paragraph(body,message(e));
-            full(body,"Oppgi IP manuelt",true,() -> add(new JSONObject())); } });
+            full(body,getString(R.string.oppgi_ip_manuelt),true,() -> add(new JSONObject())); } });
     }
     private String lanAddresses() {
         ConnectivityManager manager = getSystemService(ConnectivityManager.class);
@@ -972,39 +1035,39 @@ public final class MainActivity extends Activity {
     }
 
     private void add(JSONObject found) {
-        scaffold("add",modeName(),"Legg til skriver",this::showPrinters);
+        scaffold("add",modeName(),getString(R.string.legg_til_skriver),this::showPrinters);
         LinearLayout c = card(body);
-        EditText address = input(c,"IP-adresse","192.168.1.110",found.optString("address"),false);
-        EditText name = input(c,"Visningsnavn","Valgfritt",found.optString("name"),false);
-        String[] labels = {"Oppdag automatisk","Centauri Carbon 1","Klipper / Moonraker","OctoPrint"};
+        EditText address = input(c,getString(R.string.ip_adresse),"192.168.1.110",found.optString("address"),false);
+        EditText name = input(c,getString(R.string.visningsnavn),getString(R.string.valgfritt),found.optString("name"),false);
+        String[] labels = {getString(R.string.oppdag_automatisk),"Centauri Carbon 1","Klipper / Moonraker","OctoPrint"};
         String[] values = {"auto","cc1","moonraker","octoprint"};
-        c.addView(text("Skrivertype",13,MUTED,true));
+        c.addView(text(getString(R.string.skrivertype),13,MUTED,true));
         Spinner kind = new Spinner(this);
         ArrayAdapter<String> choices = new ArrayAdapter<>(this,android.R.layout.simple_spinner_item,labels);
         choices.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         kind.setAdapter(choices);
         for (int i=1;i<values.length;i++) if (values[i].equals(found.optString("kind"))) kind.setSelection(i);
         c.addView(kind,new LinearLayout.LayoutParams(-1,dp(46)));
-        EditText key = input(c,"API-nøkkel","Hvis skriveren krever det","",true);
-        EditText camera = input(c,"Kamerasti","Valgfritt, f.eks. /webcam/?action=snapshot","",false);
+        EditText key = input(c,getString(R.string.api_nokkel),getString(R.string.hvis_skriveren_krever_det),"",true);
+        EditText camera = input(c,getString(R.string.kamerasti),getString(R.string.valgfritt_f_eks_webcam_action_snapshot),"",false);
 
-        full(c,"Koble til",true,() -> {
+        full(c,getString(R.string.koble_til),true,() -> {
             JSONObject data = json("kind",values[kind.getSelectedItemPosition()],"address",value(address),
                     "name",value(name),"key",value(key),"camera",value(camera));
             boolean mode = useRemote;
-            operation("Kobler til skriver …",() -> new JSONObject(call(mode,"add","",data)),this::select);
+            operation(getString(R.string.kobler_til_skriver),() -> new JSONObject(call(mode,"add","",data)),this::select);
         });
     }
 
     private void dashboard(String section) {
-        scaffold(section,modeName(),printer.optString("name","Skriver"),
+        scaffold(section,modeName(),printer.optString("name",getString(R.string.skriver)),
                 section.equals("overview")?this::showPrinters:() -> dashboard("overview"));
         linkStatus = text("",12,MUTED,true);
         linkStatus.setPadding(dp(16),0,dp(16),dp(6));
         LinearLayout details=row();
         details.addView(linkStatus,new LinearLayout.LayoutParams(0,-2,1));
         if (section.equals("overview")) {
-            Button arrange=button(editingTiles?"Ferdig":"Flytt fliser",false,() -> {
+            Button arrange=button(editingTiles?getString(R.string.ferdig):getString(R.string.flytt_fliser),false,() -> {
                 editingTiles=!editingTiles;
                 dashboard("overview");
             });
@@ -1015,10 +1078,10 @@ public final class MainActivity extends Activity {
         root.addView(details,1);
         LinearLayout nav = row();
         nav.setPadding(dp(12),dp(6),dp(12),dp(8));
-        tile(nav,"Oversikt",section.equals("overview"),() -> dashboard("overview"));
-        if (cap("files")) tile(nav,"Filer",section.equals("files"),() -> dashboard("files"));
+        tile(nav,getString(R.string.oversikt),section.equals("overview"),() -> dashboard("overview"));
+        if (cap("files")) tile(nav,getString(R.string.filer),section.equals("files"),() -> dashboard("files"));
         if (cap("motion") || cap("fan") || cap("speed") || cap("light") || cap("emergency") || keys(status.optJSONObject("heaters"))>0)
-            tile(nav,"Styring",section.equals("control"),() -> dashboard("control"));
+            tile(nav,getString(R.string.styring),section.equals("control"),() -> dashboard("control"));
         bottomNav=nav;
         root.addView(nav);
         updateLink();
@@ -1085,21 +1148,21 @@ public final class MainActivity extends Activity {
     }
     private String stateLabel(String state) {
         switch(state) {
-            case "idle":return "Klar";
-            case "printing":return "Skriver ut";
-            case "paused":return "På pause";
-            case "busy":return "Arbeider";
-            case "offline":return "Frakoblet";
-            case "complete":case "completed":return "Fullført";
-            case "cancelled":return "Avbrutt";
-            case "error":return "Skriverfeil";
-            default:return "Venter på status";
+            case "idle":return getString(R.string.klar);
+            case "printing":return getString(R.string.skriver_ut);
+            case "paused":return getString(R.string.pa_pause);
+            case "busy":return getString(R.string.arbeider_112);
+            case "offline":return getString(R.string.frakoblet);
+            case "complete":case "completed":return getString(R.string.fullfort);
+            case "cancelled":return getString(R.string.avbrutt);
+            case "error":return getString(R.string.skriverfeil);
+            default:return getString(R.string.venter_pa_status);
         }
     }
     private String duration(double seconds) {
         if (!Double.isFinite(seconds) || seconds < 0) return "—";
         int minutes = (int)(seconds/60);
-        return minutes>=60 ? (minutes/60)+" t "+(minutes%60)+" min" : minutes+" min";
+        return minutes>=60 ? getString(R.string.duration_hours,minutes/60,minutes%60) : getString(R.string.duration_minutes,minutes);
     }
     private String display(JSONObject obj,String key) {
         return obj==null || obj.isNull(key) ? "" : obj.optString(key,"");
@@ -1130,13 +1193,13 @@ public final class MainActivity extends Activity {
         if (!connectionNote.isEmpty()) {
             body.addView(text(connectionNote,14,RED,true));
             space(body,8);
-            full(body,"Prøv igjen",true,() -> refresh(true));
+            full(body,getString(R.string.prov_igjen),true,() -> refresh(true));
             return;
         }
         boolean compact = getResources().getConfiguration().screenWidthDp>=340 &&
                 getResources().getConfiguration().screenHeightDp < 1.45*getResources().getConfiguration().screenWidthDp;
         if (editingTiles) {
-            paragraph(body,"Hold inne og dra en flis, eller bruk pilene.");
+            paragraph(body,getString(R.string.hold_inne_og_dra_en_flis_eller));
             space(body,10);
         }
         LinearLayout left=body, right=body;
@@ -1151,9 +1214,9 @@ public final class MainActivity extends Activity {
             body.addView(split);
         }
         HashMap<String,LinearLayout> tiles=new HashMap<>();
-        LinearLayout job=overviewTile(tiles,"job","Utskrift");
+        LinearLayout job=overviewTile(tiles,"job",getString(R.string.utskrift));
         monitorSwitch=new Switch(this);
-        monitorSwitch.setText("Utskriftsvarsler");
+        monitorSwitch.setText(getString(R.string.utskriftsvarsler));
         monitorSwitch.setTextColor(TEXT);
         monitorSwitch.setThumbTintList(toggleColors());
         monitorSwitch.setMinHeight(dp(44));
@@ -1191,35 +1254,35 @@ public final class MainActivity extends Activity {
         TextView warning=text("",13,RED,true);
         job.addView(warning);
         overviewUpdates.add(() -> {
-            showText(file,idle()?"Ingen aktiv utskrift":display(status,"filename"));
+            showText(file,idle()?getString(R.string.ingen_aktiv_utskrift):display(status,"filename"));
             double progress=status.optDouble("progress");
             boolean active=!idle()&&Double.isFinite(progress);
             stats.setVisibility(active?View.VISIBLE:View.GONE);
             if (active) {
-                showText(percent,String.format(Locale.forLanguageTag("nb"),"%.0f %%",progress));
+                showText(percent,String.format(getResources().getConfiguration().getLocales().get(0),"%.0f %%",progress));
                 bar.setProgress((int)Math.round(Math.max(0,Math.min(100,progress))));
                 String remain=duration(status.optDouble("remaining"));
-                showText(remaining,remain.equals("—")?"":(status.optBoolean("remaining_estimated")?"Ca. ":"")+remain+" igjen");
+                showText(remaining,remain.equals("—")?"":getString(status.optBoolean("remaining_estimated")?R.string.remaining_estimate:R.string.remaining_time,remain));
                 String layer=display(status,"layer"), total=display(status,"layers");
-                showText(layers,layer.isEmpty()||total.isEmpty()?"":"Lag "+layer+" / "+total);
+                showText(layers,layer.isEmpty()||total.isEmpty()?"":getString(R.string.layer_count,layer,total));
             }
-            showText(warning,display(status,"warning"));
+            showText(warning,BackendMessages.render(this,display(status,"warning")));
         });
         if (cap("printControl") && (state.equals("printing")||state.equals("paused")||state.equals("busy"))) {
             space(job,8);
             LinearLayout controls=row();
-            if (state.equals("printing")) tile(controls,"Pause",true,() -> action(json("command","pause")));
-            if (state.equals("paused")) tile(controls,"Fortsett",true,() -> confirm("Fortsett utskrift","Skriveren begynner å bevege seg igjen.",() -> action(json("command","resume"))));
-            tile(controls,"Avbryt",false,this::cancelPrint);
+            if (state.equals("printing")) tile(controls,getString(R.string.pause),true,() -> action(json("command","pause")));
+            if (state.equals("paused")) tile(controls,getString(R.string.fortsett),true,() -> confirm(getString(R.string.fortsett_utskrift),getString(R.string.skriveren_begynner_a_bevege_seg_igjen),() -> action(json("command","resume"))));
+            tile(controls,getString(R.string.avbryt),false,this::cancelPrint);
             job.addView(controls);
         }
         JSONObject temps=status.optJSONObject("temps");
         if (keys(temps)>0) {
-            LinearLayout c=overviewTile(tiles,"temps","Temperatur");
-            label(c,"TEMPERATUR");
+            LinearLayout c=overviewTile(tiles,"temps",getString(R.string.temperatur));
+            label(c,getString(R.string.heading_temperatur));
             for (String name : orderedTemperatures(temps)) {
                 LinearLayout r=row();
-                TextView temperatureLabel=text(name,compact?12:14,MUTED,false);
+                TextView temperatureLabel=text(temperatureLabel(name),compact?12:14,MUTED,false);
                 temperatureLabel.setGravity(Gravity.CENTER_VERTICAL);
                 r.addView(temperatureLabel,new LinearLayout.LayoutParams(0,dp(32),1));
                 TextView degrees=text("",compact?14:17,TEXT,true);
@@ -1229,22 +1292,22 @@ public final class MainActivity extends Activity {
                     JSONObject v=current==null?null:current.optJSONObject(name);
                     if (v==null) return;
                     double target=v.optDouble("target");
-                    String line=String.format(Locale.forLanguageTag("nb"),"%.0f °C",v.optDouble("actual"));
+                    String line=String.format(getResources().getConfiguration().getLocales().get(0),"%.0f °C",v.optDouble("actual"));
                     if (Double.isFinite(target)&&target>0&&!compact)
-                        line+=String.format(Locale.forLanguageTag("nb"),"  →  %.0f °C",target);
+                        line+=String.format(getResources().getConfiguration().getLocales().get(0),"  →  %.0f °C",target);
                     showText(degrees,line);
                 });
                 c.addView(r);
             }
         }
         if (cap("camera")) {
-            LinearLayout c=overviewTile(tiles,"camera","Kamera");
+            LinearLayout c=overviewTile(tiles,"camera",getString(R.string.kamera));
             if (editingTiles) {
-                paragraph(c,"Kameraforhåndsvisning");
+                paragraph(c,getString(R.string.kameraforhandsvisning));
             } else {
                 LinearLayout heading=row();
-                heading.addView(text("Kamera",15,TEXT,true),new LinearLayout.LayoutParams(0,-2,1));
-                Button open=button("Åpne",false,() -> dashboard("camera"));
+                heading.addView(text(getString(R.string.kamera),15,TEXT,true),new LinearLayout.LayoutParams(0,-2,1));
+                Button open=button(getString(R.string.apne),false,() -> dashboard("camera"));
                 heading.addView(open);
                 c.addView(heading);
                 if (prefs.getBoolean("cameraPreview",true)) {
@@ -1254,16 +1317,16 @@ public final class MainActivity extends Activity {
             }
         }
         if (cap("canvas") || cap("history") || cap("timelapse")) {
-            LinearLayout c=overviewTile(tiles,"tools","Snarveier");
+            LinearLayout c=overviewTile(tiles,"tools",getString(R.string.snarveier));
             LinearLayout actions=row();
             if (cap("canvas")) tile(actions,"CANVAS",false,() -> dashboard("canvas"));
-            if (cap("history")) tile(actions,"Historikk",false,() -> dashboard("history"));
+            if (cap("history")) tile(actions,getString(R.string.historikk),false,() -> dashboard("history"));
             c.addView(actions);
-            if (cap("timelapse")) full(c,"Tidsforløp",false,() -> dashboard("timelapses"));
+            if (cap("timelapse")) full(c,getString(R.string.tidsforlop),false,() -> dashboard("timelapses"));
         }
         if (hasTelemetry()) {
-            LinearLayout telemetry=overviewTile(tiles,"telemetry","Skriverdata");
-            label(telemetry,"SKRIVERDATA");
+            LinearLayout telemetry=overviewTile(tiles,"telemetry",getString(R.string.skriverdata));
+            label(telemetry,getString(R.string.heading_skriverdata));
             TextView values=text("",14,MUTED,false);
             telemetry.addView(values);
             overviewUpdates.add(() -> showText(values,telemetryText()));
@@ -1293,11 +1356,11 @@ public final class MainActivity extends Activity {
     private String telemetryText() {
         ArrayList<String> lines=new ArrayList<>();
         String speed=display(status,"speed");
-        if (!speed.isEmpty()) lines.add("Hastighet  "+speed+" %");
+        if (!speed.isEmpty()) lines.add((getString(R.string.hastighet)+"  ")+speed+" %");
         String position=display(status,"position");
-        if (!position.isEmpty()) lines.add("Posisjon  "+position);
+        if (!position.isEmpty()) lines.add((getString(R.string.posisjon)+"  ")+position);
         JSONObject light=status.optJSONObject("light");
-        if (light!=null && light.has("SecondLight")) lines.add("Lys  "+(lightOn()?"På":"Av"));
+        if (light!=null && light.has("SecondLight")) lines.add((getString(R.string.lys)+"  ")+(lightOn()?getString(R.string.pa):getString(R.string.av)));
         JSONObject fans=status.optJSONObject("fans");
         if (fans!=null) for (Iterator<String> it=fans.keys();it.hasNext();) {
             String key=it.next();
@@ -1306,7 +1369,7 @@ public final class MainActivity extends Activity {
         JSONObject sensors=status.optJSONObject("sensors");
         if (sensors!=null) for (Iterator<String> it=sensors.keys();it.hasNext();) {
             String key=it.next();
-            lines.add(key+"  "+(sensors.optBoolean(key)?"Filament registrert":"Ingen filament"));
+            lines.add(key+"  "+(sensors.optBoolean(key)?getString(R.string.filament_registrert):getString(R.string.ingen_filament)));
         }
         return String.join("\n",lines);
     }
@@ -1342,14 +1405,14 @@ public final class MainActivity extends Activity {
         LinearLayout handle=row();
         LinearLayout contentTitle=column();
         TextView name=text(title,13,GREEN,true);
-        name.setContentDescription("Hold inne og dra "+name.getText());
+        name.setContentDescription((getString(R.string.hold_inne_og_dra)+" ")+name.getText());
         name.setGravity(Gravity.CENTER_VERTICAL);
         contentTitle.addView(name,new LinearLayout.LayoutParams(-1,-1));
         handle.addView(contentTitle,new LinearLayout.LayoutParams(0,dp(46),1));
         for (int delta:new int[]{-1,1}) {
             int destination=index+delta;
             Button arrow=button(delta<0?"↑":"↓",false,() -> moveOverviewTile(key,order.get(destination)));
-            arrow.setContentDescription(delta<0?"Flytt én plass tidligere":"Flytt én plass senere");
+            arrow.setContentDescription(delta<0?getString(R.string.flytt_en_plass_tidligere):getString(R.string.flytt_en_plass_senere));
             arrow.setEnabled(destination>=0&&destination<order.size());
             arrow.setAlpha(arrow.isEnabled()?1f:.4f);
             LinearLayout.LayoutParams size=new LinearLayout.LayoutParams(dp(40),-2);
@@ -1388,34 +1451,42 @@ public final class MainActivity extends Activity {
         for (Iterator<String> i=temperatures.keys();i.hasNext();) { String name=i.next(); if (!names.contains(name)) names.add(name); }
         return names;
     }
+    private String temperatureLabel(String name) {
+        switch (name) {
+            case "Dyse": return getString(R.string.dyse);
+            case "Byggeplate": return getString(R.string.byggeplate);
+            case "Kammer": return getString(R.string.kammer);
+            default: return name;
+        }
+    }
     private String fanName(String name) {
         switch(name) {
-            case "fan":case "ModelFan":return "Delvifte";
-            case "AuxiliaryFan":return "Sidevifte";
-            case "BoxFan":return "Kammervifte";
+            case "fan":case "ModelFan":return getString(R.string.delvifte);
+            case "AuxiliaryFan":return getString(R.string.sidevifte);
+            case "BoxFan":return getString(R.string.kammervifte);
             default:return name;
         }
     }
     private void cancelPrint() {
-        confirm("Avbryt utskrift","Utskriften avsluttes og kan ikke fortsettes fra denne jobben.",() -> action(json("command","cancel")));
+        confirm(getString(R.string.avbryt_utskrift),getString(R.string.utskriften_avsluttes_og_kan_ikke_fortsettes_fra),() -> action(json("command","cancel")));
     }
 
     private void loadFiles() {
-        if (cap("upload")) full(body,"Last opp G-kode",true,() -> {
+        if (cap("upload")) full(body,getString(R.string.last_opp_g_kode),true,() -> {
             if (busy) return;
             pendingPrinter=printerId;
             Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
             startActivityForResult(intent,PICK_FILE);
         });
         space(body,8);
-        label(body,"SKRIVERENS FILER");
+        label(body,getString(R.string.heading_skriverens_filer));
         LinearLayout list=column();
         body.addView(list);
-        paragraph(list,"Henter filer …");
+        paragraph(list,getString(R.string.henter_filer));
         detail("files", data -> {
             JSONArray files = new JSONArray(data);
             list.removeAllViews();
-            if (files.length()==0) paragraph(list,"Ingen G-kodefiler funnet.");
+            if (files.length()==0) paragraph(list,getString(R.string.ingen_g_kodefiler_funnet));
             for (int i=0;i<files.length();i++) {
                 JSONObject item=files.optJSONObject(i);
                 if (item==null) continue;
@@ -1425,10 +1496,10 @@ public final class MainActivity extends Activity {
                 title.setMaxLines(3);
                 c.addView(title);
                 if (item.optLong("size",0)>0)
-                    paragraph(c,String.format(Locale.forLanguageTag("nb"),"%.1f MB",item.optLong("size")/1048576.0));
+                    paragraph(c,String.format(getResources().getConfiguration().getLocales().get(0),"%.1f MB",item.optLong("size")/1048576.0));
                 LinearLayout line=row();
-                if (cap("printControl")) tile(line,"Skriv ut",true,() -> printFile(name));
-                tile(line,"Slett",false,() -> confirm("Slett fil",name,() -> action(json("command","delete","file",name))));
+                if (cap("printControl")) tile(line,getString(R.string.skriv_ut),true,() -> printFile(name));
+                tile(line,getString(R.string.slett),false,() -> confirm(getString(R.string.slett_fil),name,() -> action(json("command","delete","file",name))));
                 space(c,7);
                 c.addView(line);
             }
@@ -1438,7 +1509,7 @@ public final class MainActivity extends Activity {
         super.onActivityResult(request,result,data);
         if (request==INSTALL_PERMISSION) {
             if (Build.VERSION.SDK_INT>=26 && getPackageManager().canRequestPackageInstalls()) launchPackageInstaller();
-            else showError("Tillat installasjon fra Centauri3D for å åpne den nedlastede oppdateringen.");
+            else showError(getString(R.string.tillat_installasjon_fra_centauri3d_for_a_apne));
             return;
         }
         if (request==SAVE_VIDEO) {
@@ -1461,16 +1532,16 @@ public final class MainActivity extends Activity {
         final String name=displayName, id=printerId;
         final Uri uri=pendingFile;
         final boolean mode=useRemote;
-        operation("Overfører "+name+" …",() -> {
+        operation((getString(R.string.overforer)+" ")+name+" …",() -> {
             File staged=File.createTempFile("gcode-",".tmp",getCacheDir());
             try {
                 try (InputStream input=getContentResolver().openInputStream(uri); FileOutputStream output=new FileOutputStream(staged)) {
-                    if (input==null) throw new IllegalStateException("Kunne ikke åpne filen");
+                    if (input==null) throw new IllegalStateException(getString(R.string.kunne_ikke_apne_filen));
                     byte[] buffer=new byte[65536];
                     long bytes=0;
                     for (int n;(n=input.read(buffer))!=-1;) {
                         bytes+=n;
-                        if (bytes>268435456L) throw new IllegalArgumentException("Filen kan være opptil 256 MB");
+                        if (bytes>268435456L) throw new IllegalArgumentException(getString(R.string.filen_kan_vaere_opptil_256_mb));
                         output.write(buffer,0,n);
                     }
                 }
@@ -1483,13 +1554,13 @@ public final class MainActivity extends Activity {
 
     private void printFile(String name) {
         if (!printer.optString("kind").equals("cc1")) {
-            confirm("Start utskrift",name,() -> action(json("command","start","file",name)));
+            confirm(getString(R.string.start_utskrift),name,() -> action(json("command","start","file",name)));
             return;
         }
         if (cap("canvas")) {
             final boolean mode=useRemote;
             final String id=printerId;
-            operation("Henter farger fra G-kodefilen …",() -> new JSONObject(call(mode,"print_options",id,json("file",name))),
+            operation(getString(R.string.henter_farger_fra_g_kodefilen),() -> new JSONObject(call(mode,"print_options",id,json("file",name))),
                     options -> printOptions(name,options));
         }
         else printOptions(name,new JSONObject());
@@ -1499,20 +1570,20 @@ public final class MainActivity extends Activity {
         content.setPadding(dp(18),dp(8),dp(18),dp(10));
         paragraph(content,name);
         space(content,8);
-        CheckBox calibrate=new CheckBox(this); calibrate.setText("Kjør kalibrering"); content.addView(calibrate);
-        CheckBox timelapse=new CheckBox(this); timelapse.setText("Ta opp tidsforløp");
+        CheckBox calibrate=new CheckBox(this); calibrate.setText(getString(R.string.kjor_kalibrering)); content.addView(calibrate);
+        CheckBox timelapse=new CheckBox(this); timelapse.setText(getString(R.string.ta_opp_tidsforlop));
         if (cap("timelapse") || cap("camera")) content.addView(timelapse);
         ArrayList<JSONObject> slots=slots(options.optJSONObject("canvas"));
         JSONArray colors=options.optJSONArray("colors");
         ArrayList<Spinner> selections=new ArrayList<>();
         if (colors!=null && colors.length()>0) {
-            label(content,"MATCH FILFARGENE MED CANVAS");
-            if (slots.isEmpty()) paragraph(content,"Sett inn filament i CANVAS for å starte denne filen.");
+            label(content,getString(R.string.heading_match_filfargene_med_canvas));
+            if (slots.isEmpty()) paragraph(content,getString(R.string.sett_inn_filament_i_canvas_for_a));
             else for (int i=0;i<colors.length();i++) selections.add(addMapping(content,colors.optJSONObject(i),slots));
         }
         ScrollView wrapper=new ScrollView(this); wrapper.addView(content);
-        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Start utskrift").setView(wrapper).setNegativeButton("Tilbake",null)
-                .setPositiveButton("Start",null).show();
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(getString(R.string.start_utskrift)).setView(wrapper).setNegativeButton(getString(R.string.tilbake),null)
+                .setPositiveButton(getString(R.string.start),null).show();
         Button start=dialog.getButton(AlertDialog.BUTTON_POSITIVE);
         start.setEnabled(colors==null || colors.length()==0 || !slots.isEmpty());
         start.setOnClickListener(view -> {
@@ -1520,7 +1591,7 @@ public final class MainActivity extends Activity {
             for (Spinner selection:selections) {
                 int position=selection.getSelectedItemPosition();
                 if (position<1) {
-                    Toast.makeText(this,"Velg et CANVAS-spor for hver filfarge.",Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this,getString(R.string.velg_et_canvas_spor_for_hver_filfarge),Toast.LENGTH_SHORT).show();
                     return;
                 }
                 JSONObject slot=slots.get(position-1);
@@ -1533,11 +1604,11 @@ public final class MainActivity extends Activity {
     private Spinner addMapping(LinearLayout mapping,JSONObject planned,ArrayList<JSONObject> slots) {
         String color=planned.optString("color");
         int tray=planned.optInt("planned_slot",-1), unit=planned.optInt("planned_unit",0);
-        String title="T"+planned.optInt("tool")+"  ·  "+(color.isEmpty()?"Farge ukjent":color);
-        if (tray>=0) title+="  ·  Planlagt spor "+(tray+1);
+        String title="T"+planned.optInt("tool")+"  ·  "+(color.isEmpty()?getString(R.string.farge_ukjent):color);
+        if (tray>=0) title+=("  "+getString(R.string.planlagt_spor)+" ")+(tray+1);
         mapping.addView(swatchLabel(title,color));
         ArrayList<String> labels=new ArrayList<>();
-        labels.add("Velg montert spole");
+        labels.add(getString(R.string.velg_montert_spole));
         for (JSONObject slot:slots) labels.add(slot.optString("label"));
         Spinner choice=new Spinner(this);
         ArrayAdapter<String> adapter=new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,labels) {
@@ -1556,7 +1627,7 @@ public final class MainActivity extends Activity {
             if (slot.optInt("unit")==unit && slot.optInt("tray")==tray) { match=i+1; break; }
         }
         choice.setSelection(match);
-        choice.setContentDescription("Montert spole for "+title);
+        choice.setContentDescription((getString(R.string.montert_spole_for)+" ")+title);
         mapping.addView(choice,new LinearLayout.LayoutParams(-1,dp(48)));
         space(mapping,8);
         return choice;
@@ -1600,7 +1671,7 @@ public final class MainActivity extends Activity {
     private final HashMap<Integer,Integer> canvasSelections=new HashMap<>();
 
     private void loadCanvas() {
-        paragraph(body,"Henter filament …");
+        paragraph(body,getString(R.string.henter_filament));
         detail("canvas", value -> {
             JSONObject data=new JSONObject(value);
             body.removeAllViews();
@@ -1612,10 +1683,10 @@ public final class MainActivity extends Activity {
                 renderFeeder(i,unit,data);
                 found=true;
             }
-            if (!found) paragraph(body,"Ingen CANVAS-enheter tilkoblet.");
-            else paragraph(body,"Automatisk påfyll  "+((data.optInt("auto_refill")==1||data.optBoolean("auto_refill"))?"På":"Av"));
+            if (!found) paragraph(body,getString(R.string.ingen_canvas_enheter_tilkoblet));
+            else paragraph(body,(getString(R.string.automatisk_pafyll)+"  ")+((data.optInt("auto_refill")==1||data.optBoolean("auto_refill"))?getString(R.string.pa):getString(R.string.av)));
             space(body,8);
-            full(body,"Oppdater",false,() -> dashboard("canvas"));
+            full(body,getString(R.string.oppdater),false,() -> dashboard("canvas"));
         });
     }
 
@@ -1650,10 +1721,10 @@ public final class MainActivity extends Activity {
             diagram[0].select(slot);
             JSONObject tray=slots[slot];
             String material=display(tray,"filament_type");
-            heading.setText("Spor "+(slot+1)+"  ·  "+(!filled[slot]?"Tomt":material.isEmpty()?"Filament":material));
+            heading.setText((getString(R.string.spor)+" ")+(slot+1)+"  ·  "+(!filled[slot]?getString(R.string.tomt):material.isEmpty()?getString(R.string.filament):material));
             ArrayList<String> tags=new ArrayList<>();
             if (filled[slot]) {
-                tags.add(slot==loaded||tray.optInt("status")==2?"Lastet":"Filament registrert");
+                tags.add(slot==loaded||tray.optInt("status")==2?getString(R.string.lastet):getString(R.string.filament_registrert));
                 String brand=display(tray,"brand");
                 if (!brand.isEmpty()) tags.add(brand);
                 int min=tray.optInt("min_nozzle_temp"),max=tray.optInt("max_nozzle_temp");
@@ -1675,7 +1746,7 @@ public final class MainActivity extends Activity {
             final int slot=i;
             tile(controls,String.valueOf(i+1),false,() -> select.accept(slot));
             buttons[i]=(Button)controls.getChildAt(i);
-            buttons[i].setContentDescription("Filamentspor "+(i+1));
+            buttons[i].setContentDescription((getString(R.string.filamentspor)+" ")+(i+1));
         }
         display.addView(controls);
         space(display,10);
@@ -1684,12 +1755,12 @@ public final class MainActivity extends Activity {
         select.accept(selected);
     }
     private void loadHistory() {
-        paragraph(body,"Henter historikk …");
+        paragraph(body,getString(R.string.henter_historikk));
         detail("history", value -> {
             JSONArray entries=new JSONArray(value);
             body.removeAllViews();
-            label(body,"UTSKRIFTSHISTORIKK");
-            if (entries.length()==0) paragraph(body,"Ingen historikk tilgjengelig.");
+            label(body,getString(R.string.heading_utskriftshistorikk));
+            if (entries.length()==0) paragraph(body,getString(R.string.ingen_historikk_tilgjengelig));
             for (int i=0;i<entries.length();i++) {
                 JSONObject item=entries.optJSONObject(i);
                 if (item==null) continue;
@@ -1703,15 +1774,15 @@ public final class MainActivity extends Activity {
         });
     }
     private void loadTimelapses() {
-        label(body,"TIDSFORLØP");
-        paragraph(body,"Nedlasting er tilgjengelig når skriveren er ledig.");
+        label(body,getString(R.string.heading_tidsforlop));
+        paragraph(body,getString(R.string.nedlasting_er_tilgjengelig_nar_skriveren_er_ledig));
         LinearLayout list=column();
         body.addView(list);
-        paragraph(list,"Henter opptak …");
+        paragraph(list,getString(R.string.henter_opptak));
         detail("timelapses",value -> {
             JSONArray videos=new JSONArray(value);
             list.removeAllViews();
-            if (videos.length()==0) paragraph(list,"Ingen tidsforløp funnet.");
+            if (videos.length()==0) paragraph(list,getString(R.string.ingen_tidsforlop_funnet));
             for (int i=0;i<videos.length();i++) {
                 JSONObject item=videos.optJSONObject(i);
                 if (item==null) continue;
@@ -1721,7 +1792,7 @@ public final class MainActivity extends Activity {
                 card.addView(text(name,15,TEXT,true));
                 long time=item.optLong("time")*1000;
                 if (time>0) paragraph(card,android.text.format.DateFormat.getDateFormat(this).format(new Date(time)));
-                full(card,"Last ned MP4",true,() -> chooseVideoDestination(name));
+                full(card,getString(R.string.last_ned_mp4),true,() -> chooseVideoDestination(name));
             }
         });
     }
@@ -1736,19 +1807,20 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
+        state.putBoolean("reopenSettings",reopenSettings || screen.equals("settings"));
         state.putString("video",pendingVideo);
         state.putString("videoPrinter",pendingVideoPrinter);
         state.putBoolean("videoRemote",pendingVideoRemote);
     }
     private void saveVideo(Uri uri,String id,String name,boolean mode) {
-        operation("Laster ned tidsforløp …",() -> {
+        operation(getString(R.string.laster_ned_tidsforlop),() -> {
             File staged=null;
             try {
                 staged=File.createTempFile("timelapse-",".mp4",getCacheDir());
                 if (mode) remote.downloadTimelapse(id,name,staged.getAbsolutePath());
                 else local.downloadTimelapse(id,name,staged.getAbsolutePath());
                 try (InputStream input=new FileInputStream(staged); OutputStream output=getContentResolver().openOutputStream(uri,"wt")) {
-                    if (output==null) throw new IllegalStateException("Kunne ikke åpne valgt lagringssted");
+                    if (output==null) throw new IllegalStateException(getString(R.string.kunne_ikke_apne_valgt_lagringssted));
                     byte[] buffer=new byte[65536];
                     for (int n;(n=input.read(buffer))!=-1;) output.write(buffer,0,n);
                 }
@@ -1759,10 +1831,10 @@ public final class MainActivity extends Activity {
                 if (staged!=null) staged.delete();
             }
             return true;
-        },done -> Toast.makeText(this,"Videoen er lagret.",Toast.LENGTH_LONG).show());
+        },done -> Toast.makeText(this,getString(R.string.videoen_er_lagret),Toast.LENGTH_LONG).show());
     }
     private void openCamera() {
-        label(body,"KAMERA");
+        label(body,getString(R.string.heading_kamera));
         cameraImage(body,false);
         startCamera(false);
     }
@@ -1771,7 +1843,7 @@ public final class MainActivity extends Activity {
         image.setAdjustViewBounds(!preview);
         image.setScaleType(preview?ImageView.ScaleType.CENTER_CROP:ImageView.ScaleType.FIT_CENTER);
         image.setBackground(shape(BG,EDGE,12));
-        image.setContentDescription(preview?"Åpne skriverens kamera":"Skriverens kamera");
+        image.setContentDescription(preview?getString(R.string.apne_skriverens_kamera):getString(R.string.skriverens_kamera));
         if (lastCameraFrame!=null) image.setImageBitmap(lastCameraFrame);
         if (preview) {
             image.setOnClickListener(v -> dashboard("camera"));
@@ -1780,7 +1852,7 @@ public final class MainActivity extends Activity {
             });
         }
         container.addView(image,new LinearLayout.LayoutParams(-1,preview?dp(120):-2));
-        notice=text("Henter kamerabilde …",13,MUTED,false);
+        notice=text(getString(R.string.henter_kamerabilde),13,MUTED,false);
         notice.setVisibility(lastCameraFrame==null?View.VISIBLE:View.GONE);
         container.addView(notice);
     }
@@ -1828,7 +1900,7 @@ public final class MainActivity extends Activity {
                     diagnostics.error("Kamera: strøm avbrutt",e);
                     stopCamera();
                     if (notice!=null) {
-                        notice.setText(e instanceof OutOfMemoryError?"Kameraet trenger mer ledig minne":message(e));
+                        notice.setText(e instanceof OutOfMemoryError?getString(R.string.kameraet_trenger_mer_ledig_minne):message(e));
                         notice.setVisibility(View.VISIBLE);
                     }
                     if (e instanceof OutOfMemoryError) {
@@ -1850,7 +1922,7 @@ public final class MainActivity extends Activity {
         opts.inJustDecodeBounds=true;
         BitmapFactory.decodeByteArray(bytes,0,bytes.length,opts);
         if (opts.outWidth<1||opts.outHeight<1||opts.outWidth>8192||opts.outHeight>8192)
-            throw new IllegalArgumentException("Ugyldig kamerabilde");
+            throw new IllegalArgumentException(getString(R.string.ugyldig_kamerabilde));
         int scale=(Math.max(opts.outWidth,opts.outHeight)+maxSize-1)/maxSize;
         opts.inSampleSize=scale>1 ? Integer.highestOneBit(scale-1)<<1 : 1;
         opts.inPreferredConfig=Bitmap.Config.RGB_565;
@@ -1869,13 +1941,13 @@ public final class MainActivity extends Activity {
             LinearLayout speeds=card(body);
             boolean allowed=!cc1()||status.optJSONObject("caps").optBoolean("speed_enabled",true);
             int[] presets=cc1()?new int[]{50,100,130,160}:null;
-            if (!allowed) paragraph(speeds,"Utskriftshastighet kan endres under utskrift.");
-            new ValueControl(speeds,"Utskriftshastighet","%",cc1()?50:25,cc1()?160:200,presets,
+            if (!allowed) paragraph(speeds,getString(R.string.utskriftshastighet_kan_endres_under_utskrift));
+            new ValueControl(speeds,getString(R.string.utskriftshastighet),"%",cc1()?50:25,cc1()?160:200,presets,
                     () -> status.optInt("speed",100),allowed,0,value -> action(json("command","speed","value",value)));
         }
         if (cap("fan")) {
             LinearLayout c=card(body);
-            label(c,"VIFTER");
+            label(c,getString(R.string.heading_vifter));
             JSONObject reading=status.optJSONObject("fans");
             if (cc1() && reading!=null) {
                 for (String fan:new String[]{"ModelFan","AuxiliaryFan","BoxFan"}) {
@@ -1884,7 +1956,7 @@ public final class MainActivity extends Activity {
                             fan.equals("AuxiliaryFan")?70:100,value -> action(json("command","fan","fan",fan,"value",value)));
                 }
             } else {
-                new ValueControl(c,"Delvifte","%",0,100,null,() -> fanValue("fan"),true,100,
+                new ValueControl(c,getString(R.string.delvifte),"%",0,100,null,() -> fanValue("fan"),true,100,
                         value -> action(json("command","fan","value",value)));
             }
         }
@@ -1896,16 +1968,16 @@ public final class MainActivity extends Activity {
         JSONObject heaters=status.optJSONObject("heaters");
         if (keys(heaters)>0) {
             LinearLayout c=card(body);
-            label(c,"VARME");
+            label(c,getString(R.string.heading_varme));
             for (Iterator<String> it=heaters.keys();it.hasNext();) {
                 String key=it.next();
                 String name=heaters.optString(key);
                 int limit=cc1()?(key.equals("heater_bed")?110:320):key.contains("bed")?120:key.contains("chamber")?80:300;
-                new ValueControl(c,name,"°C",0,limit,null,() -> temperatureTarget(name),true,0,
+                new ValueControl(c,temperatureLabel(name),"°C",0,limit,null,() -> temperatureTarget(name),true,0,
                         value -> action(json("command","temperature","heater",key,"value",value)));
             }
         }
-        if (cap("emergency")) full(body,"Nødstopp",false,() -> confirm("Nødstopp", "Skriveren stopper umiddelbart og må gjenopprettes lokalt.",
+        if (cap("emergency")) full(body,getString(R.string.nodstopp),false,() -> confirm(getString(R.string.nodstopp), getString(R.string.skriveren_stopper_umiddelbart_og_ma_gjenopprettes_lokalt),
                 () -> action(json("command","emergency"))));
         scroll.post(() -> { if (screen.equals("control")) scroll.scrollTo(0,position); });
     }
@@ -1925,7 +1997,7 @@ public final class MainActivity extends Activity {
     }
     private void lightControl(LinearLayout c) {
         Switch lamp=new Switch(this);
-        lamp.setText("Belysning");
+        lamp.setText(getString(R.string.belysning));
         lamp.setTextColor(TEXT);
         lamp.setMinHeight(dp(46));
         lamp.setChecked(lightOn());
@@ -1944,7 +2016,7 @@ public final class MainActivity extends Activity {
 
     private void motionControls() {
         LinearLayout c=card(body);
-        label(c,"BEVEGELSE");
+        label(c,getString(R.string.heading_bevegelse));
         LinearLayout coordinates=row();
         TextView[] position=new TextView[3];
         for (int i=0;i<position.length;i++) {
@@ -1961,16 +2033,16 @@ public final class MainActivity extends Activity {
                 if (array==null&&i<csv.length) {
                     try { value=Double.parseDouble(csv[i].trim()); } catch (NumberFormatException ignored) {}
                 }
-                String measurement=Double.isFinite(value)?String.format(Locale.forLanguageTag("nb"),"%.2f",value):"—";
+                String measurement=Double.isFinite(value)?String.format(getResources().getConfiguration().getLocales().get(0),"%.2f",value):"—";
                 position[i].setText("XYZ".charAt(i)+"  "+measurement);
             }
         };
         update.run();
         controlRefresh.add(update);
-        if (!idle()) paragraph(c,"Bevegelse og Home er tilgjengelig når skriveren er ledig.");
+        if (!idle()) paragraph(c,getString(R.string.bevegelse_og_home_er_tilgjengelig_nar_skriveren));
         space(c,6);
         LinearLayout steps=row();
-        String[] stepsText={"0,1 mm","1 mm","10 mm","100 mm"};
+        String[] stepsText={String.format(getResources().getConfiguration().getLocales().get(0),"%.1f mm",0.1),"1 mm","10 mm","100 mm"};
         Button[] buttons=new Button[stepsText.length];
         for (int i=0;i<stepsText.length;i++) {
             final int index=i;
@@ -1992,13 +2064,13 @@ public final class MainActivity extends Activity {
         space(c,7);
         JSONObject axes=status.optJSONObject("motion_axes");
         LinearLayout top=row(),middle=row(),bottom=row();
-        motionButton(top,"Home X","x",0,axes);
+        motionButton(top,getString(R.string.home_x),"x",0,axes);
         motionButton(top,"Y +","y",1,axes);
         motionButton(top,cc1()?"Z ↑":"Z +","z",cc1()?-1:1,axes);
         motionButton(middle,"X −","x",-1,axes);
-        motionButton(middle,"Home alle","xyz",0,axes);
+        motionButton(middle,getString(R.string.home_alle),"xyz",0,axes);
         motionButton(middle,"X +","x",1,axes);
-        motionButton(bottom,"Home Y","y",0,axes);
+        motionButton(bottom,getString(R.string.home_y),"y",0,axes);
         motionButton(bottom,"Y −","y",-1,axes);
         motionButton(bottom,cc1()?"Z ↓":"Z −","z",cc1()?1:-1,axes);
         for (LinearLayout r:new LinearLayout[]{top,middle,bottom}) {
@@ -2006,19 +2078,19 @@ public final class MainActivity extends Activity {
             space(c,5);
         }
         LinearLayout homeZ=row();
-        motionButton(homeZ,"Home Z","z",0,axes);
+        motionButton(homeZ,getString(R.string.home_z),"z",0,axes);
         if (homeZ.getChildCount()>0) c.addView(homeZ);
     }
     private void motionButton(LinearLayout row,String caption,String axis,int direction,JSONObject axes) {
         if (axes!=null && !(axis.equals("xyz")?axes.optBoolean("x")&&axes.optBoolean("y")&&axes.optBoolean("z"):axes.optBoolean(axis))) return;
         tile(row,caption,axis.equals("xyz"),() -> {
             if (direction==0) {
-                confirm(caption,"Kontroller at byggeplaten er fri.",() -> action(json("command","home","axis",axis)));
+                confirm(caption,getString(R.string.kontroller_at_byggeplaten_er_fri),() -> action(json("command","home","axis",axis)));
             } else {
                 double steps[]={0.1,1,10,100};
                 double distance=direction*steps[movementStep];
                 Runnable move=() -> action(json("command","move","axis",axis,"value",distance));
-                if (movementStep==3) confirm("Flytt 100 mm","Kontroller at aksen har fri bane.",move);
+                if (movementStep==3) confirm(getString(R.string.flytt_100_mm),getString(R.string.kontroller_at_aksen_har_fri_bane),move);
                 else move.run();
             }
         });
@@ -2053,7 +2125,7 @@ public final class MainActivity extends Activity {
             titleRow.addView(text(title,15,TEXT,true),new LinearLayout.LayoutParams(0,-2,1));
             toggle=defaultOn>0?new Switch(MainActivity.this):null;
             if (toggle!=null) {
-                toggle.setContentDescription(title+" på eller av");
+                toggle.setContentDescription(title+(" "+getString(R.string.pa_eller_av)));
                 toggle.setThumbTintList(toggleColors());
                 toggle.setEnabled(enabled);
                 titleRow.addView(toggle,dp(56),dp(42));
@@ -2073,7 +2145,7 @@ public final class MainActivity extends Activity {
             slider.setEnabled(enabled);
             controls.addView(slider,new LinearLayout.LayoutParams(0,dp(48),1));
             entry=new EditText(MainActivity.this);
-            entry.setContentDescription(title+" i "+(unit.equals("%")?"prosent":"grader"));
+            entry.setContentDescription(getString(R.string.setting_measure,title,getString(unit.equals("%")?R.string.prosent:R.string.grader)));
             entry.setSingleLine();
             entry.setInputType(InputType.TYPE_CLASS_NUMBER);
             entry.setImeOptions(EditorInfo.IME_ACTION_DONE);
@@ -2088,7 +2160,7 @@ public final class MainActivity extends Activity {
             TextView suffix=text(unit,13,MUTED,true);
             suffix.setPadding(dp(5),0,dp(6),0);
             controls.addView(suffix);
-            apply=button("Bruk",true,() -> {
+            apply=button(getString(R.string.bruk),true,() -> {
                 int value=entered();
                 if (!valid(value)) return;
                 if (busy) return;
@@ -2096,7 +2168,7 @@ public final class MainActivity extends Activity {
                 sync(value);
                 try { set.accept(value); } catch (Exception e) { showError(message(e)); }
             });
-            apply.setContentDescription("Bruk "+title.toLowerCase(Locale.forLanguageTag("nb")));
+            apply.setContentDescription((getString(R.string.bruk)+" ")+title.toLowerCase(getResources().getConfiguration().getLocales().get(0)));
             controls.addView(apply);
             parent.addView(controls);
             note=text("",12,MUTED,false);
@@ -2163,13 +2235,13 @@ public final class MainActivity extends Activity {
                 if (toggle!=null) toggle.setChecked(value>0);
             }
             String hint="";
-            if (!valid) hint=presets==null?"Velg "+min+"–"+max:"Velg 50, 100, 130 eller 160 %";
+            if (!valid) hint=presets==null?(getString(R.string.velg)+" ")+min+"–"+max:getString(R.string.velg_50_100_130_eller_160);
             else if (presets!=null) {
                 switch (value) {
-                    case 50: hint="Silent";break;
-                    case 100: hint="Balanced";break;
-                    case 130: hint="Sport";break;
-                    case 160: hint="Ludicrous";break;
+                    case 50: hint=getString(R.string.silent);break;
+                    case 100: hint=getString(R.string.balanced);break;
+                    case 130: hint=getString(R.string.sport);break;
+                    case 160: hint=getString(R.string.ludicrous);break;
                     default:break;
                 }
             }
@@ -2184,7 +2256,7 @@ public final class MainActivity extends Activity {
     private void action(JSONObject data) {
         boolean mode=useRemote;
         String id=printerId, current=screen;
-        operation("Sender til skriveren …",() -> call(mode,"action",id,data),reply -> {
+        operation(getString(R.string.sender_til_skriveren),() -> call(mode,"action",id,data),reply -> {
             if (current.equals("files") && !data.optString("command").equals("start")) dashboard("files");
             else if (current.equals("control")) refreshAfterAction(page,0);
             else { dashboard("overview"); refresh(false); }
@@ -2208,15 +2280,15 @@ public final class MainActivity extends Activity {
     }
     private void confirm(String title,String message,Runnable done) {
         if (busy) return;
-        new AlertDialog.Builder(this).setTitle(title).setMessage(message).setNegativeButton("Tilbake",null)
-                .setPositiveButton("Bekreft",(d,w) -> done.run()).show();
+        new AlertDialog.Builder(this).setTitle(title).setMessage(message).setNegativeButton(getString(R.string.tilbake),null)
+                .setPositiveButton(getString(R.string.bekreft),(d,w) -> done.run()).show();
     }
     private void showError(String error) {
         if (!error.isEmpty()) new AlertDialog.Builder(this).setTitle("Centauri3D").setMessage(error).setPositiveButton("OK",null).show();
     }
-    private static String message(Throwable error) {
+    private String message(Throwable error) {
         String value=error.getMessage();
-        return value==null||value.isEmpty()?"Operasjonen kunne ikke fullføres.":value;
+        return value==null||value.isEmpty()?getString(R.string.operasjonen_kunne_ikke_fullfores):BackendMessages.render(this,value);
     }
     private interface Result<T> { void accept(T value) throws Exception; }
     private <T> void operation(String label, Callable<T> job, Result<T> success) {

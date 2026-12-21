@@ -1,0 +1,423 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="adresse" formatted="false">"アドレス"</string>
+    <string name="adressen_svarte_ikke_som_moonraker" formatted="false">"アドレスは月ラッカーとして回答しませんでした"</string>
+    <string name="adressen_svarte_ikke_som_octoprint" formatted="false">"アドレスはOctoPrintと答えませんでした"</string>
+    <string name="aksen_er_utilgjengelig" formatted="false">"軸は利用できない"</string>
+    <string name="android_fant_ingen_pakkeinstallator" formatted="false">"Androidはパッケージインストーラが見つかりませんでした"</string>
+    <string name="android_versjonen_samsvarer_ikke_med_utgivelsen" formatted="false">"Android版はリリースに一致しない"</string>
+    <string name="api_nokkel" formatted="false">"APIキー"</string>
+    <string name="apne" formatted="false">"オープン"</string>
+    <string name="apne_skriverens_kamera" formatted="false">"筆者のカメラを開く"</string>
+    <string name="appen_er_oppdatert" formatted="false">"アプリは更新されています。"</string>
+    <string name="appversjon" formatted="false">"Appバージョン"</string>
+    <string name="arbeider" formatted="false">"働く..."</string>
+    <string name="arbeider_112" formatted="false">"作業"</string>
+    <string name="automatisk_nivellering_mislyktes" formatted="false">"自動レベルアップが失敗"</string>
+    <string name="automatisk_pafyll" formatted="false">"自動充填"</string>
+    <string name="av" formatted="false">"オフ"</string>
+    <string name="avbrutt" formatted="false">"停止"</string>
+    <string name="avbryt" formatted="false">"キャンセル"</string>
+    <string name="avbryt_utskrift" formatted="false">"印刷をキャンセル"</string>
+    <string name="balanced" formatted="false">"バランス"</string>
+    <string name="bekreft" formatted="false">"確認"</string>
+    <string name="bekreft_at_du_vil_fjerne_skriveren" formatted="false">"プリンタを削除する確認"</string>
+    <string name="bekreft_at_du_vil_trekke_tilbake_paringen" formatted="false">"配列を撤回することを確認する"</string>
+    <string name="belysning" formatted="false">"照明"</string>
+    <string name="bevegelse_er_utilgjengelig" formatted="false">"動きは利用できない"</string>
+    <string name="bevegelse_og_home_er_tilgjengelig_nar_skriveren" formatted="false">"待機中は軸の移動と原点復帰ができます。"</string>
+    <string name="bruk" formatted="false">"使用"</string>
+    <string name="bruk_en_privat_ipv4_adresse_eventuelt_med" formatted="false">"プライベート IPv4 アドレスを使用する"</string>
+    <string name="bruk_engangskode" formatted="false">"単行コードを使用"</string>
+    <string name="bruk_fingeravtrykket_som_vises_pa_din_debian" formatted="false">"デビアンサーバーで表示される指紋を使用します。"</string>
+    <string name="bruk_paret_server" formatted="false">"ペアリング済みサーバーを使用"</string>
+    <string name="brukernavn" formatted="false">"ユーザー名"</string>
+    <string name="byggeplate" formatted="false">"ビルドプレート"</string>
+    <string name="ca" formatted="false">"オーケー"</string>
+    <string name="canvas_er_ikke_tilkoblet" formatted="false">"CANVASは接続されていません"</string>
+    <string name="canvas_er_utilgjengelig" formatted="false">"CANVASは利用できない"</string>
+    <string name="cc1_bruker_gcode_filer" formatted="false">"CC1 は .gcode ファイルを使用する"</string>
+    <string name="cc1_bruker_port_3030" formatted="false">"CC1はポート3030を使用する"</string>
+    <string name="cc1_kameraet_svarte_http_1_s">"CC1 カメラは HTTP %1$s に返信しました"</string>
+    <string name="cc1_kunne_ikke_levere_videoen_opptaket_kan" formatted="false">"CC1はビデオを配信できなかった。 録画は削除されたり,不完全かもしれない。"</string>
+    <string name="cc1_kunne_ikke_slette_filen" formatted="false">"CC1はファイルを削除できなかった"</string>
+    <string name="cc1_rapporterte_ingen_stottet_plateside" formatted="false">"CC1はサポートされたプレスサイトを報告しなかった"</string>
+    <string name="cc1_returnerte_en_ugyldig_kameraadresse" formatted="false">"CC1は無効なカメラアドレスを返却した"</string>
+    <string name="cc1_returnerte_ingen_filinformasjon" formatted="false">"CC1はフィールド情報返却しなかった"</string>
+    <string name="cc1_stotter_50_100_130_og_160" formatted="false">"CC1は50,100,130と160%の支持"</string>
+    <string name="cc1_svarte_ikke_pa_foresporselen" formatted="false">"CC1 は要請に応答しなかった"</string>
+    <string name="cc1_svarte_ikke_pa_lan_oppdagelse" formatted="false">"CC1はLAN発見に反応しなかった"</string>
+    <string name="cc1_svarte_uten_gyldig_statuskode" formatted="false">"CC1 は有効なステータスコードなしの回答"</string>
+    <string name="centauri3d_diagnostikk" formatted="false">"Centauri3D診断"</string>
+    <string name="centauri3d_server" formatted="false">"Centauri3Dサーバー"</string>
+    <string name="centauri3d_serveroppdatering" formatted="false">"Centauri3Dサーバー更新"</string>
+    <string name="datamappen_inneholder_allerede_serveroppsett" formatted="false">"データマップには既にサーバーの設定が含まれています"</string>
+    <string name="debian_versjonen_samsvarer_ikke_med_utgivelsen" formatted="false">"デビアン版はリリースに一致しない"</string>
+    <string name="del_rapport" formatted="false">"報告書を共有する"</string>
+    <string name="delvifte" formatted="false">"第2回"</string>
+    <string name="den_nedlastede_apk_en_har_feil_pakkenavn" formatted="false">"ダウンロードしたAPKには誤ったパック名があります。"</string>
+    <string name="den_nedlastede_apk_en_har_ikke_et" formatted="false">"ダウンロードされたAPKには新しいバージョン番号はありません。"</string>
+    <string name="denne_appversjonen_er_allerede_oppdatert" formatted="false">"このアプリバージョンは既に更新されています。"</string>
+    <string name="denne_koden_tilhorer_ikke_centauri3d" formatted="false">"このコードはCentauri3Dには属していない。"</string>
+    <string name="denne_serverversjonen_stotter_ikke_oppdateringssjekk_enna_installer" formatted="false">"このサーバーバージョンは更新チェックをまだサポートしていません。 GitHubからバージョン 0.3.5またはそれ以降をインストールします。"</string>
+    <string name="denne_telefonen_mister_tilgangen_til_serveren" formatted="false">"この電話はサーバーへのアクセスを失います。"</string>
+    <string name="denne_varmeren_kan_ikke_styres" formatted="false">"この暖炉は制御できません"</string>
+    <string name="detaljert_logging" formatted="false">"詳細なログイン"</string>
+    <string name="dette_er_ikke_en_centauri3d_paringskode" formatted="false">"これはCentauri3Dのペアリングコードではありません"</string>
+    <string name="diagnostikk" formatted="false">"診断"</string>
+    <string name="diagnostikkloggen_pa_denne_telefonen_fjernes" formatted="false">"この電話の診断ログは削除されます。"</string>
+    <string name="du_kan_endre_sprak_senere_i_innstillinger" formatted="false">"言語は設定からいつでも変更できます。"</string>
+    <string name="duration_hours">"%1$d 時間 %2$d 分"</string>
+    <string name="duration_minutes">"%1$d 分"</string>
+    <string name="dyse" formatted="false">"ノズル"</string>
+    <string name="en_engangskode_kan_bare_brukes_pa_serverens" formatted="false">"単一のコードはサーバーのローカルネットでのみ使用できます"</string>
+    <string name="en_fil_med_dette_navnet_finnes_allerede" formatted="false">"この名前を持つファイルは既にプリンタに存在しています"</string>
+    <string name="engangskode" formatted="false">"ワンタイムコード"</string>
+    <string name="er_tilgjengelig" formatted="false">"入手可能です"</string>
+    <string name="er_tilgjengelig_velg_oppdateringer_last_ned_oppdatering" formatted="false">"アップデート → アップデートダウンロードをサーバーのコントロールパネルで選択してください。"</string>
+    <string name="et_skriversok_pagar_allerede" formatted="false">"書き方検索は既に進行中"</string>
+    <string name="et_sok_pagar_allerede" formatted="false">"捜索が始まっています"</string>
+    <string name="et_valgt_canvas_spor_er_tomt_eller" formatted="false">"選択された CANVAS スポーは空いているか利用できない"</string>
+    <string name="fant_ingen_aktiv_paring_med_denne_id" formatted="false">"このIDでアクティブのペアリングが見つかりませんでした"</string>
+    <string name="fant_ingen_lokal_ipv4_adresse_oppgi_address" formatted="false">"地元のIPv4アドレスは見つかりませんでした"</string>
+    <string name="fant_ingen_offentlig_ipv4_adresse_for_fjernparing" formatted="false">"遠隔ペアリングの公開IPv4アドレスが見つかりませんでした。"</string>
+    <string name="fant_ingen_server_pa_samme_lokalnett" formatted="false">"同じローカルネットでサーバーが見つかりませんでした"</string>
+    <string name="fant_ingen_skrivere_kontroller_at_skriveren_er" formatted="false">"プリンタが見つかりませんでした。 プリンタが同じネットワークにあるか,IPアドレスを入力してください。"</string>
+    <string name="fant_ingen_stottet_skriver_velg_type_og" formatted="false">"サポートされていないプリンタが見つかりました。 タイプを選択して,プリンタが要求する場合は API キーを入力します。"</string>
+    <string name="farge_ukjent" formatted="false">"色不明"</string>
+    <string name="feil_brukernavn_eller_passord" formatted="false">"ユーザー名またはパスワードが正しくありません"</string>
+    <string name="feil_i_g_kodefilen" formatted="false">"Gコードファイルのエラー"</string>
+    <string name="ferdig" formatted="false">"完成"</string>
+    <string name="fikk_ikke_et_bilde_fra_kameraet" formatted="false">"カメラの画像は見つかりませんでした"</string>
+    <string name="fikk_ikke_kontakt_med_serveren_sjekk_at" formatted="false">"TCP端口を確認してください。"</string>
+    <string name="fikk_ikke_kontakt_med_skriveren" formatted="false">"プリンターと連絡が取れませんでした"</string>
+    <string name="filament" formatted="false">"フィラメント"</string>
+    <string name="filament_registrert" formatted="false">"registered filament"</string>
+    <string name="filamentbaner_fra_de_fire_canvas_sporene_til" formatted="false">"4つのCANVASスポールのフィラメント軌跡"</string>
+    <string name="filamentet_sitter_fast" formatted="false">"フィラメントは固い"</string>
+    <string name="filamentspor" formatted="false">"ファイラメントの軌跡"</string>
+    <string name="filen_finnes_ikke_pa_skriveren" formatted="false">"ファイルはプリンターには存在しない"</string>
+    <string name="filen_inneholder_mer_enn_32_filamentvalg" formatted="false">"ファイルには32以上の filament選択が含まれています。"</string>
+    <string name="filen_kan_vaere_opptil_256_mb" formatted="false">"ファイルは256MBまで"</string>
+    <string name="filen_ma_vaere_mellom_1_byte_og" formatted="false">"ファイルは 1 byte と 256 MB の間になければならない"</string>
+    <string name="filer" formatted="false">"ファイル"</string>
+    <string name="fingeravtrykket_ma_ha_64_heksadesimale_tegn" formatted="false">"指紋は64つのヘクサデシマルの文字を持つ必要があります"</string>
+    <string name="finn_server" formatted="false">"サーバーを見つける"</string>
+    <string name="finn_server_pa_lokalnettet" formatted="false">"ローカルネットでサーバーを見つけ"</string>
+    <string name="fjern" formatted="false">"削除"</string>
+    <string name="fjern_serverparing" formatted="false">"サーバーのペアリングを削除"</string>
+    <string name="fjerner_paring" formatted="false">"交配を削除..."</string>
+    <string name="fjerner_skriver" formatted="false">"遠隔は書く..."</string>
+    <string name="flytt_100_mm" formatted="false">"移動 100 mm"</string>
+    <string name="flytt_en_plass_senere" formatted="false">"1 席を移動した後に"</string>
+    <string name="flytt_en_plass_tidligere" formatted="false">"1 席を移動した"</string>
+    <string name="flytt_fliser" formatted="false">"移動するタイル"</string>
+    <string name="for_mange_filamentvalg" formatted="false">"フィルム選択が多すぎる"</string>
+    <string name="for_mange_paringsforsok_prov_igjen_om_ett" formatted="false">"交配の試みが多くて もう1分でやってみてください"</string>
+    <string name="for_mange_samtidige_kameravisninger" formatted="false">"多くの同期カメラ表示"</string>
+    <string name="forbindelsen_til_cc1_ble_brutt" formatted="false">"CC1への接続が切断されました"</string>
+    <string name="fortsett" formatted="false">"続行"</string>
+    <string name="fortsett_utskrift" formatted="false">"印刷を続ける"</string>
+    <string name="frakoblet" formatted="false">"オフライン"</string>
+    <string name="fullfor_forstegangsoppsettet_i_kontrollpanelet" formatted="false">"コントロールパネルの初回セットを完了する"</string>
+    <string name="fullfor_forstegangsoppsettet_i_kontrollpanelet_for_du_parer" formatted="false">"アプリをペアする前に 制御パネルの初始設定を完了します"</string>
+    <string name="fullfort" formatted="false">"完成"</string>
+    <string name="gi_kameratilgang_eller_lim_inn_paringskoden_fra" formatted="false">"サーバからペアリングコードを貼り付けます"</string>
+    <string name="github_leverte_ikke_den_forventede_oppdateringspakken" formatted="false">"GitHubは期待された更新パッケージを提供しなかった"</string>
+    <string name="github_returnerte_en_ugyldig_nedlastingsadresse" formatted="false">"GitHubは無効なダウンロードアドレスを返却しました"</string>
+    <string name="github_returnerte_en_ugyldig_oppdateringsliste" formatted="false">"GitHubは無効な更新リストを返しました"</string>
+    <string name="gjenstaende_tid_ukjent" formatted="false">"目前時間不明"</string>
+    <string name="glem_server_pa_telefonen" formatted="false">"携帯電話のサーバーを忘れて"</string>
+    <string name="grader" formatted="false">"度"</string>
+    <string name="handlingen_er_utilgjengelig_pa_cc1" formatted="false">"アクションはCC1で利用できない"</string>
+    <string name="hastighet" formatted="false">"速度"</string>
+    <string name="heading_3d_utskrift" formatted="false">"3Dプリント"</string>
+    <string name="heading_bevegelse" formatted="false">"移動"</string>
+    <string name="heading_dine_skrivere" formatted="false">"マイプリンター"</string>
+    <string name="heading_fjerntilgang" formatted="false">"リモートアクセス"</string>
+    <string name="heading_kamera" formatted="false">"カメラ"</string>
+    <string name="heading_lokalt_nettverk" formatted="false">"ローカルネットワーク"</string>
+    <string name="heading_match_filfargene_med_canvas" formatted="false">"ファイルの色を CANVAS に割り当てる"</string>
+    <string name="heading_paret_server" formatted="false">"ペアリング済みサーバー"</string>
+    <string name="heading_skriverdata" formatted="false">"文字データ"</string>
+    <string name="heading_skriverens_filer" formatted="false">"プリンター内のファイル"</string>
+    <string name="heading_temperatur" formatted="false">"温度"</string>
+    <string name="heading_tidsforlop" formatted="false">"タイムラプス"</string>
+    <string name="heading_utskriftshistorikk" formatted="false">"書き換えの歴史"</string>
+    <string name="heading_varme" formatted="false">"WARME"</string>
+    <string name="heading_vifter" formatted="false">"VIFTER"</string>
+    <string name="henter_farger_fra_g_kodefilen" formatted="false">"Gコードファイルから色を取り出す..."</string>
+    <string name="henter_filament" formatted="false">"フィルムを取り出す..."</string>
+    <string name="henter_filer" formatted="false">"ファイルを取得..."</string>
+    <string name="henter_historikk" formatted="false">"歴史を手に入れる..."</string>
+    <string name="henter_kamerabilde" formatted="false">"カメラを撮って..."</string>
+    <string name="henter_oppdateringsstatus" formatted="false">"アップデート・ステータスを取得する..."</string>
+    <string name="henter_opptak" formatted="false">"録音を入手..."</string>
+    <string name="henter_serverstatus" formatted="false">"サーバーのステータスを取得する..."</string>
+    <string name="henter_skriverstatus" formatted="false">"女の子が書き込み状態..."</string>
+    <string name="henter_status" formatted="false">"ステータスを取得..."</string>
+    <string name="historikk" formatted="false">"履歴"</string>
+    <string name="historikk_er_utilgjengelig" formatted="false">"歴史は利用できない"</string>
+    <string name="hold_inne_og_dra" formatted="false">"立ち止まって"</string>
+    <string name="hold_inne_og_dra_en_flis_eller" formatted="false">"止めろし,タイルを引っ張ろし,それとも矢を使う。"</string>
+    <string name="hold_kameraet_over_centauri3d_koden_fra_serveren" formatted="false">"Centauri3Dコードをサーバーから保持します"</string>
+    <string name="home_alle" formatted="false">"全軸を原点復帰"</string>
+    <string name="home_x" formatted="false">"X軸を原点復帰"</string>
+    <string name="home_y" formatted="false">"Y軸を原点復帰"</string>
+    <string name="home_z" formatted="false">"Z軸を原点復帰"</string>
+    <string name="hvis_skriveren_krever_det" formatted="false">"印刷者が要求した場合"</string>
+    <string name="ingen_aktiv_utskrift" formatted="false">"印刷中のジョブはありません"</string>
+    <string name="ingen_aktiv_utskrift_a_avbryte" formatted="false">"停止するアクティブ印刷はありません"</string>
+    <string name="ingen_aktiv_utskrift_a_sette_pa_pause" formatted="false">"休憩するアクティブ印刷"</string>
+    <string name="ingen_canvas_enheter_tilkoblet" formatted="false">"CANVAS デバイスは接続されていません。"</string>
+    <string name="ingen_filament" formatted="false">"フィラメントがない"</string>
+    <string name="ingen_g_kodefiler_funnet" formatted="false">"Gコードファイルは見つかりませんでした"</string>
+    <string name="ingen_historikk_tilgjengelig" formatted="false">"記録はありません"</string>
+    <string name="ingen_skrivere_lagt_til" formatted="false">"プリンター追加"</string>
+    <string name="ingen_tidsforlop_funnet" formatted="false">"タイムラプスの録画がありません。"</string>
+    <string name="innloggingen_er_opptatt" formatted="false">"ログインは忙しい"</string>
+    <string name="innloggingen_er_opptatt_prov_igjen_om_litt" formatted="false">"ログインは忙しい。 もう一度やってみてください。"</string>
+    <string name="innstillinger" formatted="false">"設定"</string>
+    <string name="installert_versjon" formatted="false">"インストールされたバージョン"</string>
+    <string name="ip_adresse" formatted="false">"IP アドレス"</string>
+    <string name="kamera" formatted="false">"カメラ"</string>
+    <string name="kamera_er_ikke_konfigurert" formatted="false">"カメラは設定されていません"</string>
+    <string name="kamera_ma_angis_som_en_sti_pa" formatted="false">"カメラはプリンタの路線として指定する必要があります"</string>
+    <string name="kamerabilde" formatted="false">"カメラ画像"</string>
+    <string name="kamerabildet_er_for_stort" formatted="false">"カメラの画像は大きすぎる"</string>
+    <string name="kameraet_returnerte_ikke_et_gyldig_jpeg_bilde" formatted="false">"カメラは有効なJPEG画像を返さなかった"</string>
+    <string name="kameraet_svarte_http_1_s">"カメラは HTTP %1$s に返信しました"</string>
+    <string name="kameraet_trenger_mer_ledig_minne" formatted="false">"カメラは余剰メモリを必要とします"</string>
+    <string name="kameraforhandsvisning" formatted="false">"カメラ前映し"</string>
+    <string name="kamerasti" formatted="false">"カメラスト"</string>
+    <string name="kammer" formatted="false">"チャンバー"</string>
+    <string name="kammervifte" formatted="false">"室内結婚"</string>
+    <string name="kjor_home_for_aksen_flyttes" formatted="false">"軸を移動する前に家へドライブ"</string>
+    <string name="kjor_home_for_denne_aksen_for_du" formatted="false">"移動する前にこの軸を移動します。"</string>
+    <string name="kjor_kalibrering" formatted="false">"カリブリングを実行する"</string>
+    <string name="klar" formatted="false">"準備完了"</string>
+    <string name="klar_venter_pa_utskrift" formatted="false">"準備が整った"</string>
+    <string name="koble_til" formatted="false">"接続"</string>
+    <string name="kobler_til_skriver" formatted="false">"文字へのリンク..."</string>
+    <string name="kontroller_at_aksen_har_fri_bane" formatted="false">"軸が自由に動けることを確認してください。"</string>
+    <string name="kontroller_at_byggeplaten_er_fri" formatted="false">"ビルドプレートに障害物がないことを確認してください。"</string>
+    <string name="kunne_ikke_apne_filen" formatted="false">"ファイルを開くことができませんでした"</string>
+    <string name="kunne_ikke_apne_kameraet_du_kan_lime" formatted="false">"カメラを開けなかったので Centauri3Dに配列コードを貼ることができます"</string>
+    <string name="kunne_ikke_apne_valgt_lagringssted" formatted="false">"選択したストレージを開くことができなかった"</string>
+    <string name="kunne_ikke_fjerne_paringen" formatted="false">"配列を削除できなかった"</string>
+    <string name="kunne_ikke_hente_offentlig_ip_sjekk_at" formatted="false">"公共IPを入手できませんでした.サーバーがインターネットに接続されていることを確認してください。"</string>
+    <string name="kunne_ikke_koble_til_cc1" formatted="false">"CC1に接続できませんでした"</string>
+    <string name="kunne_ikke_kontakte_github" formatted="false">"GitHubに連絡できませんでした"</string>
+    <string name="kunne_ikke_lagre_paringen" formatted="false">"配列を保存できませんでした"</string>
+    <string name="kunne_ikke_lagre_sprakvalget" formatted="false">"言語の選択を保存できませんでした。"</string>
+    <string name="kunne_ikke_opprette_en_midlertidig_fil" formatted="false">"暫定的なファイルを作成できませんでした"</string>
+    <string name="lag" formatted="false">"チーム"</string>
+    <string name="lag_en_engangskode_pa_serveren_med_centauri3d" formatted="false">"centauri3d パアコードでサーバーに一度のコードを設定します"</string>
+    <string name="lagre" formatted="false">"保存"</string>
+    <string name="last_ned_mp4" formatted="false">"MP4をダウンロード"</string>
+    <string name="last_ned_og_installer" formatted="false">"ダウンロードしてインストール"</string>
+    <string name="last_opp_g_kode" formatted="false">"Gコードをアップロード"</string>
+    <string name="laster_ned_og_kontrollerer_apk" formatted="false">"アップをダウンロードしてチェック..."</string>
+    <string name="laster_ned_tidsforlop" formatted="false">"タイムラプスをダウンロード中…"</string>
+    <string name="lastet" formatted="false">"負荷"</string>
+    <string name="layer_count">"レイヤー %1$s / %2$s"</string>
+    <string name="legg_til_skriver" formatted="false">"プリンターを追加"</string>
+    <string name="leter_etter_cc1_klipper_og_octoprint" formatted="false">"CC1を探している クリップとオクトプリント..."</string>
+    <string name="leter_etter_centauri3d_servere" formatted="false">"Centauri3Dサーバを探している..."</string>
+    <string name="lim_inn_koden_fra_serveren" formatted="false">"サーバからコードを入力する"</string>
+    <string name="loggen_lagres_pa_telefonen_bruk_del_rapport" formatted="false">"記録は電話で保存されます。 送信したいときに報告をシェアしてください。"</string>
+    <string name="lokalt_nettverk" formatted="false">"ローカルネットワーク"</string>
+    <string name="lopende_utskriftsstatus" formatted="false">"リアルタイム印刷状況"</string>
+    <string name="ludicrous" formatted="false">"ルディクロス"</string>
+    <string name="lys" formatted="false">"照明"</string>
+    <string name="lyset_er_utilgjengelig" formatted="false">"ライトはアクセスできない"</string>
+    <string name="manuell_paring" formatted="false">"手動ペアリング"</string>
+    <string name="mistet_kontakt_med_skriveren" formatted="false">"プリンターとの連絡が失われた"</string>
+    <string name="montert_spole_for" formatted="false">"組み立てたローリング"</string>
+    <string name="navaerende_passord_er_feil" formatted="false">"現在のパスワードは間違っています"</string>
+    <string name="nedlasting_er_tilgjengelig_nar_skriveren_er_ledig" formatted="false">"プリンターが待機中のときにダウンロードできます。"</string>
+    <string name="nodstopp" formatted="false">"緊急停止"</string>
+    <string name="operasjonen_kunne_ikke_fullfores" formatted="false">"オペレーションは完了できなかった。"</string>
+    <string name="oppdag_automatisk" formatted="false">"自動発見"</string>
+    <string name="oppdater" formatted="false">"アップデート"</string>
+    <string name="oppdater_rapport" formatted="false">"報告を更新する"</string>
+    <string name="oppdateringen_er_signert_med_en_annen_nokkel" formatted="false">"更新は別の鍵で署名されています。"</string>
+    <string name="oppdateringer" formatted="false">"アップデート"</string>
+    <string name="oppdateringspakken_samsvarer_ikke_med_sjekksummen" formatted="false">"アップデートパッケージはチェック金額に一致しない"</string>
+    <string name="oppgi_en_https_serveradresse" formatted="false">"HTTPSサーバーアドレスを入力する"</string>
+    <string name="oppgi_en_privat_ipv4_adresse_med_port" formatted="false">"ポート付きのプライベート IPv4 アドレスを入力する"</string>
+    <string name="oppgi_et_brukernavn_og_to_like_passord" formatted="false">"少なくとも12文字のユーザー名と2文字のパスワードを入力します"</string>
+    <string name="oppgi_et_servernavn_pa_inntil_100_byte" formatted="false">"サーバー名を最大 100 バイトで指定する"</string>
+    <string name="oppgi_ip" formatted="false">"IPを入力する"</string>
+    <string name="oppgi_ip_manuelt" formatted="false">"IPを手動で入力"</string>
+    <string name="oppgi_skrivernavn_og_skrivertype" formatted="false">"記者の名前と記者のタイプを指定する"</string>
+    <string name="overforer" formatted="false">"転送する"</string>
+    <string name="overforingen_til_skriveren_ble_brutt" formatted="false">"印刷者の転送が壊れた"</string>
+    <string name="oversikt" formatted="false">"概要"</string>
+    <string name="pa" formatted="false">"オン"</string>
+    <string name="pa_eller_av" formatted="false">"オンまたはオフ"</string>
+    <string name="pa_pause" formatted="false">"一時停止中"</string>
+    <string name="pa_pause_tomt_for_filament" formatted="false">"休憩で · ファイラントの空き"</string>
+    <string name="par_manuelt" formatted="false">"手動でペアリング"</string>
+    <string name="par_med_server" formatted="false">"サーバーとペアリング"</string>
+    <string name="par_pa_nytt" formatted="false">"再ペアリング"</string>
+    <string name="par_server" formatted="false">"サーバーをペアリング"</string>
+    <string name="par_serveren_pa_nytt" formatted="false">"サーバーを再ペアリングしてください。"</string>
+    <string name="parer_lokalt" formatted="false">"地方のカップル..."</string>
+    <string name="parer_med_server" formatted="false">"サーバーのカップル..."</string>
+    <string name="paring_er_opptatt" formatted="false">"カップリングは忙しい"</string>
+    <string name="paringen_er_utlopt_eller_trukket_tilbake" formatted="false">"交配は終了または引き戻された"</string>
+    <string name="paringen_pa_serveren_utloper_etter_90_dager" formatted="false">"サーバーのペアリングは90日後に終了します サーバーから取り戻すことができます"</string>
+    <string name="paringskoden_er_allerede_brukt" formatted="false">"交配コードは既に使用されています"</string>
+    <string name="paringskoden_er_utlopt_eller_brukt_lag_en" formatted="false">"パリングコードは終了または使用されています。 新しいコードをサーバーに追加します。"</string>
+    <string name="paringskoden_mangler_gyldig_adresse_fingeravtrykk_eller_engangsnokkel" formatted="false">"配合コードは有効なアドレス,指紋,または一度の鍵が欠けている"</string>
+    <string name="passord" formatted="false">"パスワード"</string>
+    <string name="pause" formatted="false">"休憩"</string>
+    <string name="pause_fullfort_og_skriverfeil" formatted="false">"一時停止、印刷完了、プリンターエラー"</string>
+    <string name="planlagt_spor" formatted="false">"·計画された軌跡"</string>
+    <string name="plattformen_har_ingen_centauri3d_pakke" formatted="false">"プラットフォームにはCentauri3Dパッケージがありません"</string>
+    <string name="posisjon" formatted="false">"位置"</string>
+    <string name="prosent" formatted="false">"%"</string>
+    <string name="prov_igjen" formatted="false">"もう一度やってみてください"</string>
+    <string name="prover_a_koble_til_igjen" formatted="false">"再び接続しようとします。"</string>
+    <string name="remaining_estimate">"残り約 %1$s"</string>
+    <string name="remaining_time">"残り %1$s"</string>
+    <string name="remote_port_error">"サーバーに接続できません。ルーターで TCP ポート %1$s が Centauri3D に転送されているか確認してください。Wi-Fi をオフにしてモバイルデータ通信で再試行してください。"</string>
+    <string name="sender_til_skriveren" formatted="false">"プリンターに送信する..."</string>
+    <string name="serveren_er_oppdatert" formatted="false">"サーバーは更新されています。"</string>
+    <string name="serveren_har_for_mange_aktive_paringer" formatted="false">"サーバーには多くのアクティブペアリングがあります"</string>
+    <string name="serveren_ma_pares_pa_nytt" formatted="false">"サーバーを再ペアリングしてください。"</string>
+    <string name="serveren_overforer_allerede_andre_filer_prov_igjen" formatted="false">"サーバは既に他のファイルを転送しています。 もう少し試してみてください。"</string>
+    <string name="serveren_returnerte_ingen_gyldig_mp4_video" formatted="false">"サーバは有効なMP4動画を返却しませんでした"</string>
+    <string name="serveren_returnerte_ingen_paring" formatted="false">"サーバーは,ペアリングを返さなかった"</string>
+    <string name="serveren_svarte_http_1_s">"サーバは HTTP %1$s に対応しました"</string>
+    <string name="serveren_svarte_med_for_mye_data" formatted="false">"サーバーはデータも多く返しました"</string>
+    <string name="serverens_fingeravtrykk" formatted="false">"サーバーのフィンガープリント"</string>
+    <string name="serverens_sertifikat_er_utlopt_eller_ikke_gyldig" formatted="false">"サーバーの証明書は終了またはまだ有効でない"</string>
+    <string name="serverens_sertifikat_samsvarer_ikke_med_fingeravtrykket" formatted="false">"サーバの証明書は指紋に一致しない"</string>
+    <string name="serveroppdatering" formatted="false">"サーバー更新"</string>
+    <string name="serveroppdateringer" formatted="false">"サーバー更新"</string>
+    <string name="sett_inn_filament_i_canvas_for_a" formatted="false">"このファイルを起動するために CANVAS に filament を挿入します"</string>
+    <string name="setting_measure">"%1$s（%2$s）"</string>
+    <string name="sidevifte" formatted="false">"サイドウィフト"</string>
+    <string name="silent" formatted="false">"沈黙"</string>
+    <string name="siste_kamerabilde" formatted="false">"最新のカメラ画像"</string>
+    <string name="sjekk_etter_oppdateringer" formatted="false">"アップデートを確認"</string>
+    <string name="sjekker" formatted="false">"チェック..."</string>
+    <string name="skann_eller_lim_inn_kode" formatted="false">"コードをスキャンまたは貼る"</string>
+    <string name="skann_qr_kode" formatted="false">"QRコードを読み取る"</string>
+    <string name="skriv_ut" formatted="false">"印刷"</string>
+    <string name="skriver" formatted="false">"作家"</string>
+    <string name="skriver_ut" formatted="false">"印刷中"</string>
+    <string name="skriverdata" formatted="false">"脚本データ"</string>
+    <string name="skrivere" formatted="false">"プリンター一覧"</string>
+    <string name="skriveren_arbeider" formatted="false">"筆者は働いている"</string>
+    <string name="skriveren_begynner_a_bevege_seg_igjen" formatted="false">"プリンターの動作が再開します。"</string>
+    <string name="skriveren_er_frakoblet" formatted="false">"脚本が解消された"</string>
+    <string name="skriveren_er_ikke_lagt_til" formatted="false">"書き手は追加されていない"</string>
+    <string name="skriveren_fant_ikke_hjemmeposisjonen" formatted="false">"筆者はホームポジションが見つかりませんでした"</string>
+    <string name="skriveren_fjernes_fra_listen" formatted="false">"筆者はリストから削除されます。"</string>
+    <string name="skriveren_har_blitt_endret_oppdater_siden" formatted="false">"筆者は変更されました。 ページを更新します。"</string>
+    <string name="skriveren_ma_vaere_ledig" formatted="false">"書き手は空いている必要があります。"</string>
+    <string name="skriveren_oppga_ikke_alle_vifteverdiene" formatted="false">"書き手はすべてのバイフ値を入力しませんでした"</string>
+    <string name="skriveren_returnerte_ingen_gyldig_mp4_video" formatted="false">"脚本が有効な MP4 ビデオを返却しなかった"</string>
+    <string name="skriveren_returnerte_ingen_nedlastbar_video" formatted="false">"筆者はダウンロード可能な動画を返却しませんでした"</string>
+    <string name="skriveren_stopper_umiddelbart_og_ma_gjenopprettes_lokalt" formatted="false">"プリンターは直ちに停止します。本体で復旧してください。"</string>
+    <string name="skriveren_svarte_http_1_s">"書き手は HTTP %1$s に返信した"</string>
+    <string name="skriveren_tilbyr_ikke_denne_jobbstyringen" formatted="false">"筆者はこの仕事管理を提供していません"</string>
+    <string name="skriverens_kamera" formatted="false">"脚本家のカメラ"</string>
+    <string name="skriverfeil" formatted="false">"プリンターエラー"</string>
+    <string name="skriverfeil_arsakskode_1_s">"脚本エラー (年間コード %1$s)"</string>
+    <string name="skriverfeil_kode_1_s">"脚本エラー (コード %1$s)"</string>
+    <string name="skrivertype" formatted="false">"脚本タイプ"</string>
+    <string name="slett" formatted="false">"削除"</string>
+    <string name="slett_fil" formatted="false">"削除したファイル"</string>
+    <string name="snarveier" formatted="false">"スナップウェイ"</string>
+    <string name="sok_etter_skrivere" formatted="false">"プリンター検索"</string>
+    <string name="sok_pa_nettverket" formatted="false">"ネットワークを検索"</string>
+    <string name="sok_pa_wi_fi_eller_skriv_inn" formatted="false">"Wi-Fiで検索するか,筆者のIPアドレスを入力してください。"</string>
+    <string name="soket_kjores_pa_nettverket_der_serveren_star" formatted="false">"検索はサーバーが所在するネットワークで実行されます。"</string>
+    <string name="spor" formatted="false">"痕跡"</string>
+    <string name="sport" formatted="false">"スポーツ"</string>
+    <string name="sprak" formatted="false">"言語"</string>
+    <string name="start" formatted="false">"開始"</string>
+    <string name="start_utskrift" formatted="false">"印刷を開始"</string>
+    <string name="stopp_overvaking" formatted="false">"監視を停止"</string>
+    <string name="styr_skriveren_pa_hjemmenettet_eller_koble_til" formatted="false">"自宅ではホームネットワークでプリンターを操作し、外出先ではペアリング済みのサーバー経由で接続できます。"</string>
+    <string name="styring" formatted="false">"操作"</string>
+    <string name="systemsprak" formatted="false">"システムの言語"</string>
+    <string name="ta_opp_tidsforlop" formatted="false">"タイムラプスを録画"</string>
+    <string name="temperatur" formatted="false">"温度"</string>
+    <string name="temperaturen_er_utenfor_tillatt_omrade" formatted="false">"温度は許容範囲外です"</string>
+    <string name="temperaturfeil" formatted="false">"温度誤り"</string>
+    <string name="text_64_tegn_fra_serveren" formatted="false">"64 文字がサーバーから"</string>
+    <string name="tidsforlop" formatted="false">"タイムラプス"</string>
+    <string name="tidsforlop_er_utilgjengelig_pa_denne_skriveren" formatted="false">"このプリンタでは利用できません。"</string>
+    <string name="tilbake" formatted="false">"戻る"</string>
+    <string name="tillat_installasjon_fra_centauri3d_for_a_apne" formatted="false">"Centauri3Dからダウンロードされた更新を開くようにインストールを許可します。"</string>
+    <string name="tls_sertifikat_mangler" formatted="false">"TLS証明書が欠けている"</string>
+    <string name="tom_rapport" formatted="false">"報告を空に"</string>
+    <string name="tomt" formatted="false">"空"</string>
+    <string name="tomt_for_filament" formatted="false">"フィラメント切れ"</string>
+    <string name="tomt_for_filament_utskrift_pa_pause" formatted="false">"フィラメント切れで印刷を一時停止"</string>
+    <string name="ugyldig_akse" formatted="false">"無効軸"</string>
+    <string name="ugyldig_bevegelse" formatted="false">"違法な動き"</string>
+    <string name="ugyldig_brukernavn" formatted="false">"無効なユーザー名"</string>
+    <string name="ugyldig_brukeroppsett" formatted="false">"無効なユーザー設定"</string>
+    <string name="ugyldig_eller_manglende_versjonsinformasjon" formatted="false">"バージョン情報が無効または欠けている"</string>
+    <string name="ugyldig_engangsnokkel" formatted="false">"有効でない単式鍵"</string>
+    <string name="ugyldig_filnavn" formatted="false">"無効なファイル名"</string>
+    <string name="ugyldig_foresporsel" formatted="false">"不正な要請"</string>
+    <string name="ugyldig_g_kodefil_for_cc1" formatted="false">"CC1のGコードファイルが無効"</string>
+    <string name="ugyldig_kamerabilde" formatted="false">"無効なカメラ画像"</string>
+    <string name="ugyldig_lokal_serveradresse" formatted="false">"不正なローカルサーバーアドレス"</string>
+    <string name="ugyldig_paringsforesporsel" formatted="false">"不正な配合要求"</string>
+    <string name="ugyldig_paringskode" formatted="false">"ペアリングコードが無効です"</string>
+    <string name="ugyldig_sertifikat" formatted="false">"無効証明書"</string>
+    <string name="ugyldig_skjema" formatted="false">"無効なフォーム"</string>
+    <string name="ugyldig_skjemaokt" formatted="false">"不正な形式化"</string>
+    <string name="ugyldig_svar_fra_skriveren" formatted="false">"プリンタからの無効な回答"</string>
+    <string name="ugyldig_temperatur_eller_varmer" formatted="false">"不正な温度または熱量"</string>
+    <string name="ugyldig_tidsforlop_for_denne_skriveren" formatted="false">"このプリンタの有効期限は無効"</string>
+    <string name="ugyldig_vifte_eller_verdi" formatted="false">"有効でない種類または値"</string>
+    <string name="ukjent_handling" formatted="false">"未知の行動"</string>
+    <string name="ukjent_kommando" formatted="false">"未知のコマンド"</string>
+    <string name="ukjent_skriver" formatted="false">"未知の作家"</string>
+    <string name="ukjent_skrivertype" formatted="false">"未知の文字タイプ"</string>
+    <string name="utgivelsen_mangler_en_gyldig_oppdateringsfil" formatted="false">"リリースには有効な更新ファイルが欠けている"</string>
+    <string name="utskrift" formatted="false">"出版物"</string>
+    <string name="utskrift_avbrutt" formatted="false">"出版中止"</string>
+    <string name="utskrift_fullfort" formatted="false">"印刷完了"</string>
+    <string name="utskrift_pa_pause" formatted="false">"印刷一時停止"</string>
+    <string name="utskriften_avsluttes_og_kan_ikke_fortsettes_fra" formatted="false">"この印刷ジョブは終了し、再開できません。"</string>
+    <string name="utskriften_er_ikke_satt_pa_pause" formatted="false">"印刷は休止していない"</string>
+    <string name="utskriften_har_losnet_fra_byggeplaten" formatted="false">"印刷は建材板から解散した"</string>
+    <string name="utskriften_stoppet_med_feil" formatted="false">"印刷は誤りで止まった"</string>
+    <string name="utskriftshastighet" formatted="false">"印刷速度"</string>
+    <string name="utskriftshastighet_kan_endres_under_utskrift" formatted="false">"印刷速度は印刷中に変更される。"</string>
+    <string name="utskriftshastighet_kan_endres_under_utskrift_402" formatted="false">"印刷速度は印刷中に変更される"</string>
+    <string name="utskriftsvarsler" formatted="false">"印刷通知"</string>
+    <string name="valgfritt" formatted="false">"選択自由"</string>
+    <string name="valgfritt_f_eks_webcam_action_snapshot" formatted="false">"選択自由,例えば /webcam/?action=snapshot"</string>
+    <string name="varmeren_er_utilgjengelig" formatted="false">"暖炉は利用できない"</string>
+    <string name="velg" formatted="false">"選択する"</string>
+    <string name="velg_50_100_130_eller_160" formatted="false">"50, 100, 130 または 160 % を選択してください"</string>
+    <string name="velg_en_gcode_gco_eller_g_fil" formatted="false">".gcode, .gco,または .gファイルを選択"</string>
+    <string name="velg_et_canvas_spor_for_hver_filfarge" formatted="false">"ファイルの色ごとに CANVAS のスロットを選択してください。"</string>
+    <string name="velg_et_steg_pa_0_1_1" formatted="false">"0.1, 1, 10 mm または 100 mm のステップを選択してください"</string>
+    <string name="velg_ett_canvas_spor_for_hver_farge" formatted="false">"ファイル内の各色の CANVAS スポーを選択します"</string>
+    <string name="velg_montert_spole" formatted="false">"装着済みのスプールを選択"</string>
+    <string name="velg_sprak" formatted="false">"言語を選択"</string>
+    <string name="velg_tilkobling" formatted="false">"接続方法を選択"</string>
+    <string name="vent_til_cc1_er_ledig_for_du" formatted="false">"CC1が空いているのを待って ダウンロードするまでに"</string>
+    <string name="vent_til_cc1_er_ledig_for_du_408" formatted="false">"CC1が空いているまで待って ファイルを転送する"</string>
+    <string name="vent_til_en_annen_overforing_er_ferdig" formatted="false">"もう1つの転送が完了するまで待つ。"</string>
+    <string name="vent_til_en_opplasting_er_ferdig" formatted="false">"読み上げが完了するまで待つ"</string>
+    <string name="venter_pa_skriverstatus" formatted="false">"書き込み状態を待っています"</string>
+    <string name="venter_pa_status" formatted="false">"状態を待機する"</string>
+    <string name="verdien_eller_funksjonen_er_utilgjengelig" formatted="false">"値または機能は利用できない"</string>
+    <string name="versjon" formatted="false">"バージョン"</string>
+    <string name="videoen_er_for_stor_eller_nedlastingen_ble" formatted="false">"ビデオは大きすぎないか ダウンロードが中断された"</string>
+    <string name="videoen_er_lagret" formatted="false">"ビデオは保存されています。"</string>
+    <string name="visningsnavn" formatted="false">"表示名"</string>
+</resources>

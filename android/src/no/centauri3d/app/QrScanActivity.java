@@ -3,6 +3,7 @@ package no.centauri3d.app;
 import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
+import android.content.Context;
 import android.content.pm.PackageManager;
 import android.hardware.Camera;
 import android.os.Bundle;
@@ -30,6 +31,10 @@ public final class QrScanActivity extends Activity implements SurfaceHolder.Call
     private long nextDecode;
     private final QRCodeReader reader=new QRCodeReader();
 
+    @Override protected void attachBaseContext(Context base) {
+        super.attachBaseContext(AppLanguage.wrap(base));
+    }
+
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         LinearLayout screen=new LinearLayout(this);
@@ -37,13 +42,13 @@ public final class QrScanActivity extends Activity implements SurfaceHolder.Call
         screen.setFitsSystemWindows(true);
         status=new TextView(this);
         status.setPadding(24,24,24,24);
-        status.setText("Hold kameraet over Centauri3D-koden fra serveren.");
+        status.setText(getString(R.string.hold_kameraet_over_centauri3d_koden_fra_serveren));
         screen.addView(status);
         SurfaceView preview=new SurfaceView(this);
         screen.addView(preview,new LinearLayout.LayoutParams(-1,0,1));
         preview.getHolder().addCallback(this);
         Button close=new Button(this);
-        close.setText("Avbryt");
+        close.setText(getString(R.string.avbryt));
         close.setOnClickListener(v -> finish());
         screen.addView(close);
         setContentView(screen);
@@ -58,7 +63,7 @@ public final class QrScanActivity extends Activity implements SurfaceHolder.Call
     @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] result) {
         super.onRequestPermissionsResult(code,permissions,result);
         if (result.length>0&&result[0]==PackageManager.PERMISSION_GRANTED) start();
-        else status.setText("Gi kameratilgang, eller lim inn paringskoden fra serveren.");
+        else status.setText(getString(R.string.gi_kameratilgang_eller_lim_inn_paringskoden_fra));
     }
 
     private void start() {
@@ -78,7 +83,7 @@ public final class QrScanActivity extends Activity implements SurfaceHolder.Call
             camera.startPreview();
         } catch (RuntimeException|IOException e) {
             stop();
-            status.setText("Kunne ikke åpne kameraet. Du kan lime inn paringskoden i Centauri3D.");
+            status.setText(getString(R.string.kunne_ikke_apne_kameraet_du_kan_lime));
         }
     }
     private void stop() {
@@ -97,7 +102,7 @@ public final class QrScanActivity extends Activity implements SurfaceHolder.Call
             PlanarYUVLuminanceSource source=new PlanarYUVLuminanceSource(data,size.width,size.height,0,0,size.width,size.height,false);
             String code=reader.decode(new BinaryBitmap(new HybridBinarizer(source))).getText();
             if (!code.startsWith("centauri3d://pair?")) {
-                status.setText("Denne koden tilhører ikke Centauri3D.");
+                status.setText(getString(R.string.denne_koden_tilhorer_ikke_centauri3d));
                 return;
             }
             stop();

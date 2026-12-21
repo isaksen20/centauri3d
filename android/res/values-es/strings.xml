@@ -1,0 +1,423 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="adresse" formatted="false">"Dirección"</string>
+    <string name="adressen_svarte_ikke_som_moonraker" formatted="false">"La dirección no respondió como Moonraker"</string>
+    <string name="adressen_svarte_ikke_som_octoprint" formatted="false">"La dirección no respondió como OctoPrint"</string>
+    <string name="aksen_er_utilgjengelig" formatted="false">"El eje es inaccesible"</string>
+    <string name="android_fant_ingen_pakkeinstallator" formatted="false">"Android no encontró un instalador de paquetes."</string>
+    <string name="android_versjonen_samsvarer_ikke_med_utgivelsen" formatted="false">"La versión de Android no es compatible con la versión"</string>
+    <string name="api_nokkel" formatted="false">"Clave de API"</string>
+    <string name="apne" formatted="false">"Abre"</string>
+    <string name="apne_skriverens_kamera" formatted="false">"Abre la cámara del escritor"</string>
+    <string name="appen_er_oppdatert" formatted="false">"La aplicación está actualizada."</string>
+    <string name="appversjon" formatted="false">"Aplicación"</string>
+    <string name="arbeider" formatted="false">"Trabaja..."</string>
+    <string name="arbeider_112" formatted="false">"Trabaja"</string>
+    <string name="automatisk_nivellering_mislyktes" formatted="false">"Nivelación automática fracasó"</string>
+    <string name="automatisk_pafyll" formatted="false">"Rellenar automáticamente"</string>
+    <string name="av" formatted="false">"Desactivado"</string>
+    <string name="avbrutt" formatted="false">"Se ha interrumpido"</string>
+    <string name="avbryt" formatted="false">"Cancelar"</string>
+    <string name="avbryt_utskrift" formatted="false">"Cancelar impresión"</string>
+    <string name="balanced" formatted="false">"Equilibrado"</string>
+    <string name="bekreft" formatted="false">"Confirmar"</string>
+    <string name="bekreft_at_du_vil_fjerne_skriveren" formatted="false">"Confirme que quiere quitar la impresora"</string>
+    <string name="bekreft_at_du_vil_trekke_tilbake_paringen" formatted="false">"Confirme que quiere retirar el par"</string>
+    <string name="belysning" formatted="false">"Iluminación"</string>
+    <string name="bevegelse_er_utilgjengelig" formatted="false">"El movimiento es inaccesible"</string>
+    <string name="bevegelse_og_home_er_tilgjengelig_nar_skriveren" formatted="false">"El movimiento y la búsqueda de origen están disponibles cuando la impresora está inactiva."</string>
+    <string name="bruk" formatted="false">"Utilización"</string>
+    <string name="bruk_en_privat_ipv4_adresse_eventuelt_med" formatted="false">"Utilice una dirección privada IPv4, posiblemente con puerto"</string>
+    <string name="bruk_engangskode" formatted="false">"Utilice un código único"</string>
+    <string name="bruk_fingeravtrykket_som_vises_pa_din_debian" formatted="false">"Utilice la huella digital que aparece en su servidor Debian."</string>
+    <string name="bruk_paret_server" formatted="false">"Usar servidor vinculado"</string>
+    <string name="brukernavn" formatted="false">"Usuario"</string>
+    <string name="byggeplate" formatted="false">"Plataforma de impresión"</string>
+    <string name="ca" formatted="false">"Es decir."</string>
+    <string name="canvas_er_ikke_tilkoblet" formatted="false">"CANVAS no está conectado"</string>
+    <string name="canvas_er_utilgjengelig" formatted="false">"CANVAS no está disponible"</string>
+    <string name="cc1_bruker_gcode_filer" formatted="false">"CC1 utiliza archivos .gcode"</string>
+    <string name="cc1_bruker_port_3030" formatted="false">"CC1 utiliza el puerto 3030"</string>
+    <string name="cc1_kameraet_svarte_http_1_s">"La cámara CC1 respondió HTTP %1$s"</string>
+    <string name="cc1_kunne_ikke_levere_videoen_opptaket_kan" formatted="false">"CC1 no pudo entregar el video. La grabación puede haber sido borrada o incompleta."</string>
+    <string name="cc1_kunne_ikke_slette_filen" formatted="false">"CC1 no pudo borrar el archivo"</string>
+    <string name="cc1_rapporterte_ingen_stottet_plateside" formatted="false">"CC1 no reportó ningún sitio de apoyo"</string>
+    <string name="cc1_returnerte_en_ugyldig_kameraadresse" formatted="false">"CC1 devolvió una dirección de cámara no válida"</string>
+    <string name="cc1_returnerte_ingen_filinformasjon" formatted="false">"CC1 no devolvió ninguna información de campo"</string>
+    <string name="cc1_stotter_50_100_130_og_160" formatted="false">"CC1 apoya 50, 100, 130 y 160 por ciento"</string>
+    <string name="cc1_svarte_ikke_pa_foresporselen" formatted="false">"CC1 no respondió a la solicitud"</string>
+    <string name="cc1_svarte_ikke_pa_lan_oppdagelse" formatted="false">"CC1 no respondió a la detección de LAN"</string>
+    <string name="cc1_svarte_uten_gyldig_statuskode" formatted="false">"CC1 respondió sin código de estado válido"</string>
+    <string name="centauri3d_diagnostikk" formatted="false">"Centauri3D diagnóstico"</string>
+    <string name="centauri3d_server" formatted="false">"Servidores de Centauri3D"</string>
+    <string name="centauri3d_serveroppdatering" formatted="false">"Actualización del servidor Centauri3D"</string>
+    <string name="datamappen_inneholder_allerede_serveroppsett" formatted="false">"El mapa de datos ya contiene un servidor configurado"</string>
+    <string name="debian_versjonen_samsvarer_ikke_med_utgivelsen" formatted="false">"La versión de Debian no es compatible con la versión"</string>
+    <string name="del_rapport" formatted="false">"Compartir el informe"</string>
+    <string name="delvifte" formatted="false">"La quinta mitad"</string>
+    <string name="den_nedlastede_apk_en_har_feil_pakkenavn" formatted="false">"El APK descargado tiene el nombre de paquete equivocado."</string>
+    <string name="den_nedlastede_apk_en_har_ikke_et" formatted="false">"El APK descargado no tiene un número de versión más reciente."</string>
+    <string name="denne_appversjonen_er_allerede_oppdatert" formatted="false">"Esta versión de la aplicación ya está actualizada"</string>
+    <string name="denne_koden_tilhorer_ikke_centauri3d" formatted="false">"Este código no pertenece a Centauri3D."</string>
+    <string name="denne_serverversjonen_stotter_ikke_oppdateringssjekk_enna_installer" formatted="false">"Esta versión del servidor no admite la verificación de actualizaciones todavía. Instala la versión 0.3.5 o más reciente de GitHub."</string>
+    <string name="denne_telefonen_mister_tilgangen_til_serveren" formatted="false">"Este teléfono pierde el acceso al servidor."</string>
+    <string name="denne_varmeren_kan_ikke_styres" formatted="false">"Este calentador no se puede controlar"</string>
+    <string name="detaljert_logging" formatted="false">"Registro detallado"</string>
+    <string name="dette_er_ikke_en_centauri3d_paringskode" formatted="false">"Este no es un código de pareja Centauri3D"</string>
+    <string name="diagnostikk" formatted="false">"El diagnóstico"</string>
+    <string name="diagnostikkloggen_pa_denne_telefonen_fjernes" formatted="false">"El registro de diagnóstico de este teléfono se elimina."</string>
+    <string name="du_kan_endre_sprak_senere_i_innstillinger" formatted="false">"Puedes cambiar el idioma más adelante en Ajustes."</string>
+    <string name="duration_hours">"%1$d h %2$d min"</string>
+    <string name="duration_minutes">"%1$d min"</string>
+    <string name="dyse" formatted="false">"Boquilla"</string>
+    <string name="en_engangskode_kan_bare_brukes_pa_serverens" formatted="false">"Un código único solo se puede usar en la red local del servidor"</string>
+    <string name="en_fil_med_dette_navnet_finnes_allerede" formatted="false">"Un archivo con este nombre ya existe en el impresor"</string>
+    <string name="engangskode" formatted="false">"Código de un solo uso"</string>
+    <string name="er_tilgjengelig" formatted="false">"está disponible."</string>
+    <string name="er_tilgjengelig_velg_oppdateringer_last_ned_oppdatering" formatted="false">"se encuentra disponible. Seleccione Actualizaciones → Descargar actualizaciones en el panel de control del servidor."</string>
+    <string name="et_skriversok_pagar_allerede" formatted="false">"Una búsqueda de escritorio ya está en marcha"</string>
+    <string name="et_sok_pagar_allerede" formatted="false">"Ya está en marcha una búsqueda"</string>
+    <string name="et_valgt_canvas_spor_er_tomt_eller" formatted="false">"Una pista CANVAS seleccionada está vacía o inaccesible"</string>
+    <string name="fant_ingen_aktiv_paring_med_denne_id" formatted="false">"No encontré ninguna pareja activa con este ID"</string>
+    <string name="fant_ingen_lokal_ipv4_adresse_oppgi_address" formatted="false">"No encontré ninguna dirección IPv4 local."</string>
+    <string name="fant_ingen_offentlig_ipv4_adresse_for_fjernparing" formatted="false">"No encontró ninguna dirección pública IPv4 para el par de distancias."</string>
+    <string name="fant_ingen_server_pa_samme_lokalnett" formatted="false">"No encontré ningún servidor en la misma red local."</string>
+    <string name="fant_ingen_skrivere_kontroller_at_skriveren_er" formatted="false">"No encontré impresoras. Compruebe si la impresora está en la misma red, o indique la dirección IP."</string>
+    <string name="fant_ingen_stottet_skriver_velg_type_og" formatted="false">"No encontró ningún impresor compatible. Seleccione el tipo y indique la clave API si el impresor lo requiere"</string>
+    <string name="farge_ukjent" formatted="false">"Color desconocido"</string>
+    <string name="feil_brukernavn_eller_passord" formatted="false">"Usuario o contraseña incorrectos"</string>
+    <string name="feil_i_g_kodefilen" formatted="false">"Erro en el código G"</string>
+    <string name="ferdig" formatted="false">"Terminado"</string>
+    <string name="fikk_ikke_et_bilde_fra_kameraet" formatted="false">"No conseguí una imagen de la cámara"</string>
+    <string name="fikk_ikke_kontakt_med_serveren_sjekk_at" formatted="false">"No logró conectar con el servidor."</string>
+    <string name="fikk_ikke_kontakt_med_skriveren" formatted="false">"No pude contactar con el impresor"</string>
+    <string name="filament" formatted="false">"Filamento"</string>
+    <string name="filament_registrert" formatted="false">"Filamento registrado"</string>
+    <string name="filamentbaner_fra_de_fire_canvas_sporene_til" formatted="false">"Filamentos de las cuatro canvas de la diés"</string>
+    <string name="filamentet_sitter_fast" formatted="false">"El filamento está atrapado"</string>
+    <string name="filamentspor" formatted="false">"Pista de filamento"</string>
+    <string name="filen_finnes_ikke_pa_skriveren" formatted="false">"El archivo no existe en la impresora"</string>
+    <string name="filen_inneholder_mer_enn_32_filamentvalg" formatted="false">"El archivo contiene más de 32 opciones de filamento"</string>
+    <string name="filen_kan_vaere_opptil_256_mb" formatted="false">"El archivo puede ser de hasta 256 MB"</string>
+    <string name="filen_ma_vaere_mellom_1_byte_og" formatted="false">"El archivo debe estar entre 1 byte y 256 MB"</string>
+    <string name="filer" formatted="false">"Archivos"</string>
+    <string name="fingeravtrykket_ma_ha_64_heksadesimale_tegn" formatted="false">"El dedo debe tener 64 caracteres hexadesimales."</string>
+    <string name="finn_server" formatted="false">"Encontrar el servidor"</string>
+    <string name="finn_server_pa_lokalnettet" formatted="false">"Encuentra servidores en la red local"</string>
+    <string name="fjern" formatted="false">"Eliminar"</string>
+    <string name="fjern_serverparing" formatted="false">"Eliminar el par de servidores"</string>
+    <string name="fjerner_paring" formatted="false">"Elimina el vinculación..."</string>
+    <string name="fjerner_skriver" formatted="false">"Lejos escribe..."</string>
+    <string name="flytt_100_mm" formatted="false">"Movió 100 mm"</string>
+    <string name="flytt_en_plass_senere" formatted="false">"Movió un lugar más tarde"</string>
+    <string name="flytt_en_plass_tidligere" formatted="false">"Movió un lugar antes"</string>
+    <string name="flytt_fliser" formatted="false">"Movimiento de los azulejos"</string>
+    <string name="for_mange_filamentvalg" formatted="false">"Demasiadas elecciones de filamento"</string>
+    <string name="for_mange_paringsforsok_prov_igjen_om_ett" formatted="false">"Demasiados intentos de vinculación."</string>
+    <string name="for_mange_samtidige_kameravisninger" formatted="false">"Demasiadas visualizaciones de cámaras contemporáneas"</string>
+    <string name="forbindelsen_til_cc1_ble_brutt" formatted="false">"Se rompió la conexión a CC1"</string>
+    <string name="fortsett" formatted="false">"Continuar"</string>
+    <string name="fortsett_utskrift" formatted="false">"Continúa con la impresión"</string>
+    <string name="frakoblet" formatted="false">"Desconectada"</string>
+    <string name="fullfor_forstegangsoppsettet_i_kontrollpanelet" formatted="false">"Complete el conjunto de primer paso en el panel de control"</string>
+    <string name="fullfor_forstegangsoppsettet_i_kontrollpanelet_for_du_parer" formatted="false">"Completa la configuración inicial del panel de control antes de emparejar la aplicación"</string>
+    <string name="fullfort" formatted="false">"Completado"</string>
+    <string name="gi_kameratilgang_eller_lim_inn_paringskoden_fra" formatted="false">"Da acceso a la cámara, o pega el código de pareja del servidor."</string>
+    <string name="github_leverte_ikke_den_forventede_oppdateringspakken" formatted="false">"GitHub no entregó el paquete de actualización esperado"</string>
+    <string name="github_returnerte_en_ugyldig_nedlastingsadresse" formatted="false">"GitHub devolvió una dirección de descarga inválida"</string>
+    <string name="github_returnerte_en_ugyldig_oppdateringsliste" formatted="false">"GitHub devolvió una lista de actualizaciones inválida"</string>
+    <string name="gjenstaende_tid_ukjent" formatted="false">"Tiempo restante desconocido"</string>
+    <string name="glem_server_pa_telefonen" formatted="false">"Olvídate del servidor en el teléfono"</string>
+    <string name="grader" formatted="false">"grados"</string>
+    <string name="handlingen_er_utilgjengelig_pa_cc1" formatted="false">"La acción no está disponible en CC1"</string>
+    <string name="hastighet" formatted="false">"La velocidad"</string>
+    <string name="heading_3d_utskrift" formatted="false">"IMPRESIÓN 3D"</string>
+    <string name="heading_bevegelse" formatted="false">"MOVIMIENTO"</string>
+    <string name="heading_dine_skrivere" formatted="false">"TUS IMPRESORAS"</string>
+    <string name="heading_fjerntilgang" formatted="false">"ACCESO REMOTO"</string>
+    <string name="heading_kamera" formatted="false">"CÁMARAS"</string>
+    <string name="heading_lokalt_nettverk" formatted="false">"RED LOCAL"</string>
+    <string name="heading_match_filfargene_med_canvas" formatted="false">"ASIGNA LOS COLORES DEL ARCHIVO A CANVAS"</string>
+    <string name="heading_paret_server" formatted="false">"SERVIDOR VINCULADO"</string>
+    <string name="heading_skriverdata" formatted="false">"DATOS DE ESCRITURA"</string>
+    <string name="heading_skriverens_filer" formatted="false">"ARCHIVOS DE LA IMPRESORA"</string>
+    <string name="heading_temperatur" formatted="false">"TEMPERATURA"</string>
+    <string name="heading_tidsforlop" formatted="false">"TIMELAPSE"</string>
+    <string name="heading_utskriftshistorikk" formatted="false">"HISTORIA DE LA SCRITURA"</string>
+    <string name="heading_varme" formatted="false">"VARME"</string>
+    <string name="heading_vifter" formatted="false">"VIFTERAS"</string>
+    <string name="henter_farger_fra_g_kodefilen" formatted="false">"Recoge los colores del archivo de código G..."</string>
+    <string name="henter_filament" formatted="false">"Trae el filamento..."</string>
+    <string name="henter_filer" formatted="false">"Recoger los archivos..."</string>
+    <string name="henter_historikk" formatted="false">"Busca la historia..."</string>
+    <string name="henter_kamerabilde" formatted="false">"Recoger las imágenes de la cámara..."</string>
+    <string name="henter_oppdateringsstatus" formatted="false">"Obtenga el estado de actualización..."</string>
+    <string name="henter_opptak" formatted="false">"Trae la grabación..."</string>
+    <string name="henter_serverstatus" formatted="false">"Recoger el estado del servidor..."</string>
+    <string name="henter_skriverstatus" formatted="false">"Las chicas escriben el estado..."</string>
+    <string name="henter_status" formatted="false">"Obtenga el estado..."</string>
+    <string name="historikk" formatted="false">"Historial"</string>
+    <string name="historikk_er_utilgjengelig" formatted="false">"La historia es inaccesible"</string>
+    <string name="hold_inne_og_dra" formatted="false">"Quédate y vete."</string>
+    <string name="hold_inne_og_dra_en_flis_eller" formatted="false">"Quédate aquí y tira una hoja, o usa las flechas."</string>
+    <string name="hold_kameraet_over_centauri3d_koden_fra_serveren" formatted="false">"Mantenga la cámara sobre el código Centauri3D del servidor."</string>
+    <string name="home_alle" formatted="false">"Llevar todos los ejes al origen"</string>
+    <string name="home_x" formatted="false">"Llevar X al origen"</string>
+    <string name="home_y" formatted="false">"Llevar Y al origen"</string>
+    <string name="home_z" formatted="false">"Llevar Z al origen"</string>
+    <string name="hvis_skriveren_krever_det" formatted="false">"Si el impresor lo requiere"</string>
+    <string name="ingen_aktiv_utskrift" formatted="false">"No hay impresiones en curso"</string>
+    <string name="ingen_aktiv_utskrift_a_avbryte" formatted="false">"Ninguna publicación activa para cancelar"</string>
+    <string name="ingen_aktiv_utskrift_a_sette_pa_pause" formatted="false">"Ninguna impresión activa para poner en pausa"</string>
+    <string name="ingen_canvas_enheter_tilkoblet" formatted="false">"Ninguna unidad CANVAS conectada."</string>
+    <string name="ingen_filament" formatted="false">"No hay filamento"</string>
+    <string name="ingen_g_kodefiler_funnet" formatted="false">"No se encontraron archivos de código G."</string>
+    <string name="ingen_historikk_tilgjengelig" formatted="false">"No hay historia disponible."</string>
+    <string name="ingen_skrivere_lagt_til" formatted="false">"Ningún impresor añadido"</string>
+    <string name="ingen_tidsforlop_funnet" formatted="false">"No se encontraron grabaciones de timelapse."</string>
+    <string name="innloggingen_er_opptatt" formatted="false">"La entrada está ocupada"</string>
+    <string name="innloggingen_er_opptatt_prov_igjen_om_litt" formatted="false">"El inicio de sesión está ocupado. Prueba de nuevo en un momento."</string>
+    <string name="innstillinger" formatted="false">"Ajustes"</string>
+    <string name="installert_versjon" formatted="false">"Versión instalada"</string>
+    <string name="ip_adresse" formatted="false">"Dirección IP"</string>
+    <string name="kamera" formatted="false">"Cámara"</string>
+    <string name="kamera_er_ikke_konfigurert" formatted="false">"La cámara no está configurada"</string>
+    <string name="kamera_ma_angis_som_en_sti_pa" formatted="false">"La cámara debe indicarse como un camino en la impresora"</string>
+    <string name="kamerabilde" formatted="false">"Imágenes de la cámara"</string>
+    <string name="kamerabildet_er_for_stort" formatted="false">"La imagen de la cámara es demasiado grande"</string>
+    <string name="kameraet_returnerte_ikke_et_gyldig_jpeg_bilde" formatted="false">"La cámara no devolvió una imagen JPEG válida"</string>
+    <string name="kameraet_svarte_http_1_s">"La cámara respondió HTTP %1$s"</string>
+    <string name="kameraet_trenger_mer_ledig_minne" formatted="false">"La cámara necesita más memoria libre"</string>
+    <string name="kameraforhandsvisning" formatted="false">"Previsión de la cámara"</string>
+    <string name="kamerasti" formatted="false">"Camerastía"</string>
+    <string name="kammer" formatted="false">"Cámara de impresión"</string>
+    <string name="kammervifte" formatted="false">"El matrimonio de cámara"</string>
+    <string name="kjor_home_for_aksen_flyttes" formatted="false">"Conduce a casa antes de que el eje se mueva"</string>
+    <string name="kjor_home_for_denne_aksen_for_du" formatted="false">"Conduce a casa para este eje antes de moverlo"</string>
+    <string name="kjor_kalibrering" formatted="false">"Ejecutar el calibrado"</string>
+    <string name="klar" formatted="false">"Lista"</string>
+    <string name="klar_venter_pa_utskrift" formatted="false">"Pronto · Esperando la publicación"</string>
+    <string name="koble_til" formatted="false">"Conexión a"</string>
+    <string name="kobler_til_skriver" formatted="false">"Enlaces a la escritura..."</string>
+    <string name="kontroller_at_aksen_har_fri_bane" formatted="false">"Comprueba que el eje pueda moverse libremente."</string>
+    <string name="kontroller_at_byggeplaten_er_fri" formatted="false">"Comprueba que la plataforma esté despejada."</string>
+    <string name="kunne_ikke_apne_filen" formatted="false">"No pudo abrir el archivo"</string>
+    <string name="kunne_ikke_apne_kameraet_du_kan_lime" formatted="false">"No pude abrir la cámara. Puedes pegar el código de pareja en Centauri3D."</string>
+    <string name="kunne_ikke_apne_valgt_lagringssted" formatted="false">"No se pudo abrir el almacenamiento seleccionado"</string>
+    <string name="kunne_ikke_fjerne_paringen" formatted="false">"No podía quitar el par"</string>
+    <string name="kunne_ikke_hente_offentlig_ip_sjekk_at" formatted="false">"No pude obtener la IP pública. Compruebe si el servidor está en línea."</string>
+    <string name="kunne_ikke_koble_til_cc1" formatted="false">"No pudo conectarse a CC1"</string>
+    <string name="kunne_ikke_kontakte_github" formatted="false">"No pude contactar con GitHub"</string>
+    <string name="kunne_ikke_lagre_paringen" formatted="false">"No podía guardar el par"</string>
+    <string name="kunne_ikke_lagre_sprakvalget" formatted="false">"No se pudo guardar el idioma elegido."</string>
+    <string name="kunne_ikke_opprette_en_midlertidig_fil" formatted="false">"No pude crear un archivo temporal."</string>
+    <string name="lag" formatted="false">"Juega"</string>
+    <string name="lag_en_engangskode_pa_serveren_med_centauri3d" formatted="false">"Hágase un código único en el servidor con centauri3d pair-code."</string>
+    <string name="lagre" formatted="false">"Guardar"</string>
+    <string name="last_ned_mp4" formatted="false">"Descargar MP4"</string>
+    <string name="last_ned_og_installer" formatted="false">"Descargar e instalar"</string>
+    <string name="last_opp_g_kode" formatted="false">"Cargar el código G"</string>
+    <string name="laster_ned_og_kontrollerer_apk" formatted="false">"Descarga y controla el APK..."</string>
+    <string name="laster_ned_tidsforlop" formatted="false">"Descargando timelapse…"</string>
+    <string name="lastet" formatted="false">"Cargado"</string>
+    <string name="layer_count">"Capa %1$s / %2$s"</string>
+    <string name="legg_til_skriver" formatted="false">"Añadir impresora"</string>
+    <string name="leter_etter_cc1_klipper_og_octoprint" formatted="false">"Busco CC1, Clippers y OctoPrint..."</string>
+    <string name="leter_etter_centauri3d_servere" formatted="false">"Busco los servidores de Centauri3D..."</string>
+    <string name="lim_inn_koden_fra_serveren" formatted="false">"Enlace el código desde el servidor"</string>
+    <string name="loggen_lagres_pa_telefonen_bruk_del_rapport" formatted="false">"El registro se almacena en el teléfono."</string>
+    <string name="lokalt_nettverk" formatted="false">"Red local"</string>
+    <string name="lopende_utskriftsstatus" formatted="false">"Estado de impresión en directo"</string>
+    <string name="ludicrous" formatted="false">"Ludicrous"</string>
+    <string name="lys" formatted="false">"Luz"</string>
+    <string name="lyset_er_utilgjengelig" formatted="false">"La luz es inaccesible"</string>
+    <string name="manuell_paring" formatted="false">"Vinculación manual"</string>
+    <string name="mistet_kontakt_med_skriveren" formatted="false">"Perdida de contacto con el impresor"</string>
+    <string name="montert_spole_for" formatted="false">"Rollo montado para"</string>
+    <string name="navaerende_passord_er_feil" formatted="false">"La contraseña actual es incorrecta"</string>
+    <string name="nedlasting_er_tilgjengelig_nar_skriveren_er_ledig" formatted="false">"Las descargas están disponibles cuando la impresora está inactiva."</string>
+    <string name="nodstopp" formatted="false">"Parada de emergencia"</string>
+    <string name="operasjonen_kunne_ikke_fullfores" formatted="false">"La operación no pudo ser completada."</string>
+    <string name="oppdag_automatisk" formatted="false">"Descubra automáticamente"</string>
+    <string name="oppdater" formatted="false">"Actualizaciones"</string>
+    <string name="oppdater_rapport" formatted="false">"Actualizar el informe"</string>
+    <string name="oppdateringen_er_signert_med_en_annen_nokkel" formatted="false">"La actualización está firmada con otra clave."</string>
+    <string name="oppdateringer" formatted="false">"Actualizaciones"</string>
+    <string name="oppdateringspakken_samsvarer_ikke_med_sjekksummen" formatted="false">"El paquete de actualización no corresponde con la cantidad de chequeo"</string>
+    <string name="oppgi_en_https_serveradresse" formatted="false">"Indicar una dirección de servidor HTTPS"</string>
+    <string name="oppgi_en_privat_ipv4_adresse_med_port" formatted="false">"Indique una dirección privada IPv4 con puerto"</string>
+    <string name="oppgi_et_brukernavn_og_to_like_passord" formatted="false">"Indique un nombre de usuario y dos contraseñas de al menos 12 caracteres"</string>
+    <string name="oppgi_et_servernavn_pa_inntil_100_byte" formatted="false">"Indique un nombre de servidor de hasta 100 byte"</string>
+    <string name="oppgi_ip" formatted="false">"Indicar el IP"</string>
+    <string name="oppgi_ip_manuelt" formatted="false">"Indicar el IP manualmente"</string>
+    <string name="oppgi_skrivernavn_og_skrivertype" formatted="false">"Entrega el nombre de escritora y el tipo de escritora"</string>
+    <string name="overforer" formatted="false">"Transmite"</string>
+    <string name="overforingen_til_skriveren_ble_brutt" formatted="false">"La transferencia del impresor se rompió"</string>
+    <string name="oversikt" formatted="false">"Resumen"</string>
+    <string name="pa" formatted="false">"Activado"</string>
+    <string name="pa_eller_av" formatted="false">"en o fuera"</string>
+    <string name="pa_pause" formatted="false">"En pausa"</string>
+    <string name="pa_pause_tomt_for_filament" formatted="false">"En pausa · Cómodo para filamento"</string>
+    <string name="par_manuelt" formatted="false">"Vincular manualmente"</string>
+    <string name="par_med_server" formatted="false">"Vincular con el servidor"</string>
+    <string name="par_pa_nytt" formatted="false">"Volver a vincular"</string>
+    <string name="par_server" formatted="false">"Vincular servidor"</string>
+    <string name="par_serveren_pa_nytt" formatted="false">"Vuelve a vincular el servidor."</string>
+    <string name="parer_lokalt" formatted="false">"Las parejas locales..."</string>
+    <string name="parer_med_server" formatted="false">"Parejas con servidores..."</string>
+    <string name="paring_er_opptatt" formatted="false">"La pareja está ocupada"</string>
+    <string name="paringen_er_utlopt_eller_trukket_tilbake" formatted="false">"El par se ha agotado o retirado"</string>
+    <string name="paringen_pa_serveren_utloper_etter_90_dager" formatted="false">"El par en el servidor expira después de 90 días."</string>
+    <string name="paringskoden_er_allerede_brukt" formatted="false">"El código de pareja ya se ha utilizado"</string>
+    <string name="paringskoden_er_utlopt_eller_brukt_lag_en" formatted="false">"El código de pareja se ha agotado o se ha usado."</string>
+    <string name="paringskoden_mangler_gyldig_adresse_fingeravtrykk_eller_engangsnokkel" formatted="false">"El código de pareja carece de una dirección válida, huellas dactilares o clave única."</string>
+    <string name="passord" formatted="false">"Contraseña"</string>
+    <string name="pause" formatted="false">"Pausa"</string>
+    <string name="pause_fullfort_og_skriverfeil" formatted="false">"Pausas, impresiones completadas y errores"</string>
+    <string name="planlagt_spor" formatted="false">"· Rutas planificadas"</string>
+    <string name="plattformen_har_ingen_centauri3d_pakke" formatted="false">"La plataforma no tiene paquete Centauri3D"</string>
+    <string name="posisjon" formatted="false">"Posición"</string>
+    <string name="prosent" formatted="false">"porcentaje"</string>
+    <string name="prov_igjen" formatted="false">"Prueba de nuevo"</string>
+    <string name="prover_a_koble_til_igjen" formatted="false">"Intento volver a conectar."</string>
+    <string name="remaining_estimate">"Quedan unos %1$s"</string>
+    <string name="remaining_time">"Quedan %1$s"</string>
+    <string name="remote_port_error">"No se pudo contactar con el servidor. Comprueba que el router reenvía el puerto TCP %1$s a Centauri3D. Prueba de nuevo con datos móviles y el Wi-Fi desactivado."</string>
+    <string name="sender_til_skriveren" formatted="false">"Envía a la impresora..."</string>
+    <string name="serveren_er_oppdatert" formatted="false">"El servidor está actualizado."</string>
+    <string name="serveren_har_for_mange_aktive_paringer" formatted="false">"El servidor tiene demasiados pares activos"</string>
+    <string name="serveren_ma_pares_pa_nytt" formatted="false">"Vuelve a vincular el servidor."</string>
+    <string name="serveren_overforer_allerede_andre_filer_prov_igjen" formatted="false">"El servidor ya está transfiriendo otros archivos."</string>
+    <string name="serveren_returnerte_ingen_gyldig_mp4_video" formatted="false">"El servidor no devolvió ningún video MP4 válido"</string>
+    <string name="serveren_returnerte_ingen_paring" formatted="false">"El servidor no devolvió ninguna pareja"</string>
+    <string name="serveren_svarte_http_1_s">"El servidor respondió HTTP %1$s"</string>
+    <string name="serveren_svarte_med_for_mye_data" formatted="false">"El servidor respondió con demasiados datos."</string>
+    <string name="serverens_fingeravtrykk" formatted="false">"Huella digital del servidor"</string>
+    <string name="serverens_sertifikat_er_utlopt_eller_ikke_gyldig" formatted="false">"El certificado del servidor ha expirado o no es válido todavía"</string>
+    <string name="serverens_sertifikat_samsvarer_ikke_med_fingeravtrykket" formatted="false">"El certificado del servidor no coincide con la huella digital."</string>
+    <string name="serveroppdatering" formatted="false">"Actualización del servidor"</string>
+    <string name="serveroppdateringer" formatted="false">"Actualizaciones del servidor"</string>
+    <string name="sett_inn_filament_i_canvas_for_a" formatted="false">"Coloque filamentos en CANVAS para iniciar este archivo."</string>
+    <string name="setting_measure">"%1$s en %2$s"</string>
+    <string name="sidevifte" formatted="false">"Viviento de la página"</string>
+    <string name="silent" formatted="false">"El silencio"</string>
+    <string name="siste_kamerabilde" formatted="false">"Última imagen de la cámara"</string>
+    <string name="sjekk_etter_oppdateringer" formatted="false">"Buscar actualizaciones"</string>
+    <string name="sjekker" formatted="false">"¿Qué es esto?"</string>
+    <string name="skann_eller_lim_inn_kode" formatted="false">"Escanear o pegar código"</string>
+    <string name="skann_qr_kode" formatted="false">"Escanear código QR"</string>
+    <string name="skriv_ut" formatted="false">"Imprimir"</string>
+    <string name="skriver" formatted="false">"Escritores"</string>
+    <string name="skriver_ut" formatted="false">"Imprimiendo"</string>
+    <string name="skriverdata" formatted="false">"Datos de escritores"</string>
+    <string name="skrivere" formatted="false">"Impresoras"</string>
+    <string name="skriveren_arbeider" formatted="false">"El escritor trabaja"</string>
+    <string name="skriveren_begynner_a_bevege_seg_igjen" formatted="false">"La impresora volverá a moverse."</string>
+    <string name="skriveren_er_frakoblet" formatted="false">"El escritor está desconectado"</string>
+    <string name="skriveren_er_ikke_lagt_til" formatted="false">"El escritor no se ha añadido"</string>
+    <string name="skriveren_fant_ikke_hjemmeposisjonen" formatted="false">"El escritor no encontró la posición en casa"</string>
+    <string name="skriveren_fjernes_fra_listen" formatted="false">"El escritor se elimina de la lista."</string>
+    <string name="skriveren_har_blitt_endret_oppdater_siden" formatted="false">"El escritor ha sido modificado. Actualiza la página."</string>
+    <string name="skriveren_ma_vaere_ledig" formatted="false">"El escritor debe estar libre"</string>
+    <string name="skriveren_oppga_ikke_alle_vifteverdiene" formatted="false">"El escritor no dio todos los valores de vifte"</string>
+    <string name="skriveren_returnerte_ingen_gyldig_mp4_video" formatted="false">"El escritor no devolvió ningún video MP4 válido"</string>
+    <string name="skriveren_returnerte_ingen_nedlastbar_video" formatted="false">"El escritor no devolvió ningún video descargable"</string>
+    <string name="skriveren_stopper_umiddelbart_og_ma_gjenopprettes_lokalt" formatted="false">"La impresora se detendrá de inmediato. Debes restablecerla en la propia impresora."</string>
+    <string name="skriveren_svarte_http_1_s">"El escritor respondió HTTP %1$s"</string>
+    <string name="skriveren_tilbyr_ikke_denne_jobbstyringen" formatted="false">"El redactor no ofrece este control de trabajo"</string>
+    <string name="skriverens_kamera" formatted="false">"La cámara del escritor"</string>
+    <string name="skriverfeil" formatted="false">"Error de la impresora"</string>
+    <string name="skriverfeil_arsakskode_1_s">"Error de escritores (código de causa %1$s)"</string>
+    <string name="skriverfeil_kode_1_s">"Error de escritorio (código %1$s)"</string>
+    <string name="skrivertype" formatted="false">"Tipo de escritora"</string>
+    <string name="slett" formatted="false">"Eliminar"</string>
+    <string name="slett_fil" formatted="false">"Descargar archivos"</string>
+    <string name="snarveier" formatted="false">"Caminos estrechos"</string>
+    <string name="sok_etter_skrivere" formatted="false">"Buscar impresoras"</string>
+    <string name="sok_pa_nettverket" formatted="false">"Buscar en la red"</string>
+    <string name="sok_pa_wi_fi_eller_skriv_inn" formatted="false">"Busque en Wi-Fi o escriba la dirección IP del escritor."</string>
+    <string name="soket_kjores_pa_nettverket_der_serveren_star" formatted="false">"La búsqueda se ejecuta en la red donde se encuentra el servidor."</string>
+    <string name="spor" formatted="false">"Pistas"</string>
+    <string name="sport" formatted="false">"Deportes"</string>
+    <string name="sprak" formatted="false">"Idioma"</string>
+    <string name="start" formatted="false">"Iniciar"</string>
+    <string name="start_utskrift" formatted="false">"Iniciar impresión"</string>
+    <string name="stopp_overvaking" formatted="false">"Detener supervisión"</string>
+    <string name="styr_skriveren_pa_hjemmenettet_eller_koble_til" formatted="false">"Controla la impresora en tu red doméstica o conéctate mediante un servidor vinculado cuando estés fuera."</string>
+    <string name="styring" formatted="false">"Controles"</string>
+    <string name="systemsprak" formatted="false">"Idioma del sistema"</string>
+    <string name="ta_opp_tidsforlop" formatted="false">"Grabar timelapse"</string>
+    <string name="temperatur" formatted="false">"Temperatura"</string>
+    <string name="temperaturen_er_utenfor_tillatt_omrade" formatted="false">"La temperatura está fuera del área permitida"</string>
+    <string name="temperaturfeil" formatted="false">"Fallo de temperatura"</string>
+    <string name="text_64_tegn_fra_serveren" formatted="false">"64 caracteres del servidor"</string>
+    <string name="tidsforlop" formatted="false">"Timelapse"</string>
+    <string name="tidsforlop_er_utilgjengelig_pa_denne_skriveren" formatted="false">"El tiempo transcurrido es inaccesible en este impresor"</string>
+    <string name="tilbake" formatted="false">"Atrás"</string>
+    <string name="tillat_installasjon_fra_centauri3d_for_a_apne" formatted="false">"Permite la instalación desde Centauri3D para abrir la actualización descargada."</string>
+    <string name="tls_sertifikat_mangler" formatted="false">"Falta el certificado TLS"</string>
+    <string name="tom_rapport" formatted="false">"Descargar el informe"</string>
+    <string name="tomt" formatted="false">"Vacío"</string>
+    <string name="tomt_for_filament" formatted="false">"Sin filamento"</string>
+    <string name="tomt_for_filament_utskrift_pa_pause" formatted="false">"Sin filamento – impresión en pausa"</string>
+    <string name="ugyldig_akse" formatted="false">"Eje inválido"</string>
+    <string name="ugyldig_bevegelse" formatted="false">"Movimiento no válido"</string>
+    <string name="ugyldig_brukernavn" formatted="false">"Nombre de usuario inválido"</string>
+    <string name="ugyldig_brukeroppsett" formatted="false">"Configuración de usuario no válida"</string>
+    <string name="ugyldig_eller_manglende_versjonsinformasjon" formatted="false">"Información de versión inválida o inexistente"</string>
+    <string name="ugyldig_engangsnokkel" formatted="false">"No válida llave única"</string>
+    <string name="ugyldig_filnavn" formatted="false">"Nombre de archivo no válido"</string>
+    <string name="ugyldig_foresporsel" formatted="false">"Solicitud no válida"</string>
+    <string name="ugyldig_g_kodefil_for_cc1" formatted="false">"Código G inválido para CC1"</string>
+    <string name="ugyldig_kamerabilde" formatted="false">"Imagen de cámara no válida"</string>
+    <string name="ugyldig_lokal_serveradresse" formatted="false">"Dirección de servidor local inválido"</string>
+    <string name="ugyldig_paringsforesporsel" formatted="false">"Solicitud de vinculación no válida"</string>
+    <string name="ugyldig_paringskode" formatted="false">"Código de vinculación no válido"</string>
+    <string name="ugyldig_sertifikat" formatted="false">"Certificado no válido"</string>
+    <string name="ugyldig_skjema" formatted="false">"Formulario no válido"</string>
+    <string name="ugyldig_skjemaokt" formatted="false">"Formación no válida"</string>
+    <string name="ugyldig_svar_fra_skriveren" formatted="false">"Respuesta inválida del impresor"</string>
+    <string name="ugyldig_temperatur_eller_varmer" formatted="false">"Temperatura o calor no válidos"</string>
+    <string name="ugyldig_tidsforlop_for_denne_skriveren" formatted="false">"Caso de tiempo inválido para este impresor"</string>
+    <string name="ugyldig_vifte_eller_verdi" formatted="false">"Vía o valor inválido"</string>
+    <string name="ukjent_handling" formatted="false">"Acción desconocida"</string>
+    <string name="ukjent_kommando" formatted="false">"Comando desconocido"</string>
+    <string name="ukjent_skriver" formatted="false">"Escritor desconocido"</string>
+    <string name="ukjent_skrivertype" formatted="false">"Tipo de escritora desconocido"</string>
+    <string name="utgivelsen_mangler_en_gyldig_oppdateringsfil" formatted="false">"La publicación carece de un archivo de actualización válido"</string>
+    <string name="utskrift" formatted="false">"Impresión"</string>
+    <string name="utskrift_avbrutt" formatted="false">"Impresión interrumpida"</string>
+    <string name="utskrift_fullfort" formatted="false">"Impresión completada"</string>
+    <string name="utskrift_pa_pause" formatted="false">"Impresión en pausa"</string>
+    <string name="utskriften_avsluttes_og_kan_ikke_fortsettes_fra" formatted="false">"Esta impresión finalizará y no podrá reanudarse."</string>
+    <string name="utskriften_er_ikke_satt_pa_pause" formatted="false">"La impresión no está en pausa"</string>
+    <string name="utskriften_har_losnet_fra_byggeplaten" formatted="false">"La imprenta se ha desprendido de la placa de construcción"</string>
+    <string name="utskriften_stoppet_med_feil" formatted="false">"La impresión se detuvo con error"</string>
+    <string name="utskriftshastighet" formatted="false">"Velocidad de impresión"</string>
+    <string name="utskriftshastighet_kan_endres_under_utskrift" formatted="false">"La velocidad de la publicación puede cambiar durante la publicación."</string>
+    <string name="utskriftshastighet_kan_endres_under_utskrift_402" formatted="false">"La velocidad de impresión puede cambiar durante la impresión"</string>
+    <string name="utskriftsvarsler" formatted="false">"Notificaciones de impresión"</string>
+    <string name="valgfritt" formatted="false">"Libre de elección"</string>
+    <string name="valgfritt_f_eks_webcam_action_snapshot" formatted="false">"Sin elección, por ejemplo, /webcam/?action=snapshot"</string>
+    <string name="varmeren_er_utilgjengelig" formatted="false">"El calentador está inaccesible"</string>
+    <string name="velg" formatted="false">"Seleccionar"</string>
+    <string name="velg_50_100_130_eller_160" formatted="false">"Elige 50, 100, 130 o 160 %"</string>
+    <string name="velg_en_gcode_gco_eller_g_fil" formatted="false">"Seleccione un archivo .gcode, .gco o .g"</string>
+    <string name="velg_et_canvas_spor_for_hver_filfarge" formatted="false">"Elige una ranura de CANVAS para cada color del archivo."</string>
+    <string name="velg_et_steg_pa_0_1_1" formatted="false">"Elige un paso de 0,1, 1, 10 o 100 mm"</string>
+    <string name="velg_ett_canvas_spor_for_hver_farge" formatted="false">"Seleccione una pista CANVAS para cada color en el archivo"</string>
+    <string name="velg_montert_spole" formatted="false">"Selecciona una bobina cargada"</string>
+    <string name="velg_sprak" formatted="false">"Elige un idioma"</string>
+    <string name="velg_tilkobling" formatted="false">"Elige una conexión"</string>
+    <string name="vent_til_cc1_er_ledig_for_du" formatted="false">"Esperar hasta que CC1 esté disponible antes de descargar el tiempo"</string>
+    <string name="vent_til_cc1_er_ledig_for_du_408" formatted="false">"Esperar hasta que CC1 esté libre antes de transferir un archivo"</string>
+    <string name="vent_til_en_annen_overforing_er_ferdig" formatted="false">"Espera hasta que otra transferencia esté terminada."</string>
+    <string name="vent_til_en_opplasting_er_ferdig" formatted="false">"Esperar hasta que una carga esté terminada"</string>
+    <string name="venter_pa_skriverstatus" formatted="false">"Esperando el estado de escritora"</string>
+    <string name="venter_pa_status" formatted="false">"Esperando el estado"</string>
+    <string name="verdien_eller_funksjonen_er_utilgjengelig" formatted="false">"El valor o función es inaccesible"</string>
+    <string name="versjon" formatted="false">"Versión"</string>
+    <string name="videoen_er_for_stor_eller_nedlastingen_ble" formatted="false">"El video es demasiado grande o la descarga se interrumpió"</string>
+    <string name="videoen_er_lagret" formatted="false">"El video está almacenado."</string>
+    <string name="visningsnavn" formatted="false">"Nombres de visualización"</string>
+</resources>

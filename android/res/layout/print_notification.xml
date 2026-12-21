@@ -7,7 +7,7 @@
     <ProgressBar android:id="@+id/print_progress" style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="match_parent" android:layout_height="10dp" android:layout_marginTop="3dp"/>
     <ImageView android:id="@+id/print_image" android:layout_width="match_parent" android:layout_height="106dp"
-        android:layout_marginTop="5dp" android:scaleType="fitCenter" android:contentDescription="Siste kamerabilde"/>
+        android:layout_marginTop="5dp" android:scaleType="fitCenter" android:contentDescription="@string/siste_kamerabilde"/>
     <TextView android:id="@+id/print_photo_time" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:textAppearance="@android:style/TextAppearance.Material.Notification.Time"/>
 </LinearLayout>

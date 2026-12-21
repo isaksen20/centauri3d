@@ -37,7 +37,9 @@ gomobile bind -target=android/arm64,android/amd64 -androidapi 24 -o "$work/mobil
 unzip -p "$work/mobile.aar" classes.jar > "$work/mobile.jar"
 unzip -q "$work/mobile.aar" 'jni/*' -d "$work"
 "$tools/aapt2" compile --dir android/res -o "$work/resources.zip"
-"$tools/aapt2" link -I "$platform" --manifest android/AndroidManifest.xml -A android/assets --java "$work/generated" -o "$work/unsigned.apk" "$work/resources.zip"
+cp -R android/assets "$work/assets"
+cp LICENSE "$work/assets/licenses/Centauri3D-MIT.txt"
+"$tools/aapt2" link -I "$platform" --manifest android/AndroidManifest.xml -A "$work/assets" --java "$work/generated" -o "$work/unsigned.apk" "$work/resources.zip"
 javac --release 8 -encoding UTF-8 -classpath "$platform:$work/mobile.jar:$zxing" -d "$work/classes" \
   android/src/no/centauri3d/app/*.java "$work/generated/no/centauri3d/app/R.java"
 jar cf "$work/ui.jar" -C "$work/classes" .

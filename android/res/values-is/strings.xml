@@ -1,0 +1,423 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="adresse" formatted="false">"Hlutfall"</string>
+    <string name="adressen_svarte_ikke_som_moonraker" formatted="false">"Adressur svaraði ekki eins og Moonraker"</string>
+    <string name="adressen_svarte_ikke_som_octoprint" formatted="false">"Adressur svaraði ekki eins og OctoPrint"</string>
+    <string name="aksen_er_utilgjengelig" formatted="false">"Axis er ekki aðgengilegt"</string>
+    <string name="android_fant_ingen_pakkeinstallator" formatted="false">"Android fann enga pakkastaðil."</string>
+    <string name="android_versjonen_samsvarer_ikke_med_utgivelsen" formatted="false">"Android útgáfa samsvarar ekki útgáfunni"</string>
+    <string name="api_nokkel" formatted="false">"API lykil"</string>
+    <string name="apne" formatted="false">"Opnaðu"</string>
+    <string name="apne_skriverens_kamera" formatted="false">"Opnaðu myndavél skrifarans"</string>
+    <string name="appen_er_oppdatert" formatted="false">"Forritið er uppfærð."</string>
+    <string name="appversjon" formatted="false">"Appversjón"</string>
+    <string name="arbeider" formatted="false">"Vinnur ..."</string>
+    <string name="arbeider_112" formatted="false">"Starfsmenn"</string>
+    <string name="automatisk_nivellering_mislyktes" formatted="false">"Sjálfvirkt jafning mislukknaði"</string>
+    <string name="automatisk_pafyll" formatted="false">"Sjálfvirkt uppfylling"</string>
+    <string name="av" formatted="false">"Slökkt"</string>
+    <string name="avbrutt" formatted="false">"Brottfall"</string>
+    <string name="avbryt" formatted="false">"Hætta við"</string>
+    <string name="avbryt_utskrift" formatted="false">"Hætta við prentun"</string>
+    <string name="balanced" formatted="false">"Hægt að jafna"</string>
+    <string name="bekreft" formatted="false">"Staðfesta"</string>
+    <string name="bekreft_at_du_vil_fjerne_skriveren" formatted="false">"Tryggðu að þú vilt fjarlægja skrifarinn"</string>
+    <string name="bekreft_at_du_vil_trekke_tilbake_paringen" formatted="false">"Staðfest að þú vilt draga aftur parinn"</string>
+    <string name="belysning" formatted="false">"Ljósun"</string>
+    <string name="bevegelse_er_utilgjengelig" formatted="false">"Hreyfingin er óþægileg"</string>
+    <string name="bevegelse_og_home_er_tilgjengelig_nar_skriveren" formatted="false">"Hreyfing og heimkeyrsla eru í boði þegar prentarinn er laus."</string>
+    <string name="bruk" formatted="false">"Notkun"</string>
+    <string name="bruk_en_privat_ipv4_adresse_eventuelt_med" formatted="false">"Notaðu persónulega IPv4 heimilisfang, ef til vill með port"</string>
+    <string name="bruk_engangskode" formatted="false">"Notaðu einnar kóða"</string>
+    <string name="bruk_fingeravtrykket_som_vises_pa_din_debian" formatted="false">"Notaðu fingrafarinn sem birtist á Debian-þjónninu þínu."</string>
+    <string name="bruk_paret_server" formatted="false">"Nota paraðan netþjón"</string>
+    <string name="brukernavn" formatted="false">"Notandanafn"</string>
+    <string name="byggeplate" formatted="false">"Prentplata"</string>
+    <string name="ca" formatted="false">"Um það bil."</string>
+    <string name="canvas_er_ikke_tilkoblet" formatted="false">"CANVAS er ekki tengd"</string>
+    <string name="canvas_er_utilgjengelig" formatted="false">"CANVAS er ekki aðgengilegur"</string>
+    <string name="cc1_bruker_gcode_filer" formatted="false">"CC1 notar .gcode skrá"</string>
+    <string name="cc1_bruker_port_3030" formatted="false">"CC1 notar port 3030"</string>
+    <string name="cc1_kameraet_svarte_http_1_s">"CC1 myndavélin svaraði HTTP %1$s"</string>
+    <string name="cc1_kunne_ikke_levere_videoen_opptaket_kan" formatted="false">"CC1 gat ekki skilað myndbandinu. Upptökin geta verið eyttar eða ófullbúin."</string>
+    <string name="cc1_kunne_ikke_slette_filen" formatted="false">"CC1 gat ekki eytt skránni"</string>
+    <string name="cc1_rapporterte_ingen_stottet_plateside" formatted="false">"CC1 tilkynnt enginn styður plateside"</string>
+    <string name="cc1_returnerte_en_ugyldig_kameraadresse" formatted="false">"CC1 skilaði ógilda myndavélsfang"</string>
+    <string name="cc1_returnerte_ingen_filinformasjon" formatted="false">"CC1 skilaði ekki upplýsingum"</string>
+    <string name="cc1_stotter_50_100_130_og_160" formatted="false">"CC1 styður 50, 100, 130 og 160 prósent"</string>
+    <string name="cc1_svarte_ikke_pa_foresporselen" formatted="false">"CC1 svaraði ekki fyrirspurninni"</string>
+    <string name="cc1_svarte_ikke_pa_lan_oppdagelse" formatted="false">"CC1 svaraði ekki á LAN uppgötvun"</string>
+    <string name="cc1_svarte_uten_gyldig_statuskode" formatted="false">"CC1 svar án gildra stöðu kóða"</string>
+    <string name="centauri3d_diagnostikk" formatted="false">"Centauri3D greiningar"</string>
+    <string name="centauri3d_server" formatted="false">"Centauri3D þjónar"</string>
+    <string name="centauri3d_serveroppdatering" formatted="false">"Centauri3D-þjónustupphælingar"</string>
+    <string name="datamappen_inneholder_allerede_serveroppsett" formatted="false">"Upplýsingarmappið inniheldur þegar server uppsetningu"</string>
+    <string name="debian_versjonen_samsvarer_ikke_med_utgivelsen" formatted="false">"Debian-útgáfan samsvarar ekki útgáfunni"</string>
+    <string name="del_rapport" formatted="false">"Skipta skýrslu"</string>
+    <string name="delvifte" formatted="false">"Tólfjuða"</string>
+    <string name="den_nedlastede_apk_en_har_feil_pakkenavn" formatted="false">"Hinn niðurhlaðaður APK er með rangt pakkanafn."</string>
+    <string name="den_nedlastede_apk_en_har_ikke_et" formatted="false">"Hinn niðurhlaðaður APK-inn hefur ekki nýri útgáfunúmer."</string>
+    <string name="denne_appversjonen_er_allerede_oppdatert" formatted="false">"Þessi app útgáfa er þegar uppfærð"</string>
+    <string name="denne_koden_tilhorer_ikke_centauri3d" formatted="false">"Þessi kóða á ekki við Centauri3D."</string>
+    <string name="denne_serverversjonen_stotter_ikke_oppdateringssjekk_enna_installer" formatted="false">"Þessi server útgáfa styður ekki uppfærslustöku enn. Sækja útgáfu 0.3.5 eða síður frá GitHub."</string>
+    <string name="denne_telefonen_mister_tilgangen_til_serveren" formatted="false">"Þessi síma missir aðgang að netþjónum."</string>
+    <string name="denne_varmeren_kan_ikke_styres" formatted="false">"Þessi hitari er ekki hægt að stjórna"</string>
+    <string name="detaljert_logging" formatted="false">"Nánar logging"</string>
+    <string name="dette_er_ikke_en_centauri3d_paringskode" formatted="false">"Þetta er ekki Centauri3D paring kóða"</string>
+    <string name="diagnostikk" formatted="false">"Greiningar"</string>
+    <string name="diagnostikkloggen_pa_denne_telefonen_fjernes" formatted="false">"Greiningarskrá þessa símans er fjarlægð."</string>
+    <string name="du_kan_endre_sprak_senere_i_innstillinger" formatted="false">"Þú getur breytt tungumálinu síðar í Stillingum."</string>
+    <string name="duration_hours">"%1$d klst. %2$d mín."</string>
+    <string name="duration_minutes">"%1$d mín."</string>
+    <string name="dyse" formatted="false">"Stútur"</string>
+    <string name="en_engangskode_kan_bare_brukes_pa_serverens" formatted="false">"Einka kóða er aðeins hægt að nota á staðbundnum netum"</string>
+    <string name="en_fil_med_dette_navnet_finnes_allerede" formatted="false">"Skrár með þessu nafni eru þegar á prentaranum"</string>
+    <string name="engangskode" formatted="false">"Einnota kóði"</string>
+    <string name="er_tilgjengelig" formatted="false">"er í boði."</string>
+    <string name="er_tilgjengelig_velg_oppdateringer_last_ned_oppdatering" formatted="false">"Veldu Uppfærslur → Sækja uppfærslur í stjórnborði netþjónarins."</string>
+    <string name="et_skriversok_pagar_allerede" formatted="false">"Skriftarleit er þegar í gangi"</string>
+    <string name="et_sok_pagar_allerede" formatted="false">"Leitað er þegar í gangi."</string>
+    <string name="et_valgt_canvas_spor_er_tomt_eller" formatted="false">"Valinn CANVAS spor er tóm eða óþægilegur"</string>
+    <string name="fant_ingen_aktiv_paring_med_denne_id" formatted="false">"Fann enga virka parningu með þessum skilríki"</string>
+    <string name="fant_ingen_lokal_ipv4_adresse_oppgi_address" formatted="false">"Fann enga staðbundna IPv4 heimilisfang. Uppgefið IP:port"</string>
+    <string name="fant_ingen_offentlig_ipv4_adresse_for_fjernparing" formatted="false">"Fann enga opinbera IPv4 heimilisfang fyrir fjarparing."</string>
+    <string name="fant_ingen_server_pa_samme_lokalnett" formatted="false">"Fann enga netþjónu á sama netinu."</string>
+    <string name="fant_ingen_skrivere_kontroller_at_skriveren_er" formatted="false">"Ekki fundist skrifar. Gakktu úr skugga um að skrifarinn sé á sama netinu eða gaftu IP-fang."</string>
+    <string name="fant_ingen_stottet_skriver_velg_type_og" formatted="false">"Ekki fannst skrifar sem styður. Veldu tegundina og geftu API lykilinn ef skrifarinn krefst þess"</string>
+    <string name="farge_ukjent" formatted="false">"Óþekktur litur"</string>
+    <string name="feil_brukernavn_eller_passord" formatted="false">"Rangt notandanafn eða lykilorð"</string>
+    <string name="feil_i_g_kodefilen" formatted="false">"Fellur í G- kóðafíli"</string>
+    <string name="ferdig" formatted="false">"Fullbúinn"</string>
+    <string name="fikk_ikke_et_bilde_fra_kameraet" formatted="false">"Fékk ekki mynd frá myndavélinni"</string>
+    <string name="fikk_ikke_kontakt_med_serveren_sjekk_at" formatted="false">"Get ekki haft samband við netþjóninn."</string>
+    <string name="fikk_ikke_kontakt_med_skriveren" formatted="false">"Get ekki haft samband við ritstjóra"</string>
+    <string name="filament" formatted="false">"Filament"</string>
+    <string name="filament_registrert" formatted="false">"Filament skráður"</string>
+    <string name="filamentbaner_fra_de_fire_canvas_sporene_til" formatted="false">"Filamentbanar frá fjórum CANVAS sporunum til hnífsins"</string>
+    <string name="filamentet_sitter_fast" formatted="false">"Filamenturinn er fastur"</string>
+    <string name="filamentspor" formatted="false">"Filamentspor"</string>
+    <string name="filen_finnes_ikke_pa_skriveren" formatted="false">"Skráin er ekki á prentaranum"</string>
+    <string name="filen_inneholder_mer_enn_32_filamentvalg" formatted="false">"Skráin inniheldur meira en 32 filamentval"</string>
+    <string name="filen_kan_vaere_opptil_256_mb" formatted="false">"Skráin getur verið allt að 256 MB"</string>
+    <string name="filen_ma_vaere_mellom_1_byte_og" formatted="false">"Skráin þarf að vera á milli 1 byte og 256 MB"</string>
+    <string name="filer" formatted="false">"Skrár"</string>
+    <string name="fingeravtrykket_ma_ha_64_heksadesimale_tegn" formatted="false">"Fingraprentinn verður að hafa 64 heksadesimal merki"</string>
+    <string name="finn_server" formatted="false">"Finndu netþjóninn"</string>
+    <string name="finn_server_pa_lokalnettet" formatted="false">"Finndu netþjónustuna á staðsetinu"</string>
+    <string name="fjern" formatted="false">"Fjarlægja"</string>
+    <string name="fjern_serverparing" formatted="false">"Fjarlægja netþjónustu"</string>
+    <string name="fjerner_paring" formatted="false">"Fjarlægir paring..."</string>
+    <string name="fjerner_skriver" formatted="false">"Fjarlæg skrifar..."</string>
+    <string name="flytt_100_mm" formatted="false">"Flytja 100 mm"</string>
+    <string name="flytt_en_plass_senere" formatted="false">"Flytja einn sæti síðar"</string>
+    <string name="flytt_en_plass_tidligere" formatted="false">"Flytjaðu eitt sæti fyrr"</string>
+    <string name="flytt_fliser" formatted="false">"Flytja flísur"</string>
+    <string name="for_mange_filamentvalg" formatted="false">"Allt of mörg filament val"</string>
+    <string name="for_mange_paringsforsok_prov_igjen_om_ett" formatted="false">"Það er of mikið að reyna að pæla. Prófaðu aftur eftir mínútu."</string>
+    <string name="for_mange_samtidige_kameravisninger" formatted="false">"Of margar samtímis myndavélsýningar"</string>
+    <string name="forbindelsen_til_cc1_ble_brutt" formatted="false">"Tenging við CC1 var brotið"</string>
+    <string name="fortsett" formatted="false">"Halda áfram"</string>
+    <string name="fortsett_utskrift" formatted="false">"Foreldra útgáfu"</string>
+    <string name="frakoblet" formatted="false">"Ótengdur"</string>
+    <string name="fullfor_forstegangsoppsettet_i_kontrollpanelet" formatted="false">"Fylltu uppsetningu í stjórnborðinu"</string>
+    <string name="fullfor_forstegangsoppsettet_i_kontrollpanelet_for_du_parer" formatted="false">"Fylltu upp fyrstu uppsetningu í stjórnborðinu áður en þú parir forritið"</string>
+    <string name="fullfort" formatted="false">"Fullkominn"</string>
+    <string name="gi_kameratilgang_eller_lim_inn_paringskoden_fra" formatted="false">"Gefðu myndavélum aðgang, eða límdu inn paringsnúmerinn frá netþjóninni."</string>
+    <string name="github_leverte_ikke_den_forventede_oppdateringspakken" formatted="false">"GitHub skilaði ekki uppfærslupakkanum sem við bjóðumst við"</string>
+    <string name="github_returnerte_en_ugyldig_nedlastingsadresse" formatted="false">"GitHub skilaði ógildan niðurhalsfang"</string>
+    <string name="github_returnerte_en_ugyldig_oppdateringsliste" formatted="false">"GitHub skilaði ógilda uppfærslulista"</string>
+    <string name="gjenstaende_tid_ukjent" formatted="false">"Standi tími óþekktur"</string>
+    <string name="glem_server_pa_telefonen" formatted="false">"Gleymdu netþjónum í símanum"</string>
+    <string name="grader" formatted="false">"gráður"</string>
+    <string name="handlingen_er_utilgjengelig_pa_cc1" formatted="false">"Handlingurinn er óþægilegur á CC1"</string>
+    <string name="hastighet" formatted="false">"Hrað"</string>
+    <string name="heading_3d_utskrift" formatted="false">"ÞRÍVÍDDARPRENTUN"</string>
+    <string name="heading_bevegelse" formatted="false">"HREYFING"</string>
+    <string name="heading_dine_skrivere" formatted="false">"PRENTARARNIR ÞÍNIR"</string>
+    <string name="heading_fjerntilgang" formatted="false">"FJARAÐGANGUR"</string>
+    <string name="heading_kamera" formatted="false">"MYNDAVÉL"</string>
+    <string name="heading_lokalt_nettverk" formatted="false">"STAÐARNET"</string>
+    <string name="heading_match_filfargene_med_canvas" formatted="false">"PARAÐU LITI SKRÁRINNAR VIÐ CANVAS"</string>
+    <string name="heading_paret_server" formatted="false">"PARAÐUR NETÞJÓNN"</string>
+    <string name="heading_skriverdata" formatted="false">"SKRIFAUPPLÝSINGAR"</string>
+    <string name="heading_skriverens_filer" formatted="false">"SKRÁR PRENTARANS"</string>
+    <string name="heading_temperatur" formatted="false">"HITI"</string>
+    <string name="heading_tidsforlop" formatted="false">"TÍMASKOTSMYNDBÖND"</string>
+    <string name="heading_utskriftshistorikk" formatted="false">"STORÍK UTSKRIFTAR"</string>
+    <string name="heading_varme" formatted="false">"VARME"</string>
+    <string name="heading_vifter" formatted="false">"VIFTER"</string>
+    <string name="henter_farger_fra_g_kodefilen" formatted="false">"Fáðu litum úr G-kóða skránni..."</string>
+    <string name="henter_filament" formatted="false">"Fá flötur..."</string>
+    <string name="henter_filer" formatted="false">"Finna skrár..."</string>
+    <string name="henter_historikk" formatted="false">"Finna sögu..."</string>
+    <string name="henter_kamerabilde" formatted="false">"Fá myndavél myndar..."</string>
+    <string name="henter_oppdateringsstatus" formatted="false">"Fáðu uppfærslustöðu..."</string>
+    <string name="henter_opptak" formatted="false">"Færðu upptökur..."</string>
+    <string name="henter_serverstatus" formatted="false">"Finna stöðu netversins..."</string>
+    <string name="henter_skriverstatus" formatted="false">"Hentur skrifar stöðu ..."</string>
+    <string name="henter_status" formatted="false">"Fá stöðu..."</string>
+    <string name="historikk" formatted="false">"Ferill"</string>
+    <string name="historikk_er_utilgjengelig" formatted="false">"Sögu er óþægilegt"</string>
+    <string name="hold_inne_og_dra" formatted="false">"Haltu áfram og fara"</string>
+    <string name="hold_inne_og_dra_en_flis_eller" formatted="false">"Haltu áfram og draga flís, eða nota pilurnar."</string>
+    <string name="hold_kameraet_over_centauri3d_koden_fra_serveren" formatted="false">"Haltu myndavélinni yfir Centauri3D kóða frá netþjóninni."</string>
+    <string name="home_alle" formatted="false">"Færa alla ása í heimstöðu"</string>
+    <string name="home_x" formatted="false">"Færa X í heimstöðu"</string>
+    <string name="home_y" formatted="false">"Færa Y í heimstöðu"</string>
+    <string name="home_z" formatted="false">"Færa Z í heimstöðu"</string>
+    <string name="hvis_skriveren_krever_det" formatted="false">"Ef ritstjóri krefst þess"</string>
+    <string name="ingen_aktiv_utskrift" formatted="false">"Engin virk prentun"</string>
+    <string name="ingen_aktiv_utskrift_a_avbryte" formatted="false">"Ekkert virkt útgáfa að hætta"</string>
+    <string name="ingen_aktiv_utskrift_a_sette_pa_pause" formatted="false">"Engin virk útgáfa að setja á hlé"</string>
+    <string name="ingen_canvas_enheter_tilkoblet" formatted="false">"Engin CANVAS einingar tengdar."</string>
+    <string name="ingen_filament" formatted="false">"Ekkert þráð"</string>
+    <string name="ingen_g_kodefiler_funnet" formatted="false">"Engin G-kóða skrá fannst."</string>
+    <string name="ingen_historikk_tilgjengelig" formatted="false">"Engin sögu er í boði."</string>
+    <string name="ingen_skrivere_lagt_til" formatted="false">"Engin skrifar bætt við"</string>
+    <string name="ingen_tidsforlop_funnet" formatted="false">"Engin tímaskotsmyndbönd fundust."</string>
+    <string name="innloggingen_er_opptatt" formatted="false">"Aðgangurinn er upptekinn"</string>
+    <string name="innloggingen_er_opptatt_prov_igjen_om_litt" formatted="false">"Aðgangurinn er upptekinn. Prófaðu aftur eftir smá stund."</string>
+    <string name="innstillinger" formatted="false">"Stillingar"</string>
+    <string name="installert_versjon" formatted="false">"Uppsett útgáfa"</string>
+    <string name="ip_adresse" formatted="false">"IP-síminn"</string>
+    <string name="kamera" formatted="false">"Myndavél"</string>
+    <string name="kamera_er_ikke_konfigurert" formatted="false">"Mynd myndavél er ekki stillt"</string>
+    <string name="kamera_ma_angis_som_en_sti_pa" formatted="false">"Myndbúnaðurinn þarf að vera settur upp sem vegur á skrifarinn"</string>
+    <string name="kamerabilde" formatted="false">"Mynd úr myndavél"</string>
+    <string name="kamerabildet_er_for_stort" formatted="false">"Myndin er of stór"</string>
+    <string name="kameraet_returnerte_ikke_et_gyldig_jpeg_bilde" formatted="false">"Kámarið skilaði ekki gildandi JPEG mynd"</string>
+    <string name="kameraet_svarte_http_1_s">"Myndbandið svaraði HTTP %1$s"</string>
+    <string name="kameraet_trenger_mer_ledig_minne" formatted="false">"Mynd myndavél þarf meira frítt minni"</string>
+    <string name="kameraforhandsvisning" formatted="false">"Myndbúnaðarfyrirlit"</string>
+    <string name="kamerasti" formatted="false">"Kamerastið"</string>
+    <string name="kammer" formatted="false">"Prenthólf"</string>
+    <string name="kammervifte" formatted="false">"Kammarsveifur"</string>
+    <string name="kjor_home_for_aksen_flyttes" formatted="false">"Keyrðu heim áður en aksarinn er fluttur"</string>
+    <string name="kjor_home_for_denne_aksen_for_du" formatted="false">"Hjóla heim fyrir þessa akstur áður en þú færð það"</string>
+    <string name="kjor_kalibrering" formatted="false">"Knúðu mælikvarða"</string>
+    <string name="klar" formatted="false">"Tilbúinn"</string>
+    <string name="klar_venter_pa_utskrift" formatted="false">"Búið að útgáfa"</string>
+    <string name="koble_til" formatted="false">"Tengt við"</string>
+    <string name="kobler_til_skriver" formatted="false">"Hlutbönd til skrifar ..."</string>
+    <string name="kontroller_at_aksen_har_fri_bane" formatted="false">"Gakktu úr skugga um að ásinn geti hreyfst óhindrað."</string>
+    <string name="kontroller_at_byggeplaten_er_fri" formatted="false">"Gakktu úr skugga um að prentplatan sé laus."</string>
+    <string name="kunne_ikke_apne_filen" formatted="false">"Var ekki hægt að opna skráina"</string>
+    <string name="kunne_ikke_apne_kameraet_du_kan_lime" formatted="false">"Ég gat ekki opnað myndavélina. Þú getur límt parningskóðinn í Centauri3D."</string>
+    <string name="kunne_ikke_apne_valgt_lagringssted" formatted="false">"Var ekki hægt að opna valið geymslustað"</string>
+    <string name="kunne_ikke_fjerne_paringen" formatted="false">"Ekki hægt að fjarlægja parninginn"</string>
+    <string name="kunne_ikke_hente_offentlig_ip_sjekk_at" formatted="false">"Ekki var hægt að sækja opinber IP. Gakktu úr skugga um að netþjóninn sé kominn."</string>
+    <string name="kunne_ikke_koble_til_cc1" formatted="false">"Ekki hægt að tengjast CC1"</string>
+    <string name="kunne_ikke_kontakte_github" formatted="false">"Get ekki haft samband við GitHub"</string>
+    <string name="kunne_ikke_lagre_paringen" formatted="false">"Ekki var hægt að geyma parinn."</string>
+    <string name="kunne_ikke_lagre_sprakvalget" formatted="false">"Ekki tókst að vista tungumálavalið."</string>
+    <string name="kunne_ikke_opprette_en_midlertidig_fil" formatted="false">"Ekki var hægt að búa til tímabundna skrá."</string>
+    <string name="lag" formatted="false">"Lög"</string>
+    <string name="lag_en_engangskode_pa_serveren_med_centauri3d" formatted="false">"Settu einn-snúmer á netþjóninn með centauri3d pair-code."</string>
+    <string name="lagre" formatted="false">"Vista"</string>
+    <string name="last_ned_mp4" formatted="false">"Sækja MP4"</string>
+    <string name="last_ned_og_installer" formatted="false">"Sækja og setja upp"</string>
+    <string name="last_opp_g_kode" formatted="false">"Hlaða upp G-kóða"</string>
+    <string name="laster_ned_og_kontrollerer_apk" formatted="false">"Hlaða niður og stýra APK..."</string>
+    <string name="laster_ned_tidsforlop" formatted="false">"Sæki tímaskotsmyndband …"</string>
+    <string name="lastet" formatted="false">"Hlutfall"</string>
+    <string name="layer_count">"Lag %1$s / %2$s"</string>
+    <string name="legg_til_skriver" formatted="false">"Bæta við prentara"</string>
+    <string name="leter_etter_cc1_klipper_og_octoprint" formatted="false">"Leitar eftir CC1, Klipper og OctoPrint..."</string>
+    <string name="leter_etter_centauri3d_servere" formatted="false">"Ég er að leita að Centauri3D netþjónum..."</string>
+    <string name="lim_inn_koden_fra_serveren" formatted="false">"Læktu inn kóða frá netþjóninni"</string>
+    <string name="loggen_lagres_pa_telefonen_bruk_del_rapport" formatted="false">"Skráningurinn er geymdur á símanum. Notaðu Rapportpart þegar þú vilt senda hann áfram."</string>
+    <string name="lokalt_nettverk" formatted="false">"Staðarnet"</string>
+    <string name="lopende_utskriftsstatus" formatted="false">"Staða prentunar í rauntíma"</string>
+    <string name="ludicrous" formatted="false">"Ludicrous"</string>
+    <string name="lys" formatted="false">"Ljós"</string>
+    <string name="lyset_er_utilgjengelig" formatted="false">"Ljósið er ekki aðgengilegt"</string>
+    <string name="manuell_paring" formatted="false">"Handvirk pörun"</string>
+    <string name="mistet_kontakt_med_skriveren" formatted="false">"Misstu samband við ritstjóra"</string>
+    <string name="montert_spole_for" formatted="false">"Montuð spoil fyrir"</string>
+    <string name="navaerende_passord_er_feil" formatted="false">"Núverandi lykilorð er rangt"</string>
+    <string name="nedlasting_er_tilgjengelig_nar_skriveren_er_ledig" formatted="false">"Hægt er að sækja þegar prentarinn er laus."</string>
+    <string name="nodstopp" formatted="false">"Neyðarstöðvun"</string>
+    <string name="operasjonen_kunne_ikke_fullfores" formatted="false">"Aðgerðin gat ekki verið fullnægt."</string>
+    <string name="oppdag_automatisk" formatted="false">"Upptekt sjálfkrafa"</string>
+    <string name="oppdater" formatted="false">"Uppfærslur"</string>
+    <string name="oppdater_rapport" formatted="false">"Uppfærsla skýrslu"</string>
+    <string name="oppdateringen_er_signert_med_en_annen_nokkel" formatted="false">"Uppfærsluna er undirritað með öðru lykli."</string>
+    <string name="oppdateringer" formatted="false">"Uppfærslur"</string>
+    <string name="oppdateringspakken_samsvarer_ikke_med_sjekksummen" formatted="false">"Uppfærslupakkið samsvarar ekki við áætlunarfjárhæð"</string>
+    <string name="oppgi_en_https_serveradresse" formatted="false">"Uppgefa HTTPS netfangi"</string>
+    <string name="oppgi_en_privat_ipv4_adresse_med_port" formatted="false">"Uppgefið persónulega IPv4 heimilisfang með höfn"</string>
+    <string name="oppgi_et_brukernavn_og_to_like_passord" formatted="false">"Uppgefið notendaheiti og tvö jafnt lykilorð á að minnsta kosti 12 stafi"</string>
+    <string name="oppgi_et_servernavn_pa_inntil_100_byte" formatted="false">"Uppgefið netfangi í allt að 100 byte"</string>
+    <string name="oppgi_ip" formatted="false">"Uppgefið IP"</string>
+    <string name="oppgi_ip_manuelt" formatted="false">"Uppgefið IP handvirki"</string>
+    <string name="oppgi_skrivernavn_og_skrivertype" formatted="false">"Uppgefið skrifarnafn og skrifartegund"</string>
+    <string name="overforer" formatted="false">"Færir"</string>
+    <string name="overforingen_til_skriveren_ble_brutt" formatted="false">"Flutningur á ritara var brotinn"</string>
+    <string name="oversikt" formatted="false">"Yfirlit"</string>
+    <string name="pa" formatted="false">"Kveikt"</string>
+    <string name="pa_eller_av" formatted="false">"á eða af"</string>
+    <string name="pa_pause" formatted="false">"Í bið"</string>
+    <string name="pa_pause_tomt_for_filament" formatted="false">"Á pausu · Faldur fyrir filament"</string>
+    <string name="par_manuelt" formatted="false">"Para handvirkt"</string>
+    <string name="par_med_server" formatted="false">"Para við netþjón"</string>
+    <string name="par_pa_nytt" formatted="false">"Para aftur"</string>
+    <string name="par_server" formatted="false">"Para netþjón"</string>
+    <string name="par_serveren_pa_nytt" formatted="false">"Paraðu við netþjóninn aftur."</string>
+    <string name="parer_lokalt" formatted="false">"Pör staðbundin..."</string>
+    <string name="parer_med_server" formatted="false">"Pari með netþjónum..."</string>
+    <string name="paring_er_opptatt" formatted="false">"Kynning er upptekinn"</string>
+    <string name="paringen_er_utlopt_eller_trukket_tilbake" formatted="false">"Hlutfallið er upptekið eða tekið aftur"</string>
+    <string name="paringen_pa_serveren_utloper_etter_90_dager" formatted="false">"Hægt er að taka það aftur á netþjóninn."</string>
+    <string name="paringskoden_er_allerede_brukt" formatted="false">"Paringskódin er þegar notuð"</string>
+    <string name="paringskoden_er_utlopt_eller_brukt_lag_en" formatted="false">"Paringskóðin er útlögð eða notað. Leggðu nýjan kóða á netþjóninn."</string>
+    <string name="paringskoden_mangler_gyldig_adresse_fingeravtrykk_eller_engangsnokkel" formatted="false">"Paringskódin saknar gildandi heimilisfang, fingratryggingar eða einnar lyklar"</string>
+    <string name="passord" formatted="false">"Lykilorð"</string>
+    <string name="pause" formatted="false">"Pausa"</string>
+    <string name="pause_fullfort_og_skriverfeil" formatted="false">"Hlé, lokin prentun og villur"</string>
+    <string name="planlagt_spor" formatted="false">"· Skipulagt spor"</string>
+    <string name="plattformen_har_ingen_centauri3d_pakke" formatted="false">"Verkefnið hefur engin Centauri3D-pakka"</string>
+    <string name="posisjon" formatted="false">"Staða"</string>
+    <string name="prosent" formatted="false">"hlutfall"</string>
+    <string name="prov_igjen" formatted="false">"Prófaðu aftur"</string>
+    <string name="prover_a_koble_til_igjen" formatted="false">"Reynt að tengjast aftur."</string>
+    <string name="remaining_estimate">"Um %1$s eftir"</string>
+    <string name="remaining_time">"%1$s eftir"</string>
+    <string name="remote_port_error">"Ekki náðist í netþjóninn. Athugaðu hvort beinirinn framsendi TCP-gátt %1$s til Centauri3D. Reyndu aftur með farsímagögnum og slökkt á Wi-Fi."</string>
+    <string name="sender_til_skriveren" formatted="false">"Sendir til ritstjóra..."</string>
+    <string name="serveren_er_oppdatert" formatted="false">"Þjónninn er uppfærður."</string>
+    <string name="serveren_har_for_mange_aktive_paringer" formatted="false">"Þjónninn hefur of mikið af virkum hjónum"</string>
+    <string name="serveren_ma_pares_pa_nytt" formatted="false">"Paraðu við netþjóninn aftur."</string>
+    <string name="serveren_overforer_allerede_andre_filer_prov_igjen" formatted="false">"Þjónninn færir nú þegar aðrar skrár. Prófaðu aftur eftir smá stund."</string>
+    <string name="serveren_returnerte_ingen_gyldig_mp4_video" formatted="false">"Þjónninn skilaði ekki gildum MP4 vídeó"</string>
+    <string name="serveren_returnerte_ingen_paring" formatted="false">"Þjónninn skilaði ekki samböndum"</string>
+    <string name="serveren_svarte_http_1_s">"Þjónninn svarti HTTP %1$s"</string>
+    <string name="serveren_svarte_med_for_mye_data" formatted="false">"Þjónninn svaraði með of miklum gögnum"</string>
+    <string name="serverens_fingeravtrykk" formatted="false">"Fingrafar netþjóns"</string>
+    <string name="serverens_sertifikat_er_utlopt_eller_ikke_gyldig" formatted="false">"Vísindisvottorð er út eða ekki gildir enn"</string>
+    <string name="serverens_sertifikat_samsvarer_ikke_med_fingeravtrykket" formatted="false">"Vísindisvottorð þjónans samsvarar ekki fingraprentinu"</string>
+    <string name="serveroppdatering" formatted="false">"Uppfærsla á netþjónum"</string>
+    <string name="serveroppdateringer" formatted="false">"Tæknir á netþjónum"</string>
+    <string name="sett_inn_filament_i_canvas_for_a" formatted="false">"Settu filament inn í CANVAS til að hefja þessa skrá."</string>
+    <string name="setting_measure">"%1$s (%2$s)"</string>
+    <string name="sidevifte" formatted="false">"Síðavíf"</string>
+    <string name="silent" formatted="false">"Þöggt"</string>
+    <string name="siste_kamerabilde" formatted="false">"Nýjasta mynd úr myndavél"</string>
+    <string name="sjekk_etter_oppdateringer" formatted="false">"Leita að uppfærslum"</string>
+    <string name="sjekker" formatted="false">"Skoða..."</string>
+    <string name="skann_eller_lim_inn_kode" formatted="false">"Skannaðu eða límtu inn kóða"</string>
+    <string name="skann_qr_kode" formatted="false">"Skanna QR-kóða"</string>
+    <string name="skriv_ut" formatted="false">"Prenta"</string>
+    <string name="skriver" formatted="false">"Skrifaði"</string>
+    <string name="skriver_ut" formatted="false">"Prentar"</string>
+    <string name="skriverdata" formatted="false">"Skrifaupplýsingar"</string>
+    <string name="skrivere" formatted="false">"Prentarar"</string>
+    <string name="skriveren_arbeider" formatted="false">"Ritstjórinn vinnur"</string>
+    <string name="skriveren_begynner_a_bevege_seg_igjen" formatted="false">"Prentarinn byrjar aftur að hreyfast."</string>
+    <string name="skriveren_er_frakoblet" formatted="false">"Skrifarinn er aftengdur"</string>
+    <string name="skriveren_er_ikke_lagt_til" formatted="false">"Ritari er ekki settur í"</string>
+    <string name="skriveren_fant_ikke_hjemmeposisjonen" formatted="false">"Skrifaðurinn fann ekki heima stöðu"</string>
+    <string name="skriveren_fjernes_fra_listen" formatted="false">"Skrifarinn er fjarlægður úr listanum."</string>
+    <string name="skriveren_har_blitt_endret_oppdater_siden" formatted="false">"Ritstjórinn hefur verið breytt. Uppfærir síðan."</string>
+    <string name="skriveren_ma_vaere_ledig" formatted="false">"Skrifarinn verður að vera laus"</string>
+    <string name="skriveren_oppga_ikke_alle_vifteverdiene" formatted="false">"Skrifaði gaf ekki upp alla gildi"</string>
+    <string name="skriveren_returnerte_ingen_gyldig_mp4_video" formatted="false">"Skrifarinn skilaði ekki gild MP4 vídeó"</string>
+    <string name="skriveren_returnerte_ingen_nedlastbar_video" formatted="false">"Skrifarinn skilaði ekki niðurhalsmyndböndum"</string>
+    <string name="skriveren_stopper_umiddelbart_og_ma_gjenopprettes_lokalt" formatted="false">"Prentarinn stöðvast strax. Endurstilla þarf hann á staðnum."</string>
+    <string name="skriveren_svarte_http_1_s">"Skrifarinn svarti HTTP %1$s"</string>
+    <string name="skriveren_tilbyr_ikke_denne_jobbstyringen" formatted="false">"Ritstjórinn býður ekki upp á þessa störfastjórn"</string>
+    <string name="skriverens_kamera" formatted="false">"Myndbúnaður skrifarinnar"</string>
+    <string name="skriverfeil" formatted="false">"Prentaravilla"</string>
+    <string name="skriverfeil_arsakskode_1_s">"Skrifabrot (ársagnið %1$s)"</string>
+    <string name="skriverfeil_kode_1_s">"Skrifabrot (kóði %1$s)"</string>
+    <string name="skrivertype" formatted="false">"Ritstjóri"</string>
+    <string name="slett" formatted="false">"Eyða"</string>
+    <string name="slett_fil" formatted="false">"Skildu skrá"</string>
+    <string name="snarveier" formatted="false">"Þrengbrautir"</string>
+    <string name="sok_etter_skrivere" formatted="false">"Leitaðu eftir skrifarum"</string>
+    <string name="sok_pa_nettverket" formatted="false">"Leita á netinu"</string>
+    <string name="sok_pa_wi_fi_eller_skriv_inn" formatted="false">"Leitaðu á Wi-Fi eða skrifaðu inn IP-fang skrifarans."</string>
+    <string name="soket_kjores_pa_nettverket_der_serveren_star" formatted="false">"Leitarinn er rekinn á netinu þar sem netþjóninn stendur."</string>
+    <string name="spor" formatted="false">"Sporir"</string>
+    <string name="sport" formatted="false">"Íþróttir"</string>
+    <string name="sprak" formatted="false">"Tungumál"</string>
+    <string name="start" formatted="false">"Hefja"</string>
+    <string name="start_utskrift" formatted="false">"Hefja prentun"</string>
+    <string name="stopp_overvaking" formatted="false">"Hætta vöktun"</string>
+    <string name="styr_skriveren_pa_hjemmenettet_eller_koble_til" formatted="false">"Stýrðu prentaranum á heimanetinu eða tengstu í gegnum paraðan netþjón þegar þú ert að heiman."</string>
+    <string name="styring" formatted="false">"Stjórnun"</string>
+    <string name="systemsprak" formatted="false">"Tungumál kerfisins"</string>
+    <string name="ta_opp_tidsforlop" formatted="false">"Taka upp tímaskotsmyndband"</string>
+    <string name="temperatur" formatted="false">"Hiti"</string>
+    <string name="temperaturen_er_utenfor_tillatt_omrade" formatted="false">"Hitið er fyrir utan leyfilegt svæði"</string>
+    <string name="temperaturfeil" formatted="false">"Temperaturbrot"</string>
+    <string name="text_64_tegn_fra_serveren" formatted="false">"64 tegundir frá netþjóninni"</string>
+    <string name="tidsforlop" formatted="false">"Tímaskotsmyndband"</string>
+    <string name="tidsforlop_er_utilgjengelig_pa_denne_skriveren" formatted="false">"Tímaskipti er ekki aðgengilegt á þessari skrifar"</string>
+    <string name="tilbake" formatted="false">"Til baka"</string>
+    <string name="tillat_installasjon_fra_centauri3d_for_a_apne" formatted="false">"Leyfið uppsetningu frá Centauri3D til að opna niðurhlaðið uppfærslu."</string>
+    <string name="tls_sertifikat_mangler" formatted="false">"TLS-vottun saknar"</string>
+    <string name="tom_rapport" formatted="false">"Fjarlægðu skýrslu"</string>
+    <string name="tomt" formatted="false">"Tómt"</string>
+    <string name="tomt_for_filament" formatted="false">"Þráðurinn er búinn"</string>
+    <string name="tomt_for_filament_utskrift_pa_pause" formatted="false">"Þráðurinn er búinn – prentun í bið"</string>
+    <string name="ugyldig_akse" formatted="false">"Ógildi akstur"</string>
+    <string name="ugyldig_bevegelse" formatted="false">"Ógildi hreyfing"</string>
+    <string name="ugyldig_brukernavn" formatted="false">"Ógildi notendaheiti"</string>
+    <string name="ugyldig_brukeroppsett" formatted="false">"Ógildi notendauppsett"</string>
+    <string name="ugyldig_eller_manglende_versjonsinformasjon" formatted="false">"Ógildandi eða saknar útgáfuupplýsingar"</string>
+    <string name="ugyldig_engangsnokkel" formatted="false">"Ógildi einstöku lykill"</string>
+    <string name="ugyldig_filnavn" formatted="false">"Ógildi skránafn"</string>
+    <string name="ugyldig_foresporsel" formatted="false">"Ógildandi beiðni"</string>
+    <string name="ugyldig_g_kodefil_for_cc1" formatted="false">"Ógildi G-kóðaforrita fyrir CC1"</string>
+    <string name="ugyldig_kamerabilde" formatted="false">"Ógildi myndamynd"</string>
+    <string name="ugyldig_lokal_serveradresse" formatted="false">"Ógildi staðbundinn netfangi"</string>
+    <string name="ugyldig_paringsforesporsel" formatted="false">"Ógildi parningspyrningur"</string>
+    <string name="ugyldig_paringskode" formatted="false">"Ógildur pörunarkóði"</string>
+    <string name="ugyldig_sertifikat" formatted="false">"Ógildi vottorð"</string>
+    <string name="ugyldig_skjema" formatted="false">"Ógildi skjöl"</string>
+    <string name="ugyldig_skjemaokt" formatted="false">"Ógildi skjölskrá"</string>
+    <string name="ugyldig_svar_fra_skriveren" formatted="false">"Ógildi svar frá ritstjóra"</string>
+    <string name="ugyldig_temperatur_eller_varmer" formatted="false">"Ógildi hitastigi eða hiti"</string>
+    <string name="ugyldig_tidsforlop_for_denne_skriveren" formatted="false">"Ógildandi tímabil fyrir þessa ritstjóra"</string>
+    <string name="ugyldig_vifte_eller_verdi" formatted="false">"Ógildi gildi eða gildi"</string>
+    <string name="ukjent_handling" formatted="false">"Óþekkt aðgerð"</string>
+    <string name="ukjent_kommando" formatted="false">"Óþekkt boð"</string>
+    <string name="ukjent_skriver" formatted="false">"Óþekkt skrifar"</string>
+    <string name="ukjent_skrivertype" formatted="false">"Óþekkt skrifartegund"</string>
+    <string name="utgivelsen_mangler_en_gyldig_oppdateringsfil" formatted="false">"Útgáfan saknar gildrar uppfærslupláss"</string>
+    <string name="utskrift" formatted="false">"Útgáfa"</string>
+    <string name="utskrift_avbrutt" formatted="false">"Útgáfa afbrotin"</string>
+    <string name="utskrift_fullfort" formatted="false">"Prentun lokið"</string>
+    <string name="utskrift_pa_pause" formatted="false">"Prentun í bið"</string>
+    <string name="utskriften_avsluttes_og_kan_ikke_fortsettes_fra" formatted="false">"Prentuninni verður hætt og ekki verður hægt að halda henni áfram."</string>
+    <string name="utskriften_er_ikke_satt_pa_pause" formatted="false">"Prentinn er ekki settur á hlé"</string>
+    <string name="utskriften_har_losnet_fra_byggeplaten" formatted="false">"Útgáfan hefur leyst sig frá byggingsplatunni"</string>
+    <string name="utskriften_stoppet_med_feil" formatted="false">"Prentinn hættur með mistökum"</string>
+    <string name="utskriftshastighet" formatted="false">"Prenthraði"</string>
+    <string name="utskriftshastighet_kan_endres_under_utskrift" formatted="false">"Útgáfuhraði er hægt að breyta undir útgáfu."</string>
+    <string name="utskriftshastighet_kan_endres_under_utskrift_402" formatted="false">"Útgáfuhraði er hægt að breyta undir útgáfu"</string>
+    <string name="utskriftsvarsler" formatted="false">"Prenttilkynningar"</string>
+    <string name="valgfritt" formatted="false">"Valfrjáls"</string>
+    <string name="valgfritt_f_eks_webcam_action_snapshot" formatted="false">"Valfrjáls, t.d. /webcam/?action=snapshot"</string>
+    <string name="varmeren_er_utilgjengelig" formatted="false">"Hitið er óþægilegt"</string>
+    <string name="velg" formatted="false">"Veldu"</string>
+    <string name="velg_50_100_130_eller_160" formatted="false">"Veldu 50, 100, 130 eða 160 %"</string>
+    <string name="velg_en_gcode_gco_eller_g_fil" formatted="false">"Veldu .gcode, .gco eða .g skrá"</string>
+    <string name="velg_et_canvas_spor_for_hver_filfarge" formatted="false">"Veldu CANVAS-rauf fyrir hvern lit í skránni."</string>
+    <string name="velg_et_steg_pa_0_1_1" formatted="false">"Veldu stig á 0,1, 1, 10 eða 100 mm"</string>
+    <string name="velg_ett_canvas_spor_for_hver_farge" formatted="false">"Veldu eitt CANVAS-spor fyrir hverja lit í skráinni"</string>
+    <string name="velg_montert_spole" formatted="false">"Veldu uppsetta spólu"</string>
+    <string name="velg_sprak" formatted="false">"Veldu tungumál"</string>
+    <string name="velg_tilkobling" formatted="false">"Veldu tengingu"</string>
+    <string name="vent_til_cc1_er_ledig_for_du" formatted="false">"Bíddu eftir að CC1 er laus áður en þú lætur niður tímann"</string>
+    <string name="vent_til_cc1_er_ledig_for_du_408" formatted="false">"Bíddu þar til CC1 er laus áður en þú færðir skrá"</string>
+    <string name="vent_til_en_annen_overforing_er_ferdig" formatted="false">"Bíddu eftir að önnur flutningur er lokið."</string>
+    <string name="vent_til_en_opplasting_er_ferdig" formatted="false">"Bíddu eftir að upptöku er lokið"</string>
+    <string name="venter_pa_skriverstatus" formatted="false">"Bíður á skrifarstöðu"</string>
+    <string name="venter_pa_status" formatted="false">"Bíður eftir stöðu"</string>
+    <string name="verdien_eller_funksjonen_er_utilgjengelig" formatted="false">"Verðið eða virkni er ekki aðgengilegt"</string>
+    <string name="versjon" formatted="false">"Sagan"</string>
+    <string name="videoen_er_for_stor_eller_nedlastingen_ble" formatted="false">"Myndin er of stór eða niðurhalin var hætt"</string>
+    <string name="videoen_er_lagret" formatted="false">"Myndin er geymd."</string>
+    <string name="visningsnavn" formatted="false">"Nöfn sýningar"</string>
+</resources>

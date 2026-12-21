@@ -1,0 +1,423 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="adresse" formatted="false">"地址"</string>
+    <string name="adressen_svarte_ikke_som_moonraker" formatted="false">"地址没有回答像月球火箭"</string>
+    <string name="adressen_svarte_ikke_som_octoprint" formatted="false">"地址没有答案OctoPrint"</string>
+    <string name="aksen_er_utilgjengelig" formatted="false">"轴是不可访问的"</string>
+    <string name="android_fant_ingen_pakkeinstallator" formatted="false">"安卓没有找到安装器。"</string>
+    <string name="android_versjonen_samsvarer_ikke_med_utgivelsen" formatted="false">"安卓版本不符合发布"</string>
+    <string name="api_nokkel" formatted="false">"API 关键"</string>
+    <string name="apne" formatted="false">"打开"</string>
+    <string name="apne_skriverens_kamera" formatted="false">"打开作家的摄像头"</string>
+    <string name="appen_er_oppdatert" formatted="false">"应用程序已更新。"</string>
+    <string name="appversjon" formatted="false">"应用版本"</string>
+    <string name="arbeider" formatted="false">"在工作..."</string>
+    <string name="arbeider_112" formatted="false">"工作"</string>
+    <string name="automatisk_nivellering_mislyktes" formatted="false">"自动 ⁇ 级失败"</string>
+    <string name="automatisk_pafyll" formatted="false">"自动填充"</string>
+    <string name="av" formatted="false">"关"</string>
+    <string name="avbrutt" formatted="false">"停产"</string>
+    <string name="avbryt" formatted="false">"取消"</string>
+    <string name="avbryt_utskrift" formatted="false">"取消打印"</string>
+    <string name="balanced" formatted="false">"均衡"</string>
+    <string name="bekreft" formatted="false">"确认"</string>
+    <string name="bekreft_at_du_vil_fjerne_skriveren" formatted="false">"确认您想移除打印机"</string>
+    <string name="bekreft_at_du_vil_trekke_tilbake_paringen" formatted="false">"确认你想撤回对象"</string>
+    <string name="belysning" formatted="false">"照明"</string>
+    <string name="bevegelse_er_utilgjengelig" formatted="false">"运动是不可用的"</string>
+    <string name="bevegelse_og_home_er_tilgjengelig_nar_skriveren" formatted="false">"打印机空闲时可以移动和归零。"</string>
+    <string name="bruk" formatted="false">"使用"</string>
+    <string name="bruk_en_privat_ipv4_adresse_eventuelt_med" formatted="false">"使用私人IPv4地址,可能有端口"</string>
+    <string name="bruk_engangskode" formatted="false">"使用一次代码"</string>
+    <string name="bruk_fingeravtrykket_som_vises_pa_din_debian" formatted="false">"使用你的 Debian 服务器上显示的指纹。"</string>
+    <string name="bruk_paret_server" formatted="false">"使用已配对的服务器"</string>
+    <string name="brukernavn" formatted="false">"用户名"</string>
+    <string name="byggeplate" formatted="false">"打印板"</string>
+    <string name="ca" formatted="false">"现在,"</string>
+    <string name="canvas_er_ikke_tilkoblet" formatted="false">"CANVAS没有连接"</string>
+    <string name="canvas_er_utilgjengelig" formatted="false">"CANVAS无法使用"</string>
+    <string name="cc1_bruker_gcode_filer" formatted="false">"CC1使用 .gcode文件"</string>
+    <string name="cc1_bruker_port_3030" formatted="false">"CC1使用3030端口"</string>
+    <string name="cc1_kameraet_svarte_http_1_s">"CC1 摄像头回答了 HTTP %1$s"</string>
+    <string name="cc1_kunne_ikke_levere_videoen_opptaket_kan" formatted="false">"CC1无法提供视频。 录像可能已删除或不完整。"</string>
+    <string name="cc1_kunne_ikke_slette_filen" formatted="false">"CC1无法删除文件"</string>
+    <string name="cc1_rapporterte_ingen_stottet_plateside" formatted="false">"CC1 报告没有支持的网站"</string>
+    <string name="cc1_returnerte_en_ugyldig_kameraadresse" formatted="false">"CC1 返回了不有效的摄像头地址"</string>
+    <string name="cc1_returnerte_ingen_filinformasjon" formatted="false">"CC1 没有返回任何信息"</string>
+    <string name="cc1_stotter_50_100_130_og_160" formatted="false">"CC1支持50,100,130和160%."</string>
+    <string name="cc1_svarte_ikke_pa_foresporselen" formatted="false">"CC1没有回应请求"</string>
+    <string name="cc1_svarte_ikke_pa_lan_oppdagelse" formatted="false">"CC1 没有响应LAN发现"</string>
+    <string name="cc1_svarte_uten_gyldig_statuskode" formatted="false">"CC1 没有有效状态代码的回答"</string>
+    <string name="centauri3d_diagnostikk" formatted="false">"百度3D诊断"</string>
+    <string name="centauri3d_server" formatted="false">"百度3D服务器"</string>
+    <string name="centauri3d_serveroppdatering" formatted="false">"Centauri3D服务器更新"</string>
+    <string name="datamappen_inneholder_allerede_serveroppsett" formatted="false">"数据文件已经包含服务器设置"</string>
+    <string name="debian_versjonen_samsvarer_ikke_med_utgivelsen" formatted="false">"迪文版本不符合版本"</string>
+    <string name="del_rapport" formatted="false">"分享报告"</string>
+    <string name="delvifte" formatted="false">"第十五"</string>
+    <string name="den_nedlastede_apk_en_har_feil_pakkenavn" formatted="false">"下载的APK有错误的包名。"</string>
+    <string name="den_nedlastede_apk_en_har_ikke_et" formatted="false">"这部下载的APK没有新版本号码。"</string>
+    <string name="denne_appversjonen_er_allerede_oppdatert" formatted="false">"这个应用程序版本已经更新了"</string>
+    <string name="denne_koden_tilhorer_ikke_centauri3d" formatted="false">"这个代码不属于Centauri3D."</string>
+    <string name="denne_serverversjonen_stotter_ikke_oppdateringssjekk_enna_installer" formatted="false">"这个服务器版本还不支持更新检查。"</string>
+    <string name="denne_telefonen_mister_tilgangen_til_serveren" formatted="false">"这部手机失去了服务器的访问。"</string>
+    <string name="denne_varmeren_kan_ikke_styres" formatted="false">"这个加热器无法控制"</string>
+    <string name="detaljert_logging" formatted="false">"详细的登录"</string>
+    <string name="dette_er_ikke_en_centauri3d_paringskode" formatted="false">"这不是一个Centauri3D对称代码"</string>
+    <string name="diagnostikk" formatted="false">"诊断"</string>
+    <string name="diagnostikkloggen_pa_denne_telefonen_fjernes" formatted="false">"这部手机的诊断记录被删除。"</string>
+    <string name="du_kan_endre_sprak_senere_i_innstillinger" formatted="false">"之后可以在设置中更改语言。"</string>
+    <string name="duration_hours">"%1$d 小时 %2$d 分钟"</string>
+    <string name="duration_minutes">"%1$d 分钟"</string>
+    <string name="dyse" formatted="false">"喷嘴"</string>
+    <string name="en_engangskode_kan_bare_brukes_pa_serverens" formatted="false">"一次代码只能在服务器的本地网络上使用"</string>
+    <string name="en_fil_med_dette_navnet_finnes_allerede" formatted="false">"这个名字的文件已经存在于打印机上"</string>
+    <string name="engangskode" formatted="false">"一次性代码"</string>
+    <string name="er_tilgjengelig" formatted="false">"现在可以使用。"</string>
+    <string name="er_tilgjengelig_velg_oppdateringer_last_ned_oppdatering" formatted="false">"在服务器的控制面板中选择更新 → 下载更新。"</string>
+    <string name="et_skriversok_pagar_allerede" formatted="false">"一个写字正在进行中"</string>
+    <string name="et_sok_pagar_allerede" formatted="false">"一个搜索已经在进行"</string>
+    <string name="et_valgt_canvas_spor_er_tomt_eller" formatted="false">"选择的 CANVAS 轨迹是空的或无法使用的"</string>
+    <string name="fant_ingen_aktiv_paring_med_denne_id" formatted="false">"没有找到这个身份证的任何活跃的配对。"</string>
+    <string name="fant_ingen_lokal_ipv4_adresse_oppgi_address" formatted="false">"没有找到本地IPv4地址。"</string>
+    <string name="fant_ingen_offentlig_ipv4_adresse_for_fjernparing" formatted="false">"找不到任何公开IPv4地址。"</string>
+    <string name="fant_ingen_server_pa_samme_lokalnett" formatted="false">"没有找到同一本地网络的服务器。"</string>
+    <string name="fant_ingen_skrivere_kontroller_at_skriveren_er" formatted="false">"没有找到打印机。 检查打印机是否在同一网上,或者输入IP地址。"</string>
+    <string name="fant_ingen_stottet_skriver_velg_type_og" formatted="false">"找不到支持的打印机。"</string>
+    <string name="farge_ukjent" formatted="false">"未知颜色"</string>
+    <string name="feil_brukernavn_eller_passord" formatted="false">"用户名或密码错误"</string>
+    <string name="feil_i_g_kodefilen" formatted="false">"G 码文件中错误"</string>
+    <string name="ferdig" formatted="false">"完成"</string>
+    <string name="fikk_ikke_et_bilde_fra_kameraet" formatted="false">"没有得到相机的照片"</string>
+    <string name="fikk_ikke_kontakt_med_serveren_sjekk_at" formatted="false">"无法连接到服务器。"</string>
+    <string name="fikk_ikke_kontakt_med_skriveren" formatted="false">"无法与印刷商联系"</string>
+    <string name="filament" formatted="false">"丝 ⁇"</string>
+    <string name="filament_registrert" formatted="false">"已注册的 Filament"</string>
+    <string name="filamentbaner_fra_de_fire_canvas_sporene_til" formatted="false">"从四个 CANVAS 轨道到 ⁇ 子的 Filamentbanes"</string>
+    <string name="filamentet_sitter_fast" formatted="false">"⁇ 子 ⁇ 住了"</string>
+    <string name="filamentspor" formatted="false">"丝 ⁇ 痕迹"</string>
+    <string name="filen_finnes_ikke_pa_skriveren" formatted="false">"文件不在打印机上"</string>
+    <string name="filen_inneholder_mer_enn_32_filamentvalg" formatted="false">"该文件包含超过32个 filament选项"</string>
+    <string name="filen_kan_vaere_opptil_256_mb" formatted="false">"文件可以高达 256 MB"</string>
+    <string name="filen_ma_vaere_mellom_1_byte_og" formatted="false">"文件必须在1字节到256MB之间"</string>
+    <string name="filer" formatted="false">"文件"</string>
+    <string name="fingeravtrykket_ma_ha_64_heksadesimale_tegn" formatted="false">"指纹必须有64个 ⁇ 色的符号"</string>
+    <string name="finn_server" formatted="false">"找到服务器"</string>
+    <string name="finn_server_pa_lokalnettet" formatted="false">"在本地网络上找到服务器"</string>
+    <string name="fjern" formatted="false">"移除"</string>
+    <string name="fjern_serverparing" formatted="false">"删除服务器对"</string>
+    <string name="fjerner_paring" formatted="false">"删除结合..."</string>
+    <string name="fjerner_skriver" formatted="false">"距离的字母是..."</string>
+    <string name="flytt_100_mm" formatted="false">"移动100毫米"</string>
+    <string name="flytt_en_plass_senere" formatted="false">"后来移动一个位置"</string>
+    <string name="flytt_en_plass_tidligere" formatted="false">"移动一个位置之前"</string>
+    <string name="flytt_fliser" formatted="false">"移动的 ⁇ 子"</string>
+    <string name="for_mange_filamentvalg" formatted="false">"太多的丝 ⁇ 选择"</string>
+    <string name="for_mange_paringsforsok_prov_igjen_om_ett" formatted="false">"太多的 ⁇ 合试验。"</string>
+    <string name="for_mange_samtidige_kameravisninger" formatted="false">"太多的同时摄像头显示"</string>
+    <string name="forbindelsen_til_cc1_ble_brutt" formatted="false">"CC1的连接被打破"</string>
+    <string name="fortsett" formatted="false">"继续"</string>
+    <string name="fortsett_utskrift" formatted="false">"继续打印"</string>
+    <string name="frakoblet" formatted="false">"离线"</string>
+    <string name="fullfor_forstegangsoppsettet_i_kontrollpanelet" formatted="false">"完成控制面板中的初步设置"</string>
+    <string name="fullfor_forstegangsoppsettet_i_kontrollpanelet_for_du_parer" formatted="false">"在应用程序配对之前,完成控制面板的初始设置"</string>
+    <string name="fullfort" formatted="false">"完成"</string>
+    <string name="gi_kameratilgang_eller_lim_inn_paringskoden_fra" formatted="false">"给摄像机访问,或者将服务器的交配代码粘贴进来。"</string>
+    <string name="github_leverte_ikke_den_forventede_oppdateringspakken" formatted="false">"GitHub未提供预期的更新包"</string>
+    <string name="github_returnerte_en_ugyldig_nedlastingsadresse" formatted="false">"GitHub 返回了一个不合法的下载地址"</string>
+    <string name="github_returnerte_en_ugyldig_oppdateringsliste" formatted="false">"GitHub 返回了一个不有效的更新列表"</string>
+    <string name="gjenstaende_tid_ukjent" formatted="false">"目前时间未知"</string>
+    <string name="glem_server_pa_telefonen" formatted="false">"忘记电话上的服务器"</string>
+    <string name="grader" formatted="false">"⁇ 度"</string>
+    <string name="handlingen_er_utilgjengelig_pa_cc1" formatted="false">"动作在CC1上无法访问"</string>
+    <string name="hastighet" formatted="false">"速度"</string>
+    <string name="heading_3d_utskrift" formatted="false">"3D 打印"</string>
+    <string name="heading_bevegelse" formatted="false">"移动"</string>
+    <string name="heading_dine_skrivere" formatted="false">"我的打印机"</string>
+    <string name="heading_fjerntilgang" formatted="false">"远程访问"</string>
+    <string name="heading_kamera" formatted="false">"摄像头"</string>
+    <string name="heading_lokalt_nettverk" formatted="false">"本地网络"</string>
+    <string name="heading_match_filfargene_med_canvas" formatted="false">"将文件颜色匹配到 CANVAS"</string>
+    <string name="heading_paret_server" formatted="false">"已配对的服务器"</string>
+    <string name="heading_skriverdata" formatted="false">"写字数据"</string>
+    <string name="heading_skriverens_filer" formatted="false">"打印机文件"</string>
+    <string name="heading_temperatur" formatted="false">"气温"</string>
+    <string name="heading_tidsforlop" formatted="false">"延时摄影"</string>
+    <string name="heading_utskriftshistorikk" formatted="false">"写作历史"</string>
+    <string name="heading_varme" formatted="false">"热量"</string>
+    <string name="heading_vifter" formatted="false">"肥料"</string>
+    <string name="henter_farger_fra_g_kodefilen" formatted="false">"取出G码文件的颜色。"</string>
+    <string name="henter_filament" formatted="false">"拿出丝 ⁇ ."</string>
+    <string name="henter_filer" formatted="false">"接收文件..."</string>
+    <string name="henter_historikk" formatted="false">"查看历史..."</string>
+    <string name="henter_kamerabilde" formatted="false">"拿出摄像头图片。"</string>
+    <string name="henter_oppdateringsstatus" formatted="false">"获取更新状态..."</string>
+    <string name="henter_opptak" formatted="false">"拿下录像..."</string>
+    <string name="henter_serverstatus" formatted="false">"获取服务器状态..."</string>
+    <string name="henter_skriverstatus" formatted="false">"⁇ 娘写了状态..."</string>
+    <string name="henter_status" formatted="false">"获取状态..."</string>
+    <string name="historikk" formatted="false">"历史记录"</string>
+    <string name="historikk_er_utilgjengelig" formatted="false">"历史是无法获得的"</string>
+    <string name="hold_inne_og_dra" formatted="false">"停下来,离开"</string>
+    <string name="hold_inne_og_dra_en_flis_eller" formatted="false">"停下来,拉一块 ⁇ 子,或者用箭头。"</string>
+    <string name="hold_kameraet_over_centauri3d_koden_fra_serveren" formatted="false">"让你把相机放在Centauri3D代码上。"</string>
+    <string name="home_alle" formatted="false">"所有轴归零"</string>
+    <string name="home_x" formatted="false">"X 轴归零"</string>
+    <string name="home_y" formatted="false">"Y 轴归零"</string>
+    <string name="home_z" formatted="false">"Z 轴归零"</string>
+    <string name="hvis_skriveren_krever_det" formatted="false">"如果打印商要求"</string>
+    <string name="ingen_aktiv_utskrift" formatted="false">"没有正在打印的任务"</string>
+    <string name="ingen_aktiv_utskrift_a_avbryte" formatted="false">"没有活跃的出版物中断"</string>
+    <string name="ingen_aktiv_utskrift_a_sette_pa_pause" formatted="false">"没有活跃的出版物暂停"</string>
+    <string name="ingen_canvas_enheter_tilkoblet" formatted="false">"没有任何 CANVAS 设备连接。"</string>
+    <string name="ingen_filament" formatted="false">"没有丝 ⁇"</string>
+    <string name="ingen_g_kodefiler_funnet" formatted="false">"没有找到任何G码文件。"</string>
+    <string name="ingen_historikk_tilgjengelig" formatted="false">"没有任何历史记录。"</string>
+    <string name="ingen_skrivere_lagt_til" formatted="false">"没有添加的打印机"</string>
+    <string name="ingen_tidsforlop_funnet" formatted="false">"未找到延时录像。"</string>
+    <string name="innloggingen_er_opptatt" formatted="false">"登录已忙碌"</string>
+    <string name="innloggingen_er_opptatt_prov_igjen_om_litt" formatted="false">"登录已经忙了.稍后再试一次。"</string>
+    <string name="innstillinger" formatted="false">"设置"</string>
+    <string name="installert_versjon" formatted="false">"已安装版本"</string>
+    <string name="ip_adresse" formatted="false">"IP 地址"</string>
+    <string name="kamera" formatted="false">"摄像头"</string>
+    <string name="kamera_er_ikke_konfigurert" formatted="false">"摄像头未配置"</string>
+    <string name="kamera_ma_angis_som_en_sti_pa" formatted="false">"摄像头必须指定为打印机上的路径"</string>
+    <string name="kamerabilde" formatted="false">"摄像头图片"</string>
+    <string name="kamerabildet_er_for_stort" formatted="false">"摄像头图片太大了"</string>
+    <string name="kameraet_returnerte_ikke_et_gyldig_jpeg_bilde" formatted="false">"摄像头没有返回一个有效的JPEG图像"</string>
+    <string name="kameraet_svarte_http_1_s">"摄像机回复了HTTP %1$s"</string>
+    <string name="kameraet_trenger_mer_ledig_minne" formatted="false">"摄像机需要更多的空格记忆"</string>
+    <string name="kameraforhandsvisning" formatted="false">"摄像头预览"</string>
+    <string name="kamerasti" formatted="false">"摄影师"</string>
+    <string name="kammer" formatted="false">"腔体"</string>
+    <string name="kammervifte" formatted="false">"室内婚姻"</string>
+    <string name="kjor_home_for_aksen_flyttes" formatted="false">"在轴被移动之前,回家"</string>
+    <string name="kjor_home_for_denne_aksen_for_du" formatted="false">"在移动之前,为此轴来开车"</string>
+    <string name="kjor_kalibrering" formatted="false">"运行校准"</string>
+    <string name="klar" formatted="false">"就绪"</string>
+    <string name="klar_venter_pa_utskrift" formatted="false">"准备好·等待出版"</string>
+    <string name="koble_til" formatted="false">"连接到"</string>
+    <string name="kobler_til_skriver" formatted="false">"链接到写作..."</string>
+    <string name="kontroller_at_aksen_har_fri_bane" formatted="false">"请确认轴的移动路径没有障碍物。"</string>
+    <string name="kontroller_at_byggeplaten_er_fri" formatted="false">"请确认打印板上没有障碍物。"</string>
+    <string name="kunne_ikke_apne_filen" formatted="false">"无法打开文件"</string>
+    <string name="kunne_ikke_apne_kameraet_du_kan_lime" formatted="false">"无法打开相机.你可以将配对代码粘贴到Centauri3D中。"</string>
+    <string name="kunne_ikke_apne_valgt_lagringssted" formatted="false">"无法打开选择的存储位置"</string>
+    <string name="kunne_ikke_fjerne_paringen" formatted="false">"无法移除对配"</string>
+    <string name="kunne_ikke_hente_offentlig_ip_sjekk_at" formatted="false">"无法获取公共IP. 检查服务器是否上网。"</string>
+    <string name="kunne_ikke_koble_til_cc1" formatted="false">"无法连接到CC1"</string>
+    <string name="kunne_ikke_kontakte_github" formatted="false">"无法与GitHub联系"</string>
+    <string name="kunne_ikke_lagre_paringen" formatted="false">"无法存储对合"</string>
+    <string name="kunne_ikke_lagre_sprakvalget" formatted="false">"无法保存语言选择。"</string>
+    <string name="kunne_ikke_opprette_en_midlertidig_fil" formatted="false">"无法创建临时文件。"</string>
+    <string name="lag" formatted="false">"团队"</string>
+    <string name="lag_en_engangskode_pa_serveren_med_centauri3d" formatted="false">"在服务器上设置一个单次代码,"</string>
+    <string name="lagre" formatted="false">"保存"</string>
+    <string name="last_ned_mp4" formatted="false">"下载 MP4"</string>
+    <string name="last_ned_og_installer" formatted="false">"下载并安装"</string>
+    <string name="last_opp_g_kode" formatted="false">"输入G码"</string>
+    <string name="laster_ned_og_kontrollerer_apk" formatted="false">"运行下载和检查APK..."</string>
+    <string name="laster_ned_tidsforlop" formatted="false">"正在下载延时视频…"</string>
+    <string name="lastet" formatted="false">"负载"</string>
+    <string name="layer_count">"第 %1$s / %2$s 层"</string>
+    <string name="legg_til_skriver" formatted="false">"添加打印机"</string>
+    <string name="leter_etter_cc1_klipper_og_octoprint" formatted="false">"在搜索CC1,Clipper和OctoPrint..."</string>
+    <string name="leter_etter_centauri3d_servere" formatted="false">"在Centauri3D服务器中..."</string>
+    <string name="lim_inn_koden_fra_serveren" formatted="false">"将服务器的代码添加到"</string>
+    <string name="loggen_lagres_pa_telefonen_bruk_del_rapport" formatted="false">"记录在电话上存储。"</string>
+    <string name="lokalt_nettverk" formatted="false">"本地网络"</string>
+    <string name="lopende_utskriftsstatus" formatted="false">"实时打印状态"</string>
+    <string name="ludicrous" formatted="false">"卢迪克鲁斯"</string>
+    <string name="lys" formatted="false">"照明"</string>
+    <string name="lyset_er_utilgjengelig" formatted="false">"光是不可访问的"</string>
+    <string name="manuell_paring" formatted="false">"手动配对"</string>
+    <string name="mistet_kontakt_med_skriveren" formatted="false">"失去了打印机的联系"</string>
+    <string name="montert_spole_for" formatted="false">"装配的 ⁇ 轮"</string>
+    <string name="navaerende_passord_er_feil" formatted="false">"目前的密码错误"</string>
+    <string name="nedlasting_er_tilgjengelig_nar_skriveren_er_ledig" formatted="false">"打印机空闲时可以下载。"</string>
+    <string name="nodstopp" formatted="false">"紧急停止"</string>
+    <string name="operasjonen_kunne_ikke_fullfores" formatted="false">"操作无法完成。"</string>
+    <string name="oppdag_automatisk" formatted="false">"自动发现"</string>
+    <string name="oppdater" formatted="false">"更新"</string>
+    <string name="oppdater_rapport" formatted="false">"更新报告"</string>
+    <string name="oppdateringen_er_signert_med_en_annen_nokkel" formatted="false">"更新是用另一个关键签署的。"</string>
+    <string name="oppdateringer" formatted="false">"更新"</string>
+    <string name="oppdateringspakken_samsvarer_ikke_med_sjekksummen" formatted="false">"更新包不符合检查金额"</string>
+    <string name="oppgi_en_https_serveradresse" formatted="false">"输入一个HTTPS服务器地址"</string>
+    <string name="oppgi_en_privat_ipv4_adresse_med_port" formatted="false">"输入一个私人IPv4地址"</string>
+    <string name="oppgi_et_brukernavn_og_to_like_passord" formatted="false">"输入至少12个字符的用户名和两个相同的密码"</string>
+    <string name="oppgi_et_servernavn_pa_inntil_100_byte" formatted="false">"输入到100字节的服务器名称"</string>
+    <string name="oppgi_ip" formatted="false">"输入IP"</string>
+    <string name="oppgi_ip_manuelt" formatted="false">"手动输入IP"</string>
+    <string name="oppgi_skrivernavn_og_skrivertype" formatted="false">"输入写字名和写字类型"</string>
+    <string name="overforer" formatted="false">"传输"</string>
+    <string name="overforingen_til_skriveren_ble_brutt" formatted="false">"打印者的转移被破坏"</string>
+    <string name="oversikt" formatted="false">"概览"</string>
+    <string name="pa" formatted="false">"开"</string>
+    <string name="pa_eller_av" formatted="false">"在或离线"</string>
+    <string name="pa_pause" formatted="false">"已暂停"</string>
+    <string name="pa_pause_tomt_for_filament" formatted="false">"在休息时 · 没有 filament"</string>
+    <string name="par_manuelt" formatted="false">"手动配对"</string>
+    <string name="par_med_server" formatted="false">"与服务器配对"</string>
+    <string name="par_pa_nytt" formatted="false">"重新配对"</string>
+    <string name="par_server" formatted="false">"配对服务器"</string>
+    <string name="par_serveren_pa_nytt" formatted="false">"请重新配对服务器。"</string>
+    <string name="parer_lokalt" formatted="false">"在当地的夫妻..."</string>
+    <string name="parer_med_server" formatted="false">"两个服务器..."</string>
+    <string name="paring_er_opptatt" formatted="false">"交配工作忙碌"</string>
+    <string name="paringen_er_utlopt_eller_trukket_tilbake" formatted="false">"交配已过期或被撤回"</string>
+    <string name="paringen_pa_serveren_utloper_etter_90_dager" formatted="false">"服务器的结合期限在90天后会过期。"</string>
+    <string name="paringskoden_er_allerede_brukt" formatted="false">"交配代码已经使用"</string>
+    <string name="paringskoden_er_utlopt_eller_brukt_lag_en" formatted="false">"交配代码已过期或已使用。"</string>
+    <string name="paringskoden_mangler_gyldig_adresse_fingeravtrykk_eller_engangsnokkel" formatted="false">"交配代码缺少有效地址,指纹或一次关键"</string>
+    <string name="passord" formatted="false">"密码"</string>
+    <string name="pause" formatted="false">"休息"</string>
+    <string name="pause_fullfort_og_skriverfeil" formatted="false">"暂停、完成和打印机错误"</string>
+    <string name="planlagt_spor" formatted="false">"·规划的轨道"</string>
+    <string name="plattformen_har_ingen_centauri3d_pakke" formatted="false">"该平台没有Centauri3D包"</string>
+    <string name="posisjon" formatted="false">"位置"</string>
+    <string name="prosent" formatted="false">"百分比"</string>
+    <string name="prov_igjen" formatted="false">"再试一次"</string>
+    <string name="prover_a_koble_til_igjen" formatted="false">"试图重新连接。"</string>
+    <string name="remaining_estimate">"剩余约 %1$s"</string>
+    <string name="remaining_time">"剩余 %1$s"</string>
+    <string name="remote_port_error">"无法连接服务器。请确认路由器已将 TCP 端口 %1$s 转发到 Centauri3D。关闭 Wi-Fi 后使用移动数据重试。"</string>
+    <string name="sender_til_skriveren" formatted="false">"发送给打印商..."</string>
+    <string name="serveren_er_oppdatert" formatted="false">"服务器已更新。"</string>
+    <string name="serveren_har_for_mange_aktive_paringer" formatted="false">"服务器有太多的活跃的交配"</string>
+    <string name="serveren_ma_pares_pa_nytt" formatted="false">"请重新配对服务器。"</string>
+    <string name="serveren_overforer_allerede_andre_filer_prov_igjen" formatted="false">"服务器已经传输了其他文件。"</string>
+    <string name="serveren_returnerte_ingen_gyldig_mp4_video" formatted="false">"服务器没有返回任何有效的MP4视频"</string>
+    <string name="serveren_returnerte_ingen_paring" formatted="false">"服务器没有返回任何交配"</string>
+    <string name="serveren_svarte_http_1_s">"服务器回复了 HTTP %1$s"</string>
+    <string name="serveren_svarte_med_for_mye_data" formatted="false">"服务器回应了太多的数据"</string>
+    <string name="serverens_fingeravtrykk" formatted="false">"服务器指纹"</string>
+    <string name="serverens_sertifikat_er_utlopt_eller_ikke_gyldig" formatted="false">"服务器的证书已过期或尚未有效"</string>
+    <string name="serverens_sertifikat_samsvarer_ikke_med_fingeravtrykket" formatted="false">"服务器的证书不符合指纹"</string>
+    <string name="serveroppdatering" formatted="false">"服务器更新"</string>
+    <string name="serveroppdateringer" formatted="false">"服务器更新"</string>
+    <string name="sett_inn_filament_i_canvas_for_a" formatted="false">"在CANVAS中插入 filament来启动这个文件。"</string>
+    <string name="setting_measure">"%1$s（%2$s）"</string>
+    <string name="sidevifte" formatted="false">"页面结婚"</string>
+    <string name="silent" formatted="false">"沉默"</string>
+    <string name="siste_kamerabilde" formatted="false">"最新摄像头画面"</string>
+    <string name="sjekk_etter_oppdateringer" formatted="false">"检查更新"</string>
+    <string name="sjekker" formatted="false">"检查"</string>
+    <string name="skann_eller_lim_inn_kode" formatted="false">"扫描或粘贴代码"</string>
+    <string name="skann_qr_kode" formatted="false">"扫描二维码"</string>
+    <string name="skriv_ut" formatted="false">"打印"</string>
+    <string name="skriver" formatted="false">"作者"</string>
+    <string name="skriver_ut" formatted="false">"正在打印"</string>
+    <string name="skriverdata" formatted="false">"写字器数据"</string>
+    <string name="skrivere" formatted="false">"打印机列表"</string>
+    <string name="skriveren_arbeider" formatted="false">"作者工作"</string>
+    <string name="skriveren_begynner_a_bevege_seg_igjen" formatted="false">"打印机将恢复移动。"</string>
+    <string name="skriveren_er_frakoblet" formatted="false">"编写器已解开"</string>
+    <string name="skriveren_er_ikke_lagt_til" formatted="false">"作者没有添加"</string>
+    <string name="skriveren_fant_ikke_hjemmeposisjonen" formatted="false">"作者找不到自己的位置"</string>
+    <string name="skriveren_fjernes_fra_listen" formatted="false">"作者被删除。"</string>
+    <string name="skriveren_har_blitt_endret_oppdater_siden" formatted="false">"编写器已经改了。"</string>
+    <string name="skriveren_ma_vaere_ledig" formatted="false">"编写者必须空缺"</string>
+    <string name="skriveren_oppga_ikke_alle_vifteverdiene" formatted="false">"作者并没有输入所有微值"</string>
+    <string name="skriveren_returnerte_ingen_gyldig_mp4_video" formatted="false">"编写器没有返回任何有效的MP4视频"</string>
+    <string name="skriveren_returnerte_ingen_nedlastbar_video" formatted="false">"编写者没有返回下载的视频"</string>
+    <string name="skriveren_stopper_umiddelbart_og_ma_gjenopprettes_lokalt" formatted="false">"打印机将立即停止。必须在打印机上进行恢复。"</string>
+    <string name="skriveren_svarte_http_1_s">"编写器回答了HTTP %1$s"</string>
+    <string name="skriveren_tilbyr_ikke_denne_jobbstyringen" formatted="false">"作者不提供这个工作管理"</string>
+    <string name="skriverens_kamera" formatted="false">"作者的摄像头"</string>
+    <string name="skriverfeil" formatted="false">"打印机错误"</string>
+    <string name="skriverfeil_arsakskode_1_s">"字体错误 (年度码 %1$s)"</string>
+    <string name="skriverfeil_kode_1_s">"编写错误 (代码 %1$s)"</string>
+    <string name="skrivertype" formatted="false">"写字类型"</string>
+    <string name="slett" formatted="false">"删除"</string>
+    <string name="slett_fil" formatted="false">"删除文件"</string>
+    <string name="snarveier" formatted="false">"捷径"</string>
+    <string name="sok_etter_skrivere" formatted="false">"搜索打印机"</string>
+    <string name="sok_pa_nettverket" formatted="false">"搜索网络"</string>
+    <string name="sok_pa_wi_fi_eller_skriv_inn" formatted="false">"在Wi-Fi上搜索或输入作者的IP地址。"</string>
+    <string name="soket_kjores_pa_nettverket_der_serveren_star" formatted="false">"搜索是在服务器所在的网络上进行。"</string>
+    <string name="spor" formatted="false">"痕迹"</string>
+    <string name="sport" formatted="false">"运动"</string>
+    <string name="sprak" formatted="false">"语言"</string>
+    <string name="start" formatted="false">"开始"</string>
+    <string name="start_utskrift" formatted="false">"开始打印"</string>
+    <string name="stopp_overvaking" formatted="false">"停止监控"</string>
+    <string name="styr_skriveren_pa_hjemmenettet_eller_koble_til" formatted="false">"在家庭网络中控制打印机，或在外出时通过已配对的服务器连接。"</string>
+    <string name="styring" formatted="false">"控制"</string>
+    <string name="systemsprak" formatted="false">"系统语言"</string>
+    <string name="ta_opp_tidsforlop" formatted="false">"录制延时视频"</string>
+    <string name="temperatur" formatted="false">"温度"</string>
+    <string name="temperaturen_er_utenfor_tillatt_omrade" formatted="false">"温度在允许区域之外"</string>
+    <string name="temperaturfeil" formatted="false">"温度错误"</string>
+    <string name="text_64_tegn_fra_serveren" formatted="false">"服务器的64个字符"</string>
+    <string name="tidsforlop" formatted="false">"延时摄影"</string>
+    <string name="tidsforlop_er_utilgjengelig_pa_denne_skriveren" formatted="false">"在此打印机上无法使用时间"</string>
+    <string name="tilbake" formatted="false">"返回"</string>
+    <string name="tillat_installasjon_fra_centauri3d_for_a_apne" formatted="false">"允许Centauri3D的安装,以打开下载的更新。"</string>
+    <string name="tls_sertifikat_mangler" formatted="false">"缺少TLS证书"</string>
+    <string name="tom_rapport" formatted="false">"填报报告"</string>
+    <string name="tomt" formatted="false">"空"</string>
+    <string name="tomt_for_filament" formatted="false">"耗材用尽"</string>
+    <string name="tomt_for_filament_utskrift_pa_pause" formatted="false">"耗材用尽，打印已暂停"</string>
+    <string name="ugyldig_akse" formatted="false">"无效的轴"</string>
+    <string name="ugyldig_bevegelse" formatted="false">"无效的运动"</string>
+    <string name="ugyldig_brukernavn" formatted="false">"无效的用户名"</string>
+    <string name="ugyldig_brukeroppsett" formatted="false">"无效的用户设置"</string>
+    <string name="ugyldig_eller_manglende_versjonsinformasjon" formatted="false">"无效或缺少版本信息"</string>
+    <string name="ugyldig_engangsnokkel" formatted="false">"无效的一次关键"</string>
+    <string name="ugyldig_filnavn" formatted="false">"无效的文件名"</string>
+    <string name="ugyldig_foresporsel" formatted="false">"无效的请求"</string>
+    <string name="ugyldig_g_kodefil_for_cc1" formatted="false">"无效的CC1G码文件"</string>
+    <string name="ugyldig_kamerabilde" formatted="false">"无效的摄像头图片"</string>
+    <string name="ugyldig_lokal_serveradresse" formatted="false">"无效的本地服务器地址"</string>
+    <string name="ugyldig_paringsforesporsel" formatted="false">"无效的配对要求"</string>
+    <string name="ugyldig_paringskode" formatted="false">"配对码无效"</string>
+    <string name="ugyldig_sertifikat" formatted="false">"无效的证书"</string>
+    <string name="ugyldig_skjema" formatted="false">"无效的表格"</string>
+    <string name="ugyldig_skjemaokt" formatted="false">"无效的表格"</string>
+    <string name="ugyldig_svar_fra_skriveren" formatted="false">"打印商的答案是无效的"</string>
+    <string name="ugyldig_temperatur_eller_varmer" formatted="false">"不有效的温度或热量"</string>
+    <string name="ugyldig_tidsforlop_for_denne_skriveren" formatted="false">"这个打印机的时间表是不有效的"</string>
+    <string name="ugyldig_vifte_eller_verdi" formatted="false">"不有效的范围或价值"</string>
+    <string name="ukjent_handling" formatted="false">"不知名行动"</string>
+    <string name="ukjent_kommando" formatted="false">"不知名命令"</string>
+    <string name="ukjent_skriver" formatted="false">"不知名的作家"</string>
+    <string name="ukjent_skrivertype" formatted="false">"不知名的写字型"</string>
+    <string name="utgivelsen_mangler_en_gyldig_oppdateringsfil" formatted="false">"版本缺少一个有效的更新文件"</string>
+    <string name="utskrift" formatted="false">"出版物"</string>
+    <string name="utskrift_avbrutt" formatted="false">"出版暂停"</string>
+    <string name="utskrift_fullfort" formatted="false">"打印完成"</string>
+    <string name="utskrift_pa_pause" formatted="false">"打印已暂停"</string>
+    <string name="utskriften_avsluttes_og_kan_ikke_fortsettes_fra" formatted="false">"此打印任务将结束，无法继续。"</string>
+    <string name="utskriften_er_ikke_satt_pa_pause" formatted="false">"印刷没有暂停"</string>
+    <string name="utskriften_har_losnet_fra_byggeplaten" formatted="false">"印刷品已经从建筑板中脱离"</string>
+    <string name="utskriften_stoppet_med_feil" formatted="false">"错误的打印"</string>
+    <string name="utskriftshastighet" formatted="false">"打印速度"</string>
+    <string name="utskriftshastighet_kan_endres_under_utskrift" formatted="false">"印刷速度可以在印刷过程中改变。"</string>
+    <string name="utskriftshastighet_kan_endres_under_utskrift_402" formatted="false">"印刷速度可以在印刷过程中改变"</string>
+    <string name="utskriftsvarsler" formatted="false">"打印通知"</string>
+    <string name="valgfritt" formatted="false">"无选择"</string>
+    <string name="valgfritt_f_eks_webcam_action_snapshot" formatted="false">"免选择,例如 /webcam/?action=snapshot"</string>
+    <string name="varmeren_er_utilgjengelig" formatted="false">"热器无法使用"</string>
+    <string name="velg" formatted="false">"选择"</string>
+    <string name="velg_50_100_130_eller_160" formatted="false">"选择50%,100,130或160%"</string>
+    <string name="velg_en_gcode_gco_eller_g_fil" formatted="false">"选择一个 .gcode, .gco或 .g文件"</string>
+    <string name="velg_et_canvas_spor_for_hver_filfarge" formatted="false">"请为文件中的每种颜色选择一个 CANVAS 槽位。"</string>
+    <string name="velg_et_steg_pa_0_1_1" formatted="false">"选择0.1,1,10或100毫米的步骤"</string>
+    <string name="velg_ett_canvas_spor_for_hver_farge" formatted="false">"在文件中的每个颜色中选择一个 CANVAS 轨迹"</string>
+    <string name="velg_montert_spole" formatted="false">"选择已装入的线轴"</string>
+    <string name="velg_sprak" formatted="false">"选择语言"</string>
+    <string name="velg_tilkobling" formatted="false">"选择连接方式"</string>
+    <string name="vent_til_cc1_er_ledig_for_du" formatted="false">"等到CC1开放,然后下载时间"</string>
+    <string name="vent_til_cc1_er_ledig_for_du_408" formatted="false">"等到CC1空前传输文件"</string>
+    <string name="vent_til_en_annen_overforing_er_ferdig" formatted="false">"等另一个转移完成。"</string>
+    <string name="vent_til_en_opplasting_er_ferdig" formatted="false">"等一个加载完成"</string>
+    <string name="venter_pa_skriverstatus" formatted="false">"等待写作状态"</string>
+    <string name="venter_pa_status" formatted="false">"等待状态"</string>
+    <string name="verdien_eller_funksjonen_er_utilgjengelig" formatted="false">"值或函数是不可访问的"</string>
+    <string name="versjon" formatted="false">"版本"</string>
+    <string name="videoen_er_for_stor_eller_nedlastingen_ble" formatted="false">"视频太大了,或者下载中断了。"</string>
+    <string name="videoen_er_lagret" formatted="false">"视频已经存储。"</string>
+    <string name="visningsnavn" formatted="false">"显示名称"</string>
+</resources>

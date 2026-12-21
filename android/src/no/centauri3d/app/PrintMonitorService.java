@@ -5,6 +5,7 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ServiceInfo;
@@ -15,6 +16,7 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.service.notification.StatusBarNotification;
 import android.view.View;
 import android.widget.RemoteViews;
 
@@ -34,7 +36,7 @@ public final class PrintMonitorService extends Service {
     static final String ENABLED = "printNotifications";
     private static final String MONITOR = "print_monitor", ALERTS = "print_events";
     private static final String STOP = "no.centauri3d.app.STOP_MONITOR";
-    private static final int LIVE_ID=1284, ALERT_ID=1285;
+    private static final int LIVE_ID=1284, ALERT_ID=1285, COMPLETED_ID=1287;
     private static final long STATUS_INTERVAL=6000, PHOTO_INTERVAL=30000;
     static boolean appVisible;
 
@@ -45,6 +47,8 @@ public final class PrintMonitorService extends Service {
     private SharedPreferences prefs;
     private Monitor target;
     private boolean foreground;
+    private String language;
+    private Context strings;
 
     private static final class Monitor {
         final String id, name, kind;
@@ -53,13 +57,14 @@ public final class PrintMonitorService extends Service {
         final String address, pin, sealed;
         private Local local;
         private Remote remote;
-        String summary="Henter skriverstatus …";
+        String summary="";
         String warning="";
         long nextPhoto;
         long photoAt;
         Bitmap image;
         boolean camera, photoPending;
         int statusFailures;
+        int completionEvent;
 
         Monitor(Intent intent, SharedPreferences prefs) {
             id=intent.getStringExtra(PRINTER);
@@ -95,12 +100,21 @@ public final class PrintMonitorService extends Service {
         super.onCreate();
         prefs=getSharedPreferences("centauri3d",MODE_PRIVATE);
         notifications=getSystemService(NotificationManager.class);
+        refreshLanguage();
+    }
+
+    private void refreshLanguage() {
+        String selected=AppLanguage.current(this);
+        if (selected.equals(language)) return;
+        language=selected;
+        strings=AppLanguage.wrap(this,selected);
         if (Build.VERSION.SDK_INT>=26) {
-            notifications.createNotificationChannel(new NotificationChannel(MONITOR,"Løpende utskriftsstatus",NotificationManager.IMPORTANCE_LOW));
-            notifications.createNotificationChannel(new NotificationChannel(ALERTS,"Pause, fullført og skriverfeil",NotificationManager.IMPORTANCE_HIGH));
+            notifications.createNotificationChannel(new NotificationChannel(MONITOR,text(R.string.lopende_utskriftsstatus),NotificationManager.IMPORTANCE_LOW));
+            notifications.createNotificationChannel(new NotificationChannel(ALERTS,text(R.string.pause_fullfort_og_skriverfeil),NotificationManager.IMPORTANCE_HIGH));
         }
     }
 
+    private String text(int id) { return strings.getString(id); }
     @Override public int onStartCommand(Intent intent,int flags,int startId) {
         if (intent!=null && STOP.equals(intent.getAction())) {
             prefs.edit().putBoolean(ENABLED,false).apply();
@@ -114,6 +128,8 @@ public final class PrintMonitorService extends Service {
         Monitor next=new Monitor(intent,prefs);
         if (target!=null && target.matches(next)) return START_NOT_STICKY;
         target=next;
+        refreshLanguage();
+        next.summary=text(R.string.henter_skriverstatus);
         handler.removeCallbacksAndMessages(null);
         Notification notification=liveNotification(next);
         if (!foreground) {
@@ -155,6 +171,7 @@ public final class PrintMonitorService extends Service {
 
     private void updateStatus(Monitor monitor,JSONObject value) {
         if (target!=monitor) return;
+        refreshLanguage();
         monitor.statusFailures=0;
         String state=string(value,"state"), outcome=string(value,"job_outcome");
         String file=string(value,"filename");
@@ -162,28 +179,29 @@ public final class PrintMonitorService extends Service {
         String reason=warning.toLowerCase(Locale.ROOT);
         boolean runout="filament_runout".equals(string(value,"pause_reason")) || reason.contains("filament runout")
                 || reason.contains("out of filament") || reason.contains("filament ran out");
-        if (runout && warning.isEmpty()) warning="Tomt for filament";
-        String signal=monitor.state.update(state,outcome,string(value,"job_id"),file,value.optDouble("progress"),warning,runout,
+        int signal=monitor.state.update(state,outcome,string(value,"job_id"),file,value.optDouble("progress"),warning,runout,
                 "octoprint".equals(monitor.kind));
+        warning=runout && warning.isEmpty()?text(R.string.tomt_for_filament):BackendMessages.render(strings,warning);
         monitor.warning=warning;
-        if (outcome.equals("complete") || signal.equals("Utskrift fullført")) monitor.summary="Utskrift fullført";
-        else if (outcome.equals("cancelled")) monitor.summary="Utskrift avbrutt";
-        else if (outcome.equals("error")) monitor.summary="Utskriften stoppet med feil";
+        if (outcome.equals("complete") || signal==R.string.utskrift_fullfort) monitor.summary=text(R.string.utskrift_fullfort);
+        else if (outcome.equals("cancelled")) monitor.summary=text(R.string.utskrift_avbrutt);
+        else if (outcome.equals("error")) monitor.summary=text(R.string.utskriften_stoppet_med_feil);
         else switch (state) {
-            case "printing": monitor.summary="Skriver ut"; break;
-            case "paused": monitor.summary=runout?"På pause · Tomt for filament":"Utskrift på pause"; break;
-            case "error": monitor.summary="Skriverfeil"; break;
-            case "offline": monitor.summary="Skriveren er frakoblet"; break;
-            case "busy": monitor.summary="Skriveren arbeider"; break;
-            case "idle": monitor.summary="Klar · Venter på utskrift"; break;
-            default: monitor.summary="Venter på skriverstatus";
+            case "printing": monitor.summary=text(R.string.skriver_ut); break;
+            case "paused": monitor.summary=runout?text(R.string.pa_pause_tomt_for_filament):text(R.string.utskrift_pa_pause); break;
+            case "error": monitor.summary=text(R.string.skriverfeil); break;
+            case "offline": monitor.summary=text(R.string.skriveren_er_frakoblet); break;
+            case "busy": monitor.summary=text(R.string.skriveren_arbeider); break;
+            case "idle": monitor.summary=text(R.string.klar_venter_pa_utskrift); break;
+            default: monitor.summary=text(R.string.venter_pa_skriverstatus);
         }
-        if (!signal.isEmpty()) publishAlert(monitor,signal,warning);
         JSONObject caps=value.optJSONObject("caps");
         if (caps!=null && !state.equals("offline")) {
             monitor.camera=caps.optBoolean("camera");
             if (!monitor.camera) monitor.image=null;
         }
+        if (signal==R.string.utskrift_fullfort) publishCompletion(monitor);
+        else if (signal!=0) publishAlert(monitor,text(signal),warning);
         notifications.notify(LIVE_ID,liveNotification(monitor));
         maybePhoto(monitor);
         handler.postDelayed(() -> poll(monitor),STATUS_INTERVAL);
@@ -191,11 +209,12 @@ public final class PrintMonitorService extends Service {
 
     private void connectionFailure(Monitor monitor) {
         if (target!=monitor) return;
+        refreshLanguage();
         monitor.statusFailures++;
-        monitor.summary="Mistet kontakt med skriveren";
-        monitor.warning="Prøver å koble til igjen.";
+        monitor.summary=text(R.string.mistet_kontakt_med_skriveren);
+        monitor.warning=text(R.string.prover_a_koble_til_igjen);
         if (monitor.statusFailures==3 && monitor.state.tracking)
-            publishAlert(monitor,"Mistet kontakt med skriveren",monitor.warning);
+            publishAlert(monitor,text(R.string.mistet_kontakt_med_skriveren),monitor.warning);
         notifications.notify(LIVE_ID,liveNotification(monitor));
         handler.postDelayed(() -> poll(monitor),STATUS_INTERVAL);
     }
@@ -207,27 +226,69 @@ public final class PrintMonitorService extends Service {
         monitor.photoPending=true;
         handler.postDelayed(() -> maybePhoto(monitor),PHOTO_INTERVAL);
         photoWorker.execute(() -> {
-            Bitmap image=null;
-            try {
-                byte[] bytes=monitor.photo((Diagnostics)getApplication());
-                BitmapFactory.Options options=new BitmapFactory.Options();
-                options.inJustDecodeBounds=true;
-                BitmapFactory.decodeByteArray(bytes,0,bytes.length,options);
-                int width=Math.max(options.outWidth,options.outHeight);
-                if (options.outWidth>0 && options.outHeight>0 && width<=8192) {
-                    options.inSampleSize=Math.max(1,Integer.highestOneBit((width+479)/480));
-                    options.inJustDecodeBounds=false;
-                    image=BitmapFactory.decodeByteArray(bytes,0,bytes.length,options);
-                }
-            } catch (Exception | OutOfMemoryError ignored) {}
-            final Bitmap frame=image;
+            Bitmap frame=readPhoto(monitor,480);
             handler.post(() -> {
                 if (target!=monitor) return;
                 monitor.photoPending=false;
-                if (frame!=null) {
-                    monitor.image=frame;
-                    monitor.photoAt=System.currentTimeMillis();
-                    notifications.notify(LIVE_ID,liveNotification(monitor));
+                if (frame!=null) showPhoto(monitor,frame);
+            });
+        });
+    }
+
+    private Bitmap readPhoto(Monitor monitor,int targetSize) {
+        try {
+            byte[] bytes=monitor.photo((Diagnostics)getApplication());
+            BitmapFactory.Options options=new BitmapFactory.Options();
+            options.inJustDecodeBounds=true;
+            BitmapFactory.decodeByteArray(bytes,0,bytes.length,options);
+            int width=Math.max(options.outWidth,options.outHeight);
+            if (options.outWidth<1 || options.outHeight<1 || width>8192) return null;
+            int scale=(width+targetSize-1)/targetSize;
+            options.inSampleSize=scale>1?Integer.highestOneBit(scale-1)<<1:1;
+            options.inJustDecodeBounds=false;
+            return BitmapFactory.decodeByteArray(bytes,0,bytes.length,options);
+        } catch (Exception | OutOfMemoryError ignored) {
+            return null;
+        }
+    }
+
+    private void showPhoto(Monitor monitor,Bitmap frame) {
+        monitor.image=frame;
+        monitor.photoAt=System.currentTimeMillis();
+        notifications.notify(LIVE_ID,liveNotification(monitor));
+    }
+
+    private void publishCompletion(Monitor monitor) {
+        int event=++monitor.completionEvent;
+        String name=monitor.state.filename.isEmpty()?monitor.name:monitor.state.filename;
+        String title=text(R.string.utskrift_fullfort);
+        notifications.notify(monitor.id,COMPLETED_ID,alertBuilder(monitor,title,name)
+                .setStyle(new Notification.BigTextStyle().bigText(name)).build());
+        if (!monitor.camera) return;
+        monitor.nextPhoto=SystemClock.elapsedRealtime()+PHOTO_INTERVAL;
+        handler.postDelayed(() -> maybePhoto(monitor),PHOTO_INTERVAL);
+        captureCompletion(monitor,event,title,name,true);
+    }
+
+    private void captureCompletion(Monitor monitor,int event,String title,String name,boolean retry) {
+        if (target!=monitor || monitor.completionEvent!=event || monitor.state.tracking) return;
+        photoWorker.execute(() -> {
+            Bitmap frame=readPhoto(monitor,720);
+            handler.post(() -> {
+                if (target!=monitor || monitor.completionEvent!=event || monitor.state.tracking) return;
+                if (frame==null) {
+                    if (retry) handler.postDelayed(() -> captureCompletion(monitor,event,title,name,false),1500);
+                    return;
+                }
+                showPhoto(monitor,frame);
+                for (StatusBarNotification active : notifications.getActiveNotifications()) {
+                    if (active.getId()!=COMPLETED_ID || !monitor.id.equals(active.getTag())) continue;
+                    Notification.BigPictureStyle picture=new Notification.BigPictureStyle()
+                            .bigPicture(frame).setSummaryText(name);
+                    if (Build.VERSION.SDK_INT>=31) picture.showBigPictureWhenCollapsed(true);
+                    notifications.notify(monitor.id,COMPLETED_ID,
+                            alertBuilder(monitor,title,name).setOnlyAlertOnce(true).setStyle(picture).build());
+                    break;
                 }
             });
         });
@@ -243,7 +304,7 @@ public final class PrintMonitorService extends Service {
         if (Build.VERSION.SDK_INT>=31) builder.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
         if (progress>=0) builder.setProgress(100,progress,false);
         Intent stop=new Intent(this,PrintMonitorService.class).setAction(STOP);
-        builder.addAction(new Notification.Action.Builder(null,"Stopp overvåking",
+        builder.addAction(new Notification.Action.Builder(null,text(R.string.stopp_overvaking),
                 PendingIntent.getService(this,0,stop,PendingIntent.FLAG_IMMUTABLE)).build());
         if (monitor.image!=null) {
             RemoteViews expanded=new RemoteViews(getPackageName(),R.layout.print_notification);
@@ -251,7 +312,8 @@ public final class PrintMonitorService extends Service {
             expanded.setProgressBar(R.id.print_progress,100,Math.max(0,progress),false);
             expanded.setViewVisibility(R.id.print_progress,progress<0?View.GONE:View.VISIBLE);
             expanded.setImageViewBitmap(R.id.print_image,monitor.image);
-            expanded.setTextViewText(R.id.print_photo_time,"Kamerabilde "+android.text.format.DateFormat.getTimeFormat(this).format(new Date(monitor.photoAt)));
+            expanded.setContentDescription(R.id.print_image,text(R.string.siste_kamerabilde));
+            expanded.setTextViewText(R.id.print_photo_time,(text(R.string.kamerabilde)+" ")+android.text.format.DateFormat.getTimeFormat(strings).format(new Date(monitor.photoAt)));
             builder.setCustomBigContentView(expanded).setStyle(new Notification.DecoratedCustomViewStyle());
         } else builder.setStyle(new Notification.BigTextStyle().bigText(progressText+detail));
         return builder.build();
@@ -261,11 +323,15 @@ public final class PrintMonitorService extends Service {
         String file=monitor.state.filename;
         String detail=(file.isEmpty()?monitor.name:file);
         if (!reason.isEmpty()) detail+="\n"+reason;
+        notifications.notify(monitor.id,ALERT_ID,alertBuilder(monitor,title,detail)
+                .setStyle(new Notification.BigTextStyle().bigText(detail)).build());
+    }
+
+    private Notification.Builder alertBuilder(Monitor monitor,String title,String detail) {
         Notification.Builder builder=builder(ALERTS).setContentTitle(title).setContentText(detail)
-                .setStyle(new Notification.BigTextStyle().bigText(detail)).setContentIntent(openPrinter(monitor))
-                .setCategory(Notification.CATEGORY_STATUS).setAutoCancel(true);
+                .setContentIntent(openPrinter(monitor)).setCategory(Notification.CATEGORY_STATUS).setAutoCancel(true);
         if (Build.VERSION.SDK_INT<26) builder.setPriority(Notification.PRIORITY_HIGH).setDefaults(Notification.DEFAULT_ALL);
-        notifications.notify(monitor.id,ALERT_ID,builder.build());
+        return builder;
     }
 
     private Notification.Builder builder(String channel) {

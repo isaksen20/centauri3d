@@ -6,7 +6,7 @@ final class PrintMonitorState {
     int progress=-1;
     int idleSamples;
 
-    String update(String state, String outcome, String id, String file, double percentage, String warning,
+    int update(String state, String outcome, String id, String file, double percentage, String warning,
                   boolean runout, boolean inferCompletion) {
         boolean running=state.equals("printing") || state.equals("paused");
         boolean sameJob=(id.isEmpty() || jobId.isEmpty() || id.equals(jobId))
@@ -34,20 +34,20 @@ final class PrintMonitorState {
             tracking=false;
             if (finished) {
                 progress=100;
-                return notifyOnce("Utskrift fullført","");
+                return notifyOnce(R.string.utskrift_fullfort,"");
             }
-            return "";
+            return 0;
         }
         if (outcome.equals("cancelled")) {
             tracking=false;
             progress=-1;
-            return "";
+            return 0;
         }
         if (state.equals("paused")) {
-            return notifyOnce(runout?"Tomt for filament – utskrift på pause":"Utskrift på pause",warning);
+            return notifyOnce(runout?R.string.tomt_for_filament_utskrift_pa_pause:R.string.utskrift_pa_pause,warning);
         }
         if (state.equals("error") || outcome.equals("error") || !warning.isEmpty()) {
-            return notifyOnce("Skriverfeil",warning);
+            return notifyOnce(R.string.skriverfeil,warning);
         }
         if (state.equals("idle") && tracking && ++idleSamples>=4) {
             tracking=false;
@@ -55,12 +55,12 @@ final class PrintMonitorState {
         }
         if (!tracking && state.equals("idle")) progress=-1;
         lastAlert="";
-        return "";
+        return 0;
     }
 
-    private String notifyOnce(String title, String details) {
+    private int notifyOnce(int title, String details) {
         String key=title+"\n"+details;
-        if (key.equals(lastAlert)) return "";
+        if (key.equals(lastAlert)) return 0;
         lastAlert=key;
         return title;
     }

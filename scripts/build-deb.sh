@@ -42,6 +42,8 @@ for arch in amd64 arm64; do
     install -m 0644 deploy/debian/lintian-overrides "$staging/usr/share/lintian/overrides/centauri3d"
     gzip -9n -c deploy/debian/centauri3d.1 > "$staging/usr/share/man/man1/centauri3d.1.gz"
     {
+        cat LICENSE
+        printf '\n'
         printf '%s\n\n' 'Third-party notices for Centauri3D' 'github.com/gorilla/websocket'
         cat deploy/licenses/gorilla-websocket.txt
         printf '\n%s\n\n' 'github.com/skip2/go-qrcode'
@@ -49,7 +51,7 @@ for arch in amd64 arm64; do
     } > "$doc/copyright"
     printf '%s\n\n%s\n\n%s\n' \
         "centauri3d ($version) stable; urgency=medium" \
-        '  * Add GitHub release discovery and verified update downloads.' \
+        '  * Package the server alongside the Android localization release.' \
         ' -- Centauri3D <build@centauri3d.invalid>  Mon, 21 Dec 2026 00:00:00 +0000' | gzip -9n > "$doc/changelog.Debian.gz"
     size=$(du -sk "$staging/usr" | cut -f1)
     cat > "$staging/DEBIAN/control" <<CONTROL

@@ -31,7 +31,7 @@ final class CanvasFeederView extends View {
         this.active=active;
         this.selected=selected;
         this.onSelect=onSelect;
-        setContentDescription("Filamentbaner fra de fire CANVAS-sporene til dysen");
+        setContentDescription(context.getString(R.string.filamentbaner_fra_de_fire_canvas_sporene_til));
         setClickable(true);
     }
     void select(int value) { selected=value;invalidate(); }

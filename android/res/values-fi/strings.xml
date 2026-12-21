@@ -1,0 +1,423 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="adresse" formatted="false">"Osoite"</string>
+    <string name="adressen_svarte_ikke_som_moonraker" formatted="false">"Osoite ei vastannut Moonraker"</string>
+    <string name="adressen_svarte_ikke_som_octoprint" formatted="false">"Osoite ei vastannut OctoPrint"</string>
+    <string name="aksen_er_utilgjengelig" formatted="false">"Akseeni ei ole käytettävissä"</string>
+    <string name="android_fant_ingen_pakkeinstallator" formatted="false">"Android ei löytänyt pakettilaitteita."</string>
+    <string name="android_versjonen_samsvarer_ikke_med_utgivelsen" formatted="false">"Android-versio ei vastaa julkaisemista"</string>
+    <string name="api_nokkel" formatted="false">"API:n avain"</string>
+    <string name="apne" formatted="false">"Avaa"</string>
+    <string name="apne_skriverens_kamera" formatted="false">"Avaa kirjoittajan kamera"</string>
+    <string name="appen_er_oppdatert" formatted="false">"Sovellus on päivitetty."</string>
+    <string name="appversjon" formatted="false">"Appversio"</string>
+    <string name="arbeider" formatted="false">"Työskentely..."</string>
+    <string name="arbeider_112" formatted="false">"Työskentely"</string>
+    <string name="automatisk_nivellering_mislyktes" formatted="false">"Automaattinen tasoitus epäonnistui"</string>
+    <string name="automatisk_pafyll" formatted="false">"Automaattinen täytys"</string>
+    <string name="av" formatted="false">"Pois"</string>
+    <string name="avbrutt" formatted="false">"Pysäyttely"</string>
+    <string name="avbryt" formatted="false">"Peruuta"</string>
+    <string name="avbryt_utskrift" formatted="false">"Peruuta tulostus"</string>
+    <string name="balanced" formatted="false">"Tasapainoinen"</string>
+    <string name="bekreft" formatted="false">"Vahvista"</string>
+    <string name="bekreft_at_du_vil_fjerne_skriveren" formatted="false">"Vahvista, että haluat poistaa kirjoittajan"</string>
+    <string name="bekreft_at_du_vil_trekke_tilbake_paringen" formatted="false">"Vahvista, että haluat vetää parit takaisin"</string>
+    <string name="belysning" formatted="false">"Valotusta"</string>
+    <string name="bevegelse_er_utilgjengelig" formatted="false">"Liikkuminen ei ole käytettävissä"</string>
+    <string name="bevegelse_og_home_er_tilgjengelig_nar_skriveren" formatted="false">"Liike ja kotiasemaan ajo ovat käytettävissä, kun tulostin on vapaana."</string>
+    <string name="bruk" formatted="false">"Käyttö"</string>
+    <string name="bruk_en_privat_ipv4_adresse_eventuelt_med" formatted="false">"Käytä yksityistä IPv4-osoitetta, mahdollisesti porttia"</string>
+    <string name="bruk_engangskode" formatted="false">"Käytä yhden koodin"</string>
+    <string name="bruk_fingeravtrykket_som_vises_pa_din_debian" formatted="false">"Käytä sormenjälkiä, jotka näkyvät Debian-palvelimessasi."</string>
+    <string name="bruk_paret_server" formatted="false">"Käytä pariliitettyä palvelinta"</string>
+    <string name="brukernavn" formatted="false">"Käyttäjätunnus"</string>
+    <string name="byggeplate" formatted="false">"Tulostusalusta"</string>
+    <string name="ca" formatted="false">"Noin noin."</string>
+    <string name="canvas_er_ikke_tilkoblet" formatted="false">"CANVAS ei ole yhdistetty"</string>
+    <string name="canvas_er_utilgjengelig" formatted="false">"CANVAS ei ole käytettävissä"</string>
+    <string name="cc1_bruker_gcode_filer" formatted="false">"CC1 käyttää .gcode-tiedostoja"</string>
+    <string name="cc1_bruker_port_3030" formatted="false">"CC1 käyttää porttia 3030"</string>
+    <string name="cc1_kameraet_svarte_http_1_s">"CC1-kamera vastasi HTTP:lle %1$s"</string>
+    <string name="cc1_kunne_ikke_levere_videoen_opptaket_kan" formatted="false">"CC1 ei pystynyt toimittamaan videota."</string>
+    <string name="cc1_kunne_ikke_slette_filen" formatted="false">"CC1 ei voinut poistaa tiedostoa"</string>
+    <string name="cc1_rapporterte_ingen_stottet_plateside" formatted="false">"CC1 ei raportoinut tuettuja sivuja"</string>
+    <string name="cc1_returnerte_en_ugyldig_kameraadresse" formatted="false">"CC1 palautti väärän kameran osoitteen"</string>
+    <string name="cc1_returnerte_ingen_filinformasjon" formatted="false">"CC1 ei palauttanut ilmiöitä"</string>
+    <string name="cc1_stotter_50_100_130_og_160" formatted="false">"CC1 tukee 50, 100, 130 ja 160 prosenttia"</string>
+    <string name="cc1_svarte_ikke_pa_foresporselen" formatted="false">"CC1 ei vastannut pyyntöön"</string>
+    <string name="cc1_svarte_ikke_pa_lan_oppdagelse" formatted="false">"CC1 ei vastannut LAN-avustukseen"</string>
+    <string name="cc1_svarte_uten_gyldig_statuskode" formatted="false">"CC1 vastaukset ilman voimassa olevaa statuskoodia"</string>
+    <string name="centauri3d_diagnostikk" formatted="false">"Centauri3D-diagnostikko"</string>
+    <string name="centauri3d_server" formatted="false">"Centauri3D-palvelimet"</string>
+    <string name="centauri3d_serveroppdatering" formatted="false">"Centauri3D-palvelin päivitys"</string>
+    <string name="datamappen_inneholder_allerede_serveroppsett" formatted="false">"Datamappi sisältää jo palvelimen asetusta"</string>
+    <string name="debian_versjonen_samsvarer_ikke_med_utgivelsen" formatted="false">"Debian-versio ei vastaa julkaisemista"</string>
+    <string name="del_rapport" formatted="false">"Raportin jakaminen"</string>
+    <string name="delvifte" formatted="false">"Kahdeksantoista"</string>
+    <string name="den_nedlastede_apk_en_har_feil_pakkenavn" formatted="false">"Ladatulla APK:lla on väärä paketinimi."</string>
+    <string name="den_nedlastede_apk_en_har_ikke_et" formatted="false">"Ladatulla APK:lla ei ole uudempaa versio-numeroa."</string>
+    <string name="denne_appversjonen_er_allerede_oppdatert" formatted="false">"Tämä sovelluksen versio on jo päivitetty"</string>
+    <string name="denne_koden_tilhorer_ikke_centauri3d" formatted="false">"Tämä koodi ei kuulu Centauri3D:lle."</string>
+    <string name="denne_serverversjonen_stotter_ikke_oppdateringssjekk_enna_installer" formatted="false">"Tämä palvelimen versio ei tue päivitys tarkistusta vielä. Laita versio 0.3.5 tai uudempi GitHubilta."</string>
+    <string name="denne_telefonen_mister_tilgangen_til_serveren" formatted="false">"Tämä puhelin menettää pääsyn palvelimelle."</string>
+    <string name="denne_varmeren_kan_ikke_styres" formatted="false">"Tämä lämmittäjä ei voi ohjata"</string>
+    <string name="detaljert_logging" formatted="false">"Yksityiskohtainen kirjaaminen"</string>
+    <string name="dette_er_ikke_en_centauri3d_paringskode" formatted="false">"Tämä ei ole Centauri3D-paring-koodi."</string>
+    <string name="diagnostikk" formatted="false">"Diagnostikko"</string>
+    <string name="diagnostikkloggen_pa_denne_telefonen_fjernes" formatted="false">"Tämän puhelimen diagnosointipäiväkirja poistetaan."</string>
+    <string name="du_kan_endre_sprak_senere_i_innstillinger" formatted="false">"Voit vaihtaa kielen myöhemmin Asetuksissa."</string>
+    <string name="duration_hours">"%1$d t %2$d min"</string>
+    <string name="duration_minutes">"%1$d min"</string>
+    <string name="dyse" formatted="false">"Suutin"</string>
+    <string name="en_engangskode_kan_bare_brukes_pa_serverens" formatted="false">"Yksinkertaisena koodilla voidaan käyttää vain palvelimen paikalliseen verkkoon"</string>
+    <string name="en_fil_med_dette_navnet_finnes_allerede" formatted="false">"Tämän nimellä oleva tiedosto on jo kirjoittajalla."</string>
+    <string name="engangskode" formatted="false">"Kertakäyttökoodi"</string>
+    <string name="er_tilgjengelig" formatted="false">"on saatavilla."</string>
+    <string name="er_tilgjengelig_velg_oppdateringer_last_ned_oppdatering" formatted="false">"Valitse päivityksiä → Ladata päivityksiä palvelimen ohjauspaneelista."</string>
+    <string name="et_skriversok_pagar_allerede" formatted="false">"Kirjoittajan etsintä on jo käynnissä"</string>
+    <string name="et_sok_pagar_allerede" formatted="false">"Etsintä on jo käynnissä."</string>
+    <string name="et_valgt_canvas_spor_er_tomt_eller" formatted="false">"Valitu CANVAS-jälki on tyhjä tai ei ole käytettävissä"</string>
+    <string name="fant_ingen_aktiv_paring_med_denne_id" formatted="false">"Ei löytynyt mitään aktiivista paritusta tämän tunnusmerkin kanssa."</string>
+    <string name="fant_ingen_lokal_ipv4_adresse_oppgi_address" formatted="false">"Ei löytynyt paikallista IPv4-osoitetta."</string>
+    <string name="fant_ingen_offentlig_ipv4_adresse_for_fjernparing" formatted="false">"Löysimme julkisen IPv4-osoitteen etäparinnasta."</string>
+    <string name="fant_ingen_server_pa_samme_lokalnett" formatted="false">"Löysin yksikään palvelimen samasta paikallisesta verkosta."</string>
+    <string name="fant_ingen_skrivere_kontroller_at_skriveren_er" formatted="false">"Et löytänyt kirjoittajaa. Tarkista, onko kirjoittaja samassa verkossa tai anna IP-osoite."</string>
+    <string name="fant_ingen_stottet_skriver_velg_type_og" formatted="false">"Valitse tyypin ja kerro API- avain, jos kirjailija sitä vaatii."</string>
+    <string name="farge_ukjent" formatted="false">"Tuntematon väri"</string>
+    <string name="feil_brukernavn_eller_passord" formatted="false">"Virheellinen käyttäjätunnus tai salasana"</string>
+    <string name="feil_i_g_kodefilen" formatted="false">"Virhe G-koodin tiedostossa"</string>
+    <string name="ferdig" formatted="false">"Valmistettu"</string>
+    <string name="fikk_ikke_et_bilde_fra_kameraet" formatted="false">"En saanut kuvaa kamerasta."</string>
+    <string name="fikk_ikke_kontakt_med_serveren_sjekk_at" formatted="false">"En saanut yhteyttä palvelimelle."</string>
+    <string name="fikk_ikke_kontakt_med_skriveren" formatted="false">"En saanut yhteyden painon kanssa."</string>
+    <string name="filament" formatted="false">"Filamentti"</string>
+    <string name="filament_registrert" formatted="false">"Filamentti rekisteröity"</string>
+    <string name="filamentbaner_fra_de_fire_canvas_sporene_til" formatted="false">"Filamenttilat neljästä CANVAS-sporista"</string>
+    <string name="filamentet_sitter_fast" formatted="false">"Filamentti on jumissa"</string>
+    <string name="filamentspor" formatted="false">"Filamentsporit"</string>
+    <string name="filen_finnes_ikke_pa_skriveren" formatted="false">"Laite ei ole painimassa"</string>
+    <string name="filen_inneholder_mer_enn_32_filamentvalg" formatted="false">"Tiedosto sisältää enemmän kuin 32 filamenttia"</string>
+    <string name="filen_kan_vaere_opptil_256_mb" formatted="false">"Tiedosto voi olla jopa 256 MB"</string>
+    <string name="filen_ma_vaere_mellom_1_byte_og" formatted="false">"Tiedosto on oltava 1 byteen ja 256 MB:n välillä"</string>
+    <string name="filer" formatted="false">"Tiedostot"</string>
+    <string name="fingeravtrykket_ma_ha_64_heksadesimale_tegn" formatted="false">"Sormenjäljellä on oltava 64 heksadesimaalia merkkiä."</string>
+    <string name="finn_server" formatted="false">"Löydä palvelimia"</string>
+    <string name="finn_server_pa_lokalnettet" formatted="false">"Löydä palvelin paikallisverkosta"</string>
+    <string name="fjern" formatted="false">"Poista"</string>
+    <string name="fjern_serverparing" formatted="false">"Poista palvelimen paristaminen"</string>
+    <string name="fjerner_paring" formatted="false">"Poistaa pariutuminen..."</string>
+    <string name="fjerner_skriver" formatted="false">"Kauko kirjoittaa..."</string>
+    <string name="flytt_100_mm" formatted="false">"Siirtä 100 mm"</string>
+    <string name="flytt_en_plass_senere" formatted="false">"Siirtyi yksi paikka myöhemmin"</string>
+    <string name="flytt_en_plass_tidligere" formatted="false">"Siirtyi yksi paikka aiemmin"</string>
+    <string name="flytt_fliser" formatted="false">"Siirtävät tiilet"</string>
+    <string name="for_mange_filamentvalg" formatted="false">"Liian monta filamenttia"</string>
+    <string name="for_mange_paringsforsok_prov_igjen_om_ett" formatted="false">"Liian monta paristeluyritystä."</string>
+    <string name="for_mange_samtidige_kameravisninger" formatted="false">"Liian monta samanaikaista kamerailmaisua"</string>
+    <string name="forbindelsen_til_cc1_ble_brutt" formatted="false">"CC1-yhteys katosi"</string>
+    <string name="fortsett" formatted="false">"Jatka"</string>
+    <string name="fortsett_utskrift" formatted="false">"Jatkakaa tulostusta"</string>
+    <string name="frakoblet" formatted="false">"Ei yhteyttä"</string>
+    <string name="fullfor_forstegangsoppsettet_i_kontrollpanelet" formatted="false">"Täytä kontrollipaneelin ensimmäinen asettelu"</string>
+    <string name="fullfor_forstegangsoppsettet_i_kontrollpanelet_for_du_parer" formatted="false">"Täytä hallintopaneelin ensisijainen asetus ennen sovelluksen paristamista"</string>
+    <string name="fullfort" formatted="false">"Täytetty"</string>
+    <string name="gi_kameratilgang_eller_lim_inn_paringskoden_fra" formatted="false">"Anna kameratillu, tai liimitse palvelimelta parituskoodi."</string>
+    <string name="github_leverte_ikke_den_forventede_oppdateringspakken" formatted="false">"GitHub ei toimittanut odotettua päivityspakettia"</string>
+    <string name="github_returnerte_en_ugyldig_nedlastingsadresse" formatted="false">"GitHub palautti väärän latausosoitteen"</string>
+    <string name="github_returnerte_en_ugyldig_oppdateringsliste" formatted="false">"GitHub palautti väärän päivityslistan"</string>
+    <string name="gjenstaende_tid_ukjent" formatted="false">"Jäljellä oleva aika tuntematon"</string>
+    <string name="glem_server_pa_telefonen" formatted="false">"Unohda palvelin puhelimessa"</string>
+    <string name="grader" formatted="false">"asteet"</string>
+    <string name="handlingen_er_utilgjengelig_pa_cc1" formatted="false">"Toiminta ei ole käytettävissä CC1-sivustolla"</string>
+    <string name="hastighet" formatted="false">"Nopeus"</string>
+    <string name="heading_3d_utskrift" formatted="false">"3D-TULOSTUS"</string>
+    <string name="heading_bevegelse" formatted="false">"LIIKE"</string>
+    <string name="heading_dine_skrivere" formatted="false">"TULOSTIMESI"</string>
+    <string name="heading_fjerntilgang" formatted="false">"ETÄKÄYTTÖ"</string>
+    <string name="heading_kamera" formatted="false">"KAMERAT"</string>
+    <string name="heading_lokalt_nettverk" formatted="false">"PAIKALLISVERKKO"</string>
+    <string name="heading_match_filfargene_med_canvas" formatted="false">"YHDISTÄ TIEDOSTON VÄRIT CANVAS-PAIKKOIHIN"</string>
+    <string name="heading_paret_server" formatted="false">"PARILIITETTY PALVELIN"</string>
+    <string name="heading_skriverdata" formatted="false">"KIRJOITTAJAT"</string>
+    <string name="heading_skriverens_filer" formatted="false">"TULOSTIMEN TIEDOSTOT"</string>
+    <string name="heading_temperatur" formatted="false">"TEMPARATURI"</string>
+    <string name="heading_tidsforlop" formatted="false">"AIKAVIIVEVIDEOT"</string>
+    <string name="heading_utskriftshistorikk" formatted="false">"KIRJOITTAMATON HISTORIA"</string>
+    <string name="heading_varme" formatted="false">"VARME"</string>
+    <string name="heading_vifter" formatted="false">"VIFTER"</string>
+    <string name="henter_farger_fra_g_kodefilen" formatted="false">"Ota värit G-koodi-tiedosta..."</string>
+    <string name="henter_filament" formatted="false">"Haetaan kiinteet..."</string>
+    <string name="henter_filer" formatted="false">"Hakemaan tiedostoja..."</string>
+    <string name="henter_historikk" formatted="false">"Keksit historiaa..."</string>
+    <string name="henter_kamerabilde" formatted="false">"Haen kamera-kuvia..."</string>
+    <string name="henter_oppdateringsstatus" formatted="false">"Hakemaan päivitystilanne..."</string>
+    <string name="henter_opptak" formatted="false">"Haetaan kuvaa..."</string>
+    <string name="henter_serverstatus" formatted="false">"Hakemaan palvelimen tila..."</string>
+    <string name="henter_skriverstatus" formatted="false">"Tytöt kirjoittavat status..."</string>
+    <string name="henter_status" formatted="false">"Hakemaan tilaa..."</string>
+    <string name="historikk" formatted="false">"Historia"</string>
+    <string name="historikk_er_utilgjengelig" formatted="false">"Historiasta ei ole saatavilla"</string>
+    <string name="hold_inne_og_dra" formatted="false">"Pidä kiinni ja mene."</string>
+    <string name="hold_inne_og_dra_en_flis_eller" formatted="false">"Pidä kiinni ja vedä tiili tai käytä nuoleja."</string>
+    <string name="hold_kameraet_over_centauri3d_koden_fra_serveren" formatted="false">"Pidä kamera Centauri3D-koodin yläpuolella."</string>
+    <string name="home_alle" formatted="false">"Aja kaikki akselit kotiasemaan"</string>
+    <string name="home_x" formatted="false">"Aja X kotiasemaan"</string>
+    <string name="home_y" formatted="false">"Aja Y kotiasemaan"</string>
+    <string name="home_z" formatted="false">"Aja Z kotiasemaan"</string>
+    <string name="hvis_skriveren_krever_det" formatted="false">"Jos kirjailija vaatii sitä"</string>
+    <string name="ingen_aktiv_utskrift" formatted="false">"Ei aktiivista tulostusta"</string>
+    <string name="ingen_aktiv_utskrift_a_avbryte" formatted="false">"Ei aktiivista julkaisemista keskeyttää"</string>
+    <string name="ingen_aktiv_utskrift_a_sette_pa_pause" formatted="false">"Ei aktiivista painostusta laittaa pois"</string>
+    <string name="ingen_canvas_enheter_tilkoblet" formatted="false">"CANVAS-yksiköitä ei ole kytketty."</string>
+    <string name="ingen_filament" formatted="false">"Mikään filamentti"</string>
+    <string name="ingen_g_kodefiler_funnet" formatted="false">"Ei G-koodi-tiedostoja löydetty."</string>
+    <string name="ingen_historikk_tilgjengelig" formatted="false">"Mitään historiaa ei ole."</string>
+    <string name="ingen_skrivere_lagt_til" formatted="false">"Yksikään kirjailija lisätty"</string>
+    <string name="ingen_tidsforlop_funnet" formatted="false">"Aikaviivevideoita ei löytynyt."</string>
+    <string name="innloggingen_er_opptatt" formatted="false">"Sisäänlasku on kiireinen"</string>
+    <string name="innloggingen_er_opptatt_prov_igjen_om_litt" formatted="false">"Sisäänlasku on kiireinen. Kokeile uudestaan."</string>
+    <string name="innstillinger" formatted="false">"Asetukset"</string>
+    <string name="installert_versjon" formatted="false">"Asennettu versio"</string>
+    <string name="ip_adresse" formatted="false">"IP-osoite"</string>
+    <string name="kamera" formatted="false">"Kamera"</string>
+    <string name="kamera_er_ikke_konfigurert" formatted="false">"Kamera ei ole määritetty"</string>
+    <string name="kamera_ma_angis_som_en_sti_pa" formatted="false">"Kameran on ilmoitettava kirjaimessa."</string>
+    <string name="kamerabilde" formatted="false">"Kameravalokuva"</string>
+    <string name="kamerabildet_er_for_stort" formatted="false">"Kamera on liian iso."</string>
+    <string name="kameraet_returnerte_ikke_et_gyldig_jpeg_bilde" formatted="false">"Kamera ei palauttanut oikeaa JPEG-kuvaa"</string>
+    <string name="kameraet_svarte_http_1_s">"Kameraet svarte · HTTP %1$s"</string>
+    <string name="kameraet_trenger_mer_ledig_minne" formatted="false">"Kamera tarvitsee enemmän vapaata muistia"</string>
+    <string name="kameraforhandsvisning" formatted="false">"Kameran ennakointi"</string>
+    <string name="kamerasti" formatted="false">"Kamerasti"</string>
+    <string name="kammer" formatted="false">"Tulostuskammio"</string>
+    <string name="kammervifte" formatted="false">"Kammerviitto"</string>
+    <string name="kjor_home_for_aksen_flyttes" formatted="false">"Ajakaa kotiin ennen kuin akseli siirtyy"</string>
+    <string name="kjor_home_for_denne_aksen_for_du" formatted="false">"Ajakaa koti tämän aksan eteen ennen kuin siirtätte sen"</string>
+    <string name="kjor_kalibrering" formatted="false">"Käytä kalibrointia"</string>
+    <string name="klar" formatted="false">"Valmis"</string>
+    <string name="klar_venter_pa_utskrift" formatted="false">"Valmistettu · Odotetaan julkaista"</string>
+    <string name="koble_til" formatted="false">"Kytketty"</string>
+    <string name="kobler_til_skriver" formatted="false">"Linkit kirjoittaa..."</string>
+    <string name="kontroller_at_aksen_har_fri_bane" formatted="false">"Varmista, että akseli pääsee liikkumaan vapaasti."</string>
+    <string name="kontroller_at_byggeplaten_er_fri" formatted="false">"Varmista, että tulostusalusta on vapaa."</string>
+    <string name="kunne_ikke_apne_filen" formatted="false">"Tiedosto ei avattu"</string>
+    <string name="kunne_ikke_apne_kameraet_du_kan_lime" formatted="false">"En voinut avata kameraa. Voit liimata Centauri3D:n pariuskoodin."</string>
+    <string name="kunne_ikke_apne_valgt_lagringssted" formatted="false">"Valittu varastointipaikka ei avattu"</string>
+    <string name="kunne_ikke_fjerne_paringen" formatted="false">"En voinut poistaa paritusta."</string>
+    <string name="kunne_ikke_hente_offentlig_ip_sjekk_at" formatted="false">"En saanut julkista IP-osoitetta. Tarkista, että palvelimella on internet."</string>
+    <string name="kunne_ikke_koble_til_cc1" formatted="false">"En pystynyt yhdistämään CC1:hen"</string>
+    <string name="kunne_ikke_kontakte_github" formatted="false">"GitHub-yhteys ei ollut mahdollista"</string>
+    <string name="kunne_ikke_lagre_paringen" formatted="false">"En pystynyt varastoimaan paritusta."</string>
+    <string name="kunne_ikke_lagre_sprakvalget" formatted="false">"Kielivalinnan tallentaminen epäonnistui."</string>
+    <string name="kunne_ikke_opprette_en_midlertidig_fil" formatted="false">"En voinut luoda väliaikaista tiedostoa."</string>
+    <string name="lag" formatted="false">"Laita"</string>
+    <string name="lag_en_engangskode_pa_serveren_med_centauri3d" formatted="false">"Laittakaa yksi kerta-koodi palvelimelle centauri3d pair-koodin avulla."</string>
+    <string name="lagre" formatted="false">"Tallenna"</string>
+    <string name="last_ned_mp4" formatted="false">"Lataa MP4"</string>
+    <string name="last_ned_og_installer" formatted="false">"Lataa ja asenna"</string>
+    <string name="last_opp_g_kode" formatted="false">"Laata G-koodi"</string>
+    <string name="laster_ned_og_kontrollerer_apk" formatted="false">"Laskeutuminen ja tarkistaminen APK..."</string>
+    <string name="laster_ned_tidsforlop" formatted="false">"Ladataan aikaviivevideota…"</string>
+    <string name="lastet" formatted="false">"Laskettu"</string>
+    <string name="layer_count">"Kerros %1$s / %2$s"</string>
+    <string name="legg_til_skriver" formatted="false">"Lisää tulostin"</string>
+    <string name="leter_etter_cc1_klipper_og_octoprint" formatted="false">"CC1:n, Klipperin ja OctoPrintin..."</string>
+    <string name="leter_etter_centauri3d_servere" formatted="false">"Etsitään Centauri3D-servereita..."</string>
+    <string name="lim_inn_koden_fra_serveren" formatted="false">"Liittäkää koodi palvelimelta"</string>
+    <string name="loggen_lagres_pa_telefonen_bruk_del_rapport" formatted="false">"Loki säilytetään puhelimessa. Käytä Raportin osaa lähettämäsi sen eteenpäin."</string>
+    <string name="lokalt_nettverk" formatted="false">"Paikallisverkko"</string>
+    <string name="lopende_utskriftsstatus" formatted="false">"Tulostuksen tilanne"</string>
+    <string name="ludicrous" formatted="false">"Ludicrous"</string>
+    <string name="lys" formatted="false">"Valo"</string>
+    <string name="lyset_er_utilgjengelig" formatted="false">"Valot ovat saattomia"</string>
+    <string name="manuell_paring" formatted="false">"Manuaalinen pariliitos"</string>
+    <string name="mistet_kontakt_med_skriveren" formatted="false">"Printerin yhteys menetti"</string>
+    <string name="montert_spole_for" formatted="false">"Asennettu katkaisu"</string>
+    <string name="navaerende_passord_er_feil" formatted="false">"Nykyinen salasana on väärä"</string>
+    <string name="nedlasting_er_tilgjengelig_nar_skriveren_er_ledig" formatted="false">"Lataaminen on mahdollista, kun tulostin on vapaana."</string>
+    <string name="nodstopp" formatted="false">"Hätäpysäytys"</string>
+    <string name="operasjonen_kunne_ikke_fullfores" formatted="false">"Operaatiota ei voitu suorittaa."</string>
+    <string name="oppdag_automatisk" formatted="false">"Automaattinen löytö"</string>
+    <string name="oppdater" formatted="false">"Päivityksiä"</string>
+    <string name="oppdater_rapport" formatted="false">"Päivittää raportti"</string>
+    <string name="oppdateringen_er_signert_med_en_annen_nokkel" formatted="false">"Päivitys on allekirjoitettu toisella avaimella."</string>
+    <string name="oppdateringer" formatted="false">"Päivitykset"</string>
+    <string name="oppdateringspakken_samsvarer_ikke_med_sjekksummen" formatted="false">"Päivityspaketti ei vastaa tarkistusmaksua"</string>
+    <string name="oppgi_en_https_serveradresse" formatted="false">"Kirjoita HTTPS-palvelin osoite"</string>
+    <string name="oppgi_en_privat_ipv4_adresse_med_port" formatted="false">"Kirjoita yksityinen IPv4-osoite portti"</string>
+    <string name="oppgi_et_brukernavn_og_to_like_passord" formatted="false">"Kirjoita käyttäjätunnus ja kaksi samankaltaista salasanaa vähintään 12 merkkiä"</string>
+    <string name="oppgi_et_servernavn_pa_inntil_100_byte" formatted="false">"Kirjoita palvelinimi enintään 100 byte:stä"</string>
+    <string name="oppgi_ip" formatted="false">"Osoita IP:tä"</string>
+    <string name="oppgi_ip_manuelt" formatted="false">"IP-osoite manuaalisesti"</string>
+    <string name="oppgi_skrivernavn_og_skrivertype" formatted="false">"Kirjoittajan nimi ja kirjoittajan tyyppi"</string>
+    <string name="overforer" formatted="false">"Siirtää"</string>
+    <string name="overforingen_til_skriveren_ble_brutt" formatted="false">"Kirjoittajan siirtäminen rikottiin"</string>
+    <string name="oversikt" formatted="false">"Yleiskatsaus"</string>
+    <string name="pa" formatted="false">"Päällä"</string>
+    <string name="pa_eller_av" formatted="false">"päälle tai pois"</string>
+    <string name="pa_pause" formatted="false">"Keskeytetty"</string>
+    <string name="pa_pause_tomt_for_filament" formatted="false">"Pysäyksellä · Vihreiden tyhjä"</string>
+    <string name="par_manuelt" formatted="false">"Muodosta laitepari käsin"</string>
+    <string name="par_med_server" formatted="false">"Muodosta laitepari palvelimen kanssa"</string>
+    <string name="par_pa_nytt" formatted="false">"Muodosta laitepari uudelleen"</string>
+    <string name="par_server" formatted="false">"Muodosta laitepari"</string>
+    <string name="par_serveren_pa_nytt" formatted="false">"Muodosta laitepari palvelimen kanssa uudelleen."</string>
+    <string name="parer_lokalt" formatted="false">"Parien paikallisesti..."</string>
+    <string name="parer_med_server" formatted="false">"Parien palvelimella..."</string>
+    <string name="paring_er_opptatt" formatted="false">"Parius on kiireinen"</string>
+    <string name="paringen_er_utlopt_eller_trukket_tilbake" formatted="false">"Parius on lopetettu tai vetäytynyt takaisin."</string>
+    <string name="paringen_pa_serveren_utloper_etter_90_dager" formatted="false">"Palvelimen parius päättyy 90 päivän kuluttua. Voit vetää sen takaisin palvelimelle."</string>
+    <string name="paringskoden_er_allerede_brukt" formatted="false">"Pariuskoodi on jo käytetty"</string>
+    <string name="paringskoden_er_utlopt_eller_brukt_lag_en" formatted="false">"Pariuskoodi on mennyt tai käytetty. Laita uusi koodi palvelimelle."</string>
+    <string name="paringskoden_mangler_gyldig_adresse_fingeravtrykk_eller_engangsnokkel" formatted="false">"Pariingkoodi ei ole voimassa olevaa osoitetta, sormenjälkiä tai yksittäistä avainta"</string>
+    <string name="passord" formatted="false">"Salasana"</string>
+    <string name="pause" formatted="false">"Leikkaus"</string>
+    <string name="pause_fullfort_og_skriverfeil" formatted="false">"Tauot, valmistuneet tulosteet ja tulostinvirheet"</string>
+    <string name="planlagt_spor" formatted="false">"· Suunniteltu jälki"</string>
+    <string name="plattformen_har_ingen_centauri3d_pakke" formatted="false">"Alustalla ei ole Centauri3D-pakettia"</string>
+    <string name="posisjon" formatted="false">"Päätös"</string>
+    <string name="prosent" formatted="false">"prosentti"</string>
+    <string name="prov_igjen" formatted="false">"Yritä uudelleen."</string>
+    <string name="prover_a_koble_til_igjen" formatted="false">"Yritän kytkeä uudelleen."</string>
+    <string name="remaining_estimate">"Noin %1$s jäljellä"</string>
+    <string name="remaining_time">"%1$s jäljellä"</string>
+    <string name="remote_port_error">"Palvelimeen ei saatu yhteyttä. Tarkista, että reititin ohjaa TCP-portin %1$s Centauri3D:lle. Yritä uudelleen mobiilidatalla, kun Wi-Fi on pois päältä."</string>
+    <string name="sender_til_skriveren" formatted="false">"Lähettää painon..."</string>
+    <string name="serveren_er_oppdatert" formatted="false">"Palvelija on päivitetty."</string>
+    <string name="serveren_har_for_mange_aktive_paringer" formatted="false">"Palvelimella on liikaa aktiivisia parit"</string>
+    <string name="serveren_ma_pares_pa_nytt" formatted="false">"Muodosta laitepari palvelimen kanssa uudelleen."</string>
+    <string name="serveren_overforer_allerede_andre_filer_prov_igjen" formatted="false">"Palvelimen on jo siirtänyt muita tiedostoja."</string>
+    <string name="serveren_returnerte_ingen_gyldig_mp4_video" formatted="false">"Palvelija ei palauttanut mitään voimassa olevaa MP4-videoa"</string>
+    <string name="serveren_returnerte_ingen_paring" formatted="false">"Palvelija ei palauttanut paritusta"</string>
+    <string name="serveren_svarte_http_1_s">"Palvelin vastasi HTTP:tä %1$s"</string>
+    <string name="serveren_svarte_med_for_mye_data" formatted="false">"Palvelija vastasi liikaa dataa."</string>
+    <string name="serverens_fingeravtrykk" formatted="false">"Palvelimen sormenjälki"</string>
+    <string name="serverens_sertifikat_er_utlopt_eller_ikke_gyldig" formatted="false">"Palvelimen sertifikaatti on vanhentunut tai ei ole vielä voimassa"</string>
+    <string name="serverens_sertifikat_samsvarer_ikke_med_fingeravtrykket" formatted="false">"Palvelimen sertifikaatti ei vastaa sormenjälkiä"</string>
+    <string name="serveroppdatering" formatted="false">"Palvelujen päivitys"</string>
+    <string name="serveroppdateringer" formatted="false">"Palvelijan päivityksiä"</string>
+    <string name="sett_inn_filament_i_canvas_for_a" formatted="false">"Aseta filamentti CANVASissa käynnistääksesi tämän tiedoston."</string>
+    <string name="setting_measure">"%1$s (%2$s)"</string>
+    <string name="sidevifte" formatted="false">"Sivuviitto"</string>
+    <string name="silent" formatted="false">"Hiljainen"</string>
+    <string name="siste_kamerabilde" formatted="false">"Uusin kamerakuva"</string>
+    <string name="sjekk_etter_oppdateringer" formatted="false">"Tarkista päivitykset"</string>
+    <string name="sjekker" formatted="false">"Tarkista..."</string>
+    <string name="skann_eller_lim_inn_kode" formatted="false">"Skannaa tai liimata koodi"</string>
+    <string name="skann_qr_kode" formatted="false">"Skannaa QR-koodi"</string>
+    <string name="skriv_ut" formatted="false">"Tulosta"</string>
+    <string name="skriver" formatted="false">"Kirjoittaja"</string>
+    <string name="skriver_ut" formatted="false">"Tulostaa"</string>
+    <string name="skriverdata" formatted="false">"Kirjoittajan tiedot"</string>
+    <string name="skrivere" formatted="false">"Tulostimet"</string>
+    <string name="skriveren_arbeider" formatted="false">"Kirjailija työskentelee"</string>
+    <string name="skriveren_begynner_a_bevege_seg_igjen" formatted="false">"Tulostin alkaa taas liikkua."</string>
+    <string name="skriveren_er_frakoblet" formatted="false">"Kirjaaja on poistettu"</string>
+    <string name="skriveren_er_ikke_lagt_til" formatted="false">"Kirjailija ei ole lisätty"</string>
+    <string name="skriveren_fant_ikke_hjemmeposisjonen" formatted="false">"Kirjailija ei löytänyt kotipaikkaa"</string>
+    <string name="skriveren_fjernes_fra_listen" formatted="false">"Kirjailija poistetaan luettelosta."</string>
+    <string name="skriveren_har_blitt_endret_oppdater_siden" formatted="false">"Kirjaaja on muutettu. Päivitetään sivu."</string>
+    <string name="skriveren_ma_vaere_ledig" formatted="false">"Kirjoittajan on oltava vapaa"</string>
+    <string name="skriveren_oppga_ikke_alle_vifteverdiene" formatted="false">"Kirjailija ei ilmoittanut kaikkia vifte-arvoja"</string>
+    <string name="skriveren_returnerte_ingen_gyldig_mp4_video" formatted="false">"Kirjoittaja ei palauttanut mitään päteviä MP4-videoita"</string>
+    <string name="skriveren_returnerte_ingen_nedlastbar_video" formatted="false">"Kirjailija ei palauttanut ladatettavissa olevaa videota"</string>
+    <string name="skriveren_stopper_umiddelbart_og_ma_gjenopprettes_lokalt" formatted="false">"Tulostin pysähtyy heti. Se on palautettava tulostimen luona."</string>
+    <string name="skriveren_svarte_http_1_s">"Kirjoittaja vastasi HTTP:lle %1$s"</string>
+    <string name="skriveren_tilbyr_ikke_denne_jobbstyringen" formatted="false">"Kirjailija ei tarjoa tätä työnhallintaa"</string>
+    <string name="skriverens_kamera" formatted="false">"Kirjoittajan kamera"</string>
+    <string name="skriverfeil" formatted="false">"Tulostinvirhe"</string>
+    <string name="skriverfeil_arsakskode_1_s">"Kirjoittajan virhe (vuosikoodi %1$s)"</string>
+    <string name="skriverfeil_kode_1_s">"Kirjoittajan virhe (koodi %1$s)"</string>
+    <string name="skrivertype" formatted="false">"Kirjoittajan tyyppi"</string>
+    <string name="slett" formatted="false">"Poista"</string>
+    <string name="slett_fil" formatted="false">"Poistettu tiedosto"</string>
+    <string name="snarveier" formatted="false">"Lähiväreitä"</string>
+    <string name="sok_etter_skrivere" formatted="false">"Etsi kirjoittajia"</string>
+    <string name="sok_pa_nettverket" formatted="false">"Etsi verkosta"</string>
+    <string name="sok_pa_wi_fi_eller_skriv_inn" formatted="false">"Etsi Wi-Fi-yhteys tai kirjoita kirjoittajan IP-osoite."</string>
+    <string name="soket_kjores_pa_nettverket_der_serveren_star" formatted="false">"Etsintä suoritetaan verkkosivuilla, jossa palvelimen sijainti on."</string>
+    <string name="spor" formatted="false">"Jäljet"</string>
+    <string name="sport" formatted="false">"Urheilu"</string>
+    <string name="sprak" formatted="false">"Kieli"</string>
+    <string name="start" formatted="false">"Aloita"</string>
+    <string name="start_utskrift" formatted="false">"Aloita tulostus"</string>
+    <string name="stopp_overvaking" formatted="false">"Lopeta seuranta"</string>
+    <string name="styr_skriveren_pa_hjemmenettet_eller_koble_til" formatted="false">"Ohjaa tulostinta kotiverkossa tai yhdistä pariliitetyn palvelimen kautta, kun olet muualla."</string>
+    <string name="styring" formatted="false">"Ohjaus"</string>
+    <string name="systemsprak" formatted="false">"Järjestelmän kieli"</string>
+    <string name="ta_opp_tidsforlop" formatted="false">"Tallenna aikaviivevideo"</string>
+    <string name="temperatur" formatted="false">"lämpötila"</string>
+    <string name="temperaturen_er_utenfor_tillatt_omrade" formatted="false">"Lämpötila on sallitun alueen ulkopuolella"</string>
+    <string name="temperaturfeil" formatted="false">"Lämpötilavirhe"</string>
+    <string name="text_64_tegn_fra_serveren" formatted="false">"64 merkkiä palvelimelta"</string>
+    <string name="tidsforlop" formatted="false">"Aikaviivevideo"</string>
+    <string name="tidsforlop_er_utilgjengelig_pa_denne_skriveren" formatted="false">"Aika ei ole käytettävissä tässä painokoneessa"</string>
+    <string name="tilbake" formatted="false">"Takaisin"</string>
+    <string name="tillat_installasjon_fra_centauri3d_for_a_apne" formatted="false">"Sallitaan asennus Centauri3D:ltä lataetun päivityksen avaamiseksi."</string>
+    <string name="tls_sertifikat_mangler" formatted="false">"TLS-sertifikaatti puuttuu"</string>
+    <string name="tom_rapport" formatted="false">"Tyhjennä raportti"</string>
+    <string name="tomt" formatted="false">"Tyhjä"</string>
+    <string name="tomt_for_filament" formatted="false">"Filamentti loppui"</string>
+    <string name="tomt_for_filament_utskrift_pa_pause" formatted="false">"Filamentti loppui – tulostus keskeytetty"</string>
+    <string name="ugyldig_akse" formatted="false">"Voittamaton akseli"</string>
+    <string name="ugyldig_bevegelse" formatted="false">"Laittoman liikkeen"</string>
+    <string name="ugyldig_brukernavn" formatted="false">"Käyttäjänimi ei ole voimassa"</string>
+    <string name="ugyldig_brukeroppsett" formatted="false">"Käyttäjäasetus ei ole voimassa"</string>
+    <string name="ugyldig_eller_manglende_versjonsinformasjon" formatted="false">"Väärä tai puuttuva versiotieto"</string>
+    <string name="ugyldig_engangsnokkel" formatted="false">"Voittamaton yksittäinen avain"</string>
+    <string name="ugyldig_filnavn" formatted="false">"Väärä tiedostonimi"</string>
+    <string name="ugyldig_foresporsel" formatted="false">"Voittamaton pyyntö"</string>
+    <string name="ugyldig_g_kodefil_for_cc1" formatted="false">"CC1:n ongelmaton G-koodifiili"</string>
+    <string name="ugyldig_kamerabilde" formatted="false">"Voittamaton kamerankuva"</string>
+    <string name="ugyldig_lokal_serveradresse" formatted="false">"Väärä paikallinen palvelimen osoite"</string>
+    <string name="ugyldig_paringsforesporsel" formatted="false">"Voittamaton parityspyyntö"</string>
+    <string name="ugyldig_paringskode" formatted="false">"Virheellinen pariliitoskoodi"</string>
+    <string name="ugyldig_sertifikat" formatted="false">"Voittamaton todistus"</string>
+    <string name="ugyldig_skjema" formatted="false">"Voittamaton lomake"</string>
+    <string name="ugyldig_skjemaokt" formatted="false">"Voittamaton lomakehitys"</string>
+    <string name="ugyldig_svar_fra_skriveren" formatted="false">"Kirjoittajan vastaus on voittamaton"</string>
+    <string name="ugyldig_temperatur_eller_varmer" formatted="false">"Väärä lämpötila tai lämpötila"</string>
+    <string name="ugyldig_tidsforlop_for_denne_skriveren" formatted="false">"Tämän painon voimassaolon epätodennäköisyys"</string>
+    <string name="ugyldig_vifte_eller_verdi" formatted="false">"Voimaton vaihde tai arvo"</string>
+    <string name="ukjent_handling" formatted="false">"Tiedotonta toimintaa"</string>
+    <string name="ukjent_kommando" formatted="false">"Tietämätön komento"</string>
+    <string name="ukjent_skriver" formatted="false">"Tunneton kirjoittaja"</string>
+    <string name="ukjent_skrivertype" formatted="false">"Tyyppi kirjoitus"</string>
+    <string name="utgivelsen_mangler_en_gyldig_oppdateringsfil" formatted="false">"Lähetys ei ole voimassa oleva päivitystiedosto"</string>
+    <string name="utskrift" formatted="false">"Kirjoitukset"</string>
+    <string name="utskrift_avbrutt" formatted="false">"Kirjoitus keskeytetty"</string>
+    <string name="utskrift_fullfort" formatted="false">"Tulostus valmis"</string>
+    <string name="utskrift_pa_pause" formatted="false">"Tulostus keskeytetty"</string>
+    <string name="utskriften_avsluttes_og_kan_ikke_fortsettes_fra" formatted="false">"Tulostustyö lopetetaan, eikä sitä voi jatkaa."</string>
+    <string name="utskriften_er_ikke_satt_pa_pause" formatted="false">"Kirjoitukset eivät ole leikkimässä"</string>
+    <string name="utskriften_har_losnet_fra_byggeplaten" formatted="false">"Lehti on vapautunut rakennuslevystä"</string>
+    <string name="utskriften_stoppet_med_feil" formatted="false">"Kirjoitus pysähtyi virheellisesti"</string>
+    <string name="utskriftshastighet" formatted="false">"Tulostusnopeus"</string>
+    <string name="utskriftshastighet_kan_endres_under_utskrift" formatted="false">"Kirjoitusnopeus voi muuttua kirjoittamisen aikana."</string>
+    <string name="utskriftshastighet_kan_endres_under_utskrift_402" formatted="false">"Kirjoitusnopeus voi muuttua kirjoittamisen aikana"</string>
+    <string name="utskriftsvarsler" formatted="false">"Tulostusilmoitukset"</string>
+    <string name="valgfritt" formatted="false">"Valitettavuus"</string>
+    <string name="valgfritt_f_eks_webcam_action_snapshot" formatted="false">"Valitettavuus, esimerkiksi /webcam/?action=snapshot"</string>
+    <string name="varmeren_er_utilgjengelig" formatted="false">"Lämmitys on saatavissa."</string>
+    <string name="velg" formatted="false">"Valitse"</string>
+    <string name="velg_50_100_130_eller_160" formatted="false">"Valitse 50, 100, 130 tai 160 %"</string>
+    <string name="velg_en_gcode_gco_eller_g_fil" formatted="false">"Valitse .gcode-, .gco- tai .g-tiedosto"</string>
+    <string name="velg_et_canvas_spor_for_hver_filfarge" formatted="false">"Valitse CANVAS-paikka tiedoston jokaiselle värille."</string>
+    <string name="velg_et_steg_pa_0_1_1" formatted="false">"Valitse askel 0,1, 1, 10 tai 100 mm"</string>
+    <string name="velg_ett_canvas_spor_for_hver_farge" formatted="false">"Valitse yksi CANVAS-jälki jokaisesta väristä tiedostossa"</string>
+    <string name="velg_montert_spole" formatted="false">"Valitse ladattu kela"</string>
+    <string name="velg_sprak" formatted="false">"Valitse kieli"</string>
+    <string name="velg_tilkobling" formatted="false">"Valitse yhteys"</string>
+    <string name="vent_til_cc1_er_ledig_for_du" formatted="false">"Odottakaa, että CC1 on vapaana ennen kuin lataat ajan kuluessa"</string>
+    <string name="vent_til_cc1_er_ledig_for_du_408" formatted="false">"Odota, että CC1 on vapaa ennen kuin siirrät tiedostoa"</string>
+    <string name="vent_til_en_annen_overforing_er_ferdig" formatted="false">"Odottakaa, että toinen siirto on valmis."</string>
+    <string name="vent_til_en_opplasting_er_ferdig" formatted="false">"Odottakaa, että lataus on valmis"</string>
+    <string name="venter_pa_skriverstatus" formatted="false">"Odotetaan kirjoittajan asemaa"</string>
+    <string name="venter_pa_status" formatted="false">"Odotetaan asemaa"</string>
+    <string name="verdien_eller_funksjonen_er_utilgjengelig" formatted="false">"Arvo tai toiminto ei ole käytettävissä"</string>
+    <string name="versjon" formatted="false">"Versio"</string>
+    <string name="videoen_er_for_stor_eller_nedlastingen_ble" formatted="false">"Video on liian suuri tai ladataus keskeytettiin"</string>
+    <string name="videoen_er_lagret" formatted="false">"Video on tallennettu."</string>
+    <string name="visningsnavn" formatted="false">"Näyttelyn nimi"</string>
+</resources>
