@@ -200,7 +200,6 @@ public final class MainActivity extends Activity {
         visible = true;
         if (monitorSwitch!=null && screen.equals("overview"))
             monitorSwitch.setChecked(monitorEnabled());
-        if (!printerId.isEmpty() && monitorEnabled()) startPrintMonitor();
         checkUpdates(false);
         if (screen.equals("camera")) startCamera(false);
         else if (screen.equals("overview")) updatePreview();
@@ -707,7 +706,10 @@ public final class MainActivity extends Activity {
             async(() -> new JSONObject(call(mode,"status",id,null)), result -> {
                 pendingSummaries.remove(request);
                 PrinterSummary shown=printerSummaries.get(id);
-                if (page==token && shown!=null) shown.display(result);
+                if (page==token && shown!=null) {
+                    shown.display(result);
+                    if (id.equals(printerId)) startPrintMonitor(result);
+                }
             }, e -> {
                 pendingSummaries.remove(request);
                 PrinterSummary shown=printerSummaries.get(id);
@@ -947,8 +949,7 @@ public final class MainActivity extends Activity {
         status = new JSONObject();
         dashboard("overview");
         refresh(true);
-        if (monitorEnabled()) startPrintMonitor();
-        else if (Build.VERSION.SDK_INT>=33 && prefs.getBoolean(PrintMonitorService.ENABLED,true)
+        if (!monitorEnabled() && Build.VERSION.SDK_INT>=33 && prefs.getBoolean(PrintMonitorService.ENABLED,true)
                 && !prefs.getBoolean("askedPrintNotifications",false)) requestPrintNotifications();
     }
 
@@ -966,11 +967,13 @@ public final class MainActivity extends Activity {
         requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},PRINT_PERMISSION);
     }
 
-    private void startPrintMonitor() {
-        if (printerId.isEmpty() || !monitorEnabled()) return;
+    private void startPrintMonitor(JSONObject snapshot) {
+        if (!visible || printerId.isEmpty() || !monitorEnabled() || !PrintMonitorService.isPrinting(snapshot)
+                || PrintMonitorService.isMonitoring(printerId)) return;
         Intent request=new Intent(this,PrintMonitorService.class)
                 .putExtra(PrintMonitorService.PRINTER,printerId).putExtra("printerName",printer.optString("name",getString(R.string.skriver)))
-                .putExtra("printerKind",printer.optString("kind")).putExtra("remoteMode",useRemote);
+                .putExtra("printerKind",printer.optString("kind")).putExtra("remoteMode",useRemote)
+                .putExtra("printSnapshot",snapshot.toString());
         try {
             if (Build.VERSION.SDK_INT>=26) startForegroundService(request);
             else startService(request);
@@ -982,7 +985,7 @@ public final class MainActivity extends Activity {
     @Override public void onRequestPermissionsResult(int request,String[] permissions,int[] result) {
         super.onRequestPermissionsResult(request,permissions,result);
         if (request!=PRINT_PERMISSION) return;
-        if (hasNotificationPermission()) startPrintMonitor();
+        if (hasNotificationPermission()) startPrintMonitor(status);
         if (monitorSwitch!=null && screen.equals("overview")) monitorSwitch.setChecked(monitorEnabled());
     }
     private void removePrinter(JSONObject item) {
@@ -1119,6 +1122,7 @@ public final class MainActivity extends Activity {
             String previous = status.optString("state");
             JSONObject before = status.optJSONObject("caps");
             status = next;
+            startPrintMonitor(next);
             boolean recovered=!connectionNote.isEmpty();
             connectionNote = "";
             if (first || recovered) diagnostics.event("Skriverstatus mottatt");
@@ -1225,7 +1229,7 @@ public final class MainActivity extends Activity {
             boolean enabled=monitorSwitch.isChecked();
             prefs.edit().putBoolean(PrintMonitorService.ENABLED,enabled).apply();
             if (!enabled) stopService(new Intent(this,PrintMonitorService.class));
-            else if (hasNotificationPermission()) startPrintMonitor();
+            else if (hasNotificationPermission()) startPrintMonitor(status);
             else {
                 monitorSwitch.setChecked(false);
                 requestPrintNotifications();

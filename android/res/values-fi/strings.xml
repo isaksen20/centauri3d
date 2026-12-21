@@ -420,4 +420,6 @@
     <string name="videoen_er_for_stor_eller_nedlastingen_ble" formatted="false">"Video on liian suuri tai ladataus keskeytettiin"</string>
     <string name="videoen_er_lagret" formatted="false">"Video on tallennettu."</string>
     <string name="visningsnavn" formatted="false">"Näyttelyn nimi"</string>
+    <string name="print_ended">Tulostus pysähtyi</string>
+    <string name="print_reason_unknown">Tulostin ei ilmoittanut syytä.</string>
 </resources>

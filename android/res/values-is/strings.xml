@@ -420,4 +420,6 @@
     <string name="videoen_er_for_stor_eller_nedlastingen_ble" formatted="false">"Myndin er of stór eða niðurhalin var hætt"</string>
     <string name="videoen_er_lagret" formatted="false">"Myndin er geymd."</string>
     <string name="visningsnavn" formatted="false">"Nöfn sýningar"</string>
+    <string name="print_ended">Prentun stöðvaðist</string>
+    <string name="print_reason_unknown">Prentarinn gaf enga ástæðu upp.</string>
 </resources>

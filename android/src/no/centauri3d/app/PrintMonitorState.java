@@ -39,9 +39,10 @@ final class PrintMonitorState {
             return 0;
         }
         if (outcome.equals("cancelled")) {
+            boolean stopped=tracking && sameJob;
             tracking=false;
             progress=-1;
-            return 0;
+            return stopped?notifyOnce(R.string.utskrift_avbrutt,warning):0;
         }
         if (state.equals("paused")) {
             return notifyOnce(runout?R.string.tomt_for_filament_utskrift_pa_pause:R.string.utskrift_pa_pause,warning);
@@ -52,6 +53,7 @@ final class PrintMonitorState {
         if (state.equals("idle") && tracking && ++idleSamples>=4) {
             tracking=false;
             progress=-1;
+            return notifyOnce(R.string.print_ended,warning);
         }
         if (!tracking && state.equals("idle")) progress=-1;
         lastAlert="";

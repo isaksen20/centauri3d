@@ -6,7 +6,7 @@ Android-app for Centauri Carbon 1 med CANVAS, Klipper/Moonraker og OctoPrint. Ap
 
 ## Bruk på lokalnettet
 
-Installer [Centauri3D-0.3.6.apk](https://github.com/isaksen20/centauri3d-releases/releases/download/v0.3.6/Centauri3D-0.3.6.apk) på Android 7.0 eller nyere. APK-en er bygget for arm64 og x86_64.
+Installer [Centauri3D-0.3.7.apk](https://github.com/isaksen20/centauri3d-releases/releases/download/v0.3.7/Centauri3D-0.3.7.apk) på Android 7.0 eller nyere. APK-en er bygget for arm64 og x86_64.
 
 1. Koble telefonen til samme Wi-Fi som skriveren.
 2. Åpne **Lokalt nettverk** og velg **Søk på nettverket** eller **Oppgi IP**. Bruk skriverens lokale IP-adresse.
@@ -22,18 +22,18 @@ Oversettelsene ligger i `android/res/values*/strings.xml`. Behold ressursnøklen
 
 ### Utskriftsvarsler
 
-Velg skriveren og tillat varsler når Android spør. **Utskriftsvarsler** på oversikten følger den valgte skriveren mens appen ligger i bakgrunnen. Åpne varselet for å se siste kamerabilde. Appen forsøker å hente et bilde hvert 30. sekund når skriveren har kamera. Du får egne varsler ved pause, fullført utskrift og rapporterte skriverfeil. Ved fullført utskrift prøver appen å hente et nytt kamerabilde til varselet. Filamentmangel vises som årsak når skriveren rapporterer den. Overvåkingen stopper når du fjerner appen fra listen over nylige apper eller velger **Stopp overvåking**. Oppdater også Debian-serveren for å få de nye statusfeltene i servermodus.
+Velg skriveren og tillat varsler når Android spør. Under aktiv utskrift kan du åpne det vedvarende varselet for å se fremdrift og kamerabilde. Ved pause, stopp, feil eller fullføring erstattes fremdriftsvarselet med et eget varsel med lyd og vibrering i henhold til Androids varselinnstillinger. Varslet viser årsaken hvis skriveren oppgir den, og får et nytt kamerabilde hvis kameraet svarer. Når du fortsetter en utskrift fra skriveren mens appen er i bakgrunnen, må du åpne Centauri3D igjen for å gjenoppta overvåkingen.
 
 Lokalmodus kobler telefonen direkte til skriveren. CC1s SDCP bruker lokalnettets tilgangskontroll og sender skriverdata ukryptert. Bruk et Wi-Fi du stoler på.
 
 ## Server på Debian eller Raspberry Pi
 
-Installer pakken som passer serveren. Bruk [Centauri3D for Debian amd64](https://github.com/isaksen20/centauri3d-releases/releases/download/v0.3.6/centauri3d_0.3.6-1_amd64.deb) på Intel/AMD og [Centauri3D for Debian arm64](https://github.com/isaksen20/centauri3d-releases/releases/download/v0.3.6/centauri3d_0.3.6-1_arm64.deb) på 64-bit Raspberry Pi OS eller Debian.
+Installer pakken som passer serveren. Bruk [Centauri3D for Debian amd64](https://github.com/isaksen20/centauri3d-releases/releases/download/v0.3.7/centauri3d_0.3.7-1_amd64.deb) på Intel/AMD og [Centauri3D for Debian arm64](https://github.com/isaksen20/centauri3d-releases/releases/download/v0.3.7/centauri3d_0.3.7-1_arm64.deb) på 64-bit Raspberry Pi OS eller Debian.
 
 ```sh
-sudo apt install ./centauri3d_0.3.6-1_amd64.deb
+sudo apt install ./centauri3d_0.3.7-1_amd64.deb
 # På en 64-bit Raspberry Pi:
-sudo apt install ./centauri3d_0.3.6-1_arm64.deb
+sudo apt install ./centauri3d_0.3.7-1_arm64.deb
 ```
 
 Pakken installerer systemd-tjenesten og beholder innlogging, skrivere, sertifikat og paringer i `/var/lib/centauri3d` ved oppgradering. Bruk `/usr/bin/centauri3d` i kommandoene nedenfor når du har installert med `.deb`.

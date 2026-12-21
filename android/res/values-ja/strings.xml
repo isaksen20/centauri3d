@@ -420,4 +420,6 @@
     <string name="videoen_er_for_stor_eller_nedlastingen_ble" formatted="false">"ビデオは大きすぎないか ダウンロードが中断された"</string>
     <string name="videoen_er_lagret" formatted="false">"ビデオは保存されています。"</string>
     <string name="visningsnavn" formatted="false">"表示名"</string>
+    <string name="print_ended">印刷が停止しました</string>
+    <string name="print_reason_unknown">プリンターから理由の報告がありません。</string>
 </resources>

@@ -11,7 +11,7 @@ import (
 	"centauri3d/internal/updates"
 )
 
-var version = "0.3.6-1"
+var version = "0.3.7-1"
 
 func (a *app) serverUpdate(w http.ResponseWriter, r *http.Request) {
 	result, err := a.updates.Check(r.Context(), "server_"+runtime.GOARCH, version, false)

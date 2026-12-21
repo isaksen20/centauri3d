@@ -420,4 +420,6 @@
     <string name="videoen_er_for_stor_eller_nedlastingen_ble" formatted="false">"Das Video ist zu groß oder der Download wurde abgebrochen"</string>
     <string name="videoen_er_lagret" formatted="false">"Das Video ist gespeichert."</string>
     <string name="visningsnavn" formatted="false">"Anzeigennamen"</string>
+    <string name="print_ended">Druck gestoppt</string>
+    <string name="print_reason_unknown">Der Drucker hat keinen Grund angegeben.</string>
 </resources>

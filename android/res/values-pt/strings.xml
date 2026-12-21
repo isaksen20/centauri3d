@@ -420,4 +420,6 @@
     <string name="videoen_er_for_stor_eller_nedlastingen_ble" formatted="false">"O vídeo é muito grande ou o download foi interrompido"</string>
     <string name="videoen_er_lagret" formatted="false">"O vídeo está armazenado."</string>
     <string name="visningsnavn" formatted="false">"Nome de visualização"</string>
+    <string name="print_ended">Impressão parada</string>
+    <string name="print_reason_unknown">A impressora não indicou o motivo.</string>
 </resources>

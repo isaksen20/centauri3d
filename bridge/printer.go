@@ -103,7 +103,7 @@ func (p *Printer) ccStatus() (Object, error) {
 	}
 	reason := int(num(j["ErrorStatusReason"]))
 	number := int(num(j["ErrorNumber"]))
-	if reason == 0 && jobID != "" && (m["state"] == "paused" || m["job_outcome"] == "error") {
+	if reason == 0 && jobID != "" && (m["state"] == "paused" || m["job_outcome"] == "error" || m["job_outcome"] == "cancelled") {
 		// CC1 firmware can report the pause cause only in the current task details.
 		detail, _ := p.sdcpCall(321, Object{"Id": []string{jobID}}, "")
 		for _, raw := range arr(detail["HistoryDetailList"]) {

@@ -420,4 +420,6 @@
     <string name="videoen_er_for_stor_eller_nedlastingen_ble" formatted="false">"视频太大了,或者下载中断了。"</string>
     <string name="videoen_er_lagret" formatted="false">"视频已经存储。"</string>
     <string name="visningsnavn" formatted="false">"显示名称"</string>
+    <string name="print_ended">打印已停止</string>
+    <string name="print_reason_unknown">打印机未报告原因。</string>
 </resources>

@@ -51,7 +51,7 @@ for arch in amd64 arm64; do
     } > "$doc/copyright"
     printf '%s\n\n%s\n\n%s\n' \
         "centauri3d ($version) stable; urgency=medium" \
-        '  * Package the server alongside the Android localization release.' \
+        '  * Include CC1 stop reasons in print status.' \
         ' -- Centauri3D <build@centauri3d.invalid>  Mon, 21 Dec 2026 00:00:00 +0000' | gzip -9n > "$doc/changelog.Debian.gz"
     size=$(du -sk "$staging/usr" | cut -f1)
     cat > "$staging/DEBIAN/control" <<CONTROL

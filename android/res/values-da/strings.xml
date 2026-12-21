@@ -420,4 +420,6 @@
     <string name="videoen_er_for_stor_eller_nedlastingen_ble" formatted="false">"Videoen er for stor eller downloadet blev afbrudt"</string>
     <string name="videoen_er_lagret" formatted="false">"Videoen er gemt."</string>
     <string name="visningsnavn" formatted="false">"Visningsnavn"</string>
+    <string name="print_ended">Udskriften stoppede</string>
+    <string name="print_reason_unknown">Printeren angav ingen årsag.</string>
 </resources>
