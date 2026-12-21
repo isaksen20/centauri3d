@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Name=Centauri3D
+GenericName=Printer server control panel
+GenericName[nb]=Kontrollpanel for skriverserver
+Comment=Open the local Centauri3D control panel
+Comment[nb]=Åpne det lokale kontrollpanelet for Centauri3D
+Exec=/usr/bin/centauri3d-panel
+TryExec=/usr/bin/centauri3d-panel
+Icon=no.centauri3d.Panel
+Terminal=false
+Actions=SetupCode;
+Categories=Network;
+Keywords=3D printer;Server;Elegoo;Klipper;OctoPrint;
+Keywords[nb]=3D-skriver;Server;Elegoo;Klipper;OctoPrint;
+
+[Desktop Action SetupCode]
+Name=Show setup code
+Name[nb]=Vis oppsettskoden
+Exec=/usr/bin/centauri3d-panel --setup-code

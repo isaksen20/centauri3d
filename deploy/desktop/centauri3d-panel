@@ -1,0 +1,40 @@
+#!/bin/sh
+set -eu
+
+if [ "${1:-}" = --setup-code ]; then
+    if command -v pkexec >/dev/null && { command -v kdialog >/dev/null || command -v zenity >/dev/null; }; then
+        output=$(mktemp)
+        trap 'rm -f "$output"' EXIT
+        if ! pkexec /usr/lib/centauri3d/show-setup-code > "$output"; then
+            exit 1
+        fi
+        if command -v kdialog >/dev/null; then
+            kdialog --title "Centauri3D – oppsettskode" --textbox "$output" 670 150
+        else
+            zenity --title="Centauri3D – oppsettskode" --text-info --filename="$output" --width=670 --height=180
+        fi
+        exit
+    fi
+    if command -v x-terminal-emulator >/dev/null; then
+        exec x-terminal-emulator -e sh -c 'sudo /usr/lib/centauri3d/show-setup-code; printf "\nTrykk Enter for å lukke.\n"; read -r answer'
+    fi
+    printf '%s\n' 'Hent koden med sudo cat /var/lib/centauri3d-setup/setup-code.' >&2
+    exit 1
+fi
+
+if [ -d /run/systemd/system ] && command -v systemctl >/dev/null; then
+    loaded=$(systemctl show --property=LoadState --value centauri3d.service 2>/dev/null || :)
+    if [ "$loaded" = loaded ] && ! systemctl is-active --quiet centauri3d.service; then
+        systemctl start centauri3d.service
+    fi
+fi
+
+panel=https://localhost:8554/
+if command -v xdg-open >/dev/null; then
+    exec xdg-open "$panel"
+fi
+if command -v gio >/dev/null; then
+    exec gio open "$panel"
+fi
+printf '%s\n' "Åpne $panel i en nettleser." >&2
+exit 1

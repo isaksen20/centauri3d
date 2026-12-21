@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""Stage the three public packages and their update manifest."""
+import hashlib
+import json
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parent.parent
+REPO = "isaksen20/centauri3d-releases"
+SIGNER = "0b638d8ef66fdb6b8cb052e4304ba36f11e607bd49e4c52d5a900dd955a83476"
+
+
+def digest(path):
+    with path.open("rb") as handle:
+        return hashlib.file_digest(handle, "sha256").hexdigest()
+
+
+def main():
+    stage, apksigner = map(Path, sys.argv[1:])
+    version = re.search(r'android:versionName="(\d+\.\d+\.\d+)"',
+                        (ROOT / "android" / "AndroidManifest.xml").read_text()).group(1)
+    tag = f"v{version}"
+    debian = f"{version}-1"
+    base = f"https://github.com/{REPO}/releases"
+    files = {
+        "android": (version, f"Centauri3D-{version}.apk"),
+        **{f"server_{arch}": (debian, f"centauri3d_{debian}_{arch}.deb") for arch in ("amd64", "arm64")},
+    }
+    stage.mkdir(parents=True, exist_ok=True)
+    components = {}
+    sums = []
+    for component, (release, name) in files.items():
+        source = ROOT / "dist" / name
+        if component == "android":
+            certs = subprocess.check_output([apksigner, "verify", "--print-certs", source], text=True)
+            if re.findall(r"certificate SHA-256 digest: ([0-9a-f]+)", certs) != [SIGNER]:
+                raise SystemExit("APK-en må bruke samme Centauri3D-signatur som tidligere versjoner.")
+        else:
+            for key, value in (("Package", "centauri3d"), ("Version", release), ("Architecture", component.removeprefix("server_"))):
+                if subprocess.check_output(["dpkg-deb", "-f", source, key], text=True).strip() != value:
+                    raise SystemExit(f"Uventet {key} i {name}")
+        shutil.copyfile(source, stage / name)
+        sha256 = digest(stage / name)
+        components[component] = {"version": release, "file": name, "size": (stage / name).stat().st_size,
+                                 "sha256": sha256, "url": f"{base}/download/{tag}/{name}"}
+        sums.append(f"{sha256}  {name}\n")
+    manifest = {"schema_version": 1, "repository": REPO, "release_tag": tag,
+                "release_url": f"{base}/tag/{tag}", "components": components}
+    (stage / "release.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    (stage / "SHA256SUMS").write_text("".join(sums))
+    print(tag)
+
+
+if __name__ == "__main__":
+    main()

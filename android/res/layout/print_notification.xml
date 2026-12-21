@@ -1,0 +1,13 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical">
+    <TextView android:id="@+id/print_status" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textAppearance="@android:style/TextAppearance.Material.Notification" android:maxLines="2"
+        android:ellipsize="end"/>
+    <ProgressBar android:id="@+id/print_progress" style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent" android:layout_height="10dp" android:layout_marginTop="3dp"/>
+    <ImageView android:id="@+id/print_image" android:layout_width="match_parent" android:layout_height="106dp"
+        android:layout_marginTop="5dp" android:scaleType="fitCenter" android:contentDescription="Siste kamerabilde"/>
+    <TextView android:id="@+id/print_photo_time" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textAppearance="@android:style/TextAppearance.Material.Notification.Time"/>
+</LinearLayout>

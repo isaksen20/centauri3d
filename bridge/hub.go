@@ -1,0 +1,356 @@
+package bridge
+
+import (
+	"bytes"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net"
+	"net/url"
+	"os"
+	"path"
+	"strings"
+	"sync"
+)
+
+const MaxUpload = 256 << 20
+
+type Object = map[string]any
+
+type Device struct {
+	ID      string `json:"id"`
+	Name    string `json:"name"`
+	Kind    string `json:"kind"`
+	Address string `json:"address"`
+	Key     string `json:"key,omitempty"`
+	Camera  string `json:"camera,omitempty"`
+}
+type Printer struct {
+	Device
+	sync.Mutex
+	sdcp *sdcpClient
+}
+type Hub struct {
+	sync.Mutex
+	printers map[string]*Printer
+	file     string
+}
+
+func NewHub(file string) (*Hub, error) {
+	h := &Hub{printers: make(map[string]*Printer), file: file}
+	if file == "" {
+		return h, nil
+	}
+	data, err := os.ReadFile(file)
+	if os.IsNotExist(err) {
+		return h, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	if len(bytes.TrimSpace(data)) == 0 {
+		return h, nil
+	}
+	var devices []Device
+	if err = json.Unmarshal(data, &devices); err != nil {
+		return nil, err
+	}
+	for _, d := range devices {
+		if err = validate(d); err != nil {
+			return nil, err
+		}
+		h.printers[d.ID] = &Printer{Device: d}
+	}
+	return h, nil
+}
+func private(ip net.IP) bool { return ip != nil && ip.IsPrivate() && ip.To4() != nil }
+func printerURL(address string) (*url.URL, error) {
+	if !strings.Contains(address, "://") {
+		address = "http://" + address
+	}
+	u, err := url.Parse(address)
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || !private(net.ParseIP(u.Hostname())) || u.User != nil || u.RawQuery != "" || u.Fragment != "" || (u.Path != "" && u.Path != "/") {
+		return nil, errors.New("Bruk en privat IPv4-adresse, eventuelt med port")
+	}
+	return u, nil
+}
+func validate(d Device) error {
+	u, err := printerURL(d.Address)
+	if err != nil {
+		return err
+	}
+	switch d.Kind {
+	case "auto", "cc1", "moonraker", "octoprint":
+	default:
+		return errors.New("Ukjent skrivertype")
+	}
+	if d.Camera != "" {
+		v, err := url.Parse(d.Camera)
+		if err != nil || !strings.HasPrefix(d.Camera, "/") || v.Host != "" || v.IsAbs() || strings.HasPrefix(d.Camera, "//") {
+			return errors.New("Kamera må angis som en sti på skriveren")
+		}
+	}
+	if d.Kind == "cc1" && u.Port() != "" && u.Port() != "80" && u.Port() != "3030" {
+		return errors.New("CC1 bruker port 3030")
+	}
+	return nil
+}
+func public(d Device) Device { d.Key = ""; return d }
+
+func (h *Hub) saveLocked() error {
+	if h.file == "" {
+		return nil
+	}
+	devices := make([]Device, 0, len(h.printers))
+	for _, p := range h.printers {
+		devices = append(devices, p.Device)
+	}
+	data, err := json.MarshalIndent(devices, "", "  ")
+	if err != nil {
+		return err
+	}
+	f, err := os.CreateTemp(path.Dir(h.file), ".printers-*")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(f.Name())
+	if _, err = f.Write(data); err != nil {
+		f.Close()
+		return err
+	}
+	if err = f.Sync(); err != nil {
+		f.Close()
+		return err
+	}
+	if err = f.Close(); err != nil {
+		return err
+	}
+	return os.Rename(f.Name(), h.file)
+}
+func (h *Hub) List() []Device {
+	h.Lock()
+	defer h.Unlock()
+	out := make([]Device, 0, len(h.printers))
+	for _, p := range h.printers {
+		out = append(out, public(p.Device))
+	}
+	return out
+}
+func (h *Hub) Add(d Device) (Device, error) {
+	d.Address = strings.TrimSpace(d.Address)
+	if d.Kind == "" {
+		d.Kind = "auto"
+	}
+	if err := validate(d); err != nil {
+		return Device{}, err
+	}
+	if d.Kind == "auto" {
+		found, err := detect(d.Address, d.Key)
+		if err != nil {
+			return Device{}, err
+		}
+		found.Camera = d.Camera
+		if d.Name != "" {
+			found.Name = d.Name
+		}
+		d = found
+	}
+	if d.Name == "" {
+		d.Name = map[string]string{"cc1": "Centauri Carbon", "moonraker": "Klipper", "octoprint": "OctoPrint"}[d.Kind]
+	}
+	if d.Kind == "moonraker" {
+		u, _ := printerURL(d.Address)
+		if u.Port() == "" && u.Scheme == "http" && !strings.HasPrefix(d.Address, "http://") {
+			u.Host = net.JoinHostPort(u.Hostname(), "7125")
+			d.Address = u.String()
+		}
+	}
+	p := &Printer{Device: d}
+	if _, err := p.snapshot(); err != nil {
+		p.close()
+		return Device{}, err
+	}
+	h.Lock()
+	defer h.Unlock()
+	for _, existing := range h.printers {
+		u, _ := printerURL(existing.Address)
+		v, _ := printerURL(d.Address)
+		if existing.Kind == d.Kind && (u.Host == v.Host || (d.Kind == "cc1" && u.Hostname() == v.Hostname())) {
+			p.close()
+			return public(existing.Device), nil
+		}
+	}
+	d.ID = randomHex(12)
+	p.Device = d
+	h.printers[d.ID] = p
+	if err := h.saveLocked(); err != nil {
+		delete(h.printers, d.ID)
+		p.close()
+		return Device{}, err
+	}
+	return public(d), nil
+}
+func (h *Hub) get(id string) (*Printer, error) {
+	h.Lock()
+	defer h.Unlock()
+	p := h.printers[id]
+	if p == nil {
+		return nil, errors.New("Skriveren er ikke lagt til")
+	}
+	return p, nil
+}
+func (h *Hub) Remove(id string) error {
+	h.Lock()
+	p := h.printers[id]
+	if p == nil {
+		h.Unlock()
+		return nil
+	}
+	delete(h.printers, id)
+	if err := h.saveLocked(); err != nil {
+		h.printers[id] = p
+		h.Unlock()
+		return err
+	}
+	h.Unlock()
+	p.close()
+	return nil
+}
+func (p *Printer) close() {
+	p.Lock()
+	defer p.Unlock()
+	if p.sdcp != nil {
+		p.sdcp.close()
+		p.sdcp = nil
+	}
+}
+func (h *Hub) Call(op, id string, data []byte) (any, error) {
+	switch op {
+	case "printers":
+		return h.List(), nil
+	case "discover":
+		return Discover(), nil
+	case "add":
+		var d Device
+		if err := json.Unmarshal(data, &d); err != nil {
+			return nil, err
+		}
+		return h.Add(d)
+	case "remove":
+		return Object{}, h.Remove(id)
+	}
+	p, err := h.get(id)
+	if err != nil {
+		return nil, err
+	}
+	p.Lock()
+	defer p.Unlock()
+	args := Object{}
+	if len(data) > 0 {
+		if err = json.Unmarshal(data, &args); err != nil {
+			return nil, err
+		}
+	}
+	switch op {
+	case "status":
+		return p.snapshot()
+	case "files":
+		return p.files()
+	case "canvas":
+		return p.canvas()
+	case "print_options":
+		return p.ccPrintOptions(str(args["file"]))
+	case "timelapses":
+		return p.ccTimelapses()
+	case "history":
+		return p.history()
+	case "action":
+		return Object{}, p.action(args)
+	}
+	return nil, fmt.Errorf("Ukjent forespørsel")
+}
+func (h *Hub) Upload(id, name string, r io.Reader) (any, error) {
+	p, err := h.get(id)
+	if err != nil {
+		return nil, err
+	}
+	if !validFile(name) || path.Base(name) != name {
+		return nil, errors.New("Velg en .gcode-, .gco- eller .g-fil")
+	}
+	f, err := os.CreateTemp("", "centauri3d-upload-*")
+	if err != nil {
+		return nil, err
+	}
+	defer os.Remove(f.Name())
+	defer f.Close()
+	n, err := io.Copy(f, io.LimitReader(r, MaxUpload+1))
+	if err != nil {
+		return nil, err
+	}
+	if n == 0 || n > MaxUpload {
+		return nil, errors.New("Filen må være mellom 1 byte og 256 MB")
+	}
+	if _, err = f.Seek(0, 0); err != nil {
+		return nil, err
+	}
+	p.Lock()
+	defer p.Unlock()
+	return Object{"name": name}, p.upload(name, f, n)
+}
+func validFile(name string) bool {
+	if name == "" || len(name) > 1000 || strings.ContainsAny(name, "\\\r\n\x00") || strings.HasPrefix(name, "/") || path.Clean(name) != name || strings.HasPrefix(name, "../") {
+		return false
+	}
+	switch strings.ToLower(path.Ext(name)) {
+	case ".gcode", ".gco", ".g":
+		return true
+	}
+	return false
+}
+
+// Update changes a saved printer while retaining its identity and API key.
+func (h *Hub) Update(d Device, clearKey bool) error {
+	current, err := h.get(d.ID)
+	if err != nil {
+		return err
+	}
+	d.Name = strings.TrimSpace(d.Name)
+	d.Address = strings.TrimSpace(d.Address)
+	if d.Name == "" || d.Kind == "auto" {
+		return errors.New("Oppgi skrivernavn og skrivertype")
+	}
+	if d.Key == "" && !clearKey {
+		d.Key = current.Key
+	}
+	if d.Kind == "cc1" || clearKey {
+		d.Key = ""
+	}
+	if err = validate(d); err != nil {
+		return err
+	}
+
+	replacement := &Printer{Device: d}
+	if d.Kind != current.Kind || d.Address != current.Address || d.Key != current.Key {
+		if _, err = replacement.snapshot(); err != nil {
+			replacement.close()
+			return err
+		}
+	}
+	h.Lock()
+	if h.printers[d.ID] != current {
+		h.Unlock()
+		replacement.close()
+		return errors.New("Skriveren har blitt endret. Oppdater siden.")
+	}
+	h.printers[d.ID] = replacement
+	if err = h.saveLocked(); err != nil {
+		h.printers[d.ID] = current
+		h.Unlock()
+		replacement.close()
+		return err
+	}
+	h.Unlock()
+	current.close()
+	return nil
+}

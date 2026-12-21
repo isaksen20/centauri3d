@@ -1,0 +1,2 @@
+# This is a standalone Go build with CGO disabled for both Debian architectures.
+centauri3d: statically-linked-binary [usr/bin/centauri3d]

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>no.centauri3d.Panel</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <name>Centauri3D</name>
+  <developer id="no.centauri3d"><name>Centauri3D</name></developer>
+  <summary>Administer the local 3D printer server</summary>
+  <summary xml:lang="nb">Administrer den lokale 3D-skriverserveren</summary>
+  <description>
+    <p>The Centauri3D control panel opens in your default web browser. Use it to discover printers, change server settings and manage Android app pairings.</p>
+    <p xml:lang="nb">Kontrollpanelet for Centauri3D åpnes i standardnettleseren. Bruk det til å finne skrivere, endre serverinnstillinger og administrere paringer med Android-appen.</p>
+  </description>
+  <pkgname>centauri3d</pkgname>
+  <launchable type="desktop-id">no.centauri3d.Panel.desktop</launchable>
+  <provides>
+    <binary>centauri3d-panel</binary>
+  </provides>
+  <content_rating type="oars-1.1"/>
+</component>

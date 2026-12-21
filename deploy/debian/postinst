@@ -1,0 +1,58 @@
+#!/bin/sh
+set -eu
+
+[ "$1" = configure ] || exit 0
+state=/var/lib/centauri3d
+setup=/var/lib/centauri3d-setup
+unit=centauri3d.service
+
+if ! getent passwd centauri3d >/dev/null; then
+    adduser --system --group --home "$state" --no-create-home centauri3d
+fi
+install -d -o centauri3d -g centauri3d -m 0700 "$state"
+
+if [ ! -f "$state/credentials.json" ]; then
+    install -d -o root -g root -m 0700 "$setup"
+    initial=$(mktemp "$setup/.setup-code.XXXXXXXX")
+    trap 'rm -f "$initial"' EXIT
+    runuser -u centauri3d -- /usr/bin/centauri3d init -setup -data "$state" > "$initial"
+    mv -f "$initial" "$setup/setup-code"
+    trap - EXIT
+    printf '%s\n' "Hent engangskoden for førstegangsoppsett med sudo cat $setup/setup-code."
+fi
+
+previous=/etc/systemd/system/$unit
+reference=/usr/share/centauri3d/legacy.service
+backup=/etc/systemd/system/centauri3d.service.pre-deb
+wants=/etc/systemd/system/multi-user.target.wants/$unit
+migrated=false
+was_enabled=false
+if [ -f "$previous" ] && [ ! -L "$previous" ] && cmp -s "$previous" "$reference" && [ ! -e "$backup" ] && [ ! -L "$backup" ]; then
+    if [ -L "$wants" ] && [ "$(readlink -f "$wants")" = "$previous" ]; then
+        was_enabled=true
+    fi
+    mv "$previous" "$backup"
+    if [ "$was_enabled" = true ]; then
+        ln -sfn "/usr/lib/systemd/system/$unit" "$wants"
+    fi
+    migrated=true
+elif [ -f "$previous" ] && [ ! -L "$previous" ]; then
+    printf '%s\n' "Fant en lokal systemd-enhet i $previous. Kontroller at ExecStart bruker /usr/bin/centauri3d."
+fi
+
+if [ "$was_enabled" = true ]; then
+    deb-systemd-helper enable "$unit" >/dev/null
+elif deb-systemd-helper debian-installed "$unit" || { [ "$migrated" = true ] && [ "$was_enabled" = false ]; }; then
+    deb-systemd-helper update-state "$unit" >/dev/null
+else
+    deb-systemd-helper enable "$unit" >/dev/null
+fi
+if [ -d /run/systemd/system ]; then
+    systemctl daemon-reload
+    if [ -n "${2:-}" ] || [ "$migrated" = true ]; then
+        deb-systemd-invoke try-restart "$unit"
+    else
+        deb-systemd-invoke start "$unit"
+    fi
+fi
+printf '%s\n' 'Kontrollpanel på lokalnettet: https://centauri3d.local:8554/'

@@ -1,0 +1,45 @@
+package mobile
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"os"
+
+	"centauri3d/internal/updates"
+)
+
+var appUpdates updates.Checker
+
+func AppUpdate(installed string, refresh bool) (string, error) {
+	result, err := appUpdates.Check(context.Background(), "android", installed, refresh)
+	if err != nil {
+		return "", err
+	}
+	data, err := json.Marshal(result)
+	return string(data), err
+}
+
+func DownloadUpdate(installed, file string) error {
+	result, err := appUpdates.Check(context.Background(), "android", installed, false)
+	if err != nil {
+		return err
+	}
+	if !result.Available {
+		return errors.New("Denne appversjonen er allerede oppdatert")
+	}
+	out, err := os.OpenFile(file, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0600)
+	if err != nil {
+		return err
+	}
+	err = errors.Join(updates.Download(context.Background(), result.Latest, out), out.Close())
+	if err != nil {
+		os.Remove(file)
+	}
+	return err
+}
+
+func (r *Remote) ServerUpdate() (string, error) {
+	data, err := r.request("GET", "/v1/update", "", nil, 0)
+	return string(data), err
+}

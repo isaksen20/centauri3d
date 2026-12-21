@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Centauri3D · Server</title>
+<link rel="stylesheet" href="/admin/style.css">
+</head>
+<body>
+<header class="top"><a class="brand" href="/admin"><span class="brand-mark" aria-hidden="true">C</span> Centauri3D</a>{{if not (or .Setup .Login)}}<form method="post" action="/admin/action"><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="quiet" name="action" value="logout">Logg ut</button></form>{{end}}</header>
+{{if .Setup}}
+<main class="login">
+<article>
+<h1>Sett opp Centauri3D</h1>
+<p class="muted">Velg innloggingen du vil bruke i kontrollpanelet og når du parer appen manuelt.</p>
+{{template "notice" .}}
+<form class="stack" method="post" action="/admin/setup">
+<label>Oppsettskode<input type="password" name="setup_code" autocomplete="off" spellcheck="false" required autofocus aria-describedby="setup-help"></label>
+<div id="setup-help" class="muted">Høyreklikk på Centauri3D i startmenyen på serveren og velg <strong>Vis oppsettskoden</strong>.</div>
+<details><summary>Vis kommando for server uten skrivebord</summary><p><code>sudo cat /var/lib/centauri3d-setup/setup-code</code></p></details>
+<label>Brukernavn<input name="user" value="{{.User}}" maxlength="96" autocomplete="username" required></label>
+<label>Passord<input type="password" name="password" minlength="12" maxlength="256" autocomplete="new-password" required><small>Minst 12 tegn</small></label>
+<label>Gjenta passord<input type="password" name="repeat" minlength="12" maxlength="256" autocomplete="new-password" required></label>
+<button class="primary">Opprett konto og åpne kontrollpanelet</button>
+</form>
+</article>
+</main>
+{{else if .Login}}
+<main class="login">
+<article>
+<p class="eyebrow">LOKAL ADMINISTRASJON</p>
+<h1>Logg inn</h1>
+<p class="muted">Bruk serverens brukernavn og passord.</p>
+{{template "notice" .}}
+<form class="stack" method="post" action="/admin/login">
+<label>Brukernavn<input name="user" maxlength="96" autocomplete="username" required autofocus></label>
+<label>Passord<input type="password" name="password" maxlength="256" autocomplete="current-password" required></label>
+<button class="primary">Logg inn</button>
+</form>
+</article>
+</main>
+{{else}}
+<main class="shell">
+<nav aria-label="Kontrollpanel">
+<a href="#overview">Oversikt</a><a href="#printers">Skrivere</a><a href="#pairing">Paring</a><a href="#settings">Innstillinger</a><a href="/admin/updates#updates">Oppdateringer</a><a href="#help">Hjelp</a>
+</nav>
+<div class="main">
+<section id="overview">
+<div class="page-head"><div><p class="eyebrow">KONTROLLPANEL</p><h1>{{.Settings.Name}}</h1></div><span class="online"><i></i> Server aktiv</span></div>
+<div class="stats">
+<div><span>Skrivere</span><strong>{{len .Printers}}</strong></div>
+<div><span>Aktive app-paringer</span><strong>{{len .Pairings}}</strong></div>
+<div><span>Oppetid</span><strong>{{.Uptime}}</strong></div>
+</div>
+{{template "notice" .}}
+</section>
+<section id="printers">
+<div class="section-head"><h2>Skrivere</h2><form method="post" action="/admin/action">{{template "csrf" .}}<button name="action" value="discover">Søk på nettet</button></form></div>
+{{if .Found}}
+<div class="stack">
+{{range .Found}}<form class="result" method="post" action="/admin/action">
+{{template "csrf" $}}<input type="hidden" name="kind" value="{{.Kind}}"><input type="hidden" name="name" value="{{.Name}}"><input type="hidden" name="address" value="{{.Address}}">
+<div><strong>{{.Name}}</strong><br><small>{{.Kind}} · {{.Address}}</small></div><button class="primary" name="action" value="add">Legg til</button>
+</form>{{end}}
+</div>{{end}}
+{{if .Printers}}
+<div class="stack">
+{{range .Printers}}
+<details>
+<summary><strong>{{.Name}}</strong><span>{{.Kind}} · {{.Address}}</span></summary>
+<div class="printer-actions">
+<form method="post" action="/admin/action">{{template "csrf" $}}<input type="hidden" name="id" value="{{.ID}}"><button name="action" value="test">Test tilkobling</button></form>
+</div>
+<form class="stack editor" method="post" action="/admin/action">
+{{template "csrf" $}}<input type="hidden" name="id" value="{{.ID}}">
+<div class="fields">
+<label>Navn<input name="name" value="{{.Name}}" required maxlength="100"></label>
+<label>Skriveradresse<input name="address" value="{{.Address}}" required maxlength="160"></label>
+<label>Skrivertype<select name="kind"><option value="cc1" {{if eq .Kind "cc1"}}selected{{end}}>Centauri Carbon 1</option><option value="moonraker" {{if eq .Kind "moonraker"}}selected{{end}}>Klipper / Moonraker</option><option value="octoprint" {{if eq .Kind "octoprint"}}selected{{end}}>OctoPrint</option></select></label>
+<label>Kamerasti<input name="camera" value="{{.Camera}}" placeholder="/webcam/?action=stream" maxlength="200"></label>
+<label>Ny API-nøkkel<input type="password" name="api_key" autocomplete="off" placeholder="Tomt felt beholder nøkkelen" maxlength="512"></label>
+</div>
+<label class="tick"><input type="checkbox" name="clear_key"> Fjern lagret API-nøkkel</label>
+<div><button class="primary" name="action" value="edit">Lagre skriver</button></div>
+</form>
+<form class="remove" method="post" action="/admin/action">{{template "csrf" $}}<input type="hidden" name="id" value="{{.ID}}">
+<label class="tick"><input type="checkbox" name="confirm" required> Bekreft fjerning</label><button class="danger" name="action" value="remove">Fjern skriver</button></form>
+</details>
+{{end}}
+</div>
+{{else}}<p class="muted">Ingen skrivere er lagt til.</p>{{end}}
+<details class="add"><summary><strong>Legg til manuelt</strong></summary>
+<form class="stack editor" method="post" action="/admin/action">
+{{template "csrf" .}}
+<div class="fields">
+<label>Skriveradresse<input name="address" placeholder="192.168.1.110" required maxlength="160"></label>
+<label>Navn<input name="name" placeholder="Valgfritt" maxlength="100"></label>
+<label>Skrivertype<select name="kind"><option value="auto">Oppdag automatisk</option><option value="cc1">Centauri Carbon 1</option><option value="moonraker">Klipper / Moonraker</option><option value="octoprint">OctoPrint</option></select></label>
+<label>API-nøkkel<input type="password" name="api_key" autocomplete="off" maxlength="512"></label>
+<label>Kamerasti<input name="camera" placeholder="/webcam/?action=stream" maxlength="200"></label>
+</div>
+<div><button class="primary" name="action" value="add">Legg til skriver</button></div>
+</form></details>
+</section>
+<section id="pairing">
+<h2>Paring</h2>
+<div class="columns">
+<article>
+<h3>Par en telefon</h3>
+<p><strong>For tilgang fra internett må TCP-port {{.API}} åpnes i ruteren og videresendes til Debian-serveren.</strong></p>
+<form class="stack" method="post" action="/admin/action">{{template "csrf" .}}
+<button class="primary" name="action" value="invite-remote">Lag QR-kode for mobilnett</button>
+</form>
+<p class="muted">Serveren henter offentlig IPv4. Slå av Wi-Fi på telefonen, åpne Centauri3D og velg <strong>Par med server → Skann QR-kode</strong>. Koden gir tilgang til serveren én gang innen 10 minutter.</p>
+<details>
+<summary>Par med lokal adresse</summary>
+<form class="stack" method="post" action="/admin/action">{{template "csrf" .}}
+<label>Serveradresse for appen<input name="address" value="{{.Address}}" placeholder="192.168.1.20:8553" required maxlength="64"></label>
+<button name="action" value="invite">Lag lokal QR-kode</button>
+</form>
+</details>
+{{if .QR}}{{if .RemoteAddress}}<p>Ekstern adresse <strong>{{.RemoteAddress}}</strong></p>{{else}}<p>Lokal paring</p>{{end}}<img class="qr" src="{{.QR}}" width="220" height="220" alt="Centauri3D engangskode"><label>Engangskode<textarea readonly rows="3">{{.QRText}}</textarea></label>{{end}}
+</article>
+<article>
+<h3>Manuell paring</h3>
+<dl><div><dt>API-port</dt><dd>{{.API}}</dd></div><div><dt>Brukernavn</dt><dd>{{.User}}</dd></div></dl>
+<label>Sertifikatets SHA-256-fingeravtrykk<textarea readonly rows="3">{{.Fingerprint}}</textarea></label>
+</article>
+</div>
+<article class="sessions">
+<h3>App-paringer</h3>
+{{if .Pairings}}
+{{range .Pairings}}<form class="result" method="post" action="/admin/action">
+{{template "csrf" $}}<input type="hidden" name="id" value="{{.ID}}">
+<div><strong>{{.Label}}</strong><br><small>Utløper {{.Expiry}}</small></div>
+<label class="tick"><input type="checkbox" name="confirm" required> Bekreft</label><button class="danger" name="action" value="revoke">Trekk tilbake</button>
+</form>{{end}}
+{{else}}<p class="muted">Ingen aktive app-paringer.</p>{{end}}
+<form class="remove" method="post" action="/admin/action">{{template "csrf" .}}
+<label class="tick"><input type="checkbox" name="confirm" required> Bekreft alle</label><button class="danger" name="action" value="revoke-all">Trekk tilbake alle paringer og QR-koder</button></form>
+</article>
+</section>
+<section id="settings">
+<h2>Innstillinger</h2>
+<div class="columns">
+<article>
+<h3>Server</h3>
+<form class="stack" method="post" action="/admin/action">{{template "csrf" .}}
+<label>Visningsnavn<input name="name" value="{{.Settings.Name}}" maxlength="100" required></label>
+<label class="tick"><input type="checkbox" name="discovery" {{if .Settings.Discovery}}checked{{end}}> Vis serveren i appens LAN-søk</label>
+<button class="primary" name="action" value="settings">Lagre innstillinger</button>
+</form>
+</article>
+<article>
+<h3>Brukernavn og passord</h3>
+<form class="stack" method="post" action="/admin/action">{{template "csrf" .}}
+<label>Brukernavn<input name="user" value="{{.User}}" maxlength="96" autocomplete="username" required></label>
+<label>Nåværende passord<input name="current" type="password" maxlength="256" autocomplete="current-password" required></label>
+<label>Nytt passord<input name="password" type="password" minlength="12" maxlength="256" autocomplete="new-password" required></label>
+<label>Gjenta nytt passord<input name="repeat" type="password" minlength="12" maxlength="256" autocomplete="new-password" required></label>
+<button class="primary" name="action" value="password">Oppdater innlogging</button>
+</form>
+</article>
+</div>
+</section>
+<section id="updates">
+<h2>Oppdateringer</h2>
+<article>
+<p>Installert serverversjon <strong>{{.Version}}</strong></p>
+{{if .ShowUpdates}}
+{{if .UpdateError}}<p class="message error" role="alert">{{.UpdateError}}</p>
+{{else if .Update.Available}}
+<p>Serverversjon <strong>{{.Update.Latest.Version}}</strong> er tilgjengelig.</p>
+<form method="get" action="/admin/updates/download"><button class="primary">Last ned oppdatering</button></form>
+<p>Åpne den nedlastede Debian-pakken i Discover på serveren, eller installer den på serveren med <code>sudo apt install ./{{.Update.Latest.File}}</code>.</p>
+{{else}}<p>Serveren er oppdatert.</p>{{end}}
+{{end}}
+<form method="get" action="/admin/updates#updates"><button>Sjekk etter oppdatering</button></form>
+</article>
+</section>
+<section id="help">
+<h2>Hjelp med serveroppsett</h2>
+<article>
+<h3>Første oppstart</h3>
+<p>Installer Debian-pakken for serveren din. Velg <strong>amd64</strong> for Intel/AMD eller <strong>arm64</strong> for et 64-bit Raspberry Pi-system.</p>
+<p>Åpne <strong>Centauri3D</strong> fra startmenyen eller <strong>Launch</strong> i Discover. Fra hjemmenettet kan du bruke <strong>https://centauri3d.local:8554/</strong>. Hvis navnet ikke virker, bruk serverens lokale IP med port 8554. Ved ny installasjon viser veiviseren hvordan du henter engangskoden og velger brukernavn og passord. Du kan kontrollere nettleserens sertifikat mot fingeravtrykket som vises sammen med oppsettskoden.</p>
+<h3>Lokal tilgang</h3>
+<p>Legg til skriveren under <a href="#printers">Skrivere</a>. Bruk søk eller skriv inn skriverens IP. En telefon på hjemmenettet kan bruke den lokale QR-koden. Android-appen kan også koble seg direkte til skriveren i lokalmodus.</p>
+<h3>Tilgang fra mobilnett</h3>
+<ol>
+<li>Reserver en fast lokal adresse for Debian-serveren i ruteren.</li>
+<li><strong>Åpne TCP-port 8553 i ruteren for standardoppsettet.</strong> Videresend porten til TCP {{.API}} på Debian-serverens lokale IP. Hvis du har endret serverporten, bruk TCP {{.API}} også utad. Tillat den samme porten i serverens brannmur. Hold skriveren og nettleserpanelet på 8554 på lokalnettet.</li>
+<li>Velg <strong>Lag QR-kode for mobilnett</strong> under <a href="#pairing">Paring</a>. Slå av Wi-Fi på telefonen og skann koden i Centauri3D-appen. Du kan også pare manuelt med offentlig IP, sertifikatfingeravtrykk og serverens innlogging.</li>
+</ol>
+<h3>Hvis telefonen ikke kommer inn</h3>
+<p>På serveren viser <code>systemctl status centauri3d</code> om tjenesten kjører. Sjekk at videresendingen peker til riktig maskin og at telefonen bruker mobildata. Hvis ruterens WAN-adresse er privat eller i CGNAT-området 100.64.0.0 til 100.127.255.255, kan du trenge offentlig IPv4 fra nettleverandøren eller et privat VPN. Ved privat VPN kan du pare manuelt med serverens VPN-adresse.</p>
+<p>Hvis appen melder feil innlogging etter manuell paring, prøv samme brukernavn og passord i kontrollpanelet. Hvis QR-koden er utløpt eller brukt, lag en ny under <a href="#pairing">Paring</a>.</p>
+</article>
+</section>
+</div>
+</main>
+{{end}}
+</body>
+</html>
+{{define "csrf"}}<input type="hidden" name="csrf" value="{{.CSRF}}">{{end}}
+{{define "notice"}}{{if .Notice}}<p class="message" role="status">{{.Notice}}</p>{{end}}{{if .Error}}<p class="message error" role="alert">{{.Error}}</p>{{end}}{{end}}

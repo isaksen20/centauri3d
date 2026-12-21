@@ -1,0 +1,49 @@
+.TH CENTAURI3D 1
+.SH NAME
+centauri3d \- printer server for the Centauri3D Android app
+.SH SYNOPSIS
+.B centauri3d
+.I command
+.RB [ \-data " directory" ]
+.SH DESCRIPTION
+The Centauri3D server pairs with the Android app over HTTPS and relays requests
+to supported printers on the local network.
+.SH COMMANDS
+.TP
+.B init
+Create the server credentials and TLS certificate in an empty data directory.
+Use
+.B \-setup
+to print a one-time code for creating the account in the administration panel.
+.TP
+.B serve
+Run the HTTPS server. The default listen address is
+.BR :8553 .
+Use
+.B \-listen
+to select another listen address. The local administration panel is available
+at https://centauri3d.local:8554/ when Avahi is available. Use
+.B \-admin-listen
+to change the administration listener.
+.TP
+.B pair-code
+Print a one-time LAN pairing code. Use
+.B \-address
+to specify the server's LAN address and port.
+.TP
+.B fingerprint
+Show the TLS certificate fingerprint for manual pairing.
+.TP
+.B password
+Generate a new password and revoke existing pairings. Stop the service first.
+If setup is pending, generate a replacement setup code instead.
+.TP
+.B revoke-all
+Revoke existing pairings. Stop the service first.
+.SH FILES
+.TP
+.I /var/lib/centauri3d
+Data directory used by the packaged systemd service.
+.TP
+.I /var/lib/centauri3d-setup/setup-code
+Root-only first-install setup code and TLS certificate fingerprint.

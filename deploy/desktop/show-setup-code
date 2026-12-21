@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+
+code=/var/lib/centauri3d-setup/setup-code
+if [ ! -f "$code" ]; then
+    printf '%s\n' 'Ingen oppsettskode er tilgjengelig. Hvis serveren allerede er satt opp, bruker du den vanlige innloggingen.'
+    exit 0
+fi
+cat "$code"
