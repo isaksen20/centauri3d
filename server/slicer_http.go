@@ -3,22 +3,31 @@ package main
 import (
 	"archive/zip"
 	"crypto/subtle"
+	_ "embed"
 	"fmt"
 	"io"
 	"log"
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 )
 
+//go:embed admin/install-orca.sh
+var slicerInstallCommand string
+
 type slicerPageData struct {
 	CSRF, Notice, Error string
+	InstallCommand      string
 	Status              slicerStatus
 }
 
 func (a *app) showSlicer(w http.ResponseWriter, data slicerPageData, status int) {
 	data.Status = a.slicer.status("")
+	data.InstallCommand = strings.TrimSpace(slicerInstallCommand)
+	csp := w.Header().Get("Content-Security-Policy")
+	w.Header().Set("Content-Security-Policy", csp+"; script-src 'self'")
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(status)
 	if err := adminPage.ExecuteTemplate(w, "slicer.html", data); err != nil {

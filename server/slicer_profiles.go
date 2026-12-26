@@ -26,10 +26,24 @@ func readSlicerProfiles(name string, input io.Reader) ([]slicerProfile, error) {
 	}
 
 	var profiles []slicerProfile
-	add := func(raw []byte) error {
+	add := func(raw []byte, fallbackType string) error {
 		var p struct{ Name, Type, From string }
 		if json.Unmarshal(raw, &p) != nil {
 			return errors.New("Ugyldig profil i Orca-eksporten")
+		}
+		if p.Type == "" && fallbackType != "" {
+			// Older Orca exports identify the preset by its archive folder.
+			var fields map[string]json.RawMessage
+			if err := json.Unmarshal(raw, &fields); err != nil || fields == nil {
+				return errors.New("Ugyldig profil i Orca-eksporten")
+			}
+			p.Type = fallbackType
+			fields["type"], _ = json.Marshal(p.Type)
+			var err error
+			raw, err = json.Marshal(fields)
+			if err != nil {
+				return err
+			}
 		}
 		switch p.Type {
 		case "machine", "process", "filament":
@@ -44,7 +58,7 @@ func readSlicerProfiles(name string, input io.Reader) ([]slicerProfile, error) {
 	}
 	switch strings.ToLower(path.Ext(name)) {
 	case ".json":
-		err = add(data)
+		err = add(data, "")
 	case ".zip", ".orca_printer", ".orca_filament", ".orca_filaments":
 		var archive *zip.Reader
 		archive, err = zip.NewReader(bytes.NewReader(data), int64(len(data)))
@@ -69,7 +83,16 @@ func readSlicerProfiles(name string, input io.Reader) ([]slicerProfile, error) {
 				return nil, errors.New("Kunne ikke lese Orca-profilpakken")
 			}
 			remaining -= int64(len(raw))
-			if err = add(raw); err != nil {
+			var fallbackType string
+			switch strings.ToLower(path.Base(path.Dir(entry.Name))) {
+			case "printer", "machine":
+				fallbackType = "machine"
+			case "process":
+				fallbackType = "process"
+			case "filament":
+				fallbackType = "filament"
+			}
+			if err = add(raw, fallbackType); err != nil {
 				return nil, err
 			}
 		}

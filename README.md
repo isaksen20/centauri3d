@@ -6,7 +6,7 @@ Android-app for Centauri Carbon 1 med CANVAS, Klipper/Moonraker og OctoPrint. Ap
 
 ## Bruk på lokalnettet
 
-Installer [Centauri3D-0.3.8.apk](https://github.com/isaksen20/centauri3d-releases/releases/download/v0.3.8/Centauri3D-0.3.8.apk) på Android 7.0 eller nyere. APK-en er bygget for arm64 og x86_64.
+Installer [Centauri3D-0.3.9.apk](https://github.com/isaksen20/centauri3d-releases/releases/download/v0.3.9/Centauri3D-0.3.9.apk) på Android 7.0 eller nyere. APK-en er bygget for arm64 og x86_64.
 
 1. Koble telefonen til samme Wi-Fi som skriveren.
 2. Åpne **Lokalt nettverk** og velg **Søk på nettverket** eller **Oppgi IP**. Bruk skriverens lokale IP-adresse.
@@ -55,12 +55,12 @@ Centauri3D OS er et oppstartbart serverbilde basert på Armbian og Debian 13. De
 
 ## Server på Debian eller Raspberry Pi
 
-Installer pakken som passer serveren. Bruk [Centauri3D for Debian amd64](https://github.com/isaksen20/centauri3d-releases/releases/download/v0.3.8/centauri3d_0.3.8-1_amd64.deb) på Intel/AMD og [Centauri3D for Debian arm64](https://github.com/isaksen20/centauri3d-releases/releases/download/v0.3.8/centauri3d_0.3.8-1_arm64.deb) på 64-bit Raspberry Pi OS eller Debian.
+Installer pakken som passer serveren. Bruk [Centauri3D for Debian amd64](https://github.com/isaksen20/centauri3d-releases/releases/download/v0.3.9/centauri3d_0.3.9-1_amd64.deb) på Intel/AMD og [Centauri3D for Debian arm64](https://github.com/isaksen20/centauri3d-releases/releases/download/v0.3.9/centauri3d_0.3.9-1_arm64.deb) på 64-bit Raspberry Pi OS eller Debian.
 
 ```sh
-sudo apt install ./centauri3d_0.3.8-1_amd64.deb
+sudo apt install ./centauri3d_0.3.9-1_amd64.deb
 # På en 64-bit Raspberry Pi:
-sudo apt install ./centauri3d_0.3.8-1_arm64.deb
+sudo apt install ./centauri3d_0.3.9-1_arm64.deb
 ```
 
 Pakken installerer systemd-tjenesten og beholder innlogging, skrivere, sertifikat og paringer i `/var/lib/centauri3d` ved oppgradering. Bruk `/usr/bin/centauri3d` i kommandoene nedenfor når du har installert med `.deb`.

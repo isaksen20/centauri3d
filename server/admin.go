@@ -93,6 +93,11 @@ func (a *app) adminRoutes() http.Handler {
 	routes.HandleFunc("GET /admin", a.showAdmin)
 	routes.HandleFunc("GET /admin/slicer", a.adminSlicer)
 	routes.HandleFunc("POST /admin/slicer/enable", a.adminSlicer)
+	routes.HandleFunc("GET /admin/slicer.js", func(w http.ResponseWriter, r *http.Request) {
+		script, _ := adminFiles.ReadFile("admin/slicer.js")
+		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
+		w.Write(script)
+	})
 	routes.HandleFunc("GET /admin/updates", a.showUpdates)
 	routes.HandleFunc("GET /admin/updates/download", a.downloadUpdate)
 	routes.HandleFunc("POST /admin/setup", a.finishSetup)

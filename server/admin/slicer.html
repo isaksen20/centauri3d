@@ -2,14 +2,27 @@
 <html lang="nb">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/admin/logo.png" type="image/png">
-<title>Centauri3D · Slicer</title><link rel="stylesheet" href="/admin/style.css"></head>
+<title>Centauri3D · Slicer</title><link rel="stylesheet" href="/admin/style.css">
+<script defer src="/admin/slicer.js"></script></head>
 <body>
 <header class="top"><a class="brand" href="/admin"><img class="brand-mark" src="/admin/logo.png" alt="" width="34" height="34"> Centauri3D</a></header>
-<main class="login">
+<main class="login slicer-page">
 <article>
 <h1>OrcaSlicer på serveren</h1>
 {{template "notice" .}}
-{{if not .Status.Installed}}<p>Installer Bubblewrap og OrcaSlicer på serveren. Legg den utpakkede AppImage-mappen i <code>/opt/centauri3d-orca</code>, slik at <code>AppRun</code> kan kjøres derfra.</p>{{end}}
+{{if .Status.Installed}}<p>Bubblewrap og OrcaSlicer er tilgjengelige.</p>{{else}}<p>Installer Bubblewrap og OrcaSlicer før du aktiverer sliceren.</p>{{end}}
+<details {{if not .Status.Installed}}open{{end}}>
+<summary><strong>Installer Bubblewrap og OrcaSlicer</strong></summary>
+<div class="stack slicer-install">
+<p>På Centauri3D OS eller Debian 13 åpner du terminalen på serveren. Lim inn hele kommandoen og trykk Enter. Riktig fil for arm64 eller amd64 velges automatisk.</p>
+<label>Installasjonskommando<textarea id="slicer-install-commands" rows="10" readonly spellcheck="false" autocapitalize="off">{{.InstallCommand}}</textarea></label>
+<div class="printer-actions">
+<button id="slicer-copy" type="button" hidden>Kopier kommando</button>
+<small id="slicer-copy-status" role="status"></small>
+</div>
+<p>Last siden på nytt når installasjonen er ferdig, og aktiver sliceren nedenfor.</p>
+</div>
+</details>
 {{if .Status.LowRAM}}<p><strong>Serveren har {{.Status.RAM}} MiB minne.</strong> La sliceren være av på maskiner med 1 GB RAM. Rundt 4 GB er et utgangspunkt, og store prosjekter kan trenge mer.</p>{{end}}
 <form class="stack" method="post" action="/admin/slicer/enable">
 {{template "csrf" .}}<label class="tick"><input type="checkbox" name="enabled" {{if .Status.Enabled}}checked{{end}}> Vis sliceren i parede apper</label>

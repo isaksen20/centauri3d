@@ -51,7 +51,7 @@ for arch in amd64 arm64; do
     } > "$doc/copyright"
     printf '%s\n\n%s\n\n%s\n' \
         "centauri3d ($version) stable; urgency=medium" \
-        '  * Add optional Orca slicing and printer file previews.' \
+        '  * Import older Orca ZIP profiles and add slicer installation instructions.' \
         ' -- Centauri3D <build@centauri3d.invalid>  Sat, 26 Dec 2026 00:00:00 +0000' | gzip -9n > "$doc/changelog.Debian.gz"
     size=$(du -sk "$staging/usr" | cut -f1)
     cat > "$staging/DEBIAN/control" <<CONTROL

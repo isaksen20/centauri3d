@@ -429,7 +429,7 @@
     <string name="slicer_disabled">"Enable the slicer in the server control panel."</string>
     <string name="slicer_low_ram">"The server has %1$d MiB RAM. About 4 GB is recommended. Disable slicing on a 1 GB server."</string>
     <string name="slicer_engine_missing">"Install OrcaSlicer and Bubblewrap on the server."</string>
-    <string name="slicer_import">"Import Orca profiles"</string>
+    <string name="slicer_import">"Import ZIP or Orca profiles"</string>
     <string name="slicer_completed">"Slice complete"</string>
     <string name="slicer_download">"Save %1$s"</string>
     <string name="slicer_send">"Upload %1$s to printer"</string>

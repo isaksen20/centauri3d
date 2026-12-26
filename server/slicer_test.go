@@ -64,6 +64,48 @@ func TestSlicerProfilesAreScopedToPrinter(t *testing.T) {
 	}
 }
 
+func TestImportOrcaArchiveWithoutPresetTypes(t *testing.T) {
+	var archive bytes.Buffer
+	bundle := zip.NewWriter(&archive)
+	files := map[string]string{
+		"Backup/printer/Printer.json":  `{"name":"Printer","from":"User","inherits":"System printer","nozzle_diameter":["0.4"]}`,
+		"Backup/filament/PLA.json":     `{"name":"PLA","from":"User","inherits":"Generic PLA @System","filament_colour":["#123456"]}`,
+		"Backup/process/Standard.json": `{"name":"Standard","from":"User","layer_height":"0.2"}`,
+		"Backup/bundle_structure.json": `{"bundle_id":"backup"}`,
+	}
+	for filename, content := range files {
+		entry, err := bundle.Create(filename)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := entry.Write([]byte(content)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := bundle.Close(); err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]string{"Printer": "machine", "PLA": "filament", "Standard": "process"}
+	for _, filename := range []string{"Backup.zip", "Backup.orca_printer"} {
+		t.Run(filename, func(t *testing.T) {
+			profiles, err := readSlicerProfiles(filename, bytes.NewReader(archive.Bytes()))
+			if err != nil || len(profiles) != len(want) {
+				t.Fatalf("expected %d profiles, got %d: %v", len(want), len(profiles), err)
+			}
+			for _, profile := range profiles {
+				var config struct{ Type string }
+				if err := json.Unmarshal(profile.Data, &config); err != nil {
+					t.Fatal(err)
+				}
+				if profile.Type != want[profile.Name] || config.Type != profile.Type {
+					t.Errorf("profile %q has type %q in the list and %q in the Orca JSON",
+						profile.Name, profile.Type, config.Type)
+				}
+			}
+		})
+	}
+}
+
 func TestOrcaEngineIntegration(t *testing.T) {
 	fixtures := os.Getenv("CENTAURI3D_ORCA_TEST_FIXTURES")
 	if fixtures == "" {

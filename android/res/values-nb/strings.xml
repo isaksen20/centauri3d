@@ -429,7 +429,7 @@
     <string name="slicer_disabled">"Aktiver sliceren i serverens kontrollpanel."</string>
     <string name="slicer_low_ram">"Serveren har %1$d MiB RAM. Rundt 4 GB anbefales. La sliceren være av på en server med 1 GB."</string>
     <string name="slicer_engine_missing">"Installer OrcaSlicer og Bubblewrap på serveren."</string>
-    <string name="slicer_import">"Importer Orca-profiler"</string>
+    <string name="slicer_import">"Importer ZIP eller Orca-profiler"</string>
     <string name="slicer_completed">"Slicing ferdig"</string>
     <string name="slicer_download">"Lagre %1$s"</string>
     <string name="slicer_send">"Last opp %1$s til skriveren"</string>
