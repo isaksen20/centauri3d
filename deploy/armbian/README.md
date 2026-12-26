@@ -38,7 +38,7 @@ Kjør fra roten av prosjektet. Bruk en Centauri3D-pakke for **arm64** i `dist/`.
 podman build -t localhost/centauri3d-image-builder:trixie \
   -f deploy/armbian/Containerfile deploy/armbian
 podman run --rm -v "$PWD:/workspace" localhost/centauri3d-image-builder:trixie \
-  python3 scripts/build-armbian.py all dist/centauri3d_0.3.7-1_arm64.deb
+  python3 scripts/build-armbian.py all dist/centauri3d_0.3.8-1_arm64.deb
 ```
 
 Bruk kortets bildesuffiks uten `.img.xz` i stedet for `all` for å bygge ett kort. Bygget krever nett og flere GB ledig plass. Det kjører uten privilegert container eller loop-enheter. På SELinux-systemer kan arbeidsområdet trenge volumflagget `:Z`.
@@ -47,5 +47,5 @@ Bruk kortets bildesuffiks uten `.img.xz` i stedet for `all` for å bygge ett kor
 
 ```sh
 cd dist
-sha256sum -c Centauri3D-OS-0.3.7-1-rpi4b.img.xz.sha256
+sha256sum -c Centauri3D-OS-0.3.8-1-rpi4b.img.xz.sha256
 ```
