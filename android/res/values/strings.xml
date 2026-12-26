@@ -436,7 +436,6 @@
     <string name="slicer_failed">"Slicing failed"</string>
     <string name="slicer_running">"The server is working on a slicing job."</string>
     <string name="slicer_no_profiles">"Import the Orca printer profile for this printer to begin."</string>
-    <string name="slicer_choose_model">"Choose model and slice"</string>
     <string name="slicer_select_profiles">"Select the printer, process and filament profiles. For an Orca project, enable project settings and select the printer profile."</string>
     <string name="slicer_machine">"Select printer profile"</string>
     <string name="slicer_process">"Select process profile"</string>
@@ -448,4 +447,19 @@
     <string name="slicer_saved">"File saved."</string>
     <string name="slicer_file_large">"The file is larger than the server limit."</string>
     <string name="file_preview">"3D model preview"</string>
+    <string name="slicer_choose_model">"Choose model"</string>
+    <string name="slicer_slice">"Slice"</string>
+    <string name="slicer_print">"Print %1$s"</string>
+    <string name="slicer_preview">"3D build plate"</string>
+    <string name="slicer_gestures">"Drag with two fingers to orbit. Pinch to zoom. Use one finger to move or rotate when the tool is selected."</string>
+    <string name="slicer_move">"Move"</string>
+    <string name="slicer_rotate">"Rotate"</string>
+    <string name="slicer_camera">"View"</string>
+    <string name="slicer_axis">"Rotation axis"</string>
+    <string name="slicer_reset_pose">"Reset placement"</string>
+    <string name="slicer_generic_bed">"The profile has no build plate dimensions. Orca will arrange the model."</string>
+    <string name="slicer_bed_loading">"Loading build plate…"</string>
+    <string name="slicer_select_machine">"Choose a printer profile to show the build plate."</string>
+    <string name="slicer_model_formats">"Choose an STL, OBJ or 3MF file."</string>
+    <string name="slicer_coordinates" translatable="false">"X %1$.1f · Y %2$.1f mm  /  %3$.0f° · %4$.0f° · %5$.0f°"</string>
 </resources>

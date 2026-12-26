@@ -422,4 +422,18 @@
     <string name="visningsnavn" formatted="false">"Nome de visualização"</string>
     <string name="print_ended">Impressão parada</string>
     <string name="print_reason_unknown">A impressora não indicou o motivo.</string>
+    <string name="slicer_choose_model">"Escolher modelo"</string>
+    <string name="slicer_slice">"Fatiar"</string>
+    <string name="slicer_print">"Imprimir %1$s"</string>
+    <string name="slicer_preview">"Vista 3D da mesa"</string>
+    <string name="slicer_gestures">"Arraste com dois dedos para girar a câmera. Faça pinça para alterar o zoom. Use um dedo para mover ou girar com a ferramenta selecionada."</string>
+    <string name="slicer_move">"Mover"</string>
+    <string name="slicer_rotate">"Girar"</string>
+    <string name="slicer_camera">"Vista"</string>
+    <string name="slicer_axis">"Eixo de rotação"</string>
+    <string name="slicer_reset_pose">"Restaurar posição"</string>
+    <string name="slicer_generic_bed">"O perfil não inclui as dimensões da mesa. O Orca posicionará o modelo."</string>
+    <string name="slicer_bed_loading">"Carregando mesa…"</string>
+    <string name="slicer_select_machine">"Escolha um perfil de impressora para mostrar a mesa."</string>
+    <string name="slicer_model_formats">"Escolha um arquivo STL, OBJ ou 3MF."</string>
 </resources>

@@ -436,7 +436,6 @@
     <string name="slicer_failed">"Slicingen mislyktes"</string>
     <string name="slicer_running">"Serveren arbeider med en slicerjobb."</string>
     <string name="slicer_no_profiles">"Importer Orca-skriverprofilen for denne skriveren for å komme i gang."</string>
-    <string name="slicer_choose_model">"Velg modell og start slicing"</string>
     <string name="slicer_select_profiles">"Velg skriver-, prosess- og filamentprofil. For et Orca-prosjekt aktiverer du prosjektinnstillinger og velger skriverprofilen."</string>
     <string name="slicer_machine">"Velg skriverprofil"</string>
     <string name="slicer_process">"Velg prosessprofil"</string>
@@ -448,4 +447,18 @@
     <string name="slicer_saved">"Filen er lagret."</string>
     <string name="slicer_file_large">"Filen overskrider serverens størrelsesgrense."</string>
     <string name="file_preview">"3D-forhåndsvisning av modellen"</string>
+    <string name="slicer_choose_model">"Velg modell"</string>
+    <string name="slicer_slice">"Slice"</string>
+    <string name="slicer_print">"Skriv ut %1$s"</string>
+    <string name="slicer_preview">"3D-visning av byggeplaten"</string>
+    <string name="slicer_gestures">"Dra med to fingre for å rotere kameraet. Klyp for å zoome. Bruk én finger til å flytte eller rotere med valgt verktøy."</string>
+    <string name="slicer_move">"Flytt"</string>
+    <string name="slicer_rotate">"Roter"</string>
+    <string name="slicer_camera">"Visning"</string>
+    <string name="slicer_axis">"Rotasjonsakse"</string>
+    <string name="slicer_reset_pose">"Nullstill plassering"</string>
+    <string name="slicer_generic_bed">"Profilen mangler mål for byggeplaten. Orca plasserer modellen."</string>
+    <string name="slicer_bed_loading">"Laster byggeplaten …"</string>
+    <string name="slicer_select_machine">"Velg en skriverprofil for å vise byggeplaten."</string>
+    <string name="slicer_model_formats">"Velg en STL-, OBJ- eller 3MF-fil."</string>
 </resources>

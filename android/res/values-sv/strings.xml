@@ -422,4 +422,18 @@
     <string name="visningsnavn" formatted="false">"Visningsnamn"</string>
     <string name="print_ended">Utskriften stoppades</string>
     <string name="print_reason_unknown">Skrivaren angav ingen orsak.</string>
+    <string name="slicer_choose_model">"Välj modell"</string>
+    <string name="slicer_slice">"Skiva"</string>
+    <string name="slicer_print">"Skriv ut %1$s"</string>
+    <string name="slicer_preview">"Byggplattans 3D-vy"</string>
+    <string name="slicer_gestures">"Dra med två fingrar för att rotera kameran. Nyp för att zooma. Använd ett finger för att flytta eller rotera med valt verktyg."</string>
+    <string name="slicer_move">"Flytta"</string>
+    <string name="slicer_rotate">"Rotera"</string>
+    <string name="slicer_camera">"Vy"</string>
+    <string name="slicer_axis">"Rotationsaxel"</string>
+    <string name="slicer_reset_pose">"Återställ placering"</string>
+    <string name="slicer_generic_bed">"Profilen saknar byggplattans mått. Orca placerar modellen."</string>
+    <string name="slicer_bed_loading">"Läser in byggplattan …"</string>
+    <string name="slicer_select_machine">"Välj en skrivarprofil för att visa byggplattan."</string>
+    <string name="slicer_model_formats">"Välj en STL-, OBJ- eller 3MF-fil."</string>
 </resources>

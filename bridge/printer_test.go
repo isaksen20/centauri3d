@@ -182,3 +182,36 @@ func TestCC1SpeedsAndMotionMatchTheWebPanel(t *testing.T) {
 		}
 	}
 }
+
+func TestSliceUploadRequiresIdleAndReusesExistingPlate(t *testing.T) {
+	active := true
+	fakeLAN(t, func(r *http.Request) (int, string) {
+		switch r.URL.Path {
+		case "/server/info":
+			return 200, `{"result":{"klippy_state":"ready"}}`
+		case "/printer/objects/list":
+			return 200, `{"result":{"objects":["print_stats"]}}`
+		case "/printer/objects/query":
+			if active {
+				return 200, `{"result":{"status":{"print_stats":{"state":"printing"}}}}`
+			}
+			return 200, `{"result":{"status":{"print_stats":{"state":"standby"}}}}`
+		case "/server/files/list":
+			if !active && r.Method == http.MethodGet {
+				return 200, `{"result":[{"path":"slicer-job-plate_1.gcode","size":"3"}]}`
+			}
+		}
+		t.Errorf("unexpected printer request %s %s", r.Method, r.URL.Path)
+		return 404, ""
+	})
+	p := &Printer{Device: Device{Kind: "moonraker", Address: "192.168.1.2:7125"}}
+	h := &Hub{printers: map[string]*Printer{"test": p}}
+	const name = "slicer-job-plate_1.gcode"
+	if _, err := h.UploadWhenIdle("test", name, strings.NewReader("G28")); err == nil {
+		t.Fatal("upload was accepted during printing")
+	}
+	active = false
+	if _, err := h.UploadWhenIdle("test", name, strings.NewReader("G28")); err != nil {
+		t.Fatalf("existing result could not be reused: %v", err)
+	}
+}

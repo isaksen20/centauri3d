@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"os"
 	"strconv"
+	"time"
 )
 
 func (r *Remote) Slicer(id string) (string, error) {
@@ -19,7 +20,14 @@ func (r *Remote) ImportSliceProfiles(id, name, file string) (string, error) {
 }
 
 func (r *Remote) StartSlice(id, name, file, machine, process, filament string, embedded, arrange bool) (string, error) {
+	return r.StartPlacedSlice(id, name, file, machine, process, filament, embedded, arrange, "")
+}
+
+func (r *Remote) StartPlacedSlice(id, name, file, machine, process, filament string, embedded, arrange bool, placement string) (string, error) {
 	params := url.Values{"id": {id}, "name": {name}, "machine": {machine}, "process": {process}, "filament": {filament}}
+	if placement != "" {
+		params.Set("placement", placement)
+	}
 	if embedded {
 		params.Set("embedded", "1")
 	}
@@ -72,4 +80,23 @@ func (r *Remote) SaveSlice(id, job, name, file string) error {
 		return errors.New("Ufullstendig slicerresultat (" + strconv.FormatInt(n, 10) + " byte)")
 	}
 	return nil
+}
+
+func (r *Remote) SliceBed(id, machine string) (string, error) {
+	params := url.Values{"id": {id}, "machine": {machine}}
+	reply, err := r.requestLimited("GET", "/v1/slicer/bed?"+params.Encode(), "", nil, 0, 17<<20)
+	return string(reply), err
+}
+
+func (r *Remote) SendSlice(id, job, file string) (string, error) {
+	params := url.Values{"id": {id}, "job": {job}, "file": {file}}
+	connection := *r
+	client := *r.http
+	transport := client.Transport.(*http.Transport).Clone()
+	defer transport.CloseIdleConnections()
+	transport.ResponseHeaderTimeout = 5 * time.Minute
+	client.Transport = transport
+	connection.http = &client
+	reply, err := connection.request("POST", "/v1/slicer/result?"+params.Encode(), "", nil, 0)
+	return string(reply), err
 }

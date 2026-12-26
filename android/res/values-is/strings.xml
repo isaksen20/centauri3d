@@ -422,4 +422,18 @@
     <string name="visningsnavn" formatted="false">"Nöfn sýningar"</string>
     <string name="print_ended">Prentun stöðvaðist</string>
     <string name="print_reason_unknown">Prentarinn gaf enga ástæðu upp.</string>
+    <string name="slicer_choose_model">"Velja líkan"</string>
+    <string name="slicer_slice">"Sneiða"</string>
+    <string name="slicer_print">"Prenta %1$s"</string>
+    <string name="slicer_preview">"Þrívíddarsýn prentplötu"</string>
+    <string name="slicer_gestures">"Dragðu með tveimur fingrum til að snúa myndavélinni. Klíptu til að þysja. Notaðu einn fingur til að færa eða snúa með valda verkfærinu."</string>
+    <string name="slicer_move">"Færa"</string>
+    <string name="slicer_rotate">"Snúa"</string>
+    <string name="slicer_camera">"Sýn"</string>
+    <string name="slicer_axis">"Snúningsás"</string>
+    <string name="slicer_reset_pose">"Endurstilla staðsetningu"</string>
+    <string name="slicer_generic_bed">"Prófílinn inniheldur ekki stærð plötunnar. Orca staðsetur líkanið."</string>
+    <string name="slicer_bed_loading">"Hleð prentplötu…"</string>
+    <string name="slicer_select_machine">"Veldu prentaraprófíl til að sýna prentplötuna."</string>
+    <string name="slicer_model_formats">"Veldu STL-, OBJ- eða 3MF-skrá."</string>
 </resources>

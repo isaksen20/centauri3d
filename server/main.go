@@ -363,6 +363,8 @@ func (a *app) routes() http.Handler {
 	mux.HandleFunc("POST /v1/slicer", a.authed(a.slicerAPI))
 	mux.HandleFunc("POST /v1/slicer/profiles", a.authed(a.slicerAPI))
 	mux.HandleFunc("GET /v1/slicer/result", a.authed(a.slicerResult))
+	mux.HandleFunc("POST /v1/slicer/result", a.authed(a.slicerResult))
+	mux.HandleFunc("GET /v1/slicer/bed", a.authed(a.slicerAPI))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("X-Content-Type-Options", "nosniff")

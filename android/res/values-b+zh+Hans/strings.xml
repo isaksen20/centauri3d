@@ -422,4 +422,18 @@
     <string name="visningsnavn" formatted="false">"显示名称"</string>
     <string name="print_ended">打印已停止</string>
     <string name="print_reason_unknown">打印机未报告原因。</string>
+    <string name="slicer_choose_model">"选择模型"</string>
+    <string name="slicer_slice">"切片"</string>
+    <string name="slicer_print">"打印 %1$s"</string>
+    <string name="slicer_preview">"构建板 3D 视图"</string>
+    <string name="slicer_gestures">"双指拖动旋转视角，捏合缩放。选择工具后，用单指移动或旋转模型。"</string>
+    <string name="slicer_move">"移动"</string>
+    <string name="slicer_rotate">"旋转"</string>
+    <string name="slicer_camera">"视图"</string>
+    <string name="slicer_axis">"旋转轴"</string>
+    <string name="slicer_reset_pose">"重置位置"</string>
+    <string name="slicer_generic_bed">"配置缺少构建板尺寸。Orca 将放置模型。"</string>
+    <string name="slicer_bed_loading">"正在加载构建板…"</string>
+    <string name="slicer_select_machine">"选择打印机配置以显示构建板。"</string>
+    <string name="slicer_model_formats">"选择 STL、OBJ 或 3MF 文件。"</string>
 </resources>

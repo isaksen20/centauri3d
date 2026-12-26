@@ -422,4 +422,18 @@
     <string name="visningsnavn" formatted="false">"Anzeigennamen"</string>
     <string name="print_ended">Druck gestoppt</string>
     <string name="print_reason_unknown">Der Drucker hat keinen Grund angegeben.</string>
+    <string name="slicer_choose_model">"Modell auswählen"</string>
+    <string name="slicer_slice">"Slicen"</string>
+    <string name="slicer_print">"%1$s drucken"</string>
+    <string name="slicer_preview">"3D-Ansicht der Druckplatte"</string>
+    <string name="slicer_gestures">"Mit zwei Fingern drehen und zum Zoomen zusammenziehen. Mit einem Finger das Modell mit dem gewählten Werkzeug verschieben oder drehen."</string>
+    <string name="slicer_move">"Verschieben"</string>
+    <string name="slicer_rotate">"Drehen"</string>
+    <string name="slicer_camera">"Ansicht"</string>
+    <string name="slicer_axis">"Drehachse"</string>
+    <string name="slicer_reset_pose">"Position zurücksetzen"</string>
+    <string name="slicer_generic_bed">"Dem Profil fehlen Druckplattenmaße. Orca platziert das Modell."</string>
+    <string name="slicer_bed_loading">"Druckplatte wird geladen …"</string>
+    <string name="slicer_select_machine">"Druckerprofil für die Druckplatte auswählen."</string>
+    <string name="slicer_model_formats">"Eine STL-, OBJ- oder 3MF-Datei auswählen."</string>
 </resources>

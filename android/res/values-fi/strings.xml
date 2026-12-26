@@ -422,4 +422,18 @@
     <string name="visningsnavn" formatted="false">"Näyttelyn nimi"</string>
     <string name="print_ended">Tulostus pysähtyi</string>
     <string name="print_reason_unknown">Tulostin ei ilmoittanut syytä.</string>
+    <string name="slicer_choose_model">"Valitse malli"</string>
+    <string name="slicer_slice">"Viipaloi"</string>
+    <string name="slicer_print">"Tulosta %1$s"</string>
+    <string name="slicer_preview">"Tulostusalustan 3D-näkymä"</string>
+    <string name="slicer_gestures">"Käännä kameraa kahdella sormella. Lähennä nipistämällä. Siirrä tai kierrä yhdellä sormella valitulla työkalulla."</string>
+    <string name="slicer_move">"Siirrä"</string>
+    <string name="slicer_rotate">"Kierrä"</string>
+    <string name="slicer_camera">"Näkymä"</string>
+    <string name="slicer_axis">"Kiertoakseli"</string>
+    <string name="slicer_reset_pose">"Palauta sijainti"</string>
+    <string name="slicer_generic_bed">"Profiilissa ei ole alustan mittoja. Orca sijoittaa mallin."</string>
+    <string name="slicer_bed_loading">"Ladataan alustaa…"</string>
+    <string name="slicer_select_machine">"Valitse tulostinprofiili näyttääksesi tulostusalustan."</string>
+    <string name="slicer_model_formats">"Valitse STL-, OBJ- tai 3MF-tiedosto."</string>
 </resources>

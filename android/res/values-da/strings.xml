@@ -422,4 +422,18 @@
     <string name="visningsnavn" formatted="false">"Visningsnavn"</string>
     <string name="print_ended">Udskriften stoppede</string>
     <string name="print_reason_unknown">Printeren angav ingen årsag.</string>
+    <string name="slicer_choose_model">"Vælg model"</string>
+    <string name="slicer_slice">"Slice"</string>
+    <string name="slicer_print">"Udskriv %1$s"</string>
+    <string name="slicer_preview">"3D-visning af byggepladen"</string>
+    <string name="slicer_gestures">"Træk med to fingre for at dreje kameraet. Knib for at zoome. Brug én finger til at flytte eller rotere med det valgte værktøj."</string>
+    <string name="slicer_move">"Flyt"</string>
+    <string name="slicer_rotate">"Rotér"</string>
+    <string name="slicer_camera">"Visning"</string>
+    <string name="slicer_axis">"Rotationsakse"</string>
+    <string name="slicer_reset_pose">"Nulstil placering"</string>
+    <string name="slicer_generic_bed">"Profilen mangler mål for byggepladen. Orca placerer modellen."</string>
+    <string name="slicer_bed_loading">"Indlæser byggepladen …"</string>
+    <string name="slicer_select_machine">"Vælg en printerprofil for at vise byggepladen."</string>
+    <string name="slicer_model_formats">"Vælg en STL-, OBJ- eller 3MF-fil."</string>
 </resources>

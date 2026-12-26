@@ -422,4 +422,18 @@
     <string name="visningsnavn" formatted="false">"表示名"</string>
     <string name="print_ended">印刷が停止しました</string>
     <string name="print_reason_unknown">プリンターから理由の報告がありません。</string>
+    <string name="slicer_choose_model">"モデルを選択"</string>
+    <string name="slicer_slice">"スライス"</string>
+    <string name="slicer_print">"%1$s を印刷"</string>
+    <string name="slicer_preview">"ビルドプレートの 3D 表示"</string>
+    <string name="slicer_gestures">"2 本指でドラッグして視点を回転し、ピンチで拡大・縮小します。ツールを選択すると、1 本指でモデルを移動または回転できます。"</string>
+    <string name="slicer_move">"移動"</string>
+    <string name="slicer_rotate">"回転"</string>
+    <string name="slicer_camera">"表示"</string>
+    <string name="slicer_axis">"回転軸"</string>
+    <string name="slicer_reset_pose">"配置をリセット"</string>
+    <string name="slicer_generic_bed">"プロファイルにプレート寸法がありません。Orca がモデルを配置します。"</string>
+    <string name="slicer_bed_loading">"プレートを読み込み中…"</string>
+    <string name="slicer_select_machine">"プレートを表示するにはプリンタープロファイルを選択してください。"</string>
+    <string name="slicer_model_formats">"STL、OBJ、3MF ファイルを選択してください。"</string>
 </resources>

@@ -14,9 +14,10 @@ import (
 const profileLimit = 12 << 20
 
 type slicerProfile struct {
-	Name string          `json:"name"`
-	Type string          `json:"type"`
-	Data json.RawMessage `json:"data,omitempty"`
+	Name     string          `json:"name"`
+	Type     string          `json:"type"`
+	Data     json.RawMessage `json:"data,omitempty"`
+	BedModel []byte          `json:"bed_model,omitempty"`
 }
 
 func readSlicerProfiles(name string, input io.Reader) ([]slicerProfile, error) {
@@ -66,8 +67,15 @@ func readSlicerProfiles(name string, input io.Reader) ([]slicerProfile, error) {
 			return nil, errors.New("Ugyldig eller for stor Orca-profilpakke")
 		}
 		remaining := int64(profileLimit)
+		assets := make(map[string]string)
+		entries := make(map[string]*zip.File, len(archive.File))
+		machines := make(map[string]int)
 		for _, entry := range archive.File {
-			if !entry.Mode().IsRegular() || !strings.EqualFold(path.Ext(entry.Name), ".json") {
+			if !entry.Mode().IsRegular() {
+				continue
+			}
+			entries[entry.Name] = entry
+			if !strings.EqualFold(path.Ext(entry.Name), ".json") {
 				continue
 			}
 			if entry.UncompressedSize64 > uint64(remaining) {
@@ -92,9 +100,47 @@ func readSlicerProfiles(name string, input io.Reader) ([]slicerProfile, error) {
 			case "filament":
 				fallbackType = "filament"
 			}
+			if path.Base(entry.Name) == "bundle_structure.json" {
+				var manifest struct {
+					Assets map[string]struct {
+						Model string `json:"bed_custom_model"`
+					} `json:"printer_asset"`
+				}
+				if json.Unmarshal(raw, &manifest) == nil {
+					for preset, asset := range manifest.Assets {
+						assets[preset] = asset.Model
+					}
+				}
+				continue
+			}
+			before := len(profiles)
 			if err = add(raw, fallbackType); err != nil {
 				return nil, err
 			}
+			if len(profiles) > before && profiles[before].Type == "machine" {
+				machines[entry.Name] = before
+			}
+		}
+		for preset, index := range machines {
+			model := assets[preset]
+			entry := entries[model]
+			if entry == nil || !strings.EqualFold(path.Ext(model), ".stl") {
+				continue
+			}
+			if entry.UncompressedSize64 > uint64(remaining) {
+				return nil, errors.New("Orca-profilpakken er for stor etter utpakking")
+			}
+			reader, err := entry.Open()
+			if err != nil {
+				return nil, err
+			}
+			data, err := io.ReadAll(io.LimitReader(reader, remaining+1))
+			reader.Close()
+			if err != nil || int64(len(data)) > remaining {
+				return nil, errors.New("Kunne ikke lese byggeplaten")
+			}
+			remaining -= int64(len(data))
+			profiles[index].BedModel = data
 		}
 	default:
 		return nil, errors.New("Velg en profilfil eksportert fra OrcaSlicer")
@@ -114,21 +160,23 @@ func mergeProfiles(previous, incoming []slicerProfile) ([]slicerProfile, error) 
 	byName := make(map[string]slicerProfile, len(previous)+len(incoming))
 	for _, profile := range incoming {
 		key := profileKey(profile.Type, profile.Name)
-		if old, exists := byName[key]; exists && !bytes.Equal(old.Data, profile.Data) {
+		if old, exists := byName[key]; exists && (!bytes.Equal(old.Data, profile.Data) || !bytes.Equal(old.BedModel, profile.BedModel)) {
 			return nil, errors.New("Eksporten inneholder ulike profiler med samme navn og type")
 		}
 		byName[key] = profile
 	}
 	for _, profile := range previous {
 		key := profileKey(profile.Type, profile.Name)
-		if _, exists := byName[key]; !exists {
+		if fresh, exists := byName[key]; !exists {
+			byName[key] = profile
+		} else if bytes.Equal(fresh.Data, profile.Data) && len(fresh.BedModel) == 0 {
 			byName[key] = profile
 		}
 	}
 	next := make([]slicerProfile, 0, len(byName))
 	total := 0
 	for _, profile := range byName {
-		total += len(profile.Data)
+		total += len(profile.Data) + len(profile.BedModel)
 		next = append(next, profile)
 	}
 	if total > profileLimit || len(next) > 400 {

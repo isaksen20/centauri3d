@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"crypto/subtle"
 	_ "embed"
+	"encoding/json"
 	"fmt"
 	"io"
 	"log"
@@ -12,6 +13,8 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+
+	"centauri3d/internal/plate"
 )
 
 //go:embed admin/install-orca.sh
@@ -82,6 +85,15 @@ func (a *app) slicerAPI(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusNotFound, "Sliceren er utilgjengelig")
 		return
 	}
+	if r.URL.Path == "/v1/slicer/bed" {
+		bed, err := a.slicer.bed(printer, query.Get("machine"))
+		if err != nil {
+			fail(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		jsonReply(w, http.StatusOK, bed)
+		return
+	}
 	if r.Method == http.MethodGet {
 		jsonReply(w, http.StatusOK, a.slicer.status(printer))
 		return
@@ -100,6 +112,13 @@ func (a *app) slicerAPI(w http.ResponseWriter, r *http.Request) {
 	}
 	options := sliceOptions{Machine: query.Get("machine"), Process: query.Get("process"),
 		Filament: query.Get("filament"), Embedded: query.Get("embedded") == "1", Arrange: query.Get("arrange") == "1"}
+	if raw := query.Get("placement"); raw != "" {
+		options.Placement = &plate.Placement{}
+		if len(raw) > 256 || json.Unmarshal([]byte(raw), options.Placement) != nil || raw == "null" {
+			fail(w, http.StatusBadRequest, "Ugyldig plassering på byggeplaten")
+			return
+		}
+	}
 	if err := a.slicer.start(printer, query.Get("name"), options, http.MaxBytesReader(w, r.Body, maxSliceModel+1)); err != nil {
 		fail(w, http.StatusBadRequest, err.Error())
 		return
@@ -136,8 +155,8 @@ func (a *app) slicerResult(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	http.NewResponseController(w).SetWriteDeadline(time.Now().Add(5 * time.Minute))
-	w.Header().Set("Content-Type", "application/octet-stream")
-	if name == "result.3mf" {
+	if name == "result.3mf" && r.Method == http.MethodGet {
+		w.Header().Set("Content-Type", "application/octet-stream")
 		w.Header().Set("Content-Disposition", `attachment; filename="result.3mf"`)
 		http.ServeContent(w, r, name, info.ModTime(), file)
 		return
@@ -160,6 +179,24 @@ func (a *app) slicerResult(w http.ResponseWriter, r *http.Request) {
 			break
 		}
 		defer part.Close()
+		if r.Method == http.MethodPost {
+			select {
+			case a.uploads <- struct{}{}:
+				defer func() { <-a.uploads }()
+			default:
+				fail(w, 429, "Vent til en opplasting er ferdig")
+				return
+			}
+			deviceName := "slicer-" + id + "-" + name
+			value, err := a.hub.UploadWhenIdle(printer, deviceName, part)
+			if err != nil {
+				fail(w, http.StatusUnprocessableEntity, err.Error())
+				return
+			}
+			jsonReply(w, http.StatusOK, value)
+			return
+		}
+		w.Header().Set("Content-Type", "application/octet-stream")
 		w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="%s"`, name))
 		w.Header().Set("Content-Length", fmt.Sprint(entry.UncompressedSize64))
 		_, _ = io.Copy(w, part)

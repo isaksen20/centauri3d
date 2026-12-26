@@ -18,6 +18,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"centauri3d/internal/plate"
 )
 
 const maxSliceModel = 96 << 20
@@ -128,7 +130,7 @@ func (s *slicerState) importProfiles(printer string, profiles []slicerProfile) e
 	total := 0
 	for _, profiles := range cfg.Profiles {
 		for _, profile := range profiles {
-			total += len(profile.Data)
+			total += len(profile.Data) + len(profile.BedModel)
 		}
 	}
 	if total > 2*profileLimit {
@@ -159,12 +161,16 @@ func (s *slicerState) setEnabled(enabled bool) error {
 type sliceOptions struct {
 	Machine, Process, Filament string
 	Embedded, Arrange          bool
+	Placement                  *plate.Placement
 }
 
 func (s *slicerState) start(printer, name string, opts sliceOptions, input io.Reader) error {
 	ext := strings.ToLower(filepath.Ext(name))
 	if ext != ".stl" && ext != ".obj" && ext != ".3mf" {
 		return errors.New("Velg en STL-, OBJ- eller 3MF-fil")
+	}
+	if opts.Placement != nil && (ext != ".stl" || !opts.Placement.Valid()) {
+		return errors.New("Ugyldig plassering på byggeplaten")
 	}
 	if opts.Embedded && ext != ".3mf" {
 		return errors.New("Innebygde profiler krever et Orca 3MF-prosjekt")
@@ -196,7 +202,7 @@ func (s *slicerState) start(printer, name string, opts sliceOptions, input io.Re
 		return err
 	}
 	args := []string{"--datadir", "/work/config", "--outputdir", "/work", "--slice", "0", "--strict", "--export-3mf", "result.3mf"}
-	if opts.Arrange {
+	if opts.Arrange && opts.Placement == nil {
 		args = append(args, "--arrange", "1")
 	}
 	err = prepareSlice(dir, ext, opts, profiles, input, &args)
@@ -204,7 +210,9 @@ func (s *slicerState) start(printer, name string, opts sliceOptions, input io.Re
 		s.finishSlice(printer, dir, nil, err)
 		return err
 	}
-	args = append(args, "/work/model"+ext)
+	if opts.Placement == nil {
+		args = append(args, "/work/model"+ext)
+	}
 	go func() {
 		output, err := runOrca(ctx, engine, dir, args...)
 		var plates []string
@@ -255,6 +263,9 @@ func prepareSlice(dir, ext string, opts sliceOptions, profiles []slicerProfile, 
 	}
 	if opts.Embedded {
 		return checkOrcaProject(modelPath)
+	}
+	if opts.Placement != nil {
+		return preparePlacement(dir, modelPath, *opts.Placement, args)
 	}
 	return nil
 }

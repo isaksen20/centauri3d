@@ -78,6 +78,11 @@ public final class MainActivity extends Activity {
     private static final int PICK_FILE = 40, SCAN_PAIR = 41, SAVE_VIDEO = 42, PRINT_PERMISSION = 43, INSTALL_PERMISSION = 44;
     private static final int PICK_SLICE_MODEL = 45, PICK_SLICE_PROFILE = 46, SAVE_SLICE = 47;
     private SlicePick pendingSlice;
+    private SliceDraft sliceDraft;
+    private BuildPlateView sliceViewer;
+    private JSONObject sliceStatus;
+    private final ArrayList<Button> sliceTransfers=new ArrayList<>();
+    private boolean checkingSlicePrinter, checkingSliceJob, slicePrinterIdle, revealSlicePreview;
     private final Handler timer = new Handler(Looper.getMainLooper());
     private final ExecutorService worker = Executors.newFixedThreadPool(3);
     private final ExecutorService cameraWorker = Executors.newSingleThreadExecutor();
@@ -132,6 +137,7 @@ public final class MainActivity extends Activity {
             if (!visible) return;
             if (screen.equals("printers")) refreshPrinterSummaries();
             else if (screen.equals("overview") || screen.equals("control")) refresh(false);
+            else if (screen.equals("slicer")) refreshSlicer();
             if (diagnostics.enabled() && screen.equals("overview")) {
                 long now=android.os.SystemClock.elapsedRealtime();
                 if (now-lastMemoryReport>=30000) {
@@ -205,6 +211,7 @@ public final class MainActivity extends Activity {
         checkUpdates(false);
         if (screen.equals("camera")) startCamera(false);
         else if (screen.equals("overview")) updatePreview();
+        if (sliceViewer!=null) sliceViewer.onResume();
         timer.post(clock);
     }
 
@@ -231,11 +238,13 @@ public final class MainActivity extends Activity {
     @Override protected void onPause() {
         visible = false;
         timer.removeCallbacks(clock);
+        if (sliceViewer!=null) sliceViewer.onPause();
         stopCamera();
         super.onPause();
     }
     @Override protected void onDestroy() {
         stopCamera();
+        if (sliceDraft!=null) sliceDraft.file.delete();
         cameraWorker.shutdownNow();
         worker.shutdownNow();
         super.onDestroy();
@@ -308,10 +317,12 @@ public final class MainActivity extends Activity {
         b.setOnClickListener(v -> work.run());
         return b;
     }
-    private void full(LinearLayout target, String caption, boolean accent, Runnable work) {
+    private Button full(LinearLayout target, String caption, boolean accent, Runnable work) {
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1,-2);
         params.bottomMargin = dp(8);
-        target.addView(button(caption,accent,work),params);
+        Button item=button(caption,accent,work);
+        target.addView(item,params);
+        return item;
     }
     private void tile(LinearLayout line, String caption, boolean accent, Runnable work) {
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0,-2,1);
@@ -321,6 +332,10 @@ public final class MainActivity extends Activity {
 
     private void scaffold(String name, String eyebrow, String title, Runnable back) {
         stopCamera();
+        sliceViewer=null;
+        sliceStatus=null;
+        slicePrinterIdle=false;
+        sliceTransfers.clear();
         if (!screen.equals(name)) editingTiles=false;
         image=null;
         notice=null;
@@ -1494,8 +1509,53 @@ public final class MainActivity extends Activity {
 
     private static final class SlicePick {
         String printer, machine="", process="", filament="", job="", file="";
-        boolean embedded, arrange, send;
+        boolean embedded, arrange;
         Remote connection;
+    }
+
+    private static final class SliceDraft {
+        final SlicePick owner;
+        final String name;
+        final File file;
+        final BuildPlateView.Mesh mesh;
+        final BuildPlateView.Pose pose=new BuildPlateView.Pose();
+        String machine="";
+        BuildPlateView.Bed bed;
+        SliceDraft(SlicePick owner,String name,File file,BuildPlateView.Mesh mesh) {
+            this.owner=owner; this.name=name; this.file=file; this.mesh=mesh;
+        }
+    }
+
+    private void refreshSlicer() {
+        final String id=printerId;
+        final Remote connection=remote;
+        final long view=page;
+        if (connection==null || busy) return;
+        if (!sliceTransfers.isEmpty() && !checkingSlicePrinter) {
+            checkingSlicePrinter=true;
+            async(() -> new JSONObject(connection.call("status",id,"")).optString("state"), state -> {
+                checkingSlicePrinter=false;
+                if (page==view && connection==remote) sliceAvailability(state.equals("idle"));
+            }, error -> {
+                checkingSlicePrinter=false;
+                if (page==view && connection==remote) sliceAvailability(false);
+            });
+        }
+        if (sliceStatus!=null && sliceStatus.optBoolean("busy") && !checkingSliceJob) {
+            checkingSliceJob=true;
+            async(() -> new JSONObject(connection.slicer(id)), next -> {
+                checkingSliceJob=false;
+                if (page==view && connection==remote && !next.optBoolean("busy")) renderSlicer(next);
+            }, error -> checkingSliceJob=false);
+        }
+    }
+
+    private void sliceAvailability(boolean idle) {
+        slicePrinterIdle=idle;
+        for (Button button:sliceTransfers) {
+            button.setEnabled(idle);
+            button.setAlpha(idle?1f:0.45f);
+        }
     }
 
     private void loadSlicer() {
@@ -1515,6 +1575,9 @@ public final class MainActivity extends Activity {
     }
 
     private void renderSlicer(JSONObject value) {
+        sliceStatus=value;
+        sliceViewer=null;
+        sliceTransfers.clear();
         body.removeAllViews();
         if (!value.optBoolean("enabled")) {
             paragraph(body,getString(R.string.slicer_disabled));
@@ -1539,10 +1602,16 @@ public final class MainActivity extends Activity {
             if (plates!=null) for (int i=0;i<plates.length();i++) {
                 String file=plates.optString(i);
                 full(result,getString(R.string.slicer_download,file),false,() -> chooseSliceResult(jobID,file));
-                if (cap("upload"))
-                    full(result,getString(R.string.slicer_send,file),false,() -> saveSliceResult(newResult(jobID,file,true),null));
+                if (cap("upload")) {
+                    sliceTransfers.add(full(result,getString(R.string.slicer_send,file),false,
+                            () -> sendSliceResult(newResult(jobID,file),false)));
+                    if (cap("printControl")) sliceTransfers.add(full(result,getString(R.string.slicer_print,file),true,
+                            () -> sendSliceResult(newResult(jobID,file),true)));
+                }
             }
             full(result,getString(R.string.slicer_download,"3MF"),false,() -> chooseSliceResult(jobID,"result.3mf"));
+            sliceAvailability(false);
+            refreshSlicer();
         }
         if (job!=null && job.optString("status").equals("failed")) {
             label(body,getString(R.string.slicer_failed));
@@ -1550,16 +1619,7 @@ public final class MainActivity extends Activity {
         }
         if (value.optBoolean("busy")) {
             paragraph(body,getString(R.string.slicer_running));
-            long view=page;
-            Remote connection=remote;
-            String id=printerId;
             full(body,getString(R.string.slicer_refresh),false,() -> dashboard("slicer"));
-            timer.postDelayed(() -> {
-                if (view!=page || connection!=remote || !visible) return;
-                async(() -> new JSONObject(connection.slicer(id)), reply -> {
-                    if (view==page && connection==remote) renderSlicer(reply);
-                }, e -> { if (view==page) paragraph(body,getString(R.string.slicer_unavailable)); });
-            },3000);
             return;
         }
         JSONArray profiles=value.optJSONArray("profiles");
@@ -1572,17 +1632,33 @@ public final class MainActivity extends Activity {
         }
         if (!value.optBoolean("installed")) return;
         LinearLayout form=card(body);
-        Spinner machine=sliceSpinner(form,R.string.slicer_machine,machines);
-        Spinner process=sliceSpinner(form,R.string.slicer_process,processes);
-        Spinner filament=sliceSpinner(form,R.string.slicer_filament,filaments);
+        SliceDraft draft=sliceDraft!=null && sliceDraft.owner.connection==remote &&
+                sliceDraft.owner.printer.equals(printerId)?sliceDraft:null;
+        Spinner machine=sliceSpinner(form,R.string.slicer_machine,machines,"machine");
+        Spinner process=sliceSpinner(form,R.string.slicer_process,processes,"process");
+        Spinner filament=sliceSpinner(form,R.string.slicer_filament,filaments,"filament");
         CheckBox embedded=new CheckBox(this);
         embedded.setText(R.string.slicer_embedded);
         form.addView(embedded);
         embedded.setOnCheckedChangeListener((v,checked) -> { process.setEnabled(!checked); filament.setEnabled(!checked); });
+        boolean isProject=draft!=null && draft.name.toLowerCase(Locale.ROOT).endsWith(".3mf");
+        embedded.setVisibility(isProject?View.VISIBLE:View.GONE);
+        embedded.setChecked(isProject);
         CheckBox arrange=new CheckBox(this);
         arrange.setText(R.string.slicer_arrange);
+        arrange.setVisibility(draft!=null && draft.mesh==null?View.VISIBLE:View.GONE);
         form.addView(arrange);
-        full(form,getString(R.string.slicer_choose_model),true,() -> {
+        full(form,getString(R.string.slicer_choose_model),false,() -> openSliceFile(newSlicePick(),PICK_SLICE_MODEL));
+        if (draft==null) return;
+
+        label(form,draft.name);
+        LinearLayout preview=column();
+        form.addView(preview);
+        Runnable showBed=() -> {
+            if (draft.mesh!=null) loadSliceBed(preview,draft,profileSelection(machine,machines));
+        };
+        machine.setOnItemSelectedListener(sliceSelectionListener(machine,machines,"machine",showBed));
+        full(form,getString(R.string.slicer_slice),true,() -> {
             SlicePick pick=newSlicePick();
             pick.machine=profileSelection(machine,machines);
             pick.process=profileSelection(process,processes);
@@ -1593,8 +1669,142 @@ public final class MainActivity extends Activity {
                 showError(getString(R.string.slicer_select_profiles));
                 return;
             }
-            openSliceFile(pick,PICK_SLICE_MODEL);
+            if (isProject && !pick.embedded) {
+                showError(getString(R.string.slicer_project_mode));
+                return;
+            }
+            if (draft.mesh!=null && (draft.bed==null || !draft.machine.equals(pick.machine))) {
+                showError(getString(R.string.slicer_bed_loading));
+                return;
+            }
+            String placement="";
+            if (draft.bed!=null && draft.bed.actual) {
+                BuildPlateView.Pose pose=draft.pose;
+                JSONArray rotation=new JSONArray(Arrays.asList(pose.angle[0],pose.angle[1],pose.angle[2]));
+                placement=json("x",pose.x,"y",pose.y,"rotation",rotation).toString();
+            }
+            final String transform=placement;
+            operation(getString(R.string.slicer_loading),() -> new JSONObject(pick.connection.startPlacedSlice(
+                    pick.printer,draft.name,draft.file.getAbsolutePath(),pick.machine,pick.process,pick.filament,
+                    pick.embedded,pick.arrange,transform)),this::renderSlicer);
         });
+    }
+
+    private void loadSliceBed(LinearLayout preview,SliceDraft draft,String machine) {
+        long view=page;
+        sliceViewer=null;
+        preview.removeAllViews();
+        if (machine.isEmpty()) {
+            draft.bed=null;
+            paragraph(preview,getString(R.string.slicer_select_machine));
+            return;
+        }
+        if (machine.equals(draft.machine) && draft.bed!=null) {
+            showSliceBed(preview,draft);
+            return;
+        }
+        draft.bed=null;
+        draft.machine=machine;
+        paragraph(preview,getString(R.string.slicer_bed_loading));
+        async(() -> {
+            JSONObject asset=new JSONObject(draft.owner.connection.sliceBed(draft.owner.printer,machine));
+            BuildPlateView.Mesh bedMesh=null;
+            String model=asset.optString("model");
+            if (!model.isEmpty()) {
+                File file=File.createTempFile("slicer-bed-",".stl",getCacheDir());
+                try {
+                    try (OutputStream output=new FileOutputStream(file)) {
+                        output.write(android.util.Base64.decode(model,android.util.Base64.DEFAULT));
+                    }
+                    bedMesh=new BuildPlateView.Mesh(Mobile.modelMesh(file.getAbsolutePath()));
+                } catch (Exception error) {
+                    diagnostics.error("Byggeplate",error);
+                } finally { file.delete(); }
+            }
+            return new BuildPlateView.Bed(asset.optJSONArray("outline"),bedMesh);
+        }, bed -> {
+            if (page!=view || draft!=sliceDraft || !machine.equals(draft.machine) || preview.getParent()==null ||
+                    !preview.isAttachedToWindow()) return;
+            draft.bed=bed;
+            draft.pose.reset(bed);
+            showSliceBed(preview,draft);
+        }, error -> {
+            if (page==view && draft==sliceDraft && machine.equals(draft.machine) && preview.isAttachedToWindow()) {
+                preview.removeAllViews();
+                paragraph(preview,message(error));
+                full(preview,getString(R.string.slicer_refresh),false,() -> loadSliceBed(preview,draft,machine));
+            }
+        });
+    }
+
+    private void showSliceBed(LinearLayout preview,SliceDraft draft) {
+        preview.removeAllViews();
+        TextView coordinates=text("",12,MUTED,false);
+        Runnable update=() -> {
+            BuildPlateView.Pose pose=draft.pose;
+            coordinates.setText(getString(R.string.slicer_coordinates,pose.x,pose.y,
+                    pose.angle[0],pose.angle[1],pose.angle[2]));
+        };
+        BuildPlateView viewer=new BuildPlateView(this,draft.mesh,draft.bed,draft.pose,update);
+        sliceViewer=viewer;
+        viewer.setContentDescription(getString(R.string.slicer_preview));
+        int width=getResources().getConfiguration().screenWidthDp;
+        int height=Math.max(180,Math.min(270,(width-48)*4/5));
+        if (draft.bed.actual) {
+            LinearLayout tools=row();
+            preview.addView(tools);
+            addSliceTools(preview,tools,viewer);
+        }
+        preview.addView(viewer,new LinearLayout.LayoutParams(-1,dp(height)));
+        if (draft.bed.actual) preview.addView(coordinates);
+        else paragraph(preview,getString(R.string.slicer_generic_bed));
+        paragraph(preview,getString(R.string.slicer_gestures));
+        if (draft.bed.actual) full(preview,getString(R.string.slicer_reset_pose),false,viewer::reset);
+        if (revealSlicePreview) {
+            revealSlicePreview=false;
+            ScrollView pageScroll=scroll;
+            preview.post(() -> {
+                if (scroll!=pageScroll || !preview.isAttachedToWindow()) return;
+                int[] panel=new int[2], viewport=new int[2];
+                preview.getLocationInWindow(panel);
+                pageScroll.getLocationInWindow(viewport);
+                pageScroll.smoothScrollBy(0,panel[1]-viewport[1]-dp(6));
+            });
+        }
+    }
+
+    private void addSliceTools(LinearLayout preview,LinearLayout tools,BuildPlateView viewer) {
+        LinearLayout rotationControls=row();
+        preview.addView(rotationControls);
+        rotationControls.setVisibility(View.GONE);
+        final int[] axis={2};
+        tile(tools,getString(R.string.slicer_camera),false,() -> {
+            viewer.mode(BuildPlateView.VIEW,axis[0]);
+            rotationControls.setVisibility(View.GONE);
+        });
+        tile(tools,getString(R.string.slicer_move),false,() -> {
+            viewer.mode(BuildPlateView.MOVE,axis[0]);
+            rotationControls.setVisibility(View.GONE);
+        });
+        tile(tools,getString(R.string.slicer_rotate),false,() -> {
+            viewer.mode(BuildPlateView.ROTATE,axis[0]);
+            rotationControls.setVisibility(View.VISIBLE);
+        });
+        Spinner axes=new Spinner(this);
+        ArrayAdapter<String> adapter=new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{"X","Y","Z"});
+        axes.setAdapter(adapter);
+        axes.setSelection(axis[0]);
+        axes.setContentDescription(getString(R.string.slicer_axis));
+        rotationControls.addView(axes,new LinearLayout.LayoutParams(dp(60),dp(48)));
+        axes.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override public void onItemSelected(AdapterView<?> parent,View view,int position,long id) {
+                axis[0]=position;
+                if (rotationControls.getVisibility()==View.VISIBLE) viewer.mode(BuildPlateView.ROTATE,axis[0]);
+            }
+            @Override public void onNothingSelected(AdapterView<?> parent) {}
+        });
+        tile(rotationControls,"−90°",false,() -> viewer.turn(axis[0],-90));
+        tile(rotationControls,"+90°",false,() -> viewer.turn(axis[0],90));
     }
 
     private ArrayList<String> profileNames(JSONArray profiles,String kind) {
@@ -1606,7 +1816,7 @@ public final class MainActivity extends Activity {
         return names;
     }
 
-    private Spinner sliceSpinner(LinearLayout form,int title,ArrayList<String> values) {
+    private Spinner sliceSpinner(LinearLayout form,int title,ArrayList<String> values,String kind) {
         ArrayList<String> labels=new ArrayList<>();
         labels.add(getString(title));
         labels.addAll(values);
@@ -1614,9 +1824,27 @@ public final class MainActivity extends Activity {
         ArrayAdapter<String> choices=new ArrayAdapter<>(this,android.R.layout.simple_spinner_item,labels);
         choices.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         picker.setAdapter(choices);
+        picker.setSelection(values.indexOf(prefs.getString(sliceProfileKey(kind),""))+1);
+        picker.setOnItemSelectedListener(sliceSelectionListener(picker,values,kind,() -> {}));
         picker.setContentDescription(getString(title));
         form.addView(picker,new LinearLayout.LayoutParams(-1,dp(48)));
         return picker;
+    }
+
+    private String sliceProfileKey(String kind) {
+        return "slicer.profile."+printerId+"."+kind;
+    }
+
+    private AdapterView.OnItemSelectedListener sliceSelectionListener(Spinner picker,ArrayList<String> values,
+                                                                     String kind,Runnable changed) {
+        String key=sliceProfileKey(kind);
+        return new AdapterView.OnItemSelectedListener() {
+            @Override public void onItemSelected(AdapterView<?> parent,View view,int position,long id) {
+                prefs.edit().putString(key,profileSelection(picker,values)).apply();
+                changed.run();
+            }
+            @Override public void onNothingSelected(AdapterView<?> parent) {}
+        };
     }
 
     private String profileSelection(Spinner spinner,ArrayList<String> names) {
@@ -1631,11 +1859,10 @@ public final class MainActivity extends Activity {
         return pick;
     }
 
-    private SlicePick newResult(String job,String file,boolean send) {
+    private SlicePick newResult(String job,String file) {
         SlicePick pick=newSlicePick();
         pick.job=job;
         pick.file=file;
-        pick.send=send;
         return pick;
     }
 
@@ -1648,53 +1875,77 @@ public final class MainActivity extends Activity {
 
     private void chooseSliceResult(String job,String file) {
         if (busy) return;
-        pendingSlice=newResult(job,file,false);
+        pendingSlice=newResult(job,file);
         Intent intent=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
                 .setType("application/octet-stream").putExtra(Intent.EXTRA_TITLE,file);
         startActivityForResult(intent,SAVE_SLICE);
     }
 
     private void receiveSliceFile(SlicePick pick,Uri uri,boolean profiles) {
-        operation(getString(R.string.slicer_loading),() -> {
+        if (busy) return;
+        long token=page;
+        busy=true;
+        showOperation(getString(R.string.slicer_loading));
+        async(() -> {
             String name=null;
             try (Cursor cursor=getContentResolver().query(uri,new String[]{OpenableColumns.DISPLAY_NAME},null,null,null)) {
                 if (cursor!=null && cursor.moveToFirst()) name=cursor.getString(0);
             }
             if (name==null) throw new IllegalStateException(getString(R.string.kunne_ikke_apne_filen));
-            if (name.toLowerCase(Locale.ROOT).endsWith(".3mf") && !profiles && !pick.embedded)
-                throw new IllegalArgumentException(getString(R.string.slicer_project_mode));
-            File staged=File.createTempFile("slicer-in-",".tmp",getCacheDir());
+            String lower=name.toLowerCase(Locale.ROOT);
+            if (!profiles && !lower.endsWith(".stl") && !lower.endsWith(".obj") && !lower.endsWith(".3mf"))
+                throw new IllegalArgumentException(getString(R.string.slicer_model_formats));
+            File file=File.createTempFile("slicer-in-",".tmp",getCacheDir());
+            boolean keep=false;
             try {
-                try (InputStream input=getContentResolver().openInputStream(uri); OutputStream output=new FileOutputStream(staged)) {
+                try (InputStream input=getContentResolver().openInputStream(uri); OutputStream output=new FileOutputStream(file)) {
                     if (input==null) throw new IllegalStateException(getString(R.string.kunne_ikke_apne_filen));
                     copySliceFile(input,output,profiles?12L<<20:96L<<20);
                 }
-                String path=staged.getAbsolutePath();
-                String reply=profiles?pick.connection.importSliceProfiles(pick.printer,name,path):
-                        pick.connection.startSlice(pick.printer,name,path,pick.machine,pick.process,pick.filament,pick.embedded,pick.arrange);
-                return new JSONObject(reply);
-            } finally { staged.delete(); }
-        },this::renderSlicer);
+                if (profiles) return new JSONObject(pick.connection.importSliceProfiles(pick.printer,name,file.getAbsolutePath()));
+                BuildPlateView.Mesh mesh=lower.endsWith(".stl")?new BuildPlateView.Mesh(Mobile.modelMesh(file.getAbsolutePath())):null;
+                keep=true;
+                return new SliceDraft(pick,name,file,mesh);
+            } finally { if (!keep) file.delete(); }
+        }, result -> {
+            busy=false;
+            showOperation("");
+            if (result instanceof SliceDraft) {
+                SliceDraft selected=(SliceDraft)result;
+                if (page!=token) { selected.file.delete(); return; }
+                if (sliceDraft!=null) sliceDraft.file.delete();
+                sliceDraft=selected;
+                revealSlicePreview=selected.mesh!=null;
+                if (sliceStatus!=null) renderSlicer(sliceStatus);
+            } else if (page==token) renderSlicer((JSONObject)result);
+        }, error -> {
+            busy=false;
+            showOperation("");
+            if (page==token) showError(message(error));
+        });
+    }
+
+    private void sendSliceResult(SlicePick pick,boolean print) {
+        if (busy || !slicePrinterIdle) return;
+        operation(getString(R.string.slicer_loading),() ->
+                new JSONObject(pick.connection.sendSlice(pick.printer,pick.job,pick.file)).getString("name"),name -> {
+            if (print) printFile(name);
+            else Toast.makeText(this,getString(R.string.slicer_sent),Toast.LENGTH_LONG).show();
+        });
     }
 
     private void saveSliceResult(SlicePick pick,Uri destination) {
-        if (pick.send && busy) return;
         operation(getString(R.string.slicer_loading),() -> {
             File staged=File.createTempFile("slicer-out-",".tmp",getCacheDir());
             try {
                 pick.connection.saveSlice(pick.printer,pick.job,pick.file,staged.getAbsolutePath());
-                if (pick.send) {
-                    String deviceName="slicer-"+pick.job+"-"+pick.file;
-                    pick.connection.upload(pick.printer,deviceName,staged.getAbsolutePath());
-                } else {
-                    try (InputStream input=new FileInputStream(staged); OutputStream output=getContentResolver().openOutputStream(destination,"wt")) {
-                        if (output==null) throw new IllegalStateException(getString(R.string.kunne_ikke_apne_valgt_lagringssted));
-                        copySliceFile(input,output,256L<<20);
-                    }
+                try (InputStream input=new FileInputStream(staged); OutputStream output=getContentResolver().openOutputStream(destination,"wt")) {
+                    if (output==null) throw new IllegalStateException(getString(R.string.kunne_ikke_apne_valgt_lagringssted));
+                    copySliceFile(input,output,256L<<20);
                 }
             } finally { staged.delete(); }
             return true;
-        },done -> Toast.makeText(this,getString(pick.send?R.string.slicer_sent:R.string.slicer_saved),Toast.LENGTH_LONG).show());
+        },done -> Toast.makeText(this,getString(R.string.slicer_saved),Toast.LENGTH_LONG).show());
     }
 
     private void copySliceFile(InputStream input,OutputStream output,long limit) throws Exception {

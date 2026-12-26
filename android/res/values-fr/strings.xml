@@ -422,4 +422,18 @@
     <string name="visningsnavn" formatted="false">"Nom de l'affichage"</string>
     <string name="print_ended">Impression arrêtée</string>
     <string name="print_reason_unknown">L’imprimante n’a indiqué aucune raison.</string>
+    <string name="slicer_choose_model">"Choisir un modèle"</string>
+    <string name="slicer_slice">"Trancher"</string>
+    <string name="slicer_print">"Imprimer %1$s"</string>
+    <string name="slicer_preview">"Vue 3D du plateau"</string>
+    <string name="slicer_gestures">"Glissez à deux doigts pour faire pivoter la caméra. Pincez pour zoomer. Utilisez un doigt pour déplacer ou tourner le modèle avec l’outil choisi."</string>
+    <string name="slicer_move">"Déplacer"</string>
+    <string name="slicer_rotate">"Tourner"</string>
+    <string name="slicer_camera">"Vue"</string>
+    <string name="slicer_axis">"Axe de rotation"</string>
+    <string name="slicer_reset_pose">"Réinitialiser la position"</string>
+    <string name="slicer_generic_bed">"Le profil ne définit pas les dimensions du plateau. Orca placera le modèle."</string>
+    <string name="slicer_bed_loading">"Chargement du plateau…"</string>
+    <string name="slicer_select_machine">"Choisissez un profil imprimante pour afficher le plateau."</string>
+    <string name="slicer_model_formats">"Choisissez un fichier STL, OBJ ou 3MF."</string>
 </resources>

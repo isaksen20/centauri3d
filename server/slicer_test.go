@@ -5,24 +5,29 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"io/fs"
+	"math"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
 
 	"centauri3d/bridge"
+	"centauri3d/internal/plate"
 )
 
 func TestSlicerProfilesAreScopedToPrinter(t *testing.T) {
 	var buffer bytes.Buffer
 	bundle := zip.NewWriter(&buffer)
 	files := map[string]string{
-		"bundle_structure.json": `{"bundle_id":"example"}`,
-		"printer/Base.json":     `{"type":"machine","from":"user","name":"Base","inherits":"System printer","nozzle_diameter":["0.4"],"max_print_height":"200"}`,
+		"bundle_structure.json": `{"bundle_id":"example","printer_asset":{"printer/Base.json":{"bed_custom_model":"bed/0/model.stl"}}}`,
+		"bed/0/model.stl":       "imported bed",
+		"printer/Base.json":     `{"type":"machine","from":"user","name":"Base","inherits":"System printer","nozzle_diameter":["0.4"],"max_print_height":"200","printable_area":["0x0","256x0","256x240","0x240"]}`,
 		"printer/Custom.json":   `{"type":"machine","from":"user","name":"Custom","inherits":"Base","max_print_height":"250"}`,
 	}
 	for name, content := range files {
@@ -55,6 +60,10 @@ func TestSlicerProfilesAreScopedToPrinter(t *testing.T) {
 	if !s.status("printer-a").Enabled || len(s.status("printer-a").Profiles) != 2 ||
 		len(s.status("printer-b").Profiles) != 0 {
 		t.Fatal("profiles were not isolated and persisted")
+	}
+	bed, err := s.bed("printer-a", "Custom")
+	if err != nil || len(bed.Outline) != 4 || bed.Outline[2] != [2]float64{256, 240} || string(bed.Model) != "imported bed" {
+		t.Fatalf("inherited build plate = %+v, %v", bed, err)
 	}
 	resolved, err := resolvedProfile(s.config.Profiles["printer-a"], "machine", "Custom")
 	if err != nil || !strings.Contains(string(resolved), `"inherits":"System printer"`) ||
@@ -176,6 +185,20 @@ func TestOrcaEngineIntegration(t *testing.T) {
 	if job := waitForSlice(); len(job.Plates) != 1 {
 		t.Fatalf("expected one sliced plate, got %v", job.Plates)
 	}
+	// Stretch the cube so the exported placement also verifies the selected axis.
+	raw, err := os.ReadFile(filepath.Join(fixtures, "cube.stl"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	asymmetric := strings.NewReplacer("vertex 10 ", "vertex 16 ", " 10\n", " 6\n").Replace(string(raw))
+	if err := s.start("cc1", "placed.stl", sliceOptions{Machine: selections["machine"],
+		Process: selections["process"], Filament: selections["filament"],
+		Placement: &plate.Placement{X: 45, Y: 56, Rotation: plate.Point{0, 90, 0}}},
+		strings.NewReader(asymmetric)); err != nil {
+		t.Fatal(err)
+	}
+	placed := waitForSlice()
+	checkPlacedGCode(t, filepath.Join(s.outputs["cc1"], "result.3mf"), placed.Plates[0])
 	archive, err := os.Open(filepath.Join(s.outputs["cc1"], "result.3mf"))
 	if err != nil {
 		t.Fatal(err)
@@ -220,5 +243,51 @@ func TestOrcaEngineIntegration(t *testing.T) {
 	}
 	if got := download("cc1", "Bearer "+pair); got.Code != http.StatusOK || !strings.Contains(got.Body.String(), "G1") {
 		t.Fatalf("sliced G-code download returned %d", got.Code)
+	}
+}
+
+func checkPlacedGCode(t *testing.T, result, plateFile string) {
+	t.Helper()
+	archive, err := zip.OpenReader(result)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer archive.Close()
+	data, err := fs.ReadFile(archive, "Metadata/"+plateFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var minX, maxX, minY, maxY, maxZ float64
+	minX, minY = 1000, 1000
+	model := false
+	for _, line := range strings.Split(string(data), "\n") {
+		if height, ok := strings.CutPrefix(line, ";Z:"); ok {
+			z, _ := strconv.ParseFloat(height, 64)
+			maxZ = max(maxZ, z)
+		}
+		if strings.HasPrefix(line, ";TYPE:") {
+			model = strings.Contains(line, "Outer wall")
+		}
+		if !model || !strings.HasPrefix(line, "G1 ") || !strings.Contains(line, " E") {
+			continue
+		}
+		for _, field := range strings.Fields(line) {
+			if len(field) < 2 {
+				continue
+			}
+			value, _ := strconv.ParseFloat(field[1:], 64)
+			switch field[0] {
+			case 'X':
+				minX = min(minX, value)
+				maxX = max(maxX, value)
+			case 'Y':
+				minY = min(minY, value)
+				maxY = max(maxY, value)
+			}
+		}
+	}
+	if math.Abs((minX+maxX)/2-45) > 0.5 || math.Abs((minY+maxY)/2-56) > 0.5 ||
+		math.Abs(maxX-minX-6) > 0.85 || math.Abs(maxY-minY-10) > 0.85 || math.Abs(maxZ-16) > 0.05 {
+		t.Fatalf("unexpected placed G-code: X %.2f..%.2f, Y %.2f..%.2f, layer Z %.2f", minX, maxX, minY, maxY, maxZ)
 	}
 }

@@ -271,6 +271,14 @@ func (h *Hub) Call(op, id string, data []byte) (any, error) {
 	return nil, fmt.Errorf("Ukjent forespørsel")
 }
 func (h *Hub) Upload(id, name string, r io.Reader) (any, error) {
+	return h.upload(id, name, r, false)
+}
+
+func (h *Hub) UploadWhenIdle(id, name string, r io.Reader) (any, error) {
+	return h.upload(id, name, r, true)
+}
+
+func (h *Hub) upload(id, name string, r io.Reader, requireIdle bool) (any, error) {
 	p, err := h.get(id)
 	if err != nil {
 		return nil, err
@@ -296,7 +304,7 @@ func (h *Hub) Upload(id, name string, r io.Reader) (any, error) {
 	}
 	p.Lock()
 	defer p.Unlock()
-	return Object{"name": name}, p.upload(name, f, n)
+	return Object{"name": name}, p.upload(name, f, n, requireIdle)
 }
 func validFile(name string) bool {
 	if name == "" || len(name) > 1000 || strings.ContainsAny(name, "\\\r\n\x00") || strings.HasPrefix(name, "/") || path.Clean(name) != name || strings.HasPrefix(name, "../") {

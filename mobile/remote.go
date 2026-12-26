@@ -146,6 +146,10 @@ func (r *Remote) Logout() error {
 	return err
 }
 func (r *Remote) request(method, path, contentType string, body io.Reader, size int64) ([]byte, error) {
+	return r.requestLimited(method, path, contentType, body, size, 8<<20)
+}
+
+func (r *Remote) requestLimited(method, path, contentType string, body io.Reader, size, limit int64) ([]byte, error) {
 	req, err := http.NewRequest(method, r.address+path, body)
 	if err != nil {
 		return nil, err
@@ -165,11 +169,11 @@ func (r *Remote) request(method, path, contentType string, body io.Reader, size 
 		return nil, err
 	}
 	defer res.Body.Close()
-	data, err := io.ReadAll(io.LimitReader(res.Body, (8<<20)+1))
+	data, err := io.ReadAll(io.LimitReader(res.Body, limit+1))
 	if err != nil {
 		return nil, err
 	}
-	if len(data) > 8<<20 {
+	if int64(len(data)) > limit {
 		return nil, errors.New("Serveren svarte med for mye data")
 	}
 	if res.StatusCode < 200 || res.StatusCode >= 300 {

@@ -488,27 +488,38 @@ func (p *Printer) files() ([]Object, error) {
 	return out, nil
 }
 
-func (p *Printer) upload(name string, f *os.File, size int64) error {
-	if p.Kind == "cc1" {
-		s, err := p.ccStatus()
+func (p *Printer) upload(name string, f *os.File, size int64, requireIdle bool) error {
+	if p.Kind == "cc1" || requireIdle {
+		status, err := p.snapshot()
 		if err != nil {
 			return err
 		}
-		if s["state"] != "idle" {
-			return errors.New("Vent til CC1 er ledig før du overfører en fil")
+		if status["state"] != "idle" {
+			if p.Kind == "cc1" {
+				return errors.New("Vent til CC1 er ledig før du overfører en fil")
+			}
+			return errors.New("Skriveren må være ledig")
 		}
-		if !strings.EqualFold(path.Ext(name), ".gcode") {
-			return errors.New("CC1 bruker .gcode-filer")
-		}
-		if err = p.requireNewFile(name); err != nil {
-			return err
-		}
+	}
+	if p.Kind == "cc1" && !strings.EqualFold(path.Ext(name), ".gcode") {
+		return errors.New("CC1 bruker .gcode-filer")
+	}
+	// Only slicer results have a filename unique to this job and plate.
+	reusableSize := int64(0)
+	if requireIdle {
+		reusableSize = size
+	}
+	saved, err := p.uploadTarget(name, reusableSize)
+	if err != nil || saved {
+		return err
+	}
+	if p.Kind == "cc1" {
 		h := md5.New()
-		if _, err = io.Copy(h, f); err != nil {
+		if _, err := io.Copy(h, f); err != nil {
 			return err
 		}
 		checksum := hex.EncodeToString(h.Sum(nil))
-		if _, err = f.Seek(0, 0); err != nil {
+		if _, err := f.Seek(0, 0); err != nil {
 			return err
 		}
 		uuid := randomHex(16)
@@ -542,9 +553,6 @@ func (p *Printer) upload(name string, f *os.File, size int64) error {
 		time.Sleep(time.Second)
 		return nil
 	}
-	if err := p.requireNewFile(name); err != nil {
-		return err
-	}
 	endpoint := "/server/files/upload"
 	fields := map[string]string{"root": "gcodes"}
 	if p.Kind == "octoprint" {
@@ -565,17 +573,28 @@ func (p *Printer) upload(name string, f *os.File, size int64) error {
 	form.Close()
 	return p.uploadHTTP(endpoint, form.FormDataContentType(), prefix, f, framing.Bytes(), size)
 }
-func (p *Printer) requireNewFile(name string) error {
+func (p *Printer) uploadTarget(name string, reusableSize int64) (bool, error) {
 	files, err := p.files()
 	if err != nil {
-		return err
+		return false, err
 	}
 	for _, f := range files {
-		if strings.EqualFold(str(f["name"]), name) {
-			return errors.New("En fil med dette navnet finnes allerede på skriveren")
+		filename := str(f["name"])
+		if !strings.EqualFold(filename, name) {
+			continue
 		}
+		if reusableSize > 0 && filename == name {
+			size := int64(num(f["size"]))
+			if text, ok := f["size"].(string); ok {
+				size, _ = strconv.ParseInt(text, 10, 64)
+			}
+			if size == reusableSize {
+				return true, nil
+			}
+		}
+		return false, errors.New("En fil med dette navnet finnes allerede på skriveren")
 	}
-	return nil
+	return false, nil
 }
 
 func (p *Printer) uploadHTTP(endpoint, t string, prefix []byte, f *os.File, suffix []byte, size int64) error {

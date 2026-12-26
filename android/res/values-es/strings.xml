@@ -422,4 +422,18 @@
     <string name="visningsnavn" formatted="false">"Nombres de visualización"</string>
     <string name="print_ended">Impresión detenida</string>
     <string name="print_reason_unknown">La impresora no indicó el motivo.</string>
+    <string name="slicer_choose_model">"Elegir modelo"</string>
+    <string name="slicer_slice">"Laminar"</string>
+    <string name="slicer_print">"Imprimir %1$s"</string>
+    <string name="slicer_preview">"Vista 3D de la base"</string>
+    <string name="slicer_gestures">"Arrastra con dos dedos para girar la cámara. Pellizca para acercar o alejar. Usa un dedo para mover o girar con la herramienta seleccionada."</string>
+    <string name="slicer_move">"Mover"</string>
+    <string name="slicer_rotate">"Girar"</string>
+    <string name="slicer_camera">"Vista"</string>
+    <string name="slicer_axis">"Eje de rotación"</string>
+    <string name="slicer_reset_pose">"Restablecer posición"</string>
+    <string name="slicer_generic_bed">"El perfil no tiene dimensiones de la base. Orca colocará el modelo."</string>
+    <string name="slicer_bed_loading">"Cargando la base…"</string>
+    <string name="slicer_select_machine">"Elige un perfil de impresora para mostrar la base."</string>
+    <string name="slicer_model_formats">"Elige un archivo STL, OBJ o 3MF."</string>
 </resources>
