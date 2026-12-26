@@ -8,7 +8,12 @@ cd "$root"
 tools=${ANDROID_BUILD_TOOLS:-"$ANDROID_HOME/build-tools/35.0.0"}
 platform="$ANDROID_HOME/platforms/android-35/android.jar"
 cache=${CENTAURI_BUILD_CACHE:-"${XDG_CACHE_HOME:-$HOME/.cache}/centauri3d"}
-key=${CENTAURI_KEYSTORE:-"$cache/android-signing.p12"}
+private_signing="${XDG_DATA_HOME:-$HOME/.local/share}/centauri3d/signing"
+signing=${CENTAURI_SIGNING_DIR:-"$cache"}
+if [ -z "${CENTAURI_SIGNING_DIR:-}" ] && [ -z "${CENTAURI_BUILD_CACHE:-}" ] && [ -f "$private_signing/android-signing.p12" ]; then
+    signing=$private_signing
+fi
+key=${CENTAURI_KEYSTORE:-"$signing/android-signing.p12"}
 version=$(sed -n 's/.*android:versionName="\([0-9][0-9.]*\)".*/\1/p' android/AndroidManifest.xml)
 : "${version:?Fant ikke versjonsnummer i AndroidManifest.xml}"
 output=${1:-"$root/dist/Centauri3D-$version.apk"}
@@ -50,11 +55,12 @@ mv "$work/jni" "$work/apk/lib"
 "$tools/zipalign" -P 16 -f 4 "$work/unsigned.apk" "$work/aligned.apk"
 if [ -z "${CENTAURI_KEYSTORE:-}" ]; then
     if [ ! -f "$key" ]; then
-        openssl rand -hex 24 > "$cache/signing-password"
+        mkdir -p "$signing"
+        openssl rand -hex 24 > "$signing/signing-password"
         keytool -genkeypair -keystore "$key" -storetype PKCS12 -storepass:file "$cache/signing-password" \
           -alias centauri3d -keyalg EC -groupname secp256r1 -validity 3650 -dname "CN=Centauri3D"
     fi
-    "$tools/apksigner" sign --v4-signing-enabled false --ks "$key" --ks-pass "file:$cache/signing-password" --out "$output" "$work/aligned.apk"
+    "$tools/apksigner" sign --v4-signing-enabled false --ks "$key" --ks-pass "file:$signing/signing-password" --out "$output" "$work/aligned.apk"
 else
     "$tools/apksigner" sign --v4-signing-enabled false --ks "$key" --out "$output" "$work/aligned.apk"
 fi
