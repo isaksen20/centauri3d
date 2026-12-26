@@ -76,6 +76,8 @@ public final class MainActivity extends Activity {
     private static final int BG = 0xff0c100d, PANEL = 0xff161d17, EDGE = 0xff29372b;
     private static final int TEXT = 0xfff1f6ed, MUTED = 0xffa5b5a5, GREEN = 0xff36f34f, RED = 0xffffa79c;
     private static final int PICK_FILE = 40, SCAN_PAIR = 41, SAVE_VIDEO = 42, PRINT_PERMISSION = 43, INSTALL_PERMISSION = 44;
+    private static final int PICK_SLICE_MODEL = 45, PICK_SLICE_PROFILE = 46, SAVE_SLICE = 47;
+    private SlicePick pendingSlice;
     private final Handler timer = new Handler(Looper.getMainLooper());
     private final ExecutorService worker = Executors.newFixedThreadPool(3);
     private final ExecutorService cameraWorker = Executors.newSingleThreadExecutor();
@@ -363,7 +365,8 @@ public final class MainActivity extends Activity {
             bar.addView(gap, dp(11), 1);
         } else {
             ImageView mark = new ImageView(this);
-            mark.setImageResource(R.drawable.ic_launcher);
+            mark.setImageResource(R.drawable.centauri3d_logo);
+            mark.setScaleType(ImageView.ScaleType.FIT_CENTER);
             bar.addView(mark, dp(43), dp(43));
             bar.addView(new View(this), dp(8), 1);
         }
@@ -1085,6 +1088,19 @@ public final class MainActivity extends Activity {
         if (cap("files")) tile(nav,getString(R.string.filer),section.equals("files"),() -> dashboard("files"));
         if (cap("motion") || cap("fan") || cap("speed") || cap("light") || cap("emergency") || keys(status.optJSONObject("heaters"))>0)
             tile(nav,getString(R.string.styring),section.equals("control"),() -> dashboard("control"));
+        if (useRemote && remote!=null) {
+            if (section.equals("slicer")) {
+                tile(nav,getString(R.string.slicer_title),true,() -> {});
+            } else {
+                final long view=page;
+                final String id=printerId;
+                final Remote connection=remote;
+                async(() -> new JSONObject(connection.slicer(id)).optBoolean("enabled"), enabled -> {
+                    if (view==page && connection==remote && enabled)
+                        tile(nav,getString(R.string.slicer_title),false,() -> dashboard("slicer"));
+                }, e -> {});
+            }
+        }
         bottomNav=nav;
         root.addView(nav);
         updateLink();
@@ -1092,6 +1108,7 @@ public final class MainActivity extends Activity {
             case "overview": renderOverview(); break;
             case "control": renderControl(); break;
             case "files": loadFiles(); break;
+            case "slicer": loadSlicer(); break;
             case "canvas": loadCanvas(); break;
             case "history": loadHistory(); break;
             case "timelapses": loadTimelapses(); break;
@@ -1475,6 +1492,283 @@ public final class MainActivity extends Activity {
         confirm(getString(R.string.avbryt_utskrift),getString(R.string.utskriften_avsluttes_og_kan_ikke_fortsettes_fra),() -> action(json("command","cancel")));
     }
 
+    private static final class SlicePick {
+        String printer, machine="", process="", filament="", job="", file="";
+        boolean embedded, arrange, send;
+        Remote connection;
+    }
+
+    private void loadSlicer() {
+        long view=page;
+        String id=printerId;
+        Remote connection=remote;
+        paragraph(body,getString(R.string.slicer_loading));
+        async(() -> new JSONObject(connection.slicer(id)), value -> {
+            if (page==view && connection==remote) renderSlicer(value);
+        }, e -> {
+            if (page==view) {
+                body.removeAllViews();
+                paragraph(body,getString(R.string.slicer_unavailable));
+                full(body,getString(R.string.slicer_refresh),false,() -> dashboard("slicer"));
+            }
+        });
+    }
+
+    private void renderSlicer(JSONObject value) {
+        body.removeAllViews();
+        if (!value.optBoolean("enabled")) {
+            paragraph(body,getString(R.string.slicer_disabled));
+            full(body,getString(R.string.slicer_refresh),false,() -> dashboard("slicer"));
+            return;
+        }
+        if (value.optBoolean("low_ram"))
+            paragraph(body,getString(R.string.slicer_low_ram,value.optInt("ram_mib")));
+        if (!value.optBoolean("installed"))
+            paragraph(body,getString(R.string.slicer_engine_missing));
+        full(body,getString(R.string.slicer_import),false,() -> {
+            SlicePick pick=newSlicePick();
+            openSliceFile(pick,PICK_SLICE_PROFILE);
+        });
+        JSONObject job=value.optJSONObject("job");
+        if (job!=null && job.optString("status").equals("done")) {
+            LinearLayout result=card(body);
+            label(result,getString(R.string.slicer_completed));
+            paragraph(result,job.optString("name"));
+            final String jobID=job.optString("id");
+            JSONArray plates=job.optJSONArray("plates");
+            if (plates!=null) for (int i=0;i<plates.length();i++) {
+                String file=plates.optString(i);
+                full(result,getString(R.string.slicer_download,file),false,() -> chooseSliceResult(jobID,file));
+                if (cap("upload"))
+                    full(result,getString(R.string.slicer_send,file),false,() -> saveSliceResult(newResult(jobID,file,true),null));
+            }
+            full(result,getString(R.string.slicer_download,"3MF"),false,() -> chooseSliceResult(jobID,"result.3mf"));
+        }
+        if (job!=null && job.optString("status").equals("failed")) {
+            label(body,getString(R.string.slicer_failed));
+            paragraph(body,job.optString("error"));
+        }
+        if (value.optBoolean("busy")) {
+            paragraph(body,getString(R.string.slicer_running));
+            long view=page;
+            Remote connection=remote;
+            String id=printerId;
+            full(body,getString(R.string.slicer_refresh),false,() -> dashboard("slicer"));
+            timer.postDelayed(() -> {
+                if (view!=page || connection!=remote || !visible) return;
+                async(() -> new JSONObject(connection.slicer(id)), reply -> {
+                    if (view==page && connection==remote) renderSlicer(reply);
+                }, e -> { if (view==page) paragraph(body,getString(R.string.slicer_unavailable)); });
+            },3000);
+            return;
+        }
+        JSONArray profiles=value.optJSONArray("profiles");
+        ArrayList<String> machines=profileNames(profiles,"machine");
+        ArrayList<String> processes=profileNames(profiles,"process");
+        ArrayList<String> filaments=profileNames(profiles,"filament");
+        if (machines.isEmpty()) {
+            paragraph(body,getString(R.string.slicer_no_profiles));
+            return;
+        }
+        if (!value.optBoolean("installed")) return;
+        LinearLayout form=card(body);
+        Spinner machine=sliceSpinner(form,R.string.slicer_machine,machines);
+        Spinner process=sliceSpinner(form,R.string.slicer_process,processes);
+        Spinner filament=sliceSpinner(form,R.string.slicer_filament,filaments);
+        CheckBox embedded=new CheckBox(this);
+        embedded.setText(R.string.slicer_embedded);
+        form.addView(embedded);
+        embedded.setOnCheckedChangeListener((v,checked) -> { process.setEnabled(!checked); filament.setEnabled(!checked); });
+        CheckBox arrange=new CheckBox(this);
+        arrange.setText(R.string.slicer_arrange);
+        form.addView(arrange);
+        full(form,getString(R.string.slicer_choose_model),true,() -> {
+            SlicePick pick=newSlicePick();
+            pick.machine=profileSelection(machine,machines);
+            pick.process=profileSelection(process,processes);
+            pick.filament=profileSelection(filament,filaments);
+            pick.embedded=embedded.isChecked();
+            pick.arrange=arrange.isChecked();
+            if (pick.machine.isEmpty() || (!pick.embedded && (pick.process.isEmpty() || pick.filament.isEmpty()))) {
+                showError(getString(R.string.slicer_select_profiles));
+                return;
+            }
+            openSliceFile(pick,PICK_SLICE_MODEL);
+        });
+    }
+
+    private ArrayList<String> profileNames(JSONArray profiles,String kind) {
+        ArrayList<String> names=new ArrayList<>();
+        if (profiles!=null) for (int i=0;i<profiles.length();i++) {
+            JSONObject p=profiles.optJSONObject(i);
+            if (p!=null && kind.equals(p.optString("type"))) names.add(p.optString("name"));
+        }
+        return names;
+    }
+
+    private Spinner sliceSpinner(LinearLayout form,int title,ArrayList<String> values) {
+        ArrayList<String> labels=new ArrayList<>();
+        labels.add(getString(title));
+        labels.addAll(values);
+        Spinner picker=new Spinner(this);
+        ArrayAdapter<String> choices=new ArrayAdapter<>(this,android.R.layout.simple_spinner_item,labels);
+        choices.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        picker.setAdapter(choices);
+        picker.setContentDescription(getString(title));
+        form.addView(picker,new LinearLayout.LayoutParams(-1,dp(48)));
+        return picker;
+    }
+
+    private String profileSelection(Spinner spinner,ArrayList<String> names) {
+        int position=spinner.getSelectedItemPosition()-1;
+        return position>=0 && position<names.size()?names.get(position):"";
+    }
+
+    private SlicePick newSlicePick() {
+        SlicePick pick=new SlicePick();
+        pick.connection=remote;
+        pick.printer=printerId;
+        return pick;
+    }
+
+    private SlicePick newResult(String job,String file,boolean send) {
+        SlicePick pick=newSlicePick();
+        pick.job=job;
+        pick.file=file;
+        pick.send=send;
+        return pick;
+    }
+
+    private void openSliceFile(SlicePick pick,int request) {
+        if (busy) return;
+        pendingSlice=pick;
+        Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
+        startActivityForResult(intent,request);
+    }
+
+    private void chooseSliceResult(String job,String file) {
+        if (busy) return;
+        pendingSlice=newResult(job,file,false);
+        Intent intent=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("application/octet-stream").putExtra(Intent.EXTRA_TITLE,file);
+        startActivityForResult(intent,SAVE_SLICE);
+    }
+
+    private void receiveSliceFile(SlicePick pick,Uri uri,boolean profiles) {
+        operation(getString(R.string.slicer_loading),() -> {
+            String name=null;
+            try (Cursor cursor=getContentResolver().query(uri,new String[]{OpenableColumns.DISPLAY_NAME},null,null,null)) {
+                if (cursor!=null && cursor.moveToFirst()) name=cursor.getString(0);
+            }
+            if (name==null) throw new IllegalStateException(getString(R.string.kunne_ikke_apne_filen));
+            if (name.toLowerCase(Locale.ROOT).endsWith(".3mf") && !profiles && !pick.embedded)
+                throw new IllegalArgumentException(getString(R.string.slicer_project_mode));
+            File staged=File.createTempFile("slicer-in-",".tmp",getCacheDir());
+            try {
+                try (InputStream input=getContentResolver().openInputStream(uri); OutputStream output=new FileOutputStream(staged)) {
+                    if (input==null) throw new IllegalStateException(getString(R.string.kunne_ikke_apne_filen));
+                    copySliceFile(input,output,profiles?12L<<20:96L<<20);
+                }
+                String path=staged.getAbsolutePath();
+                String reply=profiles?pick.connection.importSliceProfiles(pick.printer,name,path):
+                        pick.connection.startSlice(pick.printer,name,path,pick.machine,pick.process,pick.filament,pick.embedded,pick.arrange);
+                return new JSONObject(reply);
+            } finally { staged.delete(); }
+        },this::renderSlicer);
+    }
+
+    private void saveSliceResult(SlicePick pick,Uri destination) {
+        if (pick.send && busy) return;
+        operation(getString(R.string.slicer_loading),() -> {
+            File staged=File.createTempFile("slicer-out-",".tmp",getCacheDir());
+            try {
+                pick.connection.saveSlice(pick.printer,pick.job,pick.file,staged.getAbsolutePath());
+                if (pick.send) {
+                    String deviceName="slicer-"+pick.job+"-"+pick.file;
+                    pick.connection.upload(pick.printer,deviceName,staged.getAbsolutePath());
+                } else {
+                    try (InputStream input=new FileInputStream(staged); OutputStream output=getContentResolver().openOutputStream(destination,"wt")) {
+                        if (output==null) throw new IllegalStateException(getString(R.string.kunne_ikke_apne_valgt_lagringssted));
+                        copySliceFile(input,output,256L<<20);
+                    }
+                }
+            } finally { staged.delete(); }
+            return true;
+        },done -> Toast.makeText(this,getString(pick.send?R.string.slicer_sent:R.string.slicer_saved),Toast.LENGTH_LONG).show());
+    }
+
+    private void copySliceFile(InputStream input,OutputStream output,long limit) throws Exception {
+        byte[] buffer=new byte[65536];
+        long size=0;
+        for (int read;(read=input.read(buffer))!=-1;) {
+            size+=read;
+            if (size>limit) throw new IllegalArgumentException(getString(R.string.slicer_file_large));
+            output.write(buffer,0,read);
+        }
+    }
+
+    private static final class FilePreview {
+        final String name;
+        final View card;
+        final ImageView image;
+        boolean requested;
+        FilePreview(String name,View card,ImageView image) {
+            this.name=name;
+            this.card=card;
+            this.image=image;
+        }
+    }
+
+    private Bitmap decodeFilePreview(byte[] bytes,int pixels) {
+        BitmapFactory.Options options=new BitmapFactory.Options();
+        options.inJustDecodeBounds=true;
+        BitmapFactory.decodeByteArray(bytes,0,bytes.length,options);
+        if (options.outWidth<1 || options.outHeight<1 || options.outWidth>2048 || options.outHeight>2048) return null;
+        options.inJustDecodeBounds=false;
+        options.inSampleSize=1;
+        while (Math.max(options.outWidth,options.outHeight)/options.inSampleSize>pixels) options.inSampleSize*=2;
+        return BitmapFactory.decodeByteArray(bytes,0,bytes.length,options);
+    }
+
+    private void fetchVisiblePreviews(ArrayList<FilePreview> entries,long view,String id,Remote connection,
+                                      AtomicBoolean loading) {
+        if (view!=page || loading.get()) return;
+        Rect bounds=new Rect();
+        for (FilePreview entry:entries) {
+            if (entry.requested || !entry.card.getGlobalVisibleRect(bounds)) continue;
+            entry.requested=true;
+            loading.set(true);
+            async(() -> decodeFilePreview(connection!=null?connection.filePreview(id,entry.name):local.filePreview(id,entry.name),256),
+                    preview -> {
+                        loading.set(false);
+                        if (view!=page) return;
+                        if (preview!=null) {
+                            entry.image.setImageBitmap(preview);
+                            entry.image.setVisibility(View.VISIBLE);
+                            entry.image.setOnClickListener(v -> operation(getString(R.string.slicer_loading),() ->
+                                    decodeFilePreview(connection!=null?connection.filePreview(id,entry.name):local.filePreview(id,entry.name),1024),
+                                    large -> showFilePreview(entry.name,large!=null?large:preview)));
+                        }
+                        fetchVisiblePreviews(entries,view,id,connection,loading);
+                    }, e -> {
+                        loading.set(false);
+                        if (view==page) fetchVisiblePreviews(entries,view,id,connection,loading);
+                    });
+            return;
+        }
+    }
+
+    private void showFilePreview(String name,Bitmap bitmap) {
+        ImageView picture=new ImageView(this);
+        picture.setAdjustViewBounds(true);
+        picture.setMaxHeight(dp(360));
+        picture.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        picture.setImageBitmap(bitmap);
+        picture.setContentDescription(getString(R.string.file_preview));
+        new AlertDialog.Builder(this).setTitle(name).setView(picture)
+                .setPositiveButton(R.string.ferdig,null).show();
+    }
+
     private void loadFiles() {
         if (cap("upload")) full(body,getString(R.string.last_opp_g_kode),true,() -> {
             if (busy) return;
@@ -1487,6 +1781,13 @@ public final class MainActivity extends Activity {
         LinearLayout list=column();
         body.addView(list);
         paragraph(list,getString(R.string.henter_filer));
+        final long view=page;
+        final String id=printerId;
+        final Remote connection=useRemote?remote:null;
+        final ArrayList<FilePreview> previews=new ArrayList<>();
+        final AtomicBoolean loadingPreview=new AtomicBoolean();
+        final Runnable loadPreviews=() -> fetchVisiblePreviews(previews,view,id,connection,loadingPreview);
+        scroll.setOnScrollChangeListener((v,x,y,oldX,oldY) -> loadPreviews.run());
         detail("files", data -> {
             JSONArray files = new JSONArray(data);
             list.removeAllViews();
@@ -1501,16 +1802,33 @@ public final class MainActivity extends Activity {
                 c.addView(title);
                 if (item.optLong("size",0)>0)
                     paragraph(c,String.format(getResources().getConfiguration().getLocales().get(0),"%.1f MB",item.optLong("size")/1048576.0));
+                ImageView preview=new ImageView(this);
+                preview.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                preview.setContentDescription(getString(R.string.file_preview));
+                preview.setVisibility(View.GONE);
+                c.addView(preview,new LinearLayout.LayoutParams(-1,dp(110)));
+                previews.add(new FilePreview(name,c,preview));
                 LinearLayout line=row();
                 if (cap("printControl")) tile(line,getString(R.string.skriv_ut),true,() -> printFile(name));
                 tile(line,getString(R.string.slett),false,() -> confirm(getString(R.string.slett_fil),name,() -> action(json("command","delete","file",name))));
                 space(c,7);
                 c.addView(line);
             }
+            list.post(loadPreviews);
         });
     }
     @Override protected void onActivityResult(int request,int result,Intent data) {
         super.onActivityResult(request,result,data);
+        if (request==PICK_SLICE_MODEL || request==PICK_SLICE_PROFILE || request==SAVE_SLICE) {
+            SlicePick pick=pendingSlice;
+            pendingSlice=null;
+            if (result==RESULT_OK && data!=null && data.getData()!=null && pick!=null &&
+                    screen.equals("slicer") && pick.connection==remote && pick.printer.equals(printerId)) {
+                if (request==SAVE_SLICE) saveSliceResult(pick,data.getData());
+                else receiveSliceFile(pick,data.getData(),request==PICK_SLICE_PROFILE);
+            }
+            return;
+        }
         if (request==INSTALL_PERMISSION) {
             if (Build.VERSION.SDK_INT>=26 && getPackageManager().canRequestPackageInstalls()) launchPackageInstaller();
             else showError(getString(R.string.tillat_installasjon_fra_centauri3d_for_a_apne));

@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/admin/logo.png" type="image/png">
 <title>Centauri3D · Server</title>
 <link rel="stylesheet" href="/admin/style.css">
 </head>
 <body>
-<header class="top"><a class="brand" href="/admin"><span class="brand-mark" aria-hidden="true">C</span> Centauri3D</a>{{if not (or .Setup .Login)}}<form method="post" action="/admin/action"><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="quiet" name="action" value="logout">Logg ut</button></form>{{end}}</header>
+<header class="top"><a class="brand" href="/admin"><img class="brand-mark" src="/admin/logo.png" alt="" width="34" height="34"> Centauri3D</a>{{if not (or .Setup .Login)}}<form method="post" action="/admin/action"><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="quiet" name="action" value="logout">Logg ut</button></form>{{end}}</header>
 {{if .Setup}}
 <main class="login">
 <article>
@@ -42,7 +43,7 @@
 {{else}}
 <main class="shell">
 <nav aria-label="Kontrollpanel">
-<a href="#overview">Oversikt</a><a href="#printers">Skrivere</a><a href="#pairing">Paring</a><a href="#settings">Innstillinger</a><a href="/admin/updates#updates">Oppdateringer</a><a href="#help">Hjelp</a>
+<a href="#overview">Oversikt</a><a href="#printers">Skrivere</a><a href="#pairing">Paring</a><a href="#settings">Innstillinger</a><a href="/admin/slicer">Slicer</a><a href="/admin/updates#updates">Oppdateringer</a><a href="#help">Hjelp</a>
 </nav>
 <div class="main">
 <section id="overview">

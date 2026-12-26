@@ -422,4 +422,30 @@
     <string name="visningsnavn" formatted="false">"Visningsnavn"</string>
     <string name="print_ended">Utskriften stoppet</string>
     <string name="print_reason_unknown">Skriveren oppga ingen årsak.</string>
+    <string name="slicer_title">"Slicer"</string>
+    <string name="slicer_loading">"Arbeider …"</string>
+    <string name="slicer_unavailable">"Fikk ikke kontakt med serverens slicer."</string>
+    <string name="slicer_refresh">"Oppdater status"</string>
+    <string name="slicer_disabled">"Aktiver sliceren i serverens kontrollpanel."</string>
+    <string name="slicer_low_ram">"Serveren har %1$d MiB RAM. Rundt 4 GB anbefales. La sliceren være av på en server med 1 GB."</string>
+    <string name="slicer_engine_missing">"Installer OrcaSlicer og Bubblewrap på serveren."</string>
+    <string name="slicer_import">"Importer Orca-profiler"</string>
+    <string name="slicer_completed">"Slicing ferdig"</string>
+    <string name="slicer_download">"Lagre %1$s"</string>
+    <string name="slicer_send">"Last opp %1$s til skriveren"</string>
+    <string name="slicer_failed">"Slicingen mislyktes"</string>
+    <string name="slicer_running">"Serveren arbeider med en slicerjobb."</string>
+    <string name="slicer_no_profiles">"Importer Orca-skriverprofilen for denne skriveren for å komme i gang."</string>
+    <string name="slicer_choose_model">"Velg modell og start slicing"</string>
+    <string name="slicer_select_profiles">"Velg skriver-, prosess- og filamentprofil. For et Orca-prosjekt aktiverer du prosjektinnstillinger og velger skriverprofilen."</string>
+    <string name="slicer_machine">"Velg skriverprofil"</string>
+    <string name="slicer_process">"Velg prosessprofil"</string>
+    <string name="slicer_filament">"Velg filamentprofil"</string>
+    <string name="slicer_embedded">"Bruk prosess og filamenter fra Orca 3MF"</string>
+    <string name="slicer_project_mode">"Aktiver Orca 3MF for prosjektfiler. Bruk STL eller OBJ med separate profiler."</string>
+    <string name="slicer_arrange">"Plasser automatisk på byggeplaten"</string>
+    <string name="slicer_sent">"G-koden er lastet opp til skriveren."</string>
+    <string name="slicer_saved">"Filen er lagret."</string>
+    <string name="slicer_file_large">"Filen overskrider serverens størrelsesgrense."</string>
+    <string name="file_preview">"3D-forhåndsvisning av modellen"</string>
 </resources>

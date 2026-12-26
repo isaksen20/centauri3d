@@ -2,7 +2,7 @@
 
 Android-app for Centauri Carbon 1 med CANVAS, Klipper/Moonraker og OctoPrint. Appen har et svart og grønt grensesnitt med kompakt oversikt på nesten kvadratiske skjermer og stablede kort på høye skjermer.
 
-[Nyeste utgave på GitHub](https://github.com/isaksen20/centauri3d-releases/releases/latest)
+[Nyeste utgave på GitHub](https://github.com/isaksen20/centauri3d-releases/releases/latest) · [Testutgave 0.3.8 med OrcaSlicer og filforhåndsvisning](https://github.com/isaksen20/centauri3d-releases/releases/tag/v0.3.8)
 
 ## Bruk på lokalnettet
 
@@ -25,6 +25,33 @@ Oversettelsene ligger i `android/res/values*/strings.xml`. Behold ressursnøklen
 Velg skriveren og tillat varsler når Android spør. Under aktiv utskrift kan du åpne det vedvarende varselet for å se fremdrift og kamerabilde. Ved pause, stopp, feil eller fullføring erstattes fremdriftsvarselet med et eget varsel med lyd og vibrering i henhold til Androids varselinnstillinger. Varslet viser årsaken hvis skriveren oppgir den, og får et nytt kamerabilde hvis kameraet svarer. Når du fortsetter en utskrift fra skriveren mens appen er i bakgrunnen, må du åpne Centauri3D igjen for å gjenoppta overvåkingen.
 
 Lokalmodus kobler telefonen direkte til skriveren. CC1s SDCP bruker lokalnettets tilgangskontroll og sender skriverdata ukryptert. Bruk et Wi-Fi du stoler på.
+
+## Slicer på serveren
+
+Sliceren er av som standard. Vanlig utskriftsstyring og forhåndsvisning i **Filer** fungerer uten OrcaSlicer. Fillisten viser modellbildet fra skriveren eller G-kodefilen når det er tilgjengelig.
+
+1. Last ned OrcaSlicer 2.5.4 eller en kompatibel nyere versjon fra [OrcaSlicers GitHub-utgivelser](https://github.com/OrcaSlicer/OrcaSlicer/releases). På ARM64 bruker du AppImage-filen med `aarch64` i navnet, og på amd64 bruker du x86-64-filen.
+2. Installer Bubblewrap og bibliotekene OrcaSlicer trenger. Dette eksempelet er for Debian 13. Bruk filnavnet du lastet ned i kommandoen.
+
+   ```sh
+   sudo apt install bubblewrap libgl1 libglu1-mesa libegl1 libgtk-3-0t64 libwebkit2gtk-4.1-0
+   chmod +x ./OrcaSlicer_Linux_*.AppImage
+   ./OrcaSlicer_Linux_*.AppImage --appimage-extract
+   sudo install -d -m 0755 /opt/centauri3d-orca
+   sudo cp -a squashfs-root/. /opt/centauri3d-orca/
+   sudo chmod -R a+rX /opt/centauri3d-orca
+   ```
+
+3. Åpne **Slicer** i det lokale serverpanelet på `https://centauri3d.local:8554/` og aktiver funksjonen. På parede telefoner åpner du skriveren og velger **Slicer**. Profilene lagres per skriver.
+4. Velg **File → Export → Export Preset Bundle** i OrcaSlicer. Importer skriverpakken (`.orca_printer`) eller de separate skriver-, prosess- og filamentprofilene i appen. Centauri3D kan også lese `.zip`, `.orca_filament`, `.orca_filaments` og individuelle profilfiler i `.json`. Bruk samme Orca-versjon på PC og server for best samsvar mellom innebygde profiler.
+5. Velg profilene og en STL- eller OBJ-modell. For Orca 3MF velger du skriverprofilen og aktiverer prosjektets prosess- og filamentinnstillinger. Bruk Orca på PC for å plassere objekter, male støtter eller tildele farger i avanserte prosjekter.
+6. Last ned 3MF eller G-kode per plate når jobben er ferdig. Appen kan også laste G-koden opp til valgt skriver. Utskriften startes separat fra fillisten. Serveren holder på den nyeste jobben per skriver, opptil seks resultater fram til omstart.
+
+Rundt **4 GB RAM** er et utgangspunkt for små jobber. La sliceren være av på en Orange Pi med **1 GB RAM**. Store modeller kan trenge mer. Serveren kjører én jobb om gangen i et avgrenset miljø uten nettverk. Linux må tillate brukernavnerom for Bubblewrap. Sliceren bruker ingen Orca-prosess mellom jobbene.
+
+## Centauri3D OS på minnekort
+
+Centauri3D OS er et oppstartbart serverbilde basert på Armbian og Debian 13. Det finnes et felles ARM64-bilde for Raspberry Pi 3A+, 3B, 3B+ og 4B, og kortspesifikke bilder for Orange Pi 5, Zero 3, Zero 2W, Zero 3W og 4 Pro. [Se installasjons- og byggeveiledningen](deploy/armbian/README.md).
 
 ## Server på Debian eller Raspberry Pi
 

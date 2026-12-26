@@ -53,6 +53,7 @@ type session struct {
 }
 type app struct {
 	updates         updates.Checker
+	slicer          *slicerState
 	hub             *bridge.Hub
 	directory       string
 	credentials     credentials
@@ -300,6 +301,7 @@ func serve(dir, listen, adminListen string) error {
 	srv := &http.Server{Addr: listen, Handler: a.routes(), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 5 * time.Minute, WriteTimeout: 12 * time.Minute, IdleTimeout: 45 * time.Second, MaxHeaderBytes: 16 << 10, TLSConfig: &tls.Config{MinVersion: tls.VersionTLS13}}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	a.slicer = newSlicer(ctx, dir)
 	if adminListen != "" {
 		a.serveAdmin(ctx, adminListen)
 	}
@@ -352,16 +354,39 @@ func (a *app) routes() http.Handler {
 	mux.HandleFunc("POST /v1/logout", a.authed(a.logout))
 	mux.HandleFunc("POST /v1/call/{op}", a.authed(a.call))
 	mux.HandleFunc("GET /v1/photo", a.authed(a.photo))
+	mux.HandleFunc("GET /v1/file-preview", a.authed(a.filePreview))
 	mux.HandleFunc("GET /v1/camera", a.authed(a.camera))
 	mux.HandleFunc("GET /v1/timelapse", a.authed(a.timelapse))
 	mux.HandleFunc("GET /v1/update", a.authed(a.serverUpdate))
 	mux.HandleFunc("POST /v1/upload", a.authed(a.upload))
+	mux.HandleFunc("GET /v1/slicer", a.authed(a.slicerAPI))
+	mux.HandleFunc("POST /v1/slicer", a.authed(a.slicerAPI))
+	mux.HandleFunc("POST /v1/slicer/profiles", a.authed(a.slicerAPI))
+	mux.HandleFunc("GET /v1/slicer/result", a.authed(a.slicerResult))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		mux.ServeHTTP(w, r)
 	})
 }
+func (a *app) filePreview(w http.ResponseWriter, r *http.Request) {
+	select {
+	case a.cameraSlots <- struct{}{}:
+		defer func() { <-a.cameraSlots }()
+	default:
+		fail(w, http.StatusTooManyRequests, "For mange samtidige bildeforespørsler")
+		return
+	}
+	query := r.URL.Query()
+	data, err := a.hub.FilePreview(r.Context(), query.Get("id"), query.Get("file"))
+	if err != nil {
+		fail(w, http.StatusNotFound, err.Error())
+		return
+	}
+	w.Header().Set("Content-Type", http.DetectContentType(data))
+	_, _ = w.Write(data)
+}
+
 func (a *app) timelapse(w http.ResponseWriter, r *http.Request) {
 	select {
 	case a.uploads <- struct{}{}:

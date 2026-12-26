@@ -1,0 +1,29 @@
+#!/bin/sh
+set -eu
+
+state=/var/lib/centauri3d-image
+if [ ! -f "$state/provisioned" ]; then
+    cd /usr/local/share/centauri3d-image/packages
+    sha256sum --check --quiet SHA256SUMS
+    # APT still uses its file transport for .deb arguments. Only load the
+    # bundled packages and installed state so the installer can run offline.
+    DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=90 \
+        -o Dir::Etc::sourcelist=/dev/null -o Dir::Etc::sourceparts=- \
+        -o Dir::State::lists=/dev/null \
+        --yes --no-install-recommends --no-remove install "$PWD"/*.deb
+    install -d -m 0755 "$state"
+    touch "$state/provisioned"
+fi
+
+# The one-time code and TLS fingerprint belong on the physical console.
+setup_code=/var/lib/centauri3d-setup/setup-code
+if [ -c /dev/tty2 ] && [ -r "$setup_code" ] &&
+    grep -Eq '"Setup"[[:space:]]*:[[:space:]]*true' /var/lib/centauri3d/credentials.json; then
+    {
+        printf '\033[2J\033[H%s\n\n' 'Centauri3D OS'
+        printf '%s\n\n' 'Aapne https://centauri3d.local:8554/ paa lokalnettet.'
+        cat "$setup_code"
+        printf '\n%s\n' 'Ctrl+Alt+F1: lokal Linux-innlogging'
+    } > /dev/tty2
+    chvt 2 || true
+fi

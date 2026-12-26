@@ -422,4 +422,30 @@
     <string name="visningsnavn" formatted="false">"Display name"</string>
     <string name="print_ended">Print stopped</string>
     <string name="print_reason_unknown">The printer did not report a reason.</string>
+    <string name="slicer_title">"Slicer"</string>
+    <string name="slicer_loading">"Working…"</string>
+    <string name="slicer_unavailable">"The server slicer is unavailable."</string>
+    <string name="slicer_refresh">"Refresh status"</string>
+    <string name="slicer_disabled">"Enable the slicer in the server control panel."</string>
+    <string name="slicer_low_ram">"The server has %1$d MiB RAM. About 4 GB is recommended. Disable slicing on a 1 GB server."</string>
+    <string name="slicer_engine_missing">"Install OrcaSlicer and Bubblewrap on the server."</string>
+    <string name="slicer_import">"Import Orca profiles"</string>
+    <string name="slicer_completed">"Slice complete"</string>
+    <string name="slicer_download">"Save %1$s"</string>
+    <string name="slicer_send">"Upload %1$s to printer"</string>
+    <string name="slicer_failed">"Slicing failed"</string>
+    <string name="slicer_running">"The server is working on a slicing job."</string>
+    <string name="slicer_no_profiles">"Import the Orca printer profile for this printer to begin."</string>
+    <string name="slicer_choose_model">"Choose model and slice"</string>
+    <string name="slicer_select_profiles">"Select the printer, process and filament profiles. For an Orca project, enable project settings and select the printer profile."</string>
+    <string name="slicer_machine">"Select printer profile"</string>
+    <string name="slicer_process">"Select process profile"</string>
+    <string name="slicer_filament">"Select filament profile"</string>
+    <string name="slicer_embedded">"Use process and filaments from Orca 3MF"</string>
+    <string name="slicer_project_mode">"Enable the Orca 3MF option for project files. Use STL or OBJ with separate profiles."</string>
+    <string name="slicer_arrange">"Auto-arrange on the print plate"</string>
+    <string name="slicer_sent">"G-code uploaded to the printer."</string>
+    <string name="slicer_saved">"File saved."</string>
+    <string name="slicer_file_large">"The file is larger than the server limit."</string>
+    <string name="file_preview">"3D model preview"</string>
 </resources>

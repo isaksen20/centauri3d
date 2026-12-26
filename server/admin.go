@@ -26,7 +26,7 @@ import (
 
 //go:embed admin/*
 var adminFiles embed.FS
-var adminPage = template.Must(template.ParseFS(adminFiles, "admin/index.html"))
+var adminPage = template.Must(template.ParseFS(adminFiles, "admin/*.html"))
 
 const adminCookie = "centauri3d_admin"
 
@@ -91,11 +91,18 @@ func (a *app) adminRoutes() http.Handler {
 	routes := http.NewServeMux()
 	routes.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) { http.Redirect(w, r, "/admin", http.StatusSeeOther) })
 	routes.HandleFunc("GET /admin", a.showAdmin)
+	routes.HandleFunc("GET /admin/slicer", a.adminSlicer)
+	routes.HandleFunc("POST /admin/slicer/enable", a.adminSlicer)
 	routes.HandleFunc("GET /admin/updates", a.showUpdates)
 	routes.HandleFunc("GET /admin/updates/download", a.downloadUpdate)
 	routes.HandleFunc("POST /admin/setup", a.finishSetup)
 	routes.HandleFunc("POST /admin/login", a.loginAdmin)
 	routes.HandleFunc("POST /admin/action", a.adminAction)
+	routes.HandleFunc("GET /admin/logo.png", func(w http.ResponseWriter, r *http.Request) {
+		logo, _ := adminFiles.ReadFile("admin/logo.png")
+		w.Header().Set("Content-Type", "image/png")
+		w.Write(logo)
+	})
 	routes.HandleFunc("GET /admin/style.css", func(w http.ResponseWriter, r *http.Request) {
 		css, _ := adminFiles.ReadFile("admin/style.css")
 		w.Header().Set("Content-Type", "text/css; charset=utf-8")
@@ -111,7 +118,7 @@ func (a *app) adminRoutes() http.Handler {
 			return
 		}
 		w.Header().Set("Cache-Control", "no-store")
-		w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'self'; img-src data:; frame-ancestors 'none'; form-action 'self'; base-uri 'none'")
+		w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'; form-action 'self'; base-uri 'none'")
 		w.Header().Set("Referrer-Policy", "no-referrer")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		origin.ServeHTTP(w, r)

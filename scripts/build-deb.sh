@@ -29,7 +29,7 @@ for arch in amd64 arm64; do
     install -D -m 0755 deploy/desktop/show-setup-code "$staging/usr/lib/centauri3d/show-setup-code"
     install -D -m 0644 deploy/desktop/no.centauri3d.Panel.desktop "$staging/usr/share/applications/no.centauri3d.Panel.desktop"
     install -D -m 0644 deploy/desktop/no.centauri3d.Panel.metainfo.xml "$staging/usr/share/metainfo/no.centauri3d.Panel.metainfo.xml"
-    install -D -m 0644 deploy/desktop/no.centauri3d.Panel.svg "$staging/usr/share/icons/hicolor/scalable/apps/no.centauri3d.Panel.svg"
+    install -D -m 0644 server/admin/logo.png "$staging/usr/share/pixmaps/no.centauri3d.Panel.png"
 
     install -m 0644 deploy/centauri3d.service "$staging/usr/share/centauri3d/legacy.service"
     sed -e 's|/usr/local/bin/centauri3d|/usr/bin/centauri3d|' \
@@ -51,8 +51,8 @@ for arch in amd64 arm64; do
     } > "$doc/copyright"
     printf '%s\n\n%s\n\n%s\n' \
         "centauri3d ($version) stable; urgency=medium" \
-        '  * Include CC1 stop reasons in print status.' \
-        ' -- Centauri3D <build@centauri3d.invalid>  Mon, 21 Dec 2026 00:00:00 +0000' | gzip -9n > "$doc/changelog.Debian.gz"
+        '  * Add optional Orca slicing and printer file previews.' \
+        ' -- Centauri3D <build@centauri3d.invalid>  Sat, 26 Dec 2026 00:00:00 +0000' | gzip -9n > "$doc/changelog.Debian.gz"
     size=$(du -sk "$staging/usr" | cut -f1)
     cat > "$staging/DEBIAN/control" <<CONTROL
 Package: centauri3d
@@ -64,7 +64,7 @@ Maintainer: Centauri3D <build@centauri3d.invalid>
 Installed-Size: $size
 Depends: adduser, init-system-helpers (>= 1.54), avahi-utils
 Recommends: xdg-utils
-Suggests: pkexec, kdialog | zenity
+Suggests: pkexec, kdialog | zenity, bubblewrap
 Description: local network gateway for 3D printers
  Runs the Centauri3D API for Elegoo Centauri Carbon, Moonraker and
  OctoPrint printers. Includes TLS pairing, LAN server discovery and a

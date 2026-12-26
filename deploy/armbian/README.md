@@ -1,0 +1,51 @@
+# Centauri3D OS
+
+Centauri3D OS bruker Armbian med Debian 13 (ARM64), Centauri3D-server og nettleserpanelet.
+
+| Kort | Velg bilde med dette suffikset | Armbian-grunnlag |
+| --- | --- | --- |
+| Raspberry Pi 3A+, 3B, 3B+ og 4B | `rpi4b.img.xz` | [Armbian Minimal, felles bildefil](https://oldwww.armbian.com/maker/rpi-foundation/) |
+| Orange Pi 5 | `orangepi5.img.xz` | [Armbian Minimal](https://armbian.com/boards/orangepi5) |
+| Orange Pi Zero 3 (H618) | `orangepizero3.img.xz` | [Armbian Community Minimal](https://armbian.com/boards/orangepizero3) |
+| Orange Pi Zero 2W (H618) | `orangepizero2w.img.xz` | [Armbian Community Minimal](https://armbian.com/boards/orangepizero2w) |
+| Orange Pi Zero 3W (A733) | `orangepizero3w.img.xz` | [Armbian Minimal](https://armbian.com/boards/orangepizero3w) |
+| Orange Pi 4 Pro (A733) | `orangepi4pro.img.xz` | [Armbian Community Xfce](https://armbian.com/boards/orangepi4pro), konfigurert for oppstart til tekstkonsoll |
+
+Bruk bildet for den nøyaktige Orange Pi-modellen. Kort med samme prosessor har egne oppstartsfiler og maskinvarebeskrivelser.
+
+## Installer på minnekort
+
+1. Velg en `Centauri3D-OS-*.img.xz` for kortmodellen din i [balenaEtcher](https://etcher.balena.io/). Velg riktig microSD-kort som mål. Etcher overskriver alt på dette kortet. La Etcher fullføre skriving og verifisering.
+2. Sett kortet i maskinen og koble om mulig til Ethernet, skjerm og tastatur før du slår på strømmen. Armbian utvider filsystemet, og Centauri3D installeres fra pakkene på kortet. Dette kan ta noen minutter og krever ingen nedlasting. Bruk Armbians førstegangsveiviser på konsollen for å velge Wi-Fi på kort som trenger trådløs tilkobling.
+3. Oppsettskoden og sertifikatfingeravtrykket vises på den fysiske skjermen. Trykk **Ctrl+Alt+F2** hvis skjermen står ved Linux-innloggingen. Ved behov kan du bruke den lokale konsollen og kjøre `sudo cat /var/lib/centauri3d-setup/setup-code` etter [Armbians første innlogging](https://docs.armbian.com/User-Guide_Getting-Started/).
+4. Åpne **https://centauri3d.local:8554/** på en telefon eller PC på samme nettverk. Bruk `https://KORTETS-IP:8554/` hvis det lokale navnet ikke virker. Sammenlign nettleserens sertifikatfingeravtrykk med det på skjermen. Skriv inn engangskoden og velg brukernavn og passord. Deretter kan du registrere skrivere og pare Android-appen fra kontrollpanelet.
+
+Hvis Etcher melder om feil ved utpakking eller verifisering, pakk ut `.img.xz` til `.img` og prøv igjen. Du kan også velge den komprimerte filen direkte som et egendefinert bilde i [Armbian Imager](https://docs.armbian.com/getting-started/writing-the-image/).
+
+### Førstegangsoppsett over seriekonsoll
+
+Bruk seriekonsollen på Orange Pi Zero 3W, eller på Orange Pi 4 Pro hvis skjermbildet uteblir. Koble en 3,3 V USB–UART-adapter til kortets feilsøkingskontakt som vist i håndboken for [Zero 3W](https://cdn.promelec.ru/upload/items/2026/10/22/OrangePi_Zero3W_A733_User%20Manual_v1.0.pdf) eller [4 Pro](https://orangepi.net/wp-content/uploads/2026/01/OrangePi_4_Pro_A733_User-Manual_v1.4.pdf). Bruk 115200 baud, 8 databiter, ingen paritet, 1 stoppbit og ingen flytkontroll. Fullfør [Armbians første innlogging](https://docs.armbian.com/getting-started/first-boot-and-login/) og kjør `sudo cat /var/lib/centauri3d-setup/setup-code` for å lese koden. Åpne deretter veiviseren på `https://centauri3d.local:8554/` på en annen enhet på lokalnettet.
+
+SSH er av i minnekortbildet. For tilgang fra mobilnett kan du videresende **TCP 8553** til kortets lokale IP. Administrasjonspanelet på **8554** brukes på lokalnettet. Finner du ikke oppsettskoden, kan du sjekke installasjonen på den lokale konsollen med `sudo journalctl -b -u centauri3d-image-setup.service -u centauri3d.service`.
+
+Centauri3D kan oppgraderes på kortet med en nyere ARM64-pakke fra samme prosjekt. Kjør `sudo apt install ./centauri3d_<versjon>_arm64.deb` på kortet for å beholde oppsett og paringer. Armbian og Debian oppdateres via sine egne pakkekilder. Har du Debian, Raspberry Pi OS eller Armbian fra før, kan du [installere Centauri3D med Debian-pakken](../../README.md#server-på-debian-eller-raspberry-pi).
+
+## Bygg bilder
+
+Kjør fra roten av prosjektet. Bruk en Centauri3D-pakke for **arm64** i `dist/`. `scripts/build-deb.sh` bygger Debian-pakkene.
+
+```sh
+podman build -t localhost/centauri3d-image-builder:trixie \
+  -f deploy/armbian/Containerfile deploy/armbian
+podman run --rm -v "$PWD:/workspace" localhost/centauri3d-image-builder:trixie \
+  python3 scripts/build-armbian.py all dist/centauri3d_0.3.7-1_arm64.deb
+```
+
+Bruk kortets bildesuffiks uten `.img.xz` i stedet for `all` for å bygge ett kort. Bygget krever nett og flere GB ledig plass. Det kjører uten privilegert container eller loop-enheter. På SELinux-systemer kan arbeidsområdet trenge volumflagget `:Z`.
+
+[Prosjektets låste Armbian-utgaver](images.json) kontrolleres med SHA-256. Bygget legger inn Centauri3D og nødvendige Debian-avhengigheter i rotfilsystemet. Partisjonstabellen og det kortspesifikke oppstartsoppsettet fra Armbian beholdes. Hver ny installasjon oppretter sitt eget sertifikat og sin egen oppsettskode ved første oppstart. Basen lagres i `dist/.armbian-cache/`. Ferdige `.img.xz` og tilhørende `.sha256` ligger i `dist/`.
+
+```sh
+cd dist
+sha256sum -c Centauri3D-OS-0.3.7-1-rpi4b.img.xz.sha256
+```

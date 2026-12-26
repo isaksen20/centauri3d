@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="nb">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/admin/logo.png" type="image/png">
+<title>Centauri3D · Slicer</title><link rel="stylesheet" href="/admin/style.css"></head>
+<body>
+<header class="top"><a class="brand" href="/admin"><img class="brand-mark" src="/admin/logo.png" alt="" width="34" height="34"> Centauri3D</a></header>
+<main class="login">
+<article>
+<h1>OrcaSlicer på serveren</h1>
+{{template "notice" .}}
+{{if not .Status.Installed}}<p>Installer Bubblewrap og OrcaSlicer på serveren. Legg den utpakkede AppImage-mappen i <code>/opt/centauri3d-orca</code>, slik at <code>AppRun</code> kan kjøres derfra.</p>{{end}}
+{{if .Status.LowRAM}}<p><strong>Serveren har {{.Status.RAM}} MiB minne.</strong> La sliceren være av på maskiner med 1 GB RAM. Rundt 4 GB er et utgangspunkt, og store prosjekter kan trenge mer.</p>{{end}}
+<form class="stack" method="post" action="/admin/slicer/enable">
+{{template "csrf" .}}<label class="tick"><input type="checkbox" name="enabled" {{if .Status.Enabled}}checked{{end}}> Vis sliceren i parede apper</label>
+<button class="primary">Lagre innstilling</button>
+</form>
+<p>Åpne en skriver i appen og velg <strong>Slicer</strong> for å importere Orca-profiler for den skriveren.</p>
+<a href="/admin">Tilbake til kontrollpanelet</a>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,15 @@
+[Unit]
+Description=Set up Centauri3D OS
+After=local-fs.target armbian-resize-filesystem.service
+StartLimitIntervalSec=600
+StartLimitBurst=5
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/centauri3d-image/setup
+RemainAfterExit=yes
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target
