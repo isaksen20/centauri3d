@@ -436,4 +436,31 @@
     <string name="slicer_bed_loading">"Chargement du plateau…"</string>
     <string name="slicer_select_machine">"Choisissez un profil imprimante pour afficher le plateau."</string>
     <string name="slicer_model_formats">"Choisissez un fichier STL, OBJ ou 3MF."</string>
+    <string name="slicer_print_settings">"Paramètres d’impression"</string>
+    <string name="slicer_use_profile">"Utiliser le profil"</string>
+    <string name="slicer_setting_off">"Désactivé"</string>
+    <string name="slicer_setting_on">"Activé"</string>
+    <string name="slicer_support">"Supports"</string>
+    <string name="slicer_brim">"Bordure"</string>
+    <string name="slicer_walls">"Parois"</string>
+    <string name="slicer_top_layers">"Couches supérieures"</string>
+    <string name="slicer_bottom_layers">"Couches inférieures"</string>
+    <string name="slicer_infill" formatted="false">"Remplissage (%)"</string>
+    <string name="slicer_pattern">"Motif de remplissage"</string>
+    <string name="slicer_pattern_lines">"Rectiligne"</string>
+    <string name="slicer_pattern_grid">"Grille"</string>
+    <string name="slicer_pattern_triangles">"Triangles"</string>
+    <string name="slicer_pattern_cubic">"Cubique"</string>
+    <string name="slicer_pattern_gyroid">"Gyroïde"</string>
+    <string name="slicer_pattern_honeycomb">"Nid d’abeille"</string>
+    <string name="slicer_pattern_lightning">"Éclair"</string>
+    <string name="slicer_pattern_adaptive">"Cubique adaptatif"</string>
+    <string name="slicer_pattern_crosshatch">"Trame croisée"</string>
+    <string name="slicer_allowed_range">"Saisissez un nombre de 0 à %1$d."</string>
+    <string name="slicer_save_settings">"Enregistrer"</string>
+    <string name="slicer_show_preview">"Aperçu du G-code · %1$s"</string>
+    <string name="slicer_rendering_preview">"Génération de l’aperçu du G-code…"</string>
+    <string name="slicer_preview_legend">"Orange : modèle · Vert : supports · Bleu : bordure ou jupe"</string>
+    <string name="slicer_preview_error">"L’aperçu du G-code est indisponible."</string>
+    <string name="overview_active_model">"Modèle en cours"</string>
 </resources>

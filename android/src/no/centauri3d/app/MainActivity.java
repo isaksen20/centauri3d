@@ -1206,13 +1206,37 @@ public final class MainActivity extends Activity {
     private String overviewStructure() {
         JSONObject temps=status.optJSONObject("temps");
         String sensors=keys(temps)>0?String.join(",",orderedTemperatures(temps)):"";
-        return status.optString("state")+"|"+sensors+"|"+hasTelemetry();
+        return status.optString("state")+"|"+sensors+"|"+hasTelemetry()+"|"+activeModelFile();
     }
     private boolean hasTelemetry() {
         return keys(status.optJSONObject("fans"))>0 || keys(status.optJSONObject("sensors"))>0
                 || !display(status,"position").isEmpty() || !display(status,"speed").isEmpty()
                 || status.optJSONObject("light")!=null;
     }
+    private String activeModelFile() {
+        String state=status.optString("state");
+        if (!state.equals("printing") && !state.equals("paused") && !state.equals("busy")) return "";
+        String name=display(status,"filename");
+        return cc1() && name.startsWith("/local/")?name.substring(7):name;
+    }
+
+    private void addActiveModelImage(LinearLayout tile,String name) {
+        final long view=page;
+        final String id=printerId;
+        final Remote connection=useRemote?remote:null;
+        final Local localConnection=local;
+        ImageView picture=previewPicture();
+        picture.setVisibility(View.GONE);
+        tile.addView(picture,new LinearLayout.LayoutParams(-1,dp(142)));
+        async(() -> decodeFilePreview(connection!=null?connection.filePreview(id,name):localConnection.filePreview(id,name),512),
+            bitmap -> {
+                if (page!=view || !picture.isAttachedToWindow() || !name.equals(activeModelFile()) || bitmap==null) return;
+                picture.setImageBitmap(bitmap);
+                picture.setVisibility(View.VISIBLE);
+                picture.setOnClickListener(v -> showFilePreview(name,bitmap));
+            }, error -> {});
+    }
+
     private void showText(TextView view,String value) {
         if (!android.text.TextUtils.equals(view.getText(),value)) view.setText(value);
         view.setVisibility(value.isEmpty()?View.GONE:View.VISIBLE);
@@ -1311,6 +1335,15 @@ public final class MainActivity extends Activity {
             if (state.equals("paused")) tile(controls,getString(R.string.fortsett),true,() -> confirm(getString(R.string.fortsett_utskrift),getString(R.string.skriveren_begynner_a_bevege_seg_igjen),() -> action(json("command","resume"))));
             tile(controls,getString(R.string.avbryt),false,this::cancelPrint);
             job.addView(controls);
+        }
+        String activeModel=activeModelFile();
+        if (!activeModel.isEmpty() || editingTiles) {
+            LinearLayout model=overviewTile(tiles,"model",getString(R.string.overview_active_model));
+            label(model,getString(R.string.overview_active_model));
+            if (!activeModel.isEmpty()) {
+                paragraph(model,activeModel.substring(activeModel.lastIndexOf('/')+1));
+                if (!editingTiles) addActiveModelImage(model,activeModel);
+            }
         }
         JSONObject temps=status.optJSONObject("temps");
         if (keys(temps)>0) {
@@ -1417,7 +1450,7 @@ public final class MainActivity extends Activity {
         return content;
     }
 
-    private static final String DEFAULT_TILES="job,camera,temps,tools,telemetry";
+    private static final String DEFAULT_TILES="job,model,camera,temps,tools,telemetry";
     private String tilesKey() { return "tiles."+(useRemote?"remote.":"local.")+printerId; }
     private ArrayList<String> dashboardOrder() {
         ArrayList<String> order=new ArrayList<>();
@@ -1601,6 +1634,8 @@ public final class MainActivity extends Activity {
             JSONArray plates=job.optJSONArray("plates");
             if (plates!=null) for (int i=0;i<plates.length();i++) {
                 String file=plates.optString(i);
+                if (i==0) addSlicedPreview(result,jobID,file);
+                else full(result,getString(R.string.slicer_show_preview,file),false,() -> openSlicedPreview(jobID,file));
                 full(result,getString(R.string.slicer_download,file),false,() -> chooseSliceResult(jobID,file));
                 if (cap("upload")) {
                     sliceTransfers.add(full(result,getString(R.string.slicer_send,file),false,
@@ -1648,6 +1683,9 @@ public final class MainActivity extends Activity {
         arrange.setText(R.string.slicer_arrange);
         arrange.setVisibility(draft!=null && draft.mesh==null?View.VISIBLE:View.GONE);
         form.addView(arrange);
+        String printSettingsKey=sliceProfileKey("printSettings");
+        full(form,getString(R.string.slicer_print_settings),false,() -> SlicePrintSettings.open(this,
+                prefs.getString(printSettingsKey,"{}"), settings -> prefs.edit().putString(printSettingsKey,settings).apply()));
         full(form,getString(R.string.slicer_choose_model),false,() -> openSliceFile(newSlicePick(),PICK_SLICE_MODEL));
         if (draft==null) return;
 
@@ -1684,9 +1722,57 @@ public final class MainActivity extends Activity {
                 placement=json("x",pose.x,"y",pose.y,"rotation",rotation).toString();
             }
             final String transform=placement;
-            operation(getString(R.string.slicer_loading),() -> new JSONObject(pick.connection.startPlacedSlice(
+            String settings=prefs.getString(printSettingsKey,"{}");
+            operation(getString(R.string.slicer_loading),() -> new JSONObject(pick.connection.startConfiguredSlice(
                     pick.printer,draft.name,draft.file.getAbsolutePath(),pick.machine,pick.process,pick.filament,
-                    pick.embedded,pick.arrange,transform)),this::renderSlicer);
+                    pick.embedded,pick.arrange,transform,settings)),this::renderSlicer);
+        });
+    }
+
+    private ImageView previewPicture() {
+        ImageView picture=new ImageView(this);
+        picture.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        return picture;
+    }
+
+    private void addSlicedPreview(LinearLayout parent,String job,String file) {
+        long view=page;
+        SlicePick pick=newResult(job,file);
+        LinearLayout panel=column();
+        parent.addView(panel);
+        TextView progress=text(getString(R.string.slicer_rendering_preview),13,MUTED,false);
+        panel.addView(progress);
+        async(() -> getSlicedPreview(pick),bitmap -> {
+            if (page!=view || !panel.isAttachedToWindow()) return;
+            panel.removeAllViews();
+            ImageView picture=previewPicture();
+            picture.setImageBitmap(bitmap);
+            picture.setContentDescription(getString(R.string.slicer_show_preview,file));
+            picture.setOnClickListener(v -> showFilePreview(file,bitmap));
+            panel.addView(picture,new LinearLayout.LayoutParams(-1,dp(174)));
+            paragraph(panel,getString(R.string.slicer_preview_legend));
+        },error -> {
+            if (page!=view || !panel.isAttachedToWindow()) return;
+            panel.removeAllViews();
+            full(panel,getString(R.string.slicer_show_preview,file),false,() -> openSlicedPreview(job,file));
+        });
+    }
+
+    private Bitmap getSlicedPreview(SlicePick pick) throws Exception {
+        Bitmap bitmap=decodeFilePreview(pick.connection.slicePreview(pick.printer,pick.job,pick.file),768);
+        if (bitmap==null) throw new IllegalStateException(getString(R.string.slicer_preview_error));
+        return bitmap;
+    }
+
+    private void openSlicedPreview(String job,String file) {
+        SlicePick pick=newResult(job,file);
+        operation(getString(R.string.slicer_rendering_preview),() -> getSlicedPreview(pick),bitmap -> {
+            LinearLayout content=column();
+            ImageView picture=previewPicture();
+            picture.setImageBitmap(bitmap);
+            content.addView(picture,new LinearLayout.LayoutParams(-1,dp(236)));
+            paragraph(content,getString(R.string.slicer_preview_legend));
+            new AlertDialog.Builder(this).setTitle(file).setView(content).setPositiveButton(android.R.string.ok,null).show();
         });
     }
 

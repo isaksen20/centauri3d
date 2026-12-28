@@ -302,6 +302,13 @@ func serve(dir, listen, adminListen string) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	a.slicer = newSlicer(ctx, dir)
+	var slicerPrinters []string
+	for _, printer := range a.hub.List() {
+		slicerPrinters = append(slicerPrinters, printer.ID)
+	}
+	if err := a.slicer.migratePrinters(slicerPrinters); err != nil {
+		return err
+	}
 	if adminListen != "" {
 		a.serveAdmin(ctx, adminListen)
 	}
@@ -381,6 +388,11 @@ func (a *app) filePreview(w http.ResponseWriter, r *http.Request) {
 	}
 	query := r.URL.Query()
 	data, err := a.hub.FilePreview(r.Context(), query.Get("id"), query.Get("file"))
+	if err != nil && a.slicer != nil {
+		if generated, previewErr := a.slicer.uploadedPreview(r.Context(), query.Get("id"), query.Get("file")); previewErr == nil {
+			data, err = generated, nil
+		}
+	}
 	if err != nil {
 		fail(w, http.StatusNotFound, err.Error())
 		return

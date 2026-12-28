@@ -9,6 +9,7 @@
 <main class="login slicer-page">
 <article>
 <h1>OrcaSlicer på serveren</h1>
+<p>Centauri3D bruker <strong>OrcaSlicer 2.5.4</strong> eller en kompatibel nyere versjon. Sliceren åpner <strong>STL</strong>, <strong>OBJ</strong> og <strong>Orca 3MF-prosjekter</strong>. Slicingen gir G-kode per plate og et 3MF-resultat.</p>
 {{template "notice" .}}
 {{if .Status.Installed}}<p>Bubblewrap og OrcaSlicer er tilgjengelige.</p>{{else}}<p>Installer Bubblewrap og OrcaSlicer før du aktiverer sliceren.</p>{{end}}
 <details {{if not .Status.Installed}}open{{end}}>
@@ -25,8 +26,14 @@
 </details>
 {{if .Status.LowRAM}}<p><strong>Serveren har {{.Status.RAM}} MiB minne.</strong> La sliceren være av på maskiner med 1 GB RAM. Rundt 4 GB er et utgangspunkt, og store prosjekter kan trenge mer.</p>{{end}}
 <form class="stack" method="post" action="/admin/slicer/enable">
-{{template "csrf" .}}<label class="tick"><input type="checkbox" name="enabled" {{if .Status.Enabled}}checked{{end}}> Vis sliceren i parede apper</label>
-<button class="primary">Lagre innstilling</button>
+{{template "csrf" .}}<label class="tick"><input type="checkbox" name="enabled" {{if .Status.Enabled}}checked{{end}}> Aktiver OrcaSlicer på serveren</label>
+<fieldset>
+<legend>Skrivere som får bruke sliceren</legend>
+{{range .Printers}}
+<label class="tick"><input type="checkbox" name="printer" value="{{.ID}}" {{if .Selected}}checked{{end}}> {{.Name}}</label>
+{{else}}<p>Legg til en skriver i kontrollpanelet først.</p>{{end}}
+</fieldset>
+<button class="primary">Lagre innstillinger</button>
 </form>
 <p>Åpne en skriver i appen og velg <strong>Slicer</strong> for å importere Orca-profiler for den skriveren.</p>
 <a href="/admin">Tilbake til kontrollpanelet</a>

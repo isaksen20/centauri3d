@@ -12,6 +12,18 @@ trap 'find "$temp" -depth -delete' EXIT
 git_github() { git -c credential.helper= -c 'credential.helper=!gh auth git-credential' "$@"; }
 
 tag=$(python3 scripts/prepare-release.py "$temp/assets" "${ANDROID_BUILD_TOOLS:-$ANDROID_HOME/build-tools/35.0.0}/apksigner")
+set -- "$temp/assets/"*
+if [ "${CENTAURI_RELEASE_IMAGES:-0}" = 1 ]; then
+    cp "$temp/assets/SHA256SUMS" "$temp/assets/SHA256SUMS-all"
+    boards=$(python3 -c 'import json; print(" ".join(json.load(open("deploy/armbian/images.json"))))')
+    for board in $boards; do
+        name="Centauri3D-OS-${tag#v}-1-$board.img.xz"
+        (cd dist && sha256sum -c "$name.sha256")
+        cat "dist/$name.sha256" >> "$temp/assets/SHA256SUMS-all"
+        set -- "$@" "$root/dist/$name" "$root/dist/$name.sha256"
+    done
+    set -- "$@" "$temp/assets/SHA256SUMS-all"
+fi
 git_github clone "https://github.com/$repo.git" "$temp/repo"
 if ! git -C "$temp/repo" rev-parse --verify HEAD >/dev/null 2>&1; then
     git -C "$temp/repo" symbolic-ref HEAD refs/heads/main
@@ -25,10 +37,30 @@ if ! gh release view "$tag" --repo "$repo" >/dev/null 2>&1; then
     gh release create "$tag" --repo "$repo" --title "Centauri3D ${tag#v}" --target main --draft --notes-file "$notes"
 fi
 if [ "$(gh release view "$tag" --repo "$repo" --json isDraft --jq .isDraft)" = true ]; then
-    gh release upload "$tag" --repo "$repo" --clobber "$temp/assets/"*
+    if [ "${CENTAURI_RELEASE_IMAGES:-0}" = 1 ]; then
+        gh release view "$tag" --repo "$repo" --json assets --jq '.assets[] | select(.state=="uploaded") | .digest + "  " + .name' > "$temp/existing"
+        for file do
+            name=${file##*/}
+            digest=$(sha256sum "$file" | cut -d' ' -f1)
+            if ! grep -Fxq "sha256:$digest  $name" "$temp/existing"; then
+                gh release upload "$tag" --repo "$repo" --clobber "$file"
+            fi
+        done
+    else
+        gh release upload "$tag" --repo "$repo" --clobber "$@"
+    fi
 fi
 mkdir "$temp/verify"
-gh release download "$tag" --repo "$repo" --dir "$temp/verify"
+gh release download "$tag" --repo "$repo" --dir "$temp/verify" \
+    --pattern '*.apk' --pattern '*.deb' --pattern 'SHA256SUMS' --pattern 'release.json'
+if [ "${CENTAURI_RELEASE_IMAGES:-0}" = 1 ]; then
+    gh release view "$tag" --repo "$repo" --json assets --jq '.assets[] | select(.state=="uploaded") | .digest + "  " + .name' > "$temp/uploaded"
+    for file do
+        name=${file##*/}
+        digest=$(sha256sum "$file" | cut -d' ' -f1)
+        grep -Fxq "sha256:$digest  $name" "$temp/uploaded"
+    done
+fi
 (cd "$temp/verify" && sha256sum -c SHA256SUMS)
 cmp "$temp/assets/SHA256SUMS" "$temp/verify/SHA256SUMS"
 cmp "$temp/assets/release.json" "$temp/verify/release.json"

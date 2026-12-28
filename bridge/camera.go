@@ -30,6 +30,7 @@ type JPEGStream struct {
 	body  io.ReadCloser
 	parts *multipart.Reader
 	read  bool
+	first []byte
 }
 
 func NewJPEGStream(res *http.Response) *JPEGStream {
@@ -56,11 +57,20 @@ func (s *JPEGStream) Live() bool { return s.parts != nil }
 func (s *JPEGStream) Close()     { s.body.Close() }
 
 func (s *JPEGStream) Next() ([]byte, error) {
+	if s.first != nil {
+		frame := s.first
+		s.first = nil
+		return frame, nil
+	}
+	return s.next(7 * time.Second)
+}
+
+func (s *JPEGStream) next(wait time.Duration) ([]byte, error) {
 	if s.parts == nil && s.read {
 		return nil, io.EOF
 	}
 	s.read = true
-	timeout := time.AfterFunc(7*time.Second, s.Close)
+	timeout := time.AfterFunc(wait, s.Close)
 	defer timeout.Stop()
 	var in io.Reader = s.body
 	length := 0
@@ -170,33 +180,47 @@ func (p *Printer) openCCCamera(ctx context.Context) (*JPEGStream, error) {
 	}
 	host := printer.Hostname()
 	fallback := &url.URL{Scheme: "http", Host: net.JoinHostPort(host, "3031"), Path: "/video"}
-	stream, err := openCCStream(ctx, fallback)
+
+	// Serialize cold-start negotiation while leaving the live connections independent.
+	p.ccCameraMu.Lock()
+	defer p.ccCameraMu.Unlock()
+	if ctx.Err() != nil {
+		return nil, ctx.Err()
+	}
+	location := fallback
+	if p.ccCameraAddress != "" {
+		if cached, err := ccCameraURL(host, p.ccCameraAddress); err == nil {
+			location = cached
+		}
+	}
+	stream, err := openCCStream(ctx, location)
 	if err == nil || ctx.Err() != nil {
 		return stream, err
 	}
-	// Some CC1 firmware returns HTTP 500 until SDCP has started the stream.
-	p.Lock()
-	if ctx.Err() != nil {
+
+	// A stale SDCP socket can survive a short power cycle. A failing exchange closes it,
+	// so the next attempt discovers the printer and opens a new socket.
+	var reply Object
+	var activationErr error
+	for attempt := 0; attempt < 2 && ctx.Err() == nil; attempt++ {
+		p.Lock()
+		reply, activationErr = p.sdcpCall(386, Object{"Enable": 1}, "")
 		p.Unlock()
+		var refused *sdcpAckError
+		if activationErr == nil || errors.As(activationErr, &refused) {
+			break
+		}
+	}
+	if ctx.Err() != nil {
 		return nil, ctx.Err()
 	}
-	reply, activationErr := p.sdcpCall(386, Object{"Enable": 1}, "")
-	p.Unlock()
-	if activationErr != nil {
-		return nil, fmt.Errorf("CC1 kunne ikke aktivere kameraet: %w", activationErr)
-	}
-	location := fallback
+	location = fallback
 	if advertised := str(reply["VideoUrl"]); advertised != "" {
-		location, err = ccCameraURL(host, advertised)
-		if err != nil {
-			return nil, err
+		if valid, err := ccCameraURL(host, advertised); err == nil {
+			location = valid
 		}
 	}
-	for delay := 200 * time.Millisecond; ; delay *= 2 {
-		stream, err = openCCStream(ctx, location)
-		if err == nil || ctx.Err() != nil || delay > 800*time.Millisecond {
-			return stream, err
-		}
+	for _, delay := range []time.Duration{100 * time.Millisecond, 400 * time.Millisecond, time.Second, 2 * time.Second} {
 		timer := time.NewTimer(delay)
 		select {
 		case <-ctx.Done():
@@ -204,11 +228,22 @@ func (p *Printer) openCCCamera(ctx context.Context) (*JPEGStream, error) {
 			return nil, ctx.Err()
 		case <-timer.C:
 		}
+		stream, err = openCCStream(ctx, location)
+		if err == nil {
+			p.ccCameraAddress = location.String()
+			return stream, nil
+		}
 	}
+	if activationErr != nil {
+		return nil, fmt.Errorf("CC1 kunne ikke aktivere kameraet: %w", activationErr)
+	}
+	return nil, err
 }
 
 func ccCameraURL(host, raw string) (*url.URL, error) {
-	if !strings.Contains(raw, "://") {
+	if strings.HasPrefix(raw, "/") && !strings.HasPrefix(raw, "//") {
+		raw = "http://" + net.JoinHostPort(host, "3031") + raw
+	} else if !strings.Contains(raw, "://") {
 		raw = "http://" + raw
 	}
 	u, err := url.Parse(raw)
@@ -219,7 +254,11 @@ func ccCameraURL(host, raw string) (*url.URL, error) {
 }
 
 func openCCStream(ctx context.Context, address *url.URL) (*JPEGStream, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, address.String(), nil)
+	target := *address
+	query := target.Query()
+	query.Set("timestamp", strconv.FormatInt(time.Now().UnixMilli(), 10))
+	target.RawQuery = query.Encode()
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, target.String(), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -231,11 +270,18 @@ func openCCStream(ctx context.Context, address *url.URL) (*JPEGStream, error) {
 		res.Body.Close()
 		return nil, fmt.Errorf("CC1-kameraet svarte HTTP %d", res.StatusCode)
 	}
-	return NewJPEGStream(res), nil
+	stream := NewJPEGStream(res)
+	first, err := stream.next(2 * time.Second)
+	if err != nil {
+		stream.Close()
+		return nil, err
+	}
+	stream.first = first
+	return stream, nil
 }
 
 func (h *Hub) Photo(id string) ([]byte, error) {
-	ctx, cancel := context.WithTimeout(context.Background(), 7*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 18*time.Second)
 	defer cancel()
 	stream, err := h.OpenCamera(ctx, id)
 	if err != nil {

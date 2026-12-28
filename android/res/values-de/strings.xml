@@ -436,4 +436,31 @@
     <string name="slicer_bed_loading">"Druckplatte wird geladen …"</string>
     <string name="slicer_select_machine">"Druckerprofil für die Druckplatte auswählen."</string>
     <string name="slicer_model_formats">"Eine STL-, OBJ- oder 3MF-Datei auswählen."</string>
+    <string name="slicer_print_settings">"Druckeinstellungen"</string>
+    <string name="slicer_use_profile">"Profil verwenden"</string>
+    <string name="slicer_setting_off">"Aus"</string>
+    <string name="slicer_setting_on">"An"</string>
+    <string name="slicer_support">"Stützstruktur"</string>
+    <string name="slicer_brim">"Brim"</string>
+    <string name="slicer_walls">"Wände"</string>
+    <string name="slicer_top_layers">"Obere Schichten"</string>
+    <string name="slicer_bottom_layers">"Untere Schichten"</string>
+    <string name="slicer_infill" formatted="false">"Fülldichte (%)"</string>
+    <string name="slicer_pattern">"Füllmuster"</string>
+    <string name="slicer_pattern_lines">"Geradlinig"</string>
+    <string name="slicer_pattern_grid">"Gitter"</string>
+    <string name="slicer_pattern_triangles">"Dreiecke"</string>
+    <string name="slicer_pattern_cubic">"Kubisch"</string>
+    <string name="slicer_pattern_gyroid">"Gyroid"</string>
+    <string name="slicer_pattern_honeycomb">"Waben"</string>
+    <string name="slicer_pattern_lightning">"Blitz"</string>
+    <string name="slicer_pattern_adaptive">"Adaptiv kubisch"</string>
+    <string name="slicer_pattern_crosshatch">"Kreuzmuster"</string>
+    <string name="slicer_allowed_range">"Gib eine Zahl von 0 bis %1$d ein."</string>
+    <string name="slicer_save_settings">"Speichern"</string>
+    <string name="slicer_show_preview">"G-Code-Vorschau · %1$s"</string>
+    <string name="slicer_rendering_preview">"G-Code-Vorschau wird erstellt …"</string>
+    <string name="slicer_preview_legend">"Orange: Modell · Grün: Stützen · Blau: Brim oder Skirt"</string>
+    <string name="slicer_preview_error">"G-Code-Vorschau ist nicht verfügbar."</string>
+    <string name="overview_active_model">"Aktuelles Modell"</string>
 </resources>

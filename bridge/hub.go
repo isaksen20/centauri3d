@@ -29,7 +29,9 @@ type Device struct {
 type Printer struct {
 	Device
 	sync.Mutex
-	sdcp *sdcpClient
+	sdcp            *sdcpClient
+	ccCameraMu      sync.Mutex
+	ccCameraAddress string
 }
 type Hub struct {
 	sync.Mutex

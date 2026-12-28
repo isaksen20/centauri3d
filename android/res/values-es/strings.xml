@@ -436,4 +436,31 @@
     <string name="slicer_bed_loading">"Cargando la base…"</string>
     <string name="slicer_select_machine">"Elige un perfil de impresora para mostrar la base."</string>
     <string name="slicer_model_formats">"Elige un archivo STL, OBJ o 3MF."</string>
+    <string name="slicer_print_settings">"Ajustes de impresión"</string>
+    <string name="slicer_use_profile">"Usar perfil"</string>
+    <string name="slicer_setting_off">"Desactivado"</string>
+    <string name="slicer_setting_on">"Activado"</string>
+    <string name="slicer_support">"Soportes"</string>
+    <string name="slicer_brim">"Borde"</string>
+    <string name="slicer_walls">"Paredes"</string>
+    <string name="slicer_top_layers">"Capas superiores"</string>
+    <string name="slicer_bottom_layers">"Capas inferiores"</string>
+    <string name="slicer_infill" formatted="false">"Relleno (%)"</string>
+    <string name="slicer_pattern">"Patrón de relleno"</string>
+    <string name="slicer_pattern_lines">"Rectilíneo"</string>
+    <string name="slicer_pattern_grid">"Cuadrícula"</string>
+    <string name="slicer_pattern_triangles">"Triángulos"</string>
+    <string name="slicer_pattern_cubic">"Cúbico"</string>
+    <string name="slicer_pattern_gyroid">"Giroide"</string>
+    <string name="slicer_pattern_honeycomb">"Panal"</string>
+    <string name="slicer_pattern_lightning">"Relámpago"</string>
+    <string name="slicer_pattern_adaptive">"Cúbico adaptativo"</string>
+    <string name="slicer_pattern_crosshatch">"Trama cruzada"</string>
+    <string name="slicer_allowed_range">"Introduce un número entre 0 y %1$d."</string>
+    <string name="slicer_save_settings">"Guardar"</string>
+    <string name="slicer_show_preview">"Vista de código G · %1$s"</string>
+    <string name="slicer_rendering_preview">"Generando vista de código G…"</string>
+    <string name="slicer_preview_legend">"Naranja: modelo · Verde: soportes · Azul: borde o falda"</string>
+    <string name="slicer_preview_error">"La vista del código G no está disponible."</string>
+    <string name="overview_active_model">"Modelo actual"</string>
 </resources>

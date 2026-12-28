@@ -28,6 +28,7 @@ const recommendedRAM = 3500 // MiB reported by Linux on a nominal 4 GB device.
 
 type slicerConfig struct {
 	Enabled  bool
+	Printers map[string]bool
 	Profiles map[string][]slicerProfile
 }
 
@@ -51,19 +52,21 @@ type slicerStatus struct {
 }
 
 type slicerState struct {
-	mu       sync.Mutex
-	ctx      context.Context
-	settings string
-	config   slicerConfig
-	jobs     map[string]sliceJob
-	outputs  map[string]string
-	cancel   context.CancelFunc
-	ram      int
-	engine   string
+	mu             sync.Mutex
+	ctx            context.Context
+	settings       string
+	config         slicerConfig
+	jobs           map[string]sliceJob
+	outputs        map[string]string
+	cancel         context.CancelFunc
+	runningPrinter string
+	previewSlot    chan struct{}
+	ram            int
+	engine         string
 }
 
 func newSlicer(ctx context.Context, data string) *slicerState {
-	s := &slicerState{ctx: ctx, settings: filepath.Join(data, "slicer.json"), ram: linuxRAM(), jobs: make(map[string]sliceJob), outputs: make(map[string]string)}
+	s := &slicerState{ctx: ctx, settings: filepath.Join(data, "slicer.json"), ram: linuxRAM(), jobs: make(map[string]sliceJob), outputs: make(map[string]string), previewSlot: make(chan struct{}, 1)}
 	if err := readJSONFile(s.settings, &s.config); err != nil {
 		s.config = slicerConfig{}
 	}
@@ -103,8 +106,8 @@ func (s *slicerState) installedEngine() string {
 func (s *slicerState) status(printer string) slicerStatus {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	status := slicerStatus{Enabled: s.config.Enabled, Installed: s.installedEngine() != "", RAM: s.ram,
-		LowRAM: s.ram > 0 && s.ram < recommendedRAM, Profiles: []slicerProfile{}, Busy: s.cancel != nil}
+	status := slicerStatus{Enabled: s.config.allows(printer), Installed: s.installedEngine() != "", RAM: s.ram,
+		LowRAM: s.ram > 0 && s.ram < recommendedRAM, Profiles: []slicerProfile{}, Busy: s.config.allows(printer) && s.cancel != nil}
 	for _, p := range s.config.Profiles[printer] {
 		status.Profiles = append(status.Profiles, slicerProfile{Name: p.Name, Type: p.Type})
 	}
@@ -115,14 +118,14 @@ func (s *slicerState) status(printer string) slicerStatus {
 func (s *slicerState) importProfiles(printer string, profiles []slicerProfile) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if !s.config.Enabled {
+	if !s.config.allows(printer) {
 		return errors.New("Sliceren må aktiveres i serverpanelet")
 	}
 	next, err := mergeProfiles(s.config.Profiles[printer], profiles)
 	if err != nil {
 		return err
 	}
-	cfg := slicerConfig{Enabled: s.config.Enabled, Profiles: make(map[string][]slicerProfile, len(s.config.Profiles)+1)}
+	cfg := slicerConfig{Enabled: s.config.Enabled, Printers: s.config.Printers, Profiles: make(map[string][]slicerProfile, len(s.config.Profiles)+1)}
 	for printerID, profiles := range s.config.Profiles {
 		cfg.Profiles[printerID] = profiles
 	}
@@ -143,16 +146,45 @@ func (s *slicerState) importProfiles(printer string, profiles []slicerProfile) e
 	return nil
 }
 
+func (c slicerConfig) allows(printer string) bool {
+	return c.Enabled && (printer == "" || c.Printers == nil || c.Printers[printer])
+}
+
+func (s *slicerState) migratePrinters(ids []string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.config.Printers != nil {
+		return nil
+	}
+	selected := make(map[string]bool)
+	if s.config.Enabled {
+		for _, id := range ids {
+			selected[id] = true
+		}
+	}
+	return s.saveSelectionLocked(s.config.Enabled, selected)
+}
+
 func (s *slicerState) setEnabled(enabled bool) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	return s.saveSelectionLocked(enabled, s.config.Printers)
+}
+
+func (s *slicerState) setSelection(enabled bool, printers map[string]bool) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.saveSelectionLocked(enabled, printers)
+}
+
+func (s *slicerState) saveSelectionLocked(enabled bool, printers map[string]bool) error {
 	next := s.config
-	next.Enabled = enabled
+	next.Enabled, next.Printers = enabled, printers
 	if err := writeJSONFile(s.settings, next); err != nil {
 		return err
 	}
 	s.config = next
-	if !enabled && s.cancel != nil {
+	if s.cancel != nil && !next.allows(s.runningPrinter) {
 		s.cancel()
 	}
 	return nil
@@ -162,6 +194,7 @@ type sliceOptions struct {
 	Machine, Process, Filament string
 	Embedded, Arrange          bool
 	Placement                  *plate.Placement
+	Overrides                  printOverrides
 }
 
 func (s *slicerState) start(printer, name string, opts sliceOptions, input io.Reader) error {
@@ -176,8 +209,12 @@ func (s *slicerState) start(printer, name string, opts sliceOptions, input io.Re
 		return errors.New("Innebygde profiler krever et Orca 3MF-prosjekt")
 	}
 
+	overrides, err := opts.Overrides.arguments()
+	if err != nil {
+		return err
+	}
 	s.mu.Lock()
-	if !s.config.Enabled || s.cancel != nil {
+	if !s.config.allows(printer) || s.cancel != nil {
 		s.mu.Unlock()
 		return errors.New("Sliceren er av, eller en jobb pågår allerede")
 	}
@@ -190,6 +227,7 @@ func (s *slicerState) start(printer, name string, opts sliceOptions, input io.Re
 	previous := s.outputs[printer]
 	ctx, cancel := context.WithTimeout(s.ctx, 20*time.Minute)
 	s.cancel = cancel
+	s.runningPrinter = printer
 	s.jobs[printer] = sliceJob{Created: time.Now(), ID: token(12), Name: filepath.Base(name), Status: "running"}
 	delete(s.outputs, printer)
 	s.mu.Unlock()
@@ -210,6 +248,7 @@ func (s *slicerState) start(printer, name string, opts sliceOptions, input io.Re
 		s.finishSlice(printer, dir, nil, err)
 		return err
 	}
+	args = append(args, overrides...)
 	if opts.Placement == nil {
 		args = append(args, "/work/model"+ext)
 	}
@@ -330,6 +369,7 @@ func (s *slicerState) finishSlice(printer, dir string, plates []string, err erro
 	defer s.mu.Unlock()
 	s.cancel()
 	s.cancel = nil
+	s.runningPrinter = ""
 	job := s.jobs[printer]
 	if err != nil {
 		job.Status, job.Error = "failed", err.Error()

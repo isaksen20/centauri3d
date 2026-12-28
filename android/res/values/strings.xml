@@ -462,4 +462,31 @@
     <string name="slicer_select_machine">"Choose a printer profile to show the build plate."</string>
     <string name="slicer_model_formats">"Choose an STL, OBJ or 3MF file."</string>
     <string name="slicer_coordinates" translatable="false">"X %1$.1f · Y %2$.1f mm  /  %3$.0f° · %4$.0f° · %5$.0f°"</string>
+    <string name="slicer_print_settings">"Print settings"</string>
+    <string name="slicer_use_profile">"Use profile"</string>
+    <string name="slicer_setting_off">"Off"</string>
+    <string name="slicer_setting_on">"On"</string>
+    <string name="slicer_support">"Support"</string>
+    <string name="slicer_brim">"Brim"</string>
+    <string name="slicer_walls">"Walls"</string>
+    <string name="slicer_top_layers">"Top layers"</string>
+    <string name="slicer_bottom_layers">"Bottom layers"</string>
+    <string name="slicer_infill" formatted="false">"Infill (%)"</string>
+    <string name="slicer_pattern">"Infill pattern"</string>
+    <string name="slicer_pattern_lines">"Rectilinear"</string>
+    <string name="slicer_pattern_grid">"Grid"</string>
+    <string name="slicer_pattern_triangles">"Triangles"</string>
+    <string name="slicer_pattern_cubic">"Cubic"</string>
+    <string name="slicer_pattern_gyroid">"Gyroid"</string>
+    <string name="slicer_pattern_honeycomb">"Honeycomb"</string>
+    <string name="slicer_pattern_lightning">"Lightning"</string>
+    <string name="slicer_pattern_adaptive">"Adaptive cubic"</string>
+    <string name="slicer_pattern_crosshatch">"Crosshatch"</string>
+    <string name="slicer_allowed_range">"Enter a number from 0 to %1$d."</string>
+    <string name="slicer_save_settings">"Save"</string>
+    <string name="slicer_show_preview">"G-code preview · %1$s"</string>
+    <string name="slicer_rendering_preview">"Generating G-code preview…"</string>
+    <string name="slicer_preview_legend">"Orange: model · Green: supports · Blue: brim or skirt"</string>
+    <string name="slicer_preview_error">"G-code preview is unavailable."</string>
+    <string name="overview_active_model">"Current model"</string>
 </resources>

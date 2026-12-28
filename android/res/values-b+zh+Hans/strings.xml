@@ -436,4 +436,31 @@
     <string name="slicer_bed_loading">"正在加载构建板…"</string>
     <string name="slicer_select_machine">"选择打印机配置以显示构建板。"</string>
     <string name="slicer_model_formats">"选择 STL、OBJ 或 3MF 文件。"</string>
+    <string name="slicer_print_settings">"打印设置"</string>
+    <string name="slicer_use_profile">"使用配置"</string>
+    <string name="slicer_setting_off">"关闭"</string>
+    <string name="slicer_setting_on">"开启"</string>
+    <string name="slicer_support">"支撑"</string>
+    <string name="slicer_brim">"裙边"</string>
+    <string name="slicer_walls">"墙数"</string>
+    <string name="slicer_top_layers">"顶层"</string>
+    <string name="slicer_bottom_layers">"底层"</string>
+    <string name="slicer_infill" formatted="false">"填充 (%)"</string>
+    <string name="slicer_pattern">"填充图案"</string>
+    <string name="slicer_pattern_lines">"直线"</string>
+    <string name="slicer_pattern_grid">"网格"</string>
+    <string name="slicer_pattern_triangles">"三角形"</string>
+    <string name="slicer_pattern_cubic">"立方体"</string>
+    <string name="slicer_pattern_gyroid">"螺旋体"</string>
+    <string name="slicer_pattern_honeycomb">"蜂窝"</string>
+    <string name="slicer_pattern_lightning">"闪电"</string>
+    <string name="slicer_pattern_adaptive">"自适应立方体"</string>
+    <string name="slicer_pattern_crosshatch">"交叉网格"</string>
+    <string name="slicer_allowed_range">"请输入 0 到 %1$d 之间的数字。"</string>
+    <string name="slicer_save_settings">"保存"</string>
+    <string name="slicer_show_preview">"G代码预览 · %1$s"</string>
+    <string name="slicer_rendering_preview">"正在生成 G代码预览…"</string>
+    <string name="slicer_preview_legend">"橙色：模型 · 绿色：支撑 · 蓝色：裙边或裙线"</string>
+    <string name="slicer_preview_error">"无法预览 G代码。"</string>
+    <string name="overview_active_model">"正在打印的模型"</string>
 </resources>

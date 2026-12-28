@@ -461,4 +461,31 @@
     <string name="slicer_bed_loading">"Laster byggeplaten …"</string>
     <string name="slicer_select_machine">"Velg en skriverprofil for å vise byggeplaten."</string>
     <string name="slicer_model_formats">"Velg en STL-, OBJ- eller 3MF-fil."</string>
+    <string name="slicer_print_settings">"Utskriftsinnstillinger"</string>
+    <string name="slicer_use_profile">"Bruk profilen"</string>
+    <string name="slicer_setting_off">"Av"</string>
+    <string name="slicer_setting_on">"På"</string>
+    <string name="slicer_support">"Støtte"</string>
+    <string name="slicer_brim">"Brim"</string>
+    <string name="slicer_walls">"Vegger"</string>
+    <string name="slicer_top_layers">"Topplag"</string>
+    <string name="slicer_bottom_layers">"Bunnlag"</string>
+    <string name="slicer_infill" formatted="false">"Fyllgrad (%)"</string>
+    <string name="slicer_pattern">"Fyllmønster"</string>
+    <string name="slicer_pattern_lines">"Rette linjer"</string>
+    <string name="slicer_pattern_grid">"Rutenett"</string>
+    <string name="slicer_pattern_triangles">"Trekanter"</string>
+    <string name="slicer_pattern_cubic">"Kubisk"</string>
+    <string name="slicer_pattern_gyroid">"Gyroid"</string>
+    <string name="slicer_pattern_honeycomb">"Bikube"</string>
+    <string name="slicer_pattern_lightning">"Lyn"</string>
+    <string name="slicer_pattern_adaptive">"Adaptiv kubisk"</string>
+    <string name="slicer_pattern_crosshatch">"Kryssmønster"</string>
+    <string name="slicer_allowed_range">"Skriv inn et tall mellom 0 og %1$d."</string>
+    <string name="slicer_save_settings">"Lagre"</string>
+    <string name="slicer_show_preview">"G-kodevisning · %1$s"</string>
+    <string name="slicer_rendering_preview">"Lager forhåndsvisning av G-koden …"</string>
+    <string name="slicer_preview_legend">"Oransje: modell · Grønn: støtte · Blå: brim eller skirt"</string>
+    <string name="slicer_preview_error">"Forhåndsvisning av G-koden er utilgjengelig."</string>
+    <string name="overview_active_model">"Modellen som skrives ut"</string>
 </resources>

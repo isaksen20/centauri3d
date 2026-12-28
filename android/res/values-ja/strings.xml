@@ -436,4 +436,31 @@
     <string name="slicer_bed_loading">"プレートを読み込み中…"</string>
     <string name="slicer_select_machine">"プレートを表示するにはプリンタープロファイルを選択してください。"</string>
     <string name="slicer_model_formats">"STL、OBJ、3MF ファイルを選択してください。"</string>
+    <string name="slicer_print_settings">"印刷設定"</string>
+    <string name="slicer_use_profile">"プロファイルを使用"</string>
+    <string name="slicer_setting_off">"オフ"</string>
+    <string name="slicer_setting_on">"オン"</string>
+    <string name="slicer_support">"サポート"</string>
+    <string name="slicer_brim">"ブリム"</string>
+    <string name="slicer_walls">"壁の数"</string>
+    <string name="slicer_top_layers">"上面レイヤー"</string>
+    <string name="slicer_bottom_layers">"底面レイヤー"</string>
+    <string name="slicer_infill" formatted="false">"インフィル (%)"</string>
+    <string name="slicer_pattern">"インフィルパターン"</string>
+    <string name="slicer_pattern_lines">"直線"</string>
+    <string name="slicer_pattern_grid">"グリッド"</string>
+    <string name="slicer_pattern_triangles">"三角形"</string>
+    <string name="slicer_pattern_cubic">"キュービック"</string>
+    <string name="slicer_pattern_gyroid">"ジャイロイド"</string>
+    <string name="slicer_pattern_honeycomb">"ハニカム"</string>
+    <string name="slicer_pattern_lightning">"ライトニング"</string>
+    <string name="slicer_pattern_adaptive">"適応キュービック"</string>
+    <string name="slicer_pattern_crosshatch">"クロスハッチ"</string>
+    <string name="slicer_allowed_range">"0～%1$d の数値を入力してください。"</string>
+    <string name="slicer_save_settings">"保存"</string>
+    <string name="slicer_show_preview">"Gコードプレビュー · %1$s"</string>
+    <string name="slicer_rendering_preview">"Gコードプレビューを生成中…"</string>
+    <string name="slicer_preview_legend">"オレンジ：モデル · 緑：サポート · 青：ブリムまたはスカート"</string>
+    <string name="slicer_preview_error">"Gコードプレビューを表示できません。"</string>
+    <string name="overview_active_model">"印刷中のモデル"</string>
 </resources>

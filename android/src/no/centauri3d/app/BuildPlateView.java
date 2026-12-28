@@ -56,28 +56,32 @@ final class BuildPlateView extends GLSurfaceView {
         final float x,y,span;
         final boolean actual;
         final Mesh mesh;
-        final FloatBuffer lines;
+        final FloatBuffer surface,lines,outline;
 
-        Bed(JSONArray outline,Mesh mesh) throws Exception {
-            actual=outline!=null && outline.length()>=3 && outline.length()<=2000;
+        Bed(JSONArray coordinates,Mesh mesh) throws Exception {
+            actual=coordinates!=null && coordinates.length()>=3 && coordinates.length()<=2000;
             float[][] polygon={{-50,-50},{50,-50},{50,50},{-50,50}};
             if (actual) {
-                polygon=new float[outline.length()][2];
+                polygon=new float[coordinates.length()][2];
                 for (int i=0;i<polygon.length;i++) {
-                    JSONArray point=outline.getJSONArray(i);
+                    JSONArray point=coordinates.getJSONArray(i);
                     for (int j=0;j<2;j++) polygon[i][j]=(float)point.getDouble(j);
                 }
             }
             this.mesh=mesh;
+            if (polygon.length>3 && java.util.Arrays.equals(polygon[0],polygon[polygon.length-1]))
+                polygon=java.util.Arrays.copyOf(polygon,polygon.length-1);
+            surface=filledPlate(polygon);
+            outline=allocate(polygon.length*3);
             float minX=Float.POSITIVE_INFINITY,maxX=Float.NEGATIVE_INFINITY,minY=minX,maxY=maxX;
             ArrayList<Float> vertices=new ArrayList<>();
             for (int i=0;i<polygon.length;i++) {
-                float[] from=polygon[i], to=polygon[(i+1)%polygon.length];
+                float[] from=polygon[i];
                 minX=Math.min(minX,from[0]); maxX=Math.max(maxX,from[0]);
                 minY=Math.min(minY,from[1]); maxY=Math.max(maxY,from[1]);
-                append(vertices,from[0],from[1]);
-                append(vertices,to[0],to[1]);
+                outline.put(from[0]).put(from[1]).put(0.05f);
             }
+            outline.rewind();
             x=(maxX+minX)/2;
             y=(maxY+minY)/2;
             span=Math.max(10,Math.max(maxX-minX,maxY-minY));
@@ -86,6 +90,49 @@ final class BuildPlateView extends GLSurfaceView {
             lines=allocate(vertices.size());
             for (float value:vertices) lines.put(value);
             lines.rewind();
+        }
+
+        private static FloatBuffer filledPlate(float[][] polygon) {
+            ArrayList<float[]> boundary=new ArrayList<>();
+            double area=0;
+            for (int i=0;i<polygon.length;i++) {
+                float[] a=polygon[i],b=polygon[(i+1)%polygon.length];
+                area+=(double)a[0]*b[1]-(double)b[0]*a[1];
+                if (!java.util.Arrays.equals(a,b)) boundary.add(a);
+            }
+            if (area<0) Collections.reverse(boundary);
+            FloatBuffer triangles=allocate(Math.max(0,boundary.size()-2)*9);
+            while (boundary.size()>=3) {
+                boolean found=false;
+                for (int i=0;i<boundary.size();i++) {
+                    float[] a=boundary.get((i+boundary.size()-1)%boundary.size());
+                    float[] b=boundary.get(i),c=boundary.get((i+1)%boundary.size());
+                    float turn=cross(a,b,c);
+                    if (turn<0) continue;
+                    boolean contains=false;
+                    for (float[] p:boundary) {
+                        if (p==a || p==b || p==c) continue;
+                        if (cross(a,b,p)>=0 && cross(b,c,p)>=0 && cross(c,a,p)>=0) {
+                            contains=true;
+                            break;
+                        }
+                    }
+                    if (contains && turn>0) continue;
+                    if (turn>0) {
+                        for (float[] p:new float[][]{a,b,c}) triangles.put(p[0]).put(p[1]).put(-0.08f);
+                    }
+                    boundary.remove(i);
+                    found=true;
+                    break;
+                }
+                if (!found) break;
+            }
+            triangles.flip();
+            return triangles;
+        }
+
+        private static float cross(float[] a,float[] b,float[] c) {
+            return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
         }
 
         private static void grid(ArrayList<Float> vertices,float[][] polygon,int axis,float min,float max,float span) {
@@ -238,14 +285,16 @@ final class BuildPlateView extends GLSurfaceView {
         }
 
         @Override public void onSurfaceCreated(GL10 gl,EGLConfig config) {
-            GLES20.glClearColor(0.039f,0.067f,0.053f,1);
+            GLES20.glClearColor(0.092f,0.115f,0.103f,1);
             GLES20.glEnable(GLES20.GL_DEPTH_TEST);
             GLES20.glDepthFunc(GLES20.GL_LEQUAL);
             program=GLES20.glCreateProgram();
             GLES20.glAttachShader(program,shader(GLES20.GL_VERTEX_SHADER,
                     "attribute vec3 position,normal; uniform mat4 transform,orientation; uniform float lit;"
                     +"varying float shade; void main(){vec3 n=(orientation*vec4(normal,0.0)).xyz;"
-                    +"shade=mix(1.0,0.44+0.56*max(0.0,dot(n,normalize(vec3(-0.4,-0.55,1.0)))),lit);"
+                    +"float front=max(0.0,dot(n,normalize(vec3(-0.5,-0.65,1.0))));"
+                    +"float rim=max(0.0,dot(n,normalize(vec3(0.65,0.4,0.2))));"
+                    +"shade=mix(1.0,0.36+0.52*front+0.14*rim,lit);"
                     +"gl_Position=transform*vec4(position,1.0);}"));
             GLES20.glAttachShader(program,shader(GLES20.GL_FRAGMENT_SHADER,
                     "precision mediump float; uniform vec3 color; varying float shade;"
@@ -290,14 +339,17 @@ final class BuildPlateView extends GLSurfaceView {
                 draw(surface.vertices,true,GLES20.GL_TRIANGLES,model,0.23f,0.32f,0.29f);
             }
             Matrix.setIdentityM(model,0);
-            draw(bed.lines,false,GLES20.GL_LINES,model,0.28f,0.45f,0.36f);
+            draw(bed.surface,false,GLES20.GL_TRIANGLES,model,0.21f,0.26f,0.23f);
+            draw(bed.lines,false,GLES20.GL_LINES,model,0.32f,0.40f,0.35f);
+            draw(bed.outline,false,GLES20.GL_LINE_LOOP,model,0.55f,0.68f,0.59f);
             Matrix.translateM(model,0,x,y,lift+0.09f);
             Matrix.multiplyMM(projection,0,model,0,rotation,0);
             Matrix.translateM(projection,0,-mesh.center[0],-mesh.center[1],-mesh.center[2]);
-            draw(mesh.vertices,true,GLES20.GL_TRIANGLES,projection,0.32f,0.98f,0.30f);
+            draw(mesh.vertices,true,GLES20.GL_TRIANGLES,projection,0.67f,0.93f,0.49f);
         }
 
         private void draw(FloatBuffer vertices,boolean solid,int primitive,float[] object,float r,float g,float b) {
+            if (vertices.limit()==0) return;
             Matrix.multiplyMM(mvp,0,vp,0,object,0);
             GLES20.glUniformMatrix4fv(transform,1,false,mvp,0);
             GLES20.glUniformMatrix4fv(orientation,1,false,object,0);

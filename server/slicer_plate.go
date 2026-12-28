@@ -19,7 +19,7 @@ type sliceBed struct {
 
 func (s *slicerState) bed(id, machine string) (sliceBed, error) {
 	s.mu.Lock()
-	enabled, profiles := s.config.Enabled, s.config.Profiles[id]
+	enabled, profiles := s.config.allows(id), s.config.Profiles[id]
 	s.mu.Unlock()
 	if !enabled {
 		return sliceBed{}, errors.New("Sliceren er deaktivert")
@@ -28,21 +28,9 @@ func (s *slicerState) bed(id, machine string) (sliceBed, error) {
 	if err != nil {
 		return sliceBed{}, err
 	}
-	var cfg struct {
-		Area []string `json:"printable_area"`
-	}
-	if err = json.Unmarshal(raw, &cfg); err != nil {
+	bed, err := decodeBedOutline(raw)
+	if err != nil {
 		return sliceBed{}, err
-	}
-	bed := sliceBed{}
-	for _, point := range cfg.Area {
-		x, y, found := strings.Cut(point, "x")
-		a, errX := strconv.ParseFloat(x, 64)
-		b, errY := strconv.ParseFloat(y, 64)
-		if !found || errX != nil || errY != nil || math.IsNaN(a) || math.IsNaN(b) || math.Abs(a) > 10000 || math.Abs(b) > 10000 {
-			return sliceBed{}, errors.New("Orca-profilen har ugyldige koordinater for byggeplaten")
-		}
-		bed.Outline = append(bed.Outline, [2]float64{a, b})
 	}
 	for depth := 0; machine != "" && depth < 32 && bed.Model == nil; depth++ {
 		var parent string
@@ -56,6 +44,58 @@ func (s *slicerState) bed(id, machine string) (sliceBed, error) {
 			}
 		}
 		machine = parent
+	}
+	return bed, nil
+}
+
+// Orca stores XY pairs as strings in its presets. Geometry exported as coordinate pairs is also accepted.
+func decodeBedOutline(profile []byte) (sliceBed, error) {
+	var cfg struct {
+		Area   json.RawMessage `json:"printable_area"`
+		Legacy json.RawMessage `json:"bed_shape"`
+	}
+	if err := json.Unmarshal(profile, &cfg); err != nil {
+		return sliceBed{}, err
+	}
+	area := cfg.Area
+	if len(area) == 0 || string(area) == "null" {
+		area = cfg.Legacy
+	}
+	if len(area) == 0 {
+		return sliceBed{}, nil
+	}
+	var points []json.RawMessage
+	if err := json.Unmarshal(area, &points); err != nil {
+		return sliceBed{}, err
+	}
+	if len(points) == 0 {
+		return sliceBed{}, nil
+	}
+	invalid := errors.New("Orca-profilen har ugyldige koordinater for byggeplaten")
+	if len(points) < 3 || len(points) > 2000 {
+		return sliceBed{}, invalid
+	}
+	bed := sliceBed{}
+	for _, point := range points {
+		var xy []float64
+		if err := json.Unmarshal(point, &xy); err != nil {
+			var text string
+			if json.Unmarshal(point, &text) != nil {
+				return sliceBed{}, invalid
+			}
+			x, y, ok := strings.Cut(text, "x")
+			a, errX := strconv.ParseFloat(strings.TrimSpace(x), 64)
+			b, errY := strconv.ParseFloat(strings.TrimSpace(y), 64)
+			if !ok || errX != nil || errY != nil {
+				return sliceBed{}, invalid
+			}
+			xy = []float64{a, b}
+		}
+		if len(xy) != 2 || math.Abs(xy[0]) > 10000 || math.Abs(xy[1]) > 10000 ||
+			math.IsNaN(xy[0]) || math.IsNaN(xy[1]) {
+			return sliceBed{}, invalid
+		}
+		bed.Outline = append(bed.Outline, [2]float64{xy[0], xy[1]})
 	}
 	return bed, nil
 }

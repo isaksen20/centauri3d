@@ -436,4 +436,31 @@
     <string name="slicer_bed_loading">"Ladataan alustaa…"</string>
     <string name="slicer_select_machine">"Valitse tulostinprofiili näyttääksesi tulostusalustan."</string>
     <string name="slicer_model_formats">"Valitse STL-, OBJ- tai 3MF-tiedosto."</string>
+    <string name="slicer_print_settings">"Tulostusasetukset"</string>
+    <string name="slicer_use_profile">"Käytä profiilia"</string>
+    <string name="slicer_setting_off">"Pois"</string>
+    <string name="slicer_setting_on">"Käytössä"</string>
+    <string name="slicer_support">"Tuet"</string>
+    <string name="slicer_brim">"Reunus"</string>
+    <string name="slicer_walls">"Seinämät"</string>
+    <string name="slicer_top_layers">"Yläkerrokset"</string>
+    <string name="slicer_bottom_layers">"Alakerrokset"</string>
+    <string name="slicer_infill" formatted="false">"Täyttö (%)"</string>
+    <string name="slicer_pattern">"Täyttökuvio"</string>
+    <string name="slicer_pattern_lines">"Suorat viivat"</string>
+    <string name="slicer_pattern_grid">"Ruudukko"</string>
+    <string name="slicer_pattern_triangles">"Kolmiot"</string>
+    <string name="slicer_pattern_cubic">"Kuutiollinen"</string>
+    <string name="slicer_pattern_gyroid">"Gyroidi"</string>
+    <string name="slicer_pattern_honeycomb">"Hunajakenno"</string>
+    <string name="slicer_pattern_lightning">"Salama"</string>
+    <string name="slicer_pattern_adaptive">"Mukautuva kuutiollinen"</string>
+    <string name="slicer_pattern_crosshatch">"Ristikuvio"</string>
+    <string name="slicer_allowed_range">"Syötä luku väliltä 0–%1$d."</string>
+    <string name="slicer_save_settings">"Tallenna"</string>
+    <string name="slicer_show_preview">"G-koodin esikatselu · %1$s"</string>
+    <string name="slicer_rendering_preview">"Luodaan G-koodin esikatselua…"</string>
+    <string name="slicer_preview_legend">"Oranssi: malli · Vihreä: tuet · Sininen: reunus tai helma"</string>
+    <string name="slicer_preview_error">"G-koodin esikatselu ei ole käytettävissä."</string>
+    <string name="overview_active_model">"Nykyinen malli"</string>
 </resources>

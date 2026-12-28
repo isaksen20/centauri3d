@@ -436,4 +436,31 @@
     <string name="slicer_bed_loading">"Carregando mesa…"</string>
     <string name="slicer_select_machine">"Escolha um perfil de impressora para mostrar a mesa."</string>
     <string name="slicer_model_formats">"Escolha um arquivo STL, OBJ ou 3MF."</string>
+    <string name="slicer_print_settings">"Configurações de impressão"</string>
+    <string name="slicer_use_profile">"Usar perfil"</string>
+    <string name="slicer_setting_off">"Desativado"</string>
+    <string name="slicer_setting_on">"Ativado"</string>
+    <string name="slicer_support">"Suportes"</string>
+    <string name="slicer_brim">"Borda"</string>
+    <string name="slicer_walls">"Paredes"</string>
+    <string name="slicer_top_layers">"Camadas superiores"</string>
+    <string name="slicer_bottom_layers">"Camadas inferiores"</string>
+    <string name="slicer_infill" formatted="false">"Preenchimento (%)"</string>
+    <string name="slicer_pattern">"Padrão de preenchimento"</string>
+    <string name="slicer_pattern_lines">"Retilíneo"</string>
+    <string name="slicer_pattern_grid">"Grade"</string>
+    <string name="slicer_pattern_triangles">"Triângulos"</string>
+    <string name="slicer_pattern_cubic">"Cúbico"</string>
+    <string name="slicer_pattern_gyroid">"Giroide"</string>
+    <string name="slicer_pattern_honeycomb">"Colmeia"</string>
+    <string name="slicer_pattern_lightning">"Relâmpago"</string>
+    <string name="slicer_pattern_adaptive">"Cúbico adaptativo"</string>
+    <string name="slicer_pattern_crosshatch">"Hachura cruzada"</string>
+    <string name="slicer_allowed_range">"Digite um número de 0 a %1$d."</string>
+    <string name="slicer_save_settings">"Salvar"</string>
+    <string name="slicer_show_preview">"Prévia do G-code · %1$s"</string>
+    <string name="slicer_rendering_preview">"Gerando prévia do G-code…"</string>
+    <string name="slicer_preview_legend">"Laranja: modelo · Verde: suportes · Azul: borda ou saia"</string>
+    <string name="slicer_preview_error">"A prévia do G-code não está disponível."</string>
+    <string name="overview_active_model">"Modelo em impressão"</string>
 </resources>

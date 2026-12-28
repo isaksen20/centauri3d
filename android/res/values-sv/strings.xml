@@ -436,4 +436,31 @@
     <string name="slicer_bed_loading">"Läser in byggplattan …"</string>
     <string name="slicer_select_machine">"Välj en skrivarprofil för att visa byggplattan."</string>
     <string name="slicer_model_formats">"Välj en STL-, OBJ- eller 3MF-fil."</string>
+    <string name="slicer_print_settings">"Utskriftsinställningar"</string>
+    <string name="slicer_use_profile">"Använd profilen"</string>
+    <string name="slicer_setting_off">"Av"</string>
+    <string name="slicer_setting_on">"På"</string>
+    <string name="slicer_support">"Stöd"</string>
+    <string name="slicer_brim">"Brim"</string>
+    <string name="slicer_walls">"Väggar"</string>
+    <string name="slicer_top_layers">"Topplager"</string>
+    <string name="slicer_bottom_layers">"Bottenlager"</string>
+    <string name="slicer_infill" formatted="false">"Fyllning (%)"</string>
+    <string name="slicer_pattern">"Fyllningsmönster"</string>
+    <string name="slicer_pattern_lines">"Raka linjer"</string>
+    <string name="slicer_pattern_grid">"Rutnät"</string>
+    <string name="slicer_pattern_triangles">"Trianglar"</string>
+    <string name="slicer_pattern_cubic">"Kubiskt"</string>
+    <string name="slicer_pattern_gyroid">"Gyroid"</string>
+    <string name="slicer_pattern_honeycomb">"Bikaka"</string>
+    <string name="slicer_pattern_lightning">"Blixt"</string>
+    <string name="slicer_pattern_adaptive">"Adaptivt kubiskt"</string>
+    <string name="slicer_pattern_crosshatch">"Korsmönster"</string>
+    <string name="slicer_allowed_range">"Ange ett tal mellan 0 och %1$d."</string>
+    <string name="slicer_save_settings">"Spara"</string>
+    <string name="slicer_show_preview">"G-kodsförhandsvisning · %1$s"</string>
+    <string name="slicer_rendering_preview">"Skapar G-kodsförhandsvisning …"</string>
+    <string name="slicer_preview_legend">"Orange: modell · Grönt: stöd · Blått: brim eller skirt"</string>
+    <string name="slicer_preview_error">"G-kodsförhandsvisningen är inte tillgänglig."</string>
+    <string name="overview_active_model">"Modellen som skrivs ut"</string>
 </resources>

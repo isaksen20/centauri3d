@@ -436,4 +436,31 @@
     <string name="slicer_bed_loading">"Hleð prentplötu…"</string>
     <string name="slicer_select_machine">"Veldu prentaraprófíl til að sýna prentplötuna."</string>
     <string name="slicer_model_formats">"Veldu STL-, OBJ- eða 3MF-skrá."</string>
+    <string name="slicer_print_settings">"Prentstillingar"</string>
+    <string name="slicer_use_profile">"Nota prófíl"</string>
+    <string name="slicer_setting_off">"Slökkt"</string>
+    <string name="slicer_setting_on">"Kveikt"</string>
+    <string name="slicer_support">"Stoðir"</string>
+    <string name="slicer_brim">"Brún"</string>
+    <string name="slicer_walls">"Veggir"</string>
+    <string name="slicer_top_layers">"Efstu lög"</string>
+    <string name="slicer_bottom_layers">"Neðstu lög"</string>
+    <string name="slicer_infill" formatted="false">"Fylling (%)"</string>
+    <string name="slicer_pattern">"Fyllimynstur"</string>
+    <string name="slicer_pattern_lines">"Beinar línur"</string>
+    <string name="slicer_pattern_grid">"Rúðunet"</string>
+    <string name="slicer_pattern_triangles">"Þríhyrningar"</string>
+    <string name="slicer_pattern_cubic">"Teningamynstur"</string>
+    <string name="slicer_pattern_gyroid">"Gíróíð"</string>
+    <string name="slicer_pattern_honeycomb">"Hunangsseimur"</string>
+    <string name="slicer_pattern_lightning">"Elding"</string>
+    <string name="slicer_pattern_adaptive">"Aðlagað teningamynstur"</string>
+    <string name="slicer_pattern_crosshatch">"Krossmynstur"</string>
+    <string name="slicer_allowed_range">"Sláðu inn tölu frá 0 til %1$d."</string>
+    <string name="slicer_save_settings">"Vista"</string>
+    <string name="slicer_show_preview">"Forskoðun G-kóða · %1$s"</string>
+    <string name="slicer_rendering_preview">"Bý til forskoðun G-kóða…"</string>
+    <string name="slicer_preview_legend">"Appelsínugult: líkan · Grænt: stoðir · Blátt: brún eða pils"</string>
+    <string name="slicer_preview_error">"Forskoðun G-kóða er ekki tiltæk."</string>
+    <string name="overview_active_model">"Líkan í prentun"</string>
 </resources>

@@ -5,6 +5,9 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
+	"image/color"
+	"image/png"
 	"io/fs"
 	"math"
 	"net/http"
@@ -170,7 +173,7 @@ func TestOrcaEngineIntegration(t *testing.T) {
 	}
 	waitForSlice := func() sliceJob {
 		t.Helper()
-		for until := time.Now().Add(30 * time.Second); time.Now().Before(until); time.Sleep(100 * time.Millisecond) {
+		for until := time.Now().Add(120 * time.Second); time.Now().Before(until); time.Sleep(100 * time.Millisecond) {
 			job := s.status("cc1").Job
 			if job.Status == "done" {
 				return job
@@ -191,7 +194,9 @@ func TestOrcaEngineIntegration(t *testing.T) {
 		t.Fatal(err)
 	}
 	asymmetric := strings.NewReplacer("vertex 10 ", "vertex 16 ", " 10\n", " 6\n").Replace(string(raw))
-	if err := s.start("cc1", "placed.stl", sliceOptions{Machine: selections["machine"],
+	on, walls, top, bottom, infill := true, 4, 5, 6, 24
+	settings := printOverrides{Support: &on, Brim: &on, Walls: &walls, Top: &top, Bottom: &bottom, Infill: &infill, Pattern: "gyroid"}
+	if err := s.start("cc1", "placed.stl", sliceOptions{Machine: selections["machine"], Overrides: settings,
 		Process: selections["process"], Filament: selections["filament"],
 		Placement: &plate.Placement{X: 45, Y: 56, Rotation: plate.Point{0, 90, 0}}},
 		strings.NewReader(asymmetric)); err != nil {
@@ -199,18 +204,38 @@ func TestOrcaEngineIntegration(t *testing.T) {
 	}
 	placed := waitForSlice()
 	checkPlacedGCode(t, filepath.Join(s.outputs["cc1"], "result.3mf"), placed.Plates[0])
+	checkSliceOverrides(t, filepath.Join(s.outputs["cc1"], "result.3mf"), map[string]string{
+		"enable_support": "1", "brim_type": "outer_only", "wall_loops": "4", "top_shell_layers": "5",
+		"bottom_shell_layers": "6", "sparse_infill_density": "24%", "sparse_infill_pattern": "gyroid",
+	})
+	off := false
+	walls = 3
+	settings = printOverrides{Support: &off, Brim: &off, Walls: &walls}
 	archive, err := os.Open(filepath.Join(s.outputs["cc1"], "result.3mf"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer archive.Close()
-	if err := s.start("cc1", "cube.3mf", sliceOptions{Machine: selections["machine"], Embedded: true}, archive); err != nil {
+	if err := s.start("cc1", "cube.3mf", sliceOptions{Machine: selections["machine"], Embedded: true, Overrides: settings}, archive); err != nil {
 		t.Fatal(err)
 	}
 	job := waitForSlice()
 	if len(job.Plates) != 1 {
 		t.Fatalf("expected one sliced 3MF plate, got %v", job.Plates)
 	}
+	defer os.RemoveAll(s.outputs["cc1"])
+	checkSliceOverrides(t, filepath.Join(s.outputs["cc1"], "result.3mf"), map[string]string{
+		"enable_support": "0", "brim_type": "no_brim", "wall_loops": "3", "sparse_infill_pattern": "gyroid",
+	})
+	// A joint between the foot and the overhang keeps the model on the bed.
+	overhang := "solid overhang\n" + stlTestBox(string(raw), [3]float64{7, 7, 0}, [3]float64{0.6, 0.6, 1.7}) +
+		stlTestBox(string(raw), [3]float64{0, 0, 16}, [3]float64{2, 2, 0.4}) + "endsolid overhang\n"
+	if err := s.start("cc1", "overhang.stl", sliceOptions{
+		Machine: selections["machine"], Process: selections["process"], Filament: selections["filament"],
+		Arrange: true, Overrides: printOverrides{Support: &on, Brim: &on}}, strings.NewReader(overhang)); err != nil {
+		t.Fatal(err)
+	}
+	job = waitForSlice()
 	defer os.RemoveAll(s.outputs["cc1"])
 	printerFile := filepath.Join(t.TempDir(), "printers.json")
 	if err := writeJSONFile(printerFile, []bridge.Device{
@@ -243,6 +268,29 @@ func TestOrcaEngineIntegration(t *testing.T) {
 	}
 	if got := download("cc1", "Bearer "+pair); got.Code != http.StatusOK || !strings.Contains(got.Body.String(), "G1") {
 		t.Fatalf("sliced G-code download returned %d", got.Code)
+	}
+	params := url.Values{"id": {"cc1"}, "job": {job.ID}, "file": {job.Plates[0]}, "preview": {"1"}}
+	request := httptest.NewRequest(http.MethodGet, "/v1/slicer/result?"+params.Encode(), nil)
+	request.Header.Set("Authorization", "Bearer "+pair)
+	reply := httptest.NewRecorder()
+	api.ServeHTTP(reply, request)
+	if reply.Code != http.StatusOK {
+		t.Fatalf("preview returned %d: %s", reply.Code, reply.Body)
+	}
+	image, err := png.Decode(reply.Body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	supportPixels := 0
+	for y := 0; y < image.Bounds().Dy(); y++ {
+		for x := 0; x < image.Bounds().Dx(); x++ {
+			if color.RGBAModel.Convert(image.At(x, y)).(color.RGBA) == toolColors[support] {
+				supportPixels++
+			}
+		}
+	}
+	if supportPixels == 0 {
+		t.Fatal("Orca preview did not render the generated support")
 	}
 }
 
@@ -289,5 +337,67 @@ func checkPlacedGCode(t *testing.T, result, plateFile string) {
 	if math.Abs((minX+maxX)/2-45) > 0.5 || math.Abs((minY+maxY)/2-56) > 0.5 ||
 		math.Abs(maxX-minX-6) > 0.85 || math.Abs(maxY-minY-10) > 0.85 || math.Abs(maxZ-16) > 0.05 {
 		t.Fatalf("unexpected placed G-code: X %.2f..%.2f, Y %.2f..%.2f, layer Z %.2f", minX, maxX, minY, maxY, maxZ)
+	}
+}
+
+func checkSliceOverrides(t *testing.T, result string, want map[string]string) {
+	t.Helper()
+	archive, err := zip.OpenReader(result)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer archive.Close()
+	data, err := fs.ReadFile(archive, "Metadata/project_settings.config")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var effective map[string]json.RawMessage
+	if err := json.Unmarshal(data, &effective); err != nil {
+		t.Fatal(err)
+	}
+	for key, value := range want {
+		if got := strings.Trim(string(effective[key]), "\""); got != value {
+			t.Errorf("%s = %q, want %q", key, got, value)
+		}
+	}
+}
+
+func stlTestBox(input string, offset, scale [3]float64) string {
+	var model strings.Builder
+	for _, line := range strings.Split(input, "\n") {
+		if strings.HasPrefix(line, "solid") || strings.HasPrefix(line, "endsolid") {
+			continue
+		}
+		if strings.HasPrefix(line, "vertex ") {
+			p := strings.Fields(line)
+			for axis := range scale {
+				value, _ := strconv.ParseFloat(p[axis+1], 64)
+				p[axis+1] = fmt.Sprintf("%g", offset[axis]+scale[axis]*value)
+			}
+			line = strings.Join(p, " ")
+		}
+		model.WriteString(line + "\n")
+	}
+	return model.String()
+}
+
+func TestSlicerPrinterSelectionMigration(t *testing.T) {
+	dir := t.TempDir()
+	s := newSlicer(context.Background(), dir)
+	if err := s.setEnabled(true); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.migratePrinters([]string{"existing"}); err != nil {
+		t.Fatal(err)
+	}
+	s = newSlicer(context.Background(), dir)
+	if !s.status("existing").Enabled || s.status("new").Enabled {
+		t.Fatal("preexisting printers should retain access, and new printers must opt in")
+	}
+	if err := s.setSelection(true, map[string]bool{"new": true}); err != nil {
+		t.Fatal(err)
+	}
+	if s.status("existing").Enabled || !s.status("new").Enabled {
+		t.Fatal("the admin selection was not applied per printer")
 	}
 }

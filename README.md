@@ -6,7 +6,7 @@ Android-app for Centauri Carbon 1 med CANVAS, Klipper/Moonraker og OctoPrint. Ap
 
 ## Bruk på lokalnettet
 
-Installer [Centauri3D-0.3.10.apk](https://github.com/isaksen20/centauri3d-releases/releases/download/v0.3.10/Centauri3D-0.3.10.apk) på Android 7.0 eller nyere. APK-en er bygget for arm64 og x86_64.
+Installer [Centauri3D-0.3.11.apk](https://github.com/isaksen20/centauri3d-releases/releases/download/v0.3.11/Centauri3D-0.3.11.apk) på Android 7.0 eller nyere. APK-en er bygget for arm64 og x86_64.
 
 1. Koble telefonen til samme Wi-Fi som skriveren.
 2. Åpne **Lokalt nettverk** og velg **Søk på nettverket** eller **Oppgi IP**. Bruk skriverens lokale IP-adresse.
@@ -42,10 +42,11 @@ Sliceren er av som standard. Vanlig utskriftsstyring og forhåndsvisning i **Fil
    sudo chmod -R a+rX /opt/centauri3d-orca
    ```
 
-3. Åpne **Slicer** i det lokale serverpanelet på `https://centauri3d.local:8554/` og aktiver funksjonen. På parede telefoner åpner du skriveren og velger **Slicer**. Profilene lagres per skriver.
+3. Åpne **Slicer** i det lokale serverpanelet på `https://centauri3d.local:8554/` og aktiver funksjonen. Huk av for hver skriver som skal kunne bruke sliceren. På parede telefoner åpner du skriveren og velger **Slicer**. Profilene lagres per skriver.
 4. Velg **File → Export → Export Preset Bundle** i OrcaSlicer. Importer skriverpakken (`.orca_printer`) eller de separate skriver-, prosess- og filamentprofilene i appen. Centauri3D kan også lese `.zip`, `.orca_filament`, `.orca_filaments` og individuelle profilfiler i `.json`. Bruk samme Orca-versjon på PC og server for best samsvar mellom innebygde profiler.
 5. Velg profilene og last inn en modell. Appen husker profilvalgene for hver skriver. Med STL kan du flytte og rotere modellen på byggeplaten fra skriverprofilen. Dra med to fingre for å rotere kameraet og klyp for å zoome. Orca 3MF kan bruke prosjektets prosess- og filamentinnstillinger.
-6. Trykk **Slice** når modellen er klar. Orca bruker plasseringen og rotasjonen fra STL-visningen. Når jobben er ferdig, kan du laste ned resultatet, laste G-koden opp til skriveren eller velge **Skriv ut**. Skriveren må være ledig for å laste opp eller starte utskriften. Serveren holder på den nyeste jobben per skriver, opptil seks resultater fram til omstart.
+6. Bruk **Utskriftsinnstillinger** for støtte, brim, vegger, topp- og bunnlag, fyllgrad og fyllmønster. Velg **Bruk profilen** for å bruke Orca-profilens verdier.
+7. Trykk **Slice** når modellen er klar. Orca bruker plasseringen og rotasjonen fra STL-visningen. Når jobben er ferdig, kan du se et bilde fra utskriftsbanene med eventuell støtte og brim, laste ned resultatet, laste G-koden opp til skriveren eller velge **Skriv ut**. Skriveren må være ledig for å laste opp eller starte utskriften. Serveren holder på den nyeste jobben per skriver, opptil seks resultater fram til omstart.
 
 Rundt **4 GB RAM** er et utgangspunkt for små jobber. La sliceren være av på en Orange Pi med **1 GB RAM**. Store modeller kan trenge mer. Serveren kjører én jobb om gangen i et avgrenset miljø uten nettverk. Linux må tillate brukernavnerom for Bubblewrap. Sliceren bruker ingen Orca-prosess mellom jobbene.
 
@@ -55,12 +56,12 @@ Centauri3D OS er et oppstartbart serverbilde basert på Armbian og Debian 13. De
 
 ## Server på Debian eller Raspberry Pi
 
-Installer pakken som passer serveren. Bruk [Centauri3D for Debian amd64](https://github.com/isaksen20/centauri3d-releases/releases/download/v0.3.10/centauri3d_0.3.10-1_amd64.deb) på Intel/AMD og [Centauri3D for Debian arm64](https://github.com/isaksen20/centauri3d-releases/releases/download/v0.3.10/centauri3d_0.3.10-1_arm64.deb) på 64-bit Raspberry Pi OS eller Debian.
+Installer pakken som passer serveren. Bruk [Centauri3D for Debian amd64](https://github.com/isaksen20/centauri3d-releases/releases/download/v0.3.11/centauri3d_0.3.11-1_amd64.deb) på Intel/AMD og [Centauri3D for Debian arm64](https://github.com/isaksen20/centauri3d-releases/releases/download/v0.3.11/centauri3d_0.3.11-1_arm64.deb) på 64-bit Raspberry Pi OS eller Debian.
 
 ```sh
-sudo apt install ./centauri3d_0.3.10-1_amd64.deb
+sudo apt install ./centauri3d_0.3.11-1_amd64.deb
 # På en 64-bit Raspberry Pi:
-sudo apt install ./centauri3d_0.3.10-1_arm64.deb
+sudo apt install ./centauri3d_0.3.11-1_arm64.deb
 ```
 
 Pakken installerer systemd-tjenesten og beholder innlogging, skrivere, sertifikat og paringer i `/var/lib/centauri3d` ved oppgradering. Bruk `/usr/bin/centauri3d` i kommandoene nedenfor når du har installert med `.deb`.

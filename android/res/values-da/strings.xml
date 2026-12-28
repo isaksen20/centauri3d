@@ -436,4 +436,31 @@
     <string name="slicer_bed_loading">"Indlæser byggepladen …"</string>
     <string name="slicer_select_machine">"Vælg en printerprofil for at vise byggepladen."</string>
     <string name="slicer_model_formats">"Vælg en STL-, OBJ- eller 3MF-fil."</string>
+    <string name="slicer_print_settings">"Udskriftsindstillinger"</string>
+    <string name="slicer_use_profile">"Brug profilen"</string>
+    <string name="slicer_setting_off">"Fra"</string>
+    <string name="slicer_setting_on">"Til"</string>
+    <string name="slicer_support">"Støtte"</string>
+    <string name="slicer_brim">"Brim"</string>
+    <string name="slicer_walls">"Vægge"</string>
+    <string name="slicer_top_layers">"Toplag"</string>
+    <string name="slicer_bottom_layers">"Bundlag"</string>
+    <string name="slicer_infill" formatted="false">"Fyldgrad (%)"</string>
+    <string name="slicer_pattern">"Fyldmønster"</string>
+    <string name="slicer_pattern_lines">"Rette linjer"</string>
+    <string name="slicer_pattern_grid">"Gitter"</string>
+    <string name="slicer_pattern_triangles">"Trekanter"</string>
+    <string name="slicer_pattern_cubic">"Kubisk"</string>
+    <string name="slicer_pattern_gyroid">"Gyroid"</string>
+    <string name="slicer_pattern_honeycomb">"Bikube"</string>
+    <string name="slicer_pattern_lightning">"Lyn"</string>
+    <string name="slicer_pattern_adaptive">"Adaptiv kubisk"</string>
+    <string name="slicer_pattern_crosshatch">"Krydsmønster"</string>
+    <string name="slicer_allowed_range">"Indtast et tal fra 0 til %1$d."</string>
+    <string name="slicer_save_settings">"Gem"</string>
+    <string name="slicer_show_preview">"G-kodevisning · %1$s"</string>
+    <string name="slicer_rendering_preview">"Genererer G-kodevisning …"</string>
+    <string name="slicer_preview_legend">"Orange: model · Grøn: støtte · Blå: brim eller skirt"</string>
+    <string name="slicer_preview_error">"G-kodevisning er ikke tilgængelig."</string>
+    <string name="overview_active_model">"Aktuel model"</string>
 </resources>
