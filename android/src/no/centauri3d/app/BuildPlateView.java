@@ -119,7 +119,7 @@ final class BuildPlateView extends GLSurfaceView {
                     }
                     if (contains && turn>0) continue;
                     if (turn>0) {
-                        for (float[] p:new float[][]{a,b,c}) triangles.put(p[0]).put(p[1]).put(-0.08f);
+                        for (float[] p:new float[][]{a,b,c}) triangles.put(p[0]).put(p[1]).put(-0.50f);
                     }
                     boundary.remove(i);
                     found=true;
@@ -136,7 +136,7 @@ final class BuildPlateView extends GLSurfaceView {
         }
 
         private static void grid(ArrayList<Float> vertices,float[][] polygon,int axis,float min,float max,float span) {
-            float spacing=Math.max(10,(float)Math.ceil(span/400)*10);
+            float spacing=Math.max(10,(float)Math.ceil(span/320)*16);
             for (float v=(float)Math.ceil(min/spacing)*spacing;v<max;v+=spacing) {
                 ArrayList<Float> crossings=new ArrayList<>();
                 for (int i=0;i<polygon.length;i++) {
@@ -326,7 +326,7 @@ final class BuildPlateView extends GLSurfaceView {
             GLES20.glUseProgram(program);
             float span=sceneSpan(bed,mesh),size=span/zoom/2;
             float w=size*Math.max(1,(float)width/height),h=size*Math.max(1,(float)height/width);
-            Matrix.orthoM(projection,0,-w,w,-h,h,0.1f,span*12);
+            Matrix.orthoM(projection,0,-w,w,-h,h,span,span*5);
             double azimuth=Math.toRadians(heading),pitch=Math.toRadians(elevation);
             float distance=span*3,ground=(float)(distance*Math.cos(pitch));
             Matrix.setLookAtM(view,0,bed.x+(float)Math.sin(azimuth)*ground,bed.y-(float)Math.cos(azimuth)*ground,
