@@ -215,3 +215,67 @@ func TestSliceUploadRequiresIdleAndReusesExistingPlate(t *testing.T) {
 		t.Fatalf("existing result could not be reused: %v", err)
 	}
 }
+
+func TestCC1CanvasSlotSelectionAtStart(t *testing.T) {
+	starts := make(chan Object, 1)
+	upgrader := websocket.Upgrader{}
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		conn, err := upgrader.Upgrade(w, r, nil)
+		if err != nil {
+			return
+		}
+		defer conn.Close()
+		for {
+			var packet Object
+			if conn.ReadJSON(&packet) != nil {
+				return
+			}
+			envelope := obj(packet["Data"])
+			command := num(envelope["Cmd"])
+			reply := Object{"Ack": 0}
+			switch command {
+			case 260:
+				reply["FileInfo"] = Object{"ColorMapping": []Object{{"color": "#111111"}}}
+			case 324:
+				reply["canvas_list"] = []Object{{"canvas_id": 0, "connected": 1,
+					"tray_list": []Object{{"tray_id": 0, "status": 0}, {"tray_id": 1, "status": 1}}}}
+			case 128:
+				starts <- obj(envelope["Data"])
+			}
+			if conn.WriteJSON(Object{"Topic": "sdcp/response/test",
+				"Data": Object{"Data": reply, "RequestID": envelope["RequestID"]}}) != nil {
+				return
+			}
+			if command == 0 && conn.WriteJSON(Object{"Topic": "sdcp/status/test",
+				"Status": Object{"CurrentStatus": []int{0}, "AmsConnectStatus": 1}}) != nil {
+				return
+			}
+		}
+	}))
+	defer server.Close()
+	conn, _, err := websocket.DefaultDialer.Dial("ws"+strings.TrimPrefix(server.URL, "http"), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close()
+	printer := Printer{Device: Device{Kind: "cc1", Address: "192.168.1.2"},
+		sdcp: &sdcpClient{ws: conn, last: time.Now(), attrs: Object{}}}
+	printer.sdcp.identity.Data.MainboardID = "test"
+	status := Object{"state": "idle", "caps": Object{"canvas": true}, "platform": 0.0}
+	selection := func(tray float64) Object { return Object{"slots": []any{[]any{0.0, tray}}} }
+	if err := printer.ccAction("start", "test.gcode", status, selection(0)); err == nil {
+		t.Fatal("empty CANVAS slot was accepted")
+	}
+	if len(starts) != 0 {
+		t.Fatal("invalid slot selection sent a print command")
+	}
+	if err := printer.ccAction("start", "test.gcode", status, selection(1)); err != nil {
+		t.Fatal(err)
+	}
+	data := <-starts
+	mapping := arr(data["slot_map"])
+	want := Object{"t": 0.0, "canvas_id": 0.0, "tray_id": 1.0}
+	if len(mapping) != 1 || !reflect.DeepEqual(mapping[0], want) {
+		t.Fatalf("slot map = %#v, want physical slot 2 for tool 0", mapping)
+	}
+}

@@ -120,6 +120,7 @@ public final class Diagnostics extends Application {
     }
 
     synchronized void clear() {
+        DebugReportProvider.clear(this);
         try (FileOutputStream out=new FileOutputStream(log)) {
             // Opening without append truncates the diagnostics file.
         } catch (IOException ignored) {}

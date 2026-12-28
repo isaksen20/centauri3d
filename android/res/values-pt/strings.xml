@@ -463,4 +463,15 @@
     <string name="slicer_preview_legend">"Laranja: modelo · Verde: suportes · Azul: borda ou saia"</string>
     <string name="slicer_preview_error">"A prévia do G-code não está disponível."</string>
     <string name="overview_active_model">"Modelo em impressão"</string>
+    <string name="debug_enable">"Ativar log de depuração"</string>
+    <string name="debug_send">"Enviar log de depuração"</string>
+    <string name="debug_no_email">"Instale ou configure um aplicativo de e-mail para enviar o arquivo de log."</string>
+    <string name="canvas_slot_empty">"O slot CANVAS %1$d está vazio"</string>
+    <string name="canvas_unit_slot_empty">"CANVAS %1$d, slot %2$d vazio"</string>
+    <string name="canvas_load_guide">"Guia de carregamento"</string>
+    <string name="canvas_unload_guide">"Guia de descarregamento"</string>
+    <string name="canvas_load_instructions">"Abra o CANVAS na impressora, insira o filamento no slot %1$d e selecione Carregar. O aplicativo é atualizado após a detecção."</string>
+    <string name="canvas_unload_instructions">"Abra o CANVAS na impressora, selecione o slot %1$d e toque em Descarregar. Aguarde a conclusão antes de retirar o filamento."</string>
+    <string name="canvas_resume_waiting">"Selecione um slot que a impressora indique como carregado. A impressora controla a atribuição dos slots."</string>
+    <string name="canvas_resume_confirm">"A impressora indica que o slot %1$d está carregado. Continuar com a atribuição atual?"</string>
 </resources>

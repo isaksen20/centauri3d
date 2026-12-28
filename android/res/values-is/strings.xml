@@ -463,4 +463,15 @@
     <string name="slicer_preview_legend">"Appelsínugult: líkan · Grænt: stoðir · Blátt: brún eða pils"</string>
     <string name="slicer_preview_error">"Forskoðun G-kóða er ekki tiltæk."</string>
     <string name="overview_active_model">"Líkan í prentun"</string>
+    <string name="debug_enable">"Virkja villuleitarskrá"</string>
+    <string name="debug_send">"Senda villuleitarskrá"</string>
+    <string name="debug_no_email">"Settu upp tölvupóstforrit til að senda skrána."</string>
+    <string name="canvas_slot_empty">"CANVAS-rauf %1$d er tóm"</string>
+    <string name="canvas_unit_slot_empty">"CANVAS %1$d, rauf %2$d er tóm"</string>
+    <string name="canvas_load_guide">"Leiðbeiningar um hleðslu"</string>
+    <string name="canvas_unload_guide">"Leiðbeiningar um losun"</string>
+    <string name="canvas_load_instructions">"Opnaðu CANVAS á prentaranum, settu þráð í rauf %1$d og veldu Hlaða. Forritið uppfærist þegar prentarinn greinir breytinguna."</string>
+    <string name="canvas_unload_instructions">"Opnaðu CANVAS á prentaranum, veldu rauf %1$d og ýttu á Losa. Bíddu þar til prentarinn lýkur aðgerðinni áður en þú fjarlægir þráðinn."</string>
+    <string name="canvas_resume_waiting">"Veldu rauf sem prentarinn tilkynnir að sé hlaðin. Prentarinn stjórnar úthlutun raufa."</string>
+    <string name="canvas_resume_confirm">"Prentarinn tilkynnir að rauf %1$d sé hlaðin. Halda áfram með núverandi úthlutun?"</string>
 </resources>

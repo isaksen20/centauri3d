@@ -463,4 +463,15 @@
     <string name="slicer_preview_legend">"Oranssi: malli · Vihreä: tuet · Sininen: reunus tai helma"</string>
     <string name="slicer_preview_error">"G-koodin esikatselu ei ole käytettävissä."</string>
     <string name="overview_active_model">"Nykyinen malli"</string>
+    <string name="debug_enable">"Ota virheenkorjausloki käyttöön"</string>
+    <string name="debug_send">"Lähetä virheenkorjausloki"</string>
+    <string name="debug_no_email">"Asenna tai määritä sähköpostisovellus lokitiedoston lähettämistä varten."</string>
+    <string name="canvas_slot_empty">"CANVAS-paikka %1$d on tyhjä"</string>
+    <string name="canvas_unit_slot_empty">"CANVAS %1$d, paikka %2$d on tyhjä"</string>
+    <string name="canvas_load_guide">"Latausohje"</string>
+    <string name="canvas_unload_guide">"Poisto-ohje"</string>
+    <string name="canvas_load_instructions">"Avaa CANVAS tulostimessa, syötä filamentti paikkaan %1$d ja valitse Lataa. Sovellus päivittyy, kun tulostin havaitsee muutoksen."</string>
+    <string name="canvas_unload_instructions">"Avaa CANVAS tulostimessa, valitse paikka %1$d ja valitse Poista. Odota ennen filamentin poistamista, kunnes tulostin on valmis."</string>
+    <string name="canvas_resume_waiting">"Valitse paikka, jonka tulostin ilmoittaa ladatuksi. Tulostin päättää paikkojen määrityksen."</string>
+    <string name="canvas_resume_confirm">"Tulostin ilmoittaa paikan %1$d olevan ladattu. Jatketaanko nykyisellä määrityksellä?"</string>
 </resources>

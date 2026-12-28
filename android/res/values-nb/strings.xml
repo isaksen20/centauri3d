@@ -488,4 +488,15 @@
     <string name="slicer_preview_legend">"Oransje: modell · Grønn: støtte · Blå: brim eller skirt"</string>
     <string name="slicer_preview_error">"Forhåndsvisning av G-koden er utilgjengelig."</string>
     <string name="overview_active_model">"Modellen som skrives ut"</string>
+    <string name="debug_enable">"Aktiver feilsøking"</string>
+    <string name="debug_send">"Send feilsøkingslogg"</string>
+    <string name="debug_no_email">"Installer eller konfigurer en e-postapp for å sende feilsøkingsfilen."</string>
+    <string name="canvas_slot_empty">"CANVAS-spor %1$d er tomt"</string>
+    <string name="canvas_unit_slot_empty">"CANVAS %1$d, spor %2$d er tomt"</string>
+    <string name="canvas_load_guide">"Mating på skriveren"</string>
+    <string name="canvas_unload_guide">"Uttak på skriveren"</string>
+    <string name="canvas_load_instructions">"Åpne CANVAS på skriveren, sett inn filament i spor %1$d og velg Mating. Appen oppdateres når skriveren registrerer endringen."</string>
+    <string name="canvas_unload_instructions">"Åpne CANVAS på skriveren, velg spor %1$d og trykk Uttak. Vent til skriveren er ferdig før du fjerner filamentet."</string>
+    <string name="canvas_resume_waiting">"Velg et spor skriveren melder som lastet før du fortsetter. Skriveren styrer hvilke spor utskriften bruker."</string>
+    <string name="canvas_resume_confirm">"Skriveren melder at spor %1$d er lastet. Vil du fortsette med sportildelingen som ligger i skriveren?"</string>
 </resources>

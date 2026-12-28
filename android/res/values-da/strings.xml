@@ -463,4 +463,15 @@
     <string name="slicer_preview_legend">"Orange: model · Grøn: støtte · Blå: brim eller skirt"</string>
     <string name="slicer_preview_error">"G-kodevisning er ikke tilgængelig."</string>
     <string name="overview_active_model">"Aktuel model"</string>
+    <string name="debug_enable">"Aktivér fejlfindingslog"</string>
+    <string name="debug_send">"Send fejlfindingslog"</string>
+    <string name="debug_no_email">"Installér eller konfigurér en e-mailapp for at sende logfilen."</string>
+    <string name="canvas_slot_empty">"CANVAS-spor %1$d er tomt"</string>
+    <string name="canvas_unit_slot_empty">"CANVAS %1$d, spor %2$d er tomt"</string>
+    <string name="canvas_load_guide">"Vejledning til indføring"</string>
+    <string name="canvas_unload_guide">"Vejledning til udtagning"</string>
+    <string name="canvas_load_instructions">"Åbn CANVAS på printeren, før filament ind i spor %1$d og vælg Indfør. Appen opdateres, når printeren registrerer ændringen."</string>
+    <string name="canvas_unload_instructions">"Åbn CANVAS på printeren, vælg spor %1$d og tryk på Tag ud. Vent til printeren er færdig, før du fjerner filamentet."</string>
+    <string name="canvas_resume_waiting">"Vælg et spor, som printeren melder er indført. Printeren styrer sporenes tildeling."</string>
+    <string name="canvas_resume_confirm">"Printeren melder, at spor %1$d er indført. Fortsæt med printerens sportildeling?"</string>
 </resources>

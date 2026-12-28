@@ -463,4 +463,15 @@
     <string name="slicer_preview_legend">"Orange : modèle · Vert : supports · Bleu : bordure ou jupe"</string>
     <string name="slicer_preview_error">"L’aperçu du G-code est indisponible."</string>
     <string name="overview_active_model">"Modèle en cours"</string>
+    <string name="debug_enable">"Activer le journal de débogage"</string>
+    <string name="debug_send">"Envoyer le journal de débogage"</string>
+    <string name="debug_no_email">"Installez ou configurez une application de messagerie pour envoyer le fichier."</string>
+    <string name="canvas_slot_empty">"Le logement CANVAS %1$d est vide"</string>
+    <string name="canvas_unit_slot_empty">"CANVAS %1$d, logement %2$d vide"</string>
+    <string name="canvas_load_guide">"Guide de chargement"</string>
+    <string name="canvas_unload_guide">"Guide de déchargement"</string>
+    <string name="canvas_load_instructions">"Ouvrez CANVAS sur l’imprimante, insérez le filament dans le logement %1$d et sélectionnez Charger. L’application se met à jour après la détection."</string>
+    <string name="canvas_unload_instructions">"Ouvrez CANVAS sur l’imprimante, sélectionnez le logement %1$d et appuyez sur Décharger. Attendez la fin de l’opération avant de retirer le filament."</string>
+    <string name="canvas_resume_waiting">"Choisissez un logement indiqué comme chargé. L’imprimante gère l’affectation des logements."</string>
+    <string name="canvas_resume_confirm">"L’imprimante indique que le logement %1$d est chargé. Reprendre avec l’affectation actuelle ?"</string>
 </resources>

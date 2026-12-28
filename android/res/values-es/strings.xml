@@ -463,4 +463,15 @@
     <string name="slicer_preview_legend">"Naranja: modelo · Verde: soportes · Azul: borde o falda"</string>
     <string name="slicer_preview_error">"La vista del código G no está disponible."</string>
     <string name="overview_active_model">"Modelo actual"</string>
+    <string name="debug_enable">"Activar registro de depuración"</string>
+    <string name="debug_send">"Enviar registro de depuración"</string>
+    <string name="debug_no_email">"Instala o configura una aplicación de correo para enviar el archivo de registro."</string>
+    <string name="canvas_slot_empty">"La ranura CANVAS %1$d está vacía"</string>
+    <string name="canvas_unit_slot_empty">"CANVAS %1$d, ranura %2$d vacía"</string>
+    <string name="canvas_load_guide">"Guía de carga"</string>
+    <string name="canvas_unload_guide">"Guía de descarga"</string>
+    <string name="canvas_load_instructions">"Abre CANVAS en la impresora, inserta el filamento en la ranura %1$d y selecciona Cargar. La aplicación se actualiza al detectar el cambio."</string>
+    <string name="canvas_unload_instructions">"Abre CANVAS en la impresora, elige la ranura %1$d y pulsa Descargar. Espera a que termine antes de retirar el filamento."</string>
+    <string name="canvas_resume_waiting">"Elige una ranura que la impresora indique como cargada. La impresora controla la asignación de ranuras."</string>
+    <string name="canvas_resume_confirm">"La impresora indica que la ranura %1$d está cargada. ¿Continuar con la asignación actual?"</string>
 </resources>

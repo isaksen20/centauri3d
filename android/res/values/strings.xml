@@ -489,4 +489,15 @@
     <string name="slicer_preview_legend">"Orange: model · Green: supports · Blue: brim or skirt"</string>
     <string name="slicer_preview_error">"G-code preview is unavailable."</string>
     <string name="overview_active_model">"Current model"</string>
+    <string name="debug_enable">"Enable debug logging"</string>
+    <string name="debug_send">"Send debug log"</string>
+    <string name="debug_no_email">"Install or set up an email app to send the debug file."</string>
+    <string name="canvas_slot_empty">"CANVAS slot %1$d is empty"</string>
+    <string name="canvas_unit_slot_empty">"CANVAS %1$d, slot %2$d is empty"</string>
+    <string name="canvas_load_guide">"Load guide"</string>
+    <string name="canvas_unload_guide">"Unload guide"</string>
+    <string name="canvas_load_instructions">"On the printer, open CANVAS, insert the filament in slot %1$d and select Load. This page updates when the printer detects the change."</string>
+    <string name="canvas_unload_instructions">"On the printer, open CANVAS, select slot %1$d and tap Unload. Wait for the printer to finish before removing the filament."</string>
+    <string name="canvas_resume_waiting">"Select a slot the printer reports as loaded before continuing. The printer controls the print’s slot mapping."</string>
+    <string name="canvas_resume_confirm">"The printer reports that slot %1$d is loaded. Resume the print using the printer’s current slot mapping?"</string>
 </resources>

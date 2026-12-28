@@ -463,4 +463,15 @@
     <string name="slicer_preview_legend">"オレンジ：モデル · 緑：サポート · 青：ブリムまたはスカート"</string>
     <string name="slicer_preview_error">"Gコードプレビューを表示できません。"</string>
     <string name="overview_active_model">"印刷中のモデル"</string>
+    <string name="debug_enable">"デバッグログを有効にする"</string>
+    <string name="debug_send">"デバッグログを送信"</string>
+    <string name="debug_no_email">"ログを送信するにはメールアプリを設定してください。"</string>
+    <string name="canvas_slot_empty">"CANVAS スロット %1$d が空です"</string>
+    <string name="canvas_unit_slot_empty">"CANVAS %1$d のスロット %2$d が空です"</string>
+    <string name="canvas_load_guide">"ロード手順"</string>
+    <string name="canvas_unload_guide">"アンロード手順"</string>
+    <string name="canvas_load_instructions">"プリンターの CANVAS 画面を開き、スロット %1$d にフィラメントを挿入してロードを選びます。検知後にアプリが更新されます。"</string>
+    <string name="canvas_unload_instructions">"プリンターの CANVAS 画面でスロット %1$d を選び、アンロードを押します。完了してからフィラメントを取り外してください。"</string>
+    <string name="canvas_resume_waiting">"プリンターがロード済みと報告するスロットを選択してください。スロットの割り当てはプリンターが管理します。"</string>
+    <string name="canvas_resume_confirm">"スロット %1$d がロード済みです。プリンターの現在の割り当てで印刷を再開しますか？"</string>
 </resources>

@@ -463,4 +463,15 @@
     <string name="slicer_preview_legend">"橙色：模型 · 绿色：支撑 · 蓝色：裙边或裙线"</string>
     <string name="slicer_preview_error">"无法预览 G代码。"</string>
     <string name="overview_active_model">"正在打印的模型"</string>
+    <string name="debug_enable">"启用调试日志"</string>
+    <string name="debug_send">"发送调试日志"</string>
+    <string name="debug_no_email">"请安装或配置邮件应用以发送日志文件。"</string>
+    <string name="canvas_slot_empty">"CANVAS 槽位 %1$d 已空"</string>
+    <string name="canvas_unit_slot_empty">"CANVAS %1$d 的槽位 %2$d 已空"</string>
+    <string name="canvas_load_guide">"进料指南"</string>
+    <string name="canvas_unload_guide">"退料指南"</string>
+    <string name="canvas_load_instructions">"在打印机上打开 CANVAS，将耗材插入槽位 %1$d 并选择进料。检测到变化后，应用会更新。"</string>
+    <string name="canvas_unload_instructions">"在打印机上打开 CANVAS，选择槽位 %1$d 并点按退料。等待操作完成后再取出耗材。"</string>
+    <string name="canvas_resume_waiting">"请选择打印机报告为已加载的槽位。打印机管理槽位分配。"</string>
+    <string name="canvas_resume_confirm">"打印机报告槽位 %1$d 已加载。继续使用打印机的当前槽位分配吗？"</string>
 </resources>

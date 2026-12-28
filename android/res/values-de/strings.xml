@@ -463,4 +463,15 @@
     <string name="slicer_preview_legend">"Orange: Modell · Grün: Stützen · Blau: Brim oder Skirt"</string>
     <string name="slicer_preview_error">"G-Code-Vorschau ist nicht verfügbar."</string>
     <string name="overview_active_model">"Aktuelles Modell"</string>
+    <string name="debug_enable">"Debugprotokoll aktivieren"</string>
+    <string name="debug_send">"Debugprotokoll senden"</string>
+    <string name="debug_no_email">"Richte eine E-Mail-App ein, um die Protokolldatei zu senden."</string>
+    <string name="canvas_slot_empty">"CANVAS-Fach %1$d ist leer"</string>
+    <string name="canvas_unit_slot_empty">"CANVAS %1$d, Fach %2$d ist leer"</string>
+    <string name="canvas_load_guide">"Anleitung zum Laden"</string>
+    <string name="canvas_unload_guide">"Anleitung zum Entladen"</string>
+    <string name="canvas_load_instructions">"Öffne CANVAS am Drucker, führe Filament in Fach %1$d ein und wähle Laden. Die App aktualisiert sich nach der Erkennung."</string>
+    <string name="canvas_unload_instructions">"Öffne CANVAS am Drucker, wähle Fach %1$d und tippe auf Entladen. Warte auf den Abschluss, bevor du das Filament entfernst."</string>
+    <string name="canvas_resume_waiting">"Wähle ein vom Drucker als geladen gemeldetes Fach. Der Drucker steuert die Fachzuordnung."</string>
+    <string name="canvas_resume_confirm">"Der Drucker meldet Fach %1$d als geladen. Druck mit der aktuellen Fachzuordnung fortsetzen?"</string>
 </resources>

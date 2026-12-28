@@ -463,4 +463,15 @@
     <string name="slicer_preview_legend">"Orange: modell · Grönt: stöd · Blått: brim eller skirt"</string>
     <string name="slicer_preview_error">"G-kodsförhandsvisningen är inte tillgänglig."</string>
     <string name="overview_active_model">"Modellen som skrivs ut"</string>
+    <string name="debug_enable">"Aktivera felsökningslogg"</string>
+    <string name="debug_send">"Skicka felsökningslogg"</string>
+    <string name="debug_no_email">"Installera eller konfigurera en e-postapp för att skicka loggfilen."</string>
+    <string name="canvas_slot_empty">"CANVAS-spår %1$d är tomt"</string>
+    <string name="canvas_unit_slot_empty">"CANVAS %1$d, spår %2$d är tomt"</string>
+    <string name="canvas_load_guide">"Guide för laddning"</string>
+    <string name="canvas_unload_guide">"Guide för urmatning"</string>
+    <string name="canvas_load_instructions">"Öppna CANVAS på skrivaren, sätt in filament i spår %1$d och välj Ladda. Appen uppdateras när skrivaren registrerar ändringen."</string>
+    <string name="canvas_unload_instructions">"Öppna CANVAS på skrivaren, välj spår %1$d och tryck på Mata ut. Vänta tills skrivaren är klar innan du tar bort filamentet."</string>
+    <string name="canvas_resume_waiting">"Välj ett spår som skrivaren rapporterar som laddat innan du fortsätter. Skrivaren styr vilka spår utskriften använder."</string>
+    <string name="canvas_resume_confirm">"Skrivaren rapporterar att spår %1$d är laddat. Fortsätta med skrivarens spårtilldelning?"</string>
 </resources>

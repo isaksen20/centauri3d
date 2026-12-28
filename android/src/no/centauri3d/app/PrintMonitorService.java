@@ -23,6 +23,8 @@ import android.view.View;
 import android.widget.RemoteViews;
 
 import java.util.Date;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -63,6 +65,7 @@ public final class PrintMonitorService extends Service {
         final String id, name, kind;
         final boolean remoteMode;
         final PrintMonitorState state=new PrintMonitorState();
+        final CanvasRunout canvas=new CanvasRunout();
         final String address, pin, sealed;
         private Local local;
         private Remote remote;
@@ -187,14 +190,23 @@ public final class PrintMonitorService extends Service {
                         }
                     } catch (Exception ignored) {}
                 }
-                handler.post(() -> updateStatus(monitor,status));
+                JSONObject caps=status.optJSONObject("caps");
+                JSONObject canvas=null;
+                String printerState=status.optString("state");
+                if (caps!=null && caps.optBoolean("canvas") &&
+                        (printerState.equals("printing") || printerState.equals("paused") || printerState.equals("busy"))) {
+                    try { canvas=new JSONObject(monitor.call((Diagnostics)getApplication(),"canvas")); }
+                    catch (Exception unavailable) { ((Diagnostics)getApplication()).error("Kunne ikke lese CANVAS for varsler",unavailable); }
+                }
+                JSONObject sample=canvas;
+                handler.post(() -> updateStatus(monitor,status,sample));
             } catch (Exception error) {
                 handler.post(() -> connectionFailure(monitor));
             }
         });
     }
 
-    private void updateStatus(Monitor monitor,JSONObject value) {
+    private void updateStatus(Monitor monitor,JSONObject value,JSONObject canvas) {
         if (target!=monitor) return;
         refreshLanguage();
         monitor.statusFailures=0;
@@ -204,9 +216,19 @@ public final class PrintMonitorService extends Service {
         String reason=warning.toLowerCase(Locale.ROOT);
         boolean runout="filament_runout".equals(string(value,"pause_reason")) || reason.contains("filament runout")
                 || reason.contains("out of filament") || reason.contains("filament ran out");
+        long now=SystemClock.elapsedRealtime();
+        List<CanvasRunout.Slot> empty=monitor.canvas.sample(canvas,now);
+        CanvasRunout.Slot cause=state.equals("paused") && (runout || warning.isEmpty())?monitor.canvas.pauseCause(runout,now):null;
+        if (cause!=null) runout=true;
         int signal=monitor.state.update(state,outcome,string(value,"job_id"),file,value.optDouble("progress"),warning,runout,
                 "octoprint".equals(monitor.kind));
-        warning=runout && warning.isEmpty()?text(R.string.tomt_for_filament):BackendMessages.render(strings,warning);
+        warning=cause!=null?emptySlot(cause,canvas):
+                runout && warning.isEmpty()?text(R.string.tomt_for_filament):BackendMessages.render(strings,warning);
+        ArrayList<String> notices=new ArrayList<>();
+        for (CanvasRunout.Slot slot:empty) {
+            if (cause==null || cause.key()!=slot.key()) notices.add(emptySlot(slot,canvas));
+        }
+        if (!notices.isEmpty()) publishAlert(monitor,String.join(" · ",notices),"");
         monitor.warning=warning;
         if (outcome.equals("complete") || signal==R.string.utskrift_fullfort) monitor.summary=text(R.string.utskrift_fullfort);
         else if (outcome.equals("cancelled")) monitor.summary=text(R.string.utskrift_avbrutt);
@@ -245,6 +267,13 @@ public final class PrintMonitorService extends Service {
             }
         }
         handler.postDelayed(() -> poll(monitor),STATUS_INTERVAL);
+    }
+
+    private String emptySlot(CanvasRunout.Slot slot,JSONObject canvas) {
+        JSONArray units=canvas==null?null:canvas.optJSONArray("canvas_list");
+        if (slot.unit>0 || (units!=null && units.length()>1))
+            return strings.getString(R.string.canvas_unit_slot_empty,slot.unit+1,slot.tray+1);
+        return strings.getString(R.string.canvas_slot_empty,slot.tray+1);
     }
 
     private void removeOngoing() {

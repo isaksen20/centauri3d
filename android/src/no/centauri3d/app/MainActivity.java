@@ -138,6 +138,7 @@ public final class MainActivity extends Activity {
             if (screen.equals("printers")) refreshPrinterSummaries();
             else if (screen.equals("overview") || screen.equals("control")) refresh(false);
             else if (screen.equals("slicer")) refreshSlicer();
+            else if (screen.equals("canvas")) refreshCanvas(false);
             if (diagnostics.enabled() && screen.equals("overview")) {
                 long now=android.os.SystemClock.elapsedRealtime();
                 if (now-lastMemoryReport>=30000) {
@@ -788,6 +789,55 @@ public final class MainActivity extends Activity {
         label(card,getString(R.string.sprak));
         paragraph(card,language==null?getString(R.string.systemsprak):language);
         full(card,getString(R.string.velg_sprak),true,() -> pickLanguage(false));
+        LinearLayout debug=card(body);
+        label(debug,getString(R.string.diagnostikk));
+        Switch enabled=new Switch(this);
+        enabled.setText(R.string.debug_enable);
+        enabled.setTextColor(TEXT);
+        enabled.setThumbTintList(toggleColors());
+        enabled.setMinHeight(dp(48));
+        enabled.setChecked(diagnostics.enabled());
+        enabled.setOnCheckedChangeListener((button,checked) -> diagnostics.setEnabled(checked));
+        debug.addView(enabled);
+        full(debug,getString(R.string.debug_send),false,this::sendDebugReport);
+    }
+
+    private void sendDebugReport() {
+        final String address="debug@blolab.eu";
+        Intent emailOnly=new Intent(Intent.ACTION_SENDTO,Uri.fromParts("mailto",address,null));
+        ArrayList<String> clients=new ArrayList<>();
+        ArrayList<String> labels=new ArrayList<>();
+        PackageManager packages=getPackageManager();
+        for (android.content.pm.ResolveInfo handler:packages.queryIntentActivities(emailOnly,PackageManager.MATCH_DEFAULT_ONLY)) {
+            String client=handler.activityInfo.packageName;
+            Intent send=new Intent(Intent.ACTION_SEND).setType("text/plain").setPackage(client);
+            if (!clients.contains(client) && send.resolveActivity(packages)!=null) {
+                clients.add(client);
+                labels.add(handler.loadLabel(packages).toString());
+            }
+        }
+        if (clients.isEmpty()) {
+            showError(getString(R.string.debug_no_email));
+        } else if (clients.size()==1) {
+            composeDebugEmail(address,clients.get(0));
+        } else {
+            new AlertDialog.Builder(this).setTitle(R.string.debug_send)
+                    .setItems(labels.toArray(new String[0]),(dialog,index) -> composeDebugEmail(address,clients.get(index)))
+                    .setNegativeButton(android.R.string.cancel,null).show();
+        }
+    }
+
+    private void composeDebugEmail(String address,String client) {
+        operation(getString(R.string.debug_send),() -> DebugReportProvider.write(this,diagnostics.report()),attachment -> {
+            Intent email=new Intent(Intent.ACTION_SEND).setType("text/plain").setPackage(client)
+                    .putExtra(Intent.EXTRA_EMAIL,new String[]{address})
+                    .putExtra(Intent.EXTRA_SUBJECT,getString(R.string.centauri3d_diagnostikk))
+                    .putExtra(Intent.EXTRA_STREAM,attachment);
+            email.setClipData(ClipData.newRawUri("Centauri3D-debug.txt",attachment));
+            email.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            try { startActivity(email); }
+            catch (android.content.ActivityNotFoundException missing) { showError(getString(R.string.debug_no_email)); }
+        });
     }
 
     private void pickLanguage(boolean firstRun) {
@@ -2328,25 +2378,67 @@ public final class MainActivity extends Activity {
     }
 
     private final HashMap<Integer,Integer> canvasSelections=new HashMap<>();
+    private String canvasView="";
+    private boolean fetchingCanvas;
 
     private void loadCanvas() {
+        canvasView="";
         paragraph(body,getString(R.string.henter_filament));
-        detail("canvas", value -> {
-            JSONObject data=new JSONObject(value);
-            body.removeAllViews();
-            JSONArray units=data.optJSONArray("canvas_list");
-            boolean found=false;
-            if (units!=null) for (int i=0;i<units.length();i++) {
-                JSONObject unit=units.optJSONObject(i);
-                if (unit==null||!(unit.optInt("connected")==1||unit.optBoolean("connected"))) continue;
-                renderFeeder(i,unit,data);
-                found=true;
+        refreshCanvas(true);
+    }
+
+    private void refreshCanvas(boolean manual) {
+        if (fetchingCanvas || busy) return;
+        long view=page;
+        boolean mode=useRemote;
+        String id=printerId;
+        fetchingCanvas=true;
+        async(() -> {
+            JSONObject current=new JSONObject(call(mode,"status",id,null));
+            JSONObject data=new JSONObject(call(mode,"canvas",id,null));
+            return new JSONObject[]{current,data};
+        }, sample -> {
+            fetchingCanvas=false;
+            if (view!=page) return;
+            status=sample[0];
+            startPrintMonitor(status);
+            JSONObject data=sample[1];
+            String key=status.optString("state")+"|"+data;
+            if (manual || !canvasView.equals(key)) {
+                canvasView=key;
+                renderCanvas(data);
             }
-            if (!found) paragraph(body,getString(R.string.ingen_canvas_enheter_tilkoblet));
-            else paragraph(body,(getString(R.string.automatisk_pafyll)+"  ")+((data.optInt("auto_refill")==1||data.optBoolean("auto_refill"))?getString(R.string.pa):getString(R.string.av)));
-            space(body,8);
-            full(body,getString(R.string.oppdater),false,() -> dashboard("canvas"));
+        }, error -> {
+            fetchingCanvas=false;
+            if (view!=page) return;
+            status=new JSONObject();
+            if (manual || !canvasView.equals("unavailable")) {
+                canvasView="unavailable";
+                body.removeAllViews();
+                paragraph(body,message(error));
+                full(body,getString(R.string.oppdater),false,() -> refreshCanvas(true));
+            }
         });
+    }
+
+    private void renderCanvas(JSONObject data) {
+        int position=scroll.getScrollY();
+        body.removeAllViews();
+        JSONArray units=data.optJSONArray("canvas_list");
+        boolean found=false;
+        if (units!=null) for (int i=0;i<units.length();i++) {
+            JSONObject unit=units.optJSONObject(i);
+            if (unit==null || !(unit.optInt("connected")==1 || unit.optBoolean("connected"))) continue;
+            renderFeeder(i,unit,data);
+            found=true;
+        }
+        if (!found) paragraph(body,getString(R.string.ingen_canvas_enheter_tilkoblet));
+        else paragraph(body,getString(R.string.automatisk_pafyll)+"  "+
+                ((data.optInt("auto_refill")==1 || data.optBoolean("auto_refill"))? getString(R.string.pa):getString(R.string.av)));
+        space(body,8);
+        full(body,getString(R.string.oppdater),false,() -> refreshCanvas(true));
+        long view=page;
+        scroll.post(() -> { if (view==page) scroll.scrollTo(0,position); });
     }
 
     private void renderFeeder(int index,JSONObject unit,JSONObject data) {
@@ -2359,22 +2451,32 @@ public final class MainActivity extends Activity {
         int id=unit.optInt("canvas_id",index);
         int active=-1;
         int activeTray=data.optInt("active_tray_id",-1);
+        if (list!=null) for (int i=0;i<list.length();i++) {
+            JSONObject tray=list.optJSONObject(i);
+            if (tray==null) continue;
+            int slot=tray.optInt("tray_id",-1);
+            if (slot>=0 && slot<slots.length) slots[slot]=tray;
+        }
         for (int i=0;i<slots.length;i++) {
-            JSONObject tray=list==null?null:list.optJSONObject(i);
-            slots[i]=tray==null?new JSONObject():tray;
+            if (slots[i]==null) slots[i]=new JSONObject();
             filled[i]=slots[i].optInt("status")>0;
             colors[i]=MUTED;
-            try { colors[i]=Color.parseColor(slots[i].optString("filament_color")); }
+            String color=slots[i].optString("filament_color");
+            try { colors[i]=Color.parseColor(color); }
             catch (IllegalArgumentException ignored) {}
             if (filled[i] && data.optInt("active_canvas_id",-1)==id && activeTray>=0 &&
                     slots[i].optInt("tray_id",-1)==activeTray) active=i;
         }
         final int loaded=active;
         final Button[] buttons=new Button[4];
+        int initialSlot=canvasSelections.getOrDefault(id,Math.max(active,0));
+        Button feed=button(getString(R.string.canvas_load_guide),false,() -> canvasFeedGuide(id,true));
+        Button retract=button(getString(R.string.canvas_unload_guide),false,() -> canvasFeedGuide(id,false));
+        Button resume=button(getString(R.string.fortsett_utskrift),true,() -> resumeFromCanvas(id));
         CanvasFeederView[] diagram=new CanvasFeederView[1];
         TextView heading=text("",18,TEXT,true);
         TextView details=text("",14,MUTED,false);
-        int selected=canvasSelections.containsKey(id)?canvasSelections.get(id):Math.max(active,0);
+        int selected=initialSlot;
         java.util.function.IntConsumer select=slot -> {
             canvasSelections.put(id,slot);
             diagram[0].select(slot);
@@ -2390,6 +2492,9 @@ public final class MainActivity extends Activity {
                 if (min>0&&max>=min) tags.add(min+"–"+max+" °C");
             }
             showText(details,String.join("  ·  ",tags));
+            feed.setEnabled(tray.has("tray_id") && slot!=loaded);
+            retract.setEnabled(slot==loaded);
+            resume.setEnabled("paused".equals(status.optString("state")) && slot==loaded && tray.optInt("status")==2);
             for (int i=0;i<buttons.length;i++) {
                 boolean current=i==slot;
                 buttons[i].setSelected(current);
@@ -2411,8 +2516,57 @@ public final class MainActivity extends Activity {
         space(display,10);
         display.addView(heading);
         display.addView(details);
+        space(display,10);
+        LinearLayout guide=row();
+        guide.addView(feed,new LinearLayout.LayoutParams(0,-2,1));
+        LinearLayout.LayoutParams retractSize=new LinearLayout.LayoutParams(0,-2,1);
+        retractSize.leftMargin=dp(6);
+        guide.addView(retract,retractSize);
+        display.addView(guide);
+        if ("paused".equals(status.optString("state"))) {
+            display.addView(resume,new LinearLayout.LayoutParams(-1,-2));
+            paragraph(display,getString(R.string.canvas_resume_waiting));
+        }
         select.accept(selected);
     }
+
+    private void canvasFeedGuide(int unit,boolean load) {
+        int slot=canvasSelections.getOrDefault(unit,0)+1;
+        int title=load?R.string.canvas_load_guide:R.string.canvas_unload_guide;
+        int instructions=load?R.string.canvas_load_instructions:R.string.canvas_unload_instructions;
+        new AlertDialog.Builder(this).setTitle(title).setMessage(getString(instructions,slot))
+                .setPositiveButton(android.R.string.ok,(d,w) -> refreshCanvas(true)).show();
+    }
+
+    private void resumeFromCanvas(int unit) {
+        int slot=canvasSelections.getOrDefault(unit,0);
+        boolean mode=useRemote;
+        String id=printerId,job=display(status,"job_id");
+        confirm(getString(R.string.fortsett_utskrift),getString(R.string.canvas_resume_confirm,slot+1),() ->
+                operation(getString(R.string.sender_til_skriveren),() -> {
+                    JSONObject current=new JSONObject(call(mode,"status",id,null));
+                    JSONObject feed=new JSONObject(call(mode,"canvas",id,null));
+                    if (!"paused".equals(current.optString("state")) || (!job.isEmpty() && !job.equals(display(current,"job_id"))) ||
+                            !isLoadedCanvasSlot(feed,unit,slot)) throw new IllegalStateException(getString(R.string.canvas_resume_waiting));
+                    return call(mode,"action",id,json("command","resume"));
+                },reply -> dashboard("overview")));
+    }
+
+    private static boolean isLoadedCanvasSlot(JSONObject feed,int unit,int slot) {
+        if (feed.optInt("active_canvas_id",-1)!=unit || feed.optInt("active_tray_id",-1)!=slot) return false;
+        JSONArray units=feed.optJSONArray("canvas_list");
+        if (units!=null) for (int i=0;i<units.length();i++) {
+            JSONObject item=units.optJSONObject(i);
+            if (item==null || item.optInt("canvas_id",-1)!=unit || !(item.optBoolean("connected") || item.optInt("connected")==1)) continue;
+            JSONArray trays=item.optJSONArray("tray_list");
+            if (trays!=null) for (int j=0;j<trays.length();j++) {
+                JSONObject tray=trays.optJSONObject(j);
+                if (tray!=null && tray.optInt("tray_id",-1)==slot && tray.optInt("status")==2) return true;
+            }
+        }
+        return false;
+    }
+
     private void loadHistory() {
         paragraph(body,getString(R.string.henter_historikk));
         detail("history", value -> {
