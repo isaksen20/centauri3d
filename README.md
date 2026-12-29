@@ -6,7 +6,7 @@ Android-app for Centauri Carbon 1 med CANVAS, Klipper/Moonraker og OctoPrint. Ap
 
 ## Bruk på lokalnettet
 
-Installer [Centauri3D-0.3.14.apk](https://github.com/isaksen20/centauri3d-releases/releases/download/v0.3.14/Centauri3D-0.3.14.apk) på Android 7.0 eller nyere. APK-en er bygget for arm64 og x86_64.
+Installer [Centauri3D-0.3.15.apk](https://github.com/isaksen20/centauri3d-releases/releases/download/v0.3.15/Centauri3D-0.3.15.apk) på Android 7.0 eller nyere. APK-en er bygget for arm64 og x86_64.
 
 1. Koble telefonen til samme Wi-Fi som skriveren.
 2. Åpne **Lokalt nettverk** og velg **Søk på nettverket** eller **Oppgi IP**. Bruk skriverens lokale IP-adresse.
@@ -36,7 +36,7 @@ sudo /usr/lib/centauri3d/install-failure-detection
 
 Åpne **Innstillinger → Feiloppdagelse** i serverpanelet. Aktiver funksjonen per skriver med kamera. Velg et bildeutsnitt og et intervall mellom **1 og 60 sekunder**. Standard er 60. Serveren analyserer bildene lokalt under aktiv utskrift og gjør én analyse om gangen. På tregere maskinvare kan en runde ta lengre tid enn intervallet.
 
-Velg **Bare varsle** eller **Varsle og sett utskriften på pause**. I varslingsmodus utløser to sammenhengende bilder med minst 80 % modellscore én hendelse. I pausemodus kan du velge terskel fra 1 til 100 %. Når to bilder på rad når terskelen, varsler serveren og sjekker utskriften på nytt før pausekommandoen sendes. Bruk varslingsmodus til du har prøvd kameraet på vanlige utskrifter med støtte og fargeskift.
+Velg **Bare varsle** eller **Varsle og sett utskriften på pause**. Varslingsmodus bruker 80 % modellscore. I pausemodus kan du velge terskel fra 1 til 100 %. Når et bilde når terskelen, analyserer serveren nye bilder fortløpende i 15 sekunder. Minst to nye bilder, og minst to tredeler av de nye analyserte bildene, må nå terskelen. I pausemodus kan du også velge terskel for umiddelbar pause. Standard er 97 %. Den må være minst like høy som den vanlige pausetærskelen. Serveren sjekker utskriften på nytt før et varsel sendes eller skriveren pauses. Bruk varslingsmodus til du har prøvd kameraet på vanlige utskrifter med støtte og fargeskift.
 
 Se varselet med kamerabilde i nettvisningen. Android-appen varsler med lyd og bilde når den er paret med serveren og overvåker den aktuelle utskriften. Kameraopptakene sendes ikke til PrintSheriff. Installasjonen laster modellen fra [PrintSheriff](https://printsheriff.com/technical) og verifiserer kontrollsummen. Det åpne [PrintSheriff-programtillegget](https://github.com/xeonqq/octoprint_printsheriff) er prosjektet bak modellen.
 
@@ -76,12 +76,12 @@ Control bruker de dokumenterte grensesnittene fra [OctoPrint](https://github.com
 
 ## Server på Debian eller Raspberry Pi
 
-Installer pakken som passer serveren. Bruk [Centauri3D for Debian amd64](https://github.com/isaksen20/centauri3d-releases/releases/download/v0.3.14/centauri3d_0.3.14-1_amd64.deb) på Intel/AMD og [Centauri3D for Debian arm64](https://github.com/isaksen20/centauri3d-releases/releases/download/v0.3.14/centauri3d_0.3.14-1_arm64.deb) på 64-bit Raspberry Pi OS eller Debian.
+Installer pakken som passer serveren. Bruk [Centauri3D for Debian amd64](https://github.com/isaksen20/centauri3d-releases/releases/download/v0.3.15/centauri3d_0.3.15-1_amd64.deb) på Intel/AMD og [Centauri3D for Debian arm64](https://github.com/isaksen20/centauri3d-releases/releases/download/v0.3.15/centauri3d_0.3.15-1_arm64.deb) på 64-bit Raspberry Pi OS eller Debian.
 
 ```sh
-sudo apt install ./centauri3d_0.3.14-1_amd64.deb
+sudo apt install ./centauri3d_0.3.15-1_amd64.deb
 # På en 64-bit Raspberry Pi:
-sudo apt install ./centauri3d_0.3.14-1_arm64.deb
+sudo apt install ./centauri3d_0.3.15-1_arm64.deb
 ```
 
 Pakken installerer systemd-tjenesten og beholder innlogging, skrivere, sertifikat og paringer i `/var/lib/centauri3d` ved oppgradering. Bruk `/usr/bin/centauri3d` i kommandoene nedenfor når du har installert med `.deb`.

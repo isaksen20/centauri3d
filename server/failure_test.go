@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 
 	"centauri3d/bridge"
 )
@@ -15,12 +16,17 @@ type demoFailurePrinter struct {
 	photos int
 	pauses int
 	refuse bool
+	frozen bool
 }
 
 func (p *demoFailurePrinter) Call(string, string, []byte) (any, error) { return p.status, nil }
 func (p *demoFailurePrinter) PhotoContext(context.Context, string) ([]byte, error) {
 	p.photos++
-	return []byte{0xff, 0xd8, 0xff, 0xd9}, nil
+	if p.frozen {
+		return []byte{0xff, 0xd8, 0xff, 0xd9}, nil
+	}
+	time.Sleep(5 * time.Millisecond)
+	return []byte{0xff, 0xd8, byte(p.photos), 0xff, 0xd9}, nil
 }
 
 func (p *demoFailurePrinter) PauseForFailure(_ string, _ bridge.Object) error {
@@ -39,9 +45,9 @@ func TestFailureDetectionModes(t *testing.T) {
 				t.Fatal(err)
 			}
 			m.ready = func() bool { return true }
+			m.window = 150 * time.Millisecond
 			score := .85
-			m.score = func(context.Context, []byte, string) (float64, error) { return score, nil }
-			setting := failureSetting{Enabled: true, Mode: "notify", Crop: "right", Interval: 1, PauseThreshold: 90}
+			setting := failureSetting{Enabled: true, Mode: "notify", Crop: "right", Interval: 1, PauseThreshold: 90, ImmediateThreshold: 99}
 			if mode != "notify" {
 				setting.Mode = "pause"
 			}
@@ -56,21 +62,29 @@ func TestFailureDetectionModes(t *testing.T) {
 				t.Fatal("camera used while idle")
 			}
 			p.status = bridge.Object{"state": "printing", "filename": "cube.gcode", "job_id": "job1", "progress": 32.0}
-			check()
-			if mode != "notify" && m.samples["demo"].hits != 0 {
-				t.Fatal("score below configured threshold counted toward a pause")
+			first := true
+			m.score = func(context.Context, []byte, string) (float64, error) {
+				if first {
+					first = false
+					return score, nil
+				}
+				return .3, nil
 			}
-			score = .3
-			check()
-			score = .95
 			check()
 			if m.event("demo", "") != nil || p.pauses != 0 {
-				t.Fatal("detected before two consecutive failures")
+				t.Fatal("unconfirmed first frame triggered an event")
 			}
+			m.score = func(context.Context, []byte, string) (float64, error) { return .95, nil }
+			p.frozen = true
+			check()
+			if m.event("demo", "") != nil {
+				t.Fatal("duplicate frames confirmed a failure")
+			}
+			p.frozen = false
 			check()
 			event := m.event("demo", "")
 			if event == nil || event.Score != .95 {
-				t.Fatal("missing event after two failed frames")
+				t.Fatal("missing event after confirmation window")
 			}
 			check()
 			switch mode {
@@ -95,7 +109,6 @@ func TestFailureDetectionModes(t *testing.T) {
 			}
 			p.status = bridge.Object{"state": "printing", "filename": "cube.gcode", "job_id": "job2", "progress": 12.0}
 			check()
-			check()
 			if next := m.event("demo", ""); next == nil || next.ID == event.ID {
 				t.Fatal("following print did not get a separate event")
 			}
@@ -109,7 +122,7 @@ func TestFailureIntervalValidation(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, seconds := range []int{0, 1, 60, 61} {
-		err = m.configure("demo", failureSetting{Mode: "notify", Crop: "center", Interval: seconds, PauseThreshold: 80})
+		err = m.configure("demo", failureSetting{Mode: "notify", Crop: "center", Interval: seconds, PauseThreshold: 80, ImmediateThreshold: 97})
 		if (err == nil) != (seconds >= 1 && seconds <= 60) {
 			t.Fatalf("interval %d: %v", seconds, err)
 		}
@@ -122,7 +135,7 @@ func TestPauseThresholdValidation(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, percent := range []int{0, 1, 93, 100, 101} {
-		setting := failureSetting{Mode: "pause", Crop: "center", Interval: 60, PauseThreshold: percent}
+		setting := failureSetting{Mode: "pause", Crop: "center", Interval: 60, PauseThreshold: percent, ImmediateThreshold: 100}
 		err = m.configure("demo", setting)
 		if (err == nil) != (percent >= 1 && percent <= 100) {
 			t.Fatalf("threshold %d: %v", percent, err)
@@ -130,5 +143,42 @@ func TestPauseThresholdValidation(t *testing.T) {
 		if err == nil && setting.threshold() != float64(percent)/100 {
 			t.Fatalf("threshold %d was not applied", percent)
 		}
+	}
+}
+
+func TestImmediatePauseThreshold(t *testing.T) {
+	for _, tc := range []struct {
+		mode      string
+		immediate int
+		score     float64
+		pause     bool
+	}{
+		{"notify", 97, .99, false},
+		{"pause", 97, .97, true},
+		{"pause", 98, .97, false},
+	} {
+		m, err := newFailureMonitor(t.TempDir())
+		if err != nil {
+			t.Fatal(err)
+		}
+		m.window = 0 // Prevent additional frames, independently of configured score.
+		m.ready = func() bool { return true }
+		m.score = func(context.Context, []byte, string) (float64, error) { return tc.score, nil }
+		setting := failureSetting{Enabled: true, Mode: tc.mode, Crop: "center",
+			Interval: 1, PauseThreshold: 80, ImmediateThreshold: tc.immediate}
+		if err := m.configure("demo", setting); err != nil {
+			t.Fatal(err)
+		}
+		printer := &demoFailurePrinter{status: bridge.Object{"state": "printing", "filename": "cube.gcode", "job_id": "job1"}}
+		m.check(context.Background(), printer, make(chan struct{}, 1), "demo")
+		if (printer.pauses == 1) != tc.pause || printer.photos != 1 {
+			t.Fatalf("%s with %.2f and threshold %d: %d pauses, %d photos", tc.mode, tc.score, tc.immediate, printer.pauses, printer.photos)
+		}
+	}
+	if got := (failureSetting{}).ImmediatePercent(); got != 97 {
+		t.Fatalf("default immediate threshold = %d", got)
+	}
+	if got := (failureSetting{PauseThreshold: 99}).ImmediatePercent(); got != 99 {
+		t.Fatalf("legacy pause threshold was lowered: %d", got)
 	}
 }

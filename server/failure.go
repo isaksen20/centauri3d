@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"errors"
 	"math"
 	"net/http"
@@ -20,19 +21,22 @@ import (
 const (
 	failureDefaultInterval  = 60
 	failureDefaultThreshold = 80
+	failureDefaultImmediate = 97
 	failureMaxAge           = 15 * time.Minute
+	failureConfirmWindow    = 15 * time.Second
 	failureModel            = "/opt/centauri3d-failure/printsheriff.tflite"
 	failurePython           = "/opt/centauri3d-failure/bin/python"
 	failureScript           = "/usr/lib/centauri3d/score-failure.py"
 )
 
 type failureSetting struct {
-	Enabled        bool
-	Mode           string
-	Crop           string
-	Interval       int
-	PauseThreshold int
-	revision       uint64
+	Enabled            bool
+	Mode               string
+	Crop               string
+	Interval           int
+	PauseThreshold     int
+	ImmediateThreshold int
+	revision           uint64
 }
 
 func (s failureSetting) threshold() float64 {
@@ -41,6 +45,17 @@ func (s failureSetting) threshold() float64 {
 		percent = s.PauseThreshold
 	}
 	return float64(percent) / 100
+}
+
+func (s failureSetting) ImmediatePercent() int {
+	if s.ImmediateThreshold >= 1 && s.ImmediateThreshold <= 100 {
+		return s.ImmediateThreshold
+	}
+	return max(failureDefaultImmediate, s.PauseThreshold)
+}
+
+func (s failureSetting) immediate(score float64) bool {
+	return s.Mode == "pause" && score >= float64(s.ImmediatePercent())/100
 }
 
 type failureEvent struct {
@@ -55,7 +70,6 @@ type failureEvent struct {
 
 type failureSample struct {
 	job   bridge.Object
-	hits  int
 	event *failureEvent
 }
 
@@ -67,12 +81,13 @@ type failureMonitor struct {
 	errors   map[string]string
 	score    func(context.Context, []byte, string) (float64, error)
 	ready    func() bool
+	window   time.Duration
 }
 
 func newFailureMonitor(dir string) (*failureMonitor, error) {
 	m := &failureMonitor{path: filepath.Join(dir, "failure-settings.json"),
 		settings: make(map[string]failureSetting), samples: make(map[string]failureSample),
-		errors: make(map[string]string), score: scoreFailure, ready: failureRuntimeReady}
+		errors: make(map[string]string), score: scoreFailure, ready: failureRuntimeReady, window: failureConfirmWindow}
 	if err := readJSONFile(m.path, &m.settings); err != nil && !os.IsNotExist(err) {
 		return nil, err
 	}
@@ -113,6 +128,9 @@ func (m *failureMonitor) configure(id string, setting failureSetting) error {
 	}
 	if setting.PauseThreshold < 1 || setting.PauseThreshold > 100 {
 		return errors.New("Velg en pausetærskel mellom 1 og 100 prosent")
+	}
+	if setting.ImmediateThreshold < setting.PauseThreshold || setting.ImmediateThreshold > 100 {
+		return errors.New("Terskelen for umiddelbar pause må være minst like høy som den vanlige pausetærskelen")
 	}
 	if (setting.Mode != "notify" && setting.Mode != "pause") ||
 		(setting.Crop != "center" && setting.Crop != "left" && setting.Crop != "right") {
@@ -208,7 +226,6 @@ func (m *failureMonitor) check(ctx context.Context, printer failurePrinter, came
 		(job["job_outcome"] != "" && job["job_outcome"] != nil) {
 		m.mu.Lock()
 		if m.settings[id] == setting {
-			sample.hits = 0
 			if job["state"] == "idle" || job["state"] == "error" {
 				sample.job = nil
 			}
@@ -218,9 +235,6 @@ func (m *failureMonitor) check(ctx context.Context, printer failurePrinter, came
 		return
 	}
 	sameJob := bridge.SamePrint(sample.job, job)
-	if !sameJob {
-		sample.hits = 0
-	}
 	sample.job = job
 	if sample.event != nil && sameJob && bridge.SamePrint(sample.event.job, job) {
 		m.mu.Lock()
@@ -231,25 +245,17 @@ func (m *failureMonitor) check(ctx context.Context, printer failurePrinter, came
 		return
 	}
 
-	var frame []byte
-	var score float64
-	var problem string
-	if !m.ready() {
-		problem = "PrintSheriff er utilgjengelig på serveren."
-	} else {
-		select {
-		case cameraSlots <- struct{}{}:
-			capture, cancel := context.WithTimeout(ctx, 18*time.Second)
-			frame, err = printer.PhotoContext(capture, id)
-			cancel()
-			<-cameraSlots
-		default:
-			err = errors.New("kameraet er opptatt")
+	frame, score, problem := m.measure(ctx, printer, cameraSlots, id, setting.Crop)
+	var confirmed bool
+	if problem == "" && score >= setting.threshold() {
+		confirmed = setting.immediate(score)
+		if !confirmed {
+			frame, score, confirmed = m.confirm(ctx, printer, cameraSlots, id, setting, frame)
 		}
-		if err != nil {
-			problem = "Kunne ikke hente kamerabildet."
-		} else if score, err = m.score(ctx, frame, setting.Crop); err != nil {
-			problem = "PrintSheriff kunne ikke analysere bildet."
+		if confirmed {
+			raw, err := printer.Call("status", id, nil)
+			current, _ := raw.(bridge.Object)
+			confirmed = err == nil && current["state"] == "printing" && bridge.SamePrint(job, current)
 		}
 	}
 	m.mu.Lock()
@@ -258,12 +264,7 @@ func (m *failureMonitor) check(ctx context.Context, printer failurePrinter, came
 		return
 	}
 	m.errors[id] = problem
-	if problem != "" || score < setting.threshold() {
-		sample.hits = 0
-	} else {
-		sample.hits++
-	}
-	if sample.hits >= 2 {
+	if confirmed {
 		event := &failureEvent{ID: token(12), File: file, Score: score, At: time.Now(), job: job, image: frame}
 		if setting.Mode == "pause" {
 			event.Pause = "requested"
@@ -272,9 +273,81 @@ func (m *failureMonitor) check(ctx context.Context, printer failurePrinter, came
 			}
 		}
 		sample.event = event
-		sample.hits = 0
 	}
 	m.samples[id] = sample
+}
+
+func captureFailureFrame(ctx context.Context, printer failurePrinter, cameraSlots chan struct{}, id string) ([]byte, error) {
+	select {
+	case cameraSlots <- struct{}{}:
+		defer func() { <-cameraSlots }()
+	default:
+		return nil, errors.New("kameraet er opptatt")
+	}
+	capture, cancel := context.WithTimeout(ctx, 18*time.Second)
+	defer cancel()
+	return printer.PhotoContext(capture, id)
+}
+
+func (m *failureMonitor) measure(ctx context.Context, printer failurePrinter, cameraSlots chan struct{}, id, crop string) ([]byte, float64, string) {
+	if !m.ready() {
+		return nil, 0, "PrintSheriff er utilgjengelig på serveren."
+	}
+	frame, err := captureFailureFrame(ctx, printer, cameraSlots, id)
+	if err != nil {
+		return nil, 0, "Kunne ikke hente kamerabildet."
+	}
+	score, err := m.score(ctx, frame, crop)
+	if err != nil {
+		return nil, 0, "PrintSheriff kunne ikke analysere bildet."
+	}
+	return frame, score, ""
+}
+
+func (m *failureMonitor) confirm(ctx context.Context, printer failurePrinter, cameraSlots chan struct{}, id string, setting failureSetting, first []byte) ([]byte, float64, bool) {
+	window, cancel := context.WithTimeout(ctx, m.window)
+	defer cancel()
+	seen := map[[sha256.Size]byte]bool{sha256.Sum256(first): true}
+	var best []byte
+	var bestScore float64
+	var count, hits int
+	for window.Err() == nil {
+		m.mu.Lock()
+		unchanged := m.settings[id] == setting
+		m.mu.Unlock()
+		if !unchanged {
+			return nil, 0, false
+		}
+		frame, err := captureFailureFrame(window, printer, cameraSlots, id)
+		if err == nil && window.Err() == nil {
+			key := sha256.Sum256(frame)
+			if !seen[key] {
+				seen[key] = true
+				score, err := m.score(window, frame, setting.Crop)
+				if err == nil && window.Err() == nil {
+					if setting.immediate(score) {
+						return frame, score, true
+					}
+					count++
+					if score >= setting.threshold() {
+						hits++
+						if best == nil || score > bestScore {
+							best, bestScore = frame, score
+						}
+					}
+				}
+				continue
+			}
+		}
+		// Give a snapshot-only camera time to deliver a fresh frame.
+		timer := time.NewTimer(100 * time.Millisecond)
+		select {
+		case <-window.Done():
+			timer.Stop()
+		case <-timer.C:
+		}
+	}
+	return best, bestScore, ctx.Err() == nil && hits >= 2 && hits*3 >= count*2
 }
 
 func (m *failureMonitor) event(id, eventID string) *failureEvent {

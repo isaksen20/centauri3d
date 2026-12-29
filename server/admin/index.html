@@ -148,7 +148,7 @@
 <h2>Innstillinger</h2>
 <article id="failure-settings" class="sessions">
 <h3>Feiloppdagelse (spagetti)</h3>
-<p class="muted">PrintSheriff analyserer kameraet med valgt intervall under utskrift. To bilder på rad over terskelen utløser et varsel.</p>
+<p class="muted">PrintSheriff analyserer kameraet med valgt intervall under utskrift. Ved mistanke analyserer serveren nye bilder fortløpende i 15 sekunder for å bekrefte feilen.</p>
 {{if not .FailureReady}}
 <p>Installer detektoren én gang fra serverens kommandolinje.</p>
 <p><code>sudo /usr/lib/centauri3d/install-failure-detection</code></p>
@@ -164,6 +164,7 @@
 <label>Bildeutsnitt<select name="crop"><option value="center">Midten</option><option value="left" {{if eq $setting.Crop "left"}}selected{{end}}>Venstre</option><option value="right" {{if eq $setting.Crop "right"}}selected{{end}}>Høyre</option></select></label>
 <label>Intervall i sekunder<input type="number" name="interval" min="1" max="60" step="1" value="{{if $setting.Interval}}{{$setting.Interval}}{{else}}60{{end}}" required></label>
 <label>Minste score for pause (%)<input type="number" name="pause_threshold" min="1" max="100" step="1" value="{{if $setting.PauseThreshold}}{{$setting.PauseThreshold}}{{else}}80{{end}}" required><small>Brukes når du velger varsling og pause. Bare varsling bruker 80 %.</small></label>
+<label>Minste score for umiddelbar pause (%)<input type="number" name="immediate_threshold" min="1" max="100" step="1" value="{{$setting.ImmediatePercent}}" required><small>Må være minst like høy som den vanlige pausetærskelen. En ny kontroll av utskriftsstatus gjøres før pause.</small></label>
 </div>
 {{with index $.FailureErrors .ID}}<p class="error" role="status">{{.}}</p>{{end}}
 <div><button name="action" value="failure-settings">Lagre feiloppdagelse</button></div>

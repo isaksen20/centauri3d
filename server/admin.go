@@ -457,9 +457,10 @@ func (a *app) adminAction(w http.ResponseWriter, r *http.Request) {
 		}
 		interval, _ := strconv.Atoi(value("interval"))
 		threshold, _ := strconv.Atoi(value("pause_threshold"))
+		immediate, _ := strconv.Atoi(value("immediate_threshold"))
 		err = a.failure.configure(id, failureSetting{
 			Enabled: value("enabled") == "on", Mode: value("mode"), Crop: value("crop"),
-			Interval: interval, PauseThreshold: threshold,
+			Interval: interval, PauseThreshold: threshold, ImmediateThreshold: immediate,
 		})
 		data.Notice = "Feiloppdagelse er oppdatert."
 	case "settings":
