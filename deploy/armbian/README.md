@@ -51,3 +51,21 @@ Bruk kortets bildesuffiks uten `.img.xz` i stedet for `all` for å bygge ett kor
 cd dist
 sha256sum -c Centauri3D-OS-0.3.13-1-rpi4b.img.xz.sha256
 ```
+
+## Centauri3D Control med berøringsskjerm
+
+Control er et eget testbilde for Raspberry Pi 3 og 4. Det installerer skjermøkten og Debian-pakkene for grafikk og inndata ved første oppstart. Server og nettleseroppsett fungerer også når kortet kjøres uten skjerm.
+
+- **HDMI med USB-touch.** Koble til HDMI for bilde og USB-datakabelen for touch. Xorg og libinput bruker Linux-driverne i Armbian-kjernen for kompatible USB HID-enheter. Mange generiske printerskjermer bruker denne kombinasjonen.
+- **Raspberry Pi Touch Display og Touch Display 2.** Disse bruker DSI. Bruk automatisk deteksjon der firmwaren støtter det. Ved manuell konfigurasjon velger du overlayet for skjermmodellen i Pi-ens firmwarekonfigurasjon. Originalskjermen bruker `vc4-kms-dsi-7inch`. Se også [Touch Display 2](https://www.raspberrypi.com/documentation/accessories/touch-display-2.html) for 5- og 7-tommersvariantene.
+- **Tredjeparts DSI, DPI eller SPI.** Bruk produsentens Linux-overlay for riktig kort og panel. Pi-bildet inneholder blant annet DSI-overlays for Waveshare 800×480 og enkelte EDATec-paneler, samt egne touch-overlays for ADS7846, Goodix og EDT FT5406. Aktiver bare overlayet som passer maskinvaren. Ved separat touch-kontroller må både skjerm og touch konfigureres. Skjermer som bare snakker med skriverens hovedkort over en proprietær seriell protokoll krever en egen integrasjon.
+- **Portrett og montering opp ned.** Still inn skjermens rotasjon og touchens koordinater samlet. Kontroller alle fire hjørner etterpå. Med fysisk tastatur kan du bytte til konsoll med Ctrl+Alt+F1. Nettgrensesnittet nås fra en annen maskin på port 8554.
+
+Bygg Control-testbildet med en Centauri3D ARM64-pakke som inneholder Control:
+
+```sh
+podman run --rm -v "$PWD:/workspace" localhost/centauri3d-image-builder:trixie \
+  python3 scripts/build-armbian.py rpi4b dist/centauri3d_0.3.14~control1-1_arm64.deb --control
+```
+
+Åpne `/admin/control?view=touch` for berøringsvisningen eller `/admin/control` for nettvisningen. Veiviseren leder gjennom engangskode, konto og registrering av skriver.

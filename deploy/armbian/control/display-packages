@@ -1,0 +1,14 @@
+chromium
+dbus-x11
+fonts-dejavu-core
+libgl1-mesa-dri
+libnss3-tools
+lightdm
+lightdm-gtk-greeter
+onboard
+openbox
+x11-xserver-utils
+xinput
+xserver-xorg-core
+xserver-xorg-input-libinput
+zenity

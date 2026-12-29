@@ -1,0 +1,5 @@
+[Desktop Entry]
+Name=Centauri3D Control
+Exec=/usr/local/lib/centauri3d-image/control-session
+Type=Application
+DesktopNames=Centauri3D

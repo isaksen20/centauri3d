@@ -26,6 +26,8 @@ for arch in amd64 arm64; do
         "$staging/usr/share/centauri3d" "$staging/usr/share/lintian/overrides" "$doc" "$staging/usr/share/man/man1"
     install -m 0755 "dist/centauri3d-linux-$arch" "$staging/usr/bin/centauri3d"
     install -m 0755 deploy/desktop/centauri3d-panel "$staging/usr/bin/centauri3d-panel"
+    install -D -m 0755 deploy/failure/install "$staging/usr/lib/centauri3d/install-failure-detection"
+    install -D -m 0644 deploy/failure/score.py "$staging/usr/lib/centauri3d/score-failure.py"
     install -D -m 0755 deploy/desktop/show-setup-code "$staging/usr/lib/centauri3d/show-setup-code"
     install -D -m 0644 deploy/desktop/no.centauri3d.Panel.desktop "$staging/usr/share/applications/no.centauri3d.Panel.desktop"
     install -D -m 0644 deploy/desktop/no.centauri3d.Panel.metainfo.xml "$staging/usr/share/metainfo/no.centauri3d.Panel.metainfo.xml"
@@ -51,7 +53,7 @@ for arch in amd64 arm64; do
     } > "$doc/copyright"
     printf '%s\n\n%s\n\n%s\n' \
         "centauri3d ($version) stable; urgency=medium" \
-        '  * Import older Orca ZIP profiles and add slicer installation instructions.' \
+        '  * Add configurable local PrintSheriff detection and Centauri3D Control.' \
         ' -- Centauri3D <build@centauri3d.invalid>  Sat, 26 Dec 2026 00:00:00 +0000' | gzip -9n > "$doc/changelog.Debian.gz"
     size=$(du -sk "$staging/usr" | cut -f1)
     cat > "$staging/DEBIAN/control" <<CONTROL

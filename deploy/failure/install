@@ -1,0 +1,24 @@
+#!/bin/sh
+set -eu
+if [ "$(id -u)" != 0 ]; then
+    printf '%s\n' 'Kjør med sudo.' >&2
+    exit 1
+fi
+
+target=/opt/centauri3d-failure
+if [ -x "$target/bin/python" ] && [ -f "$target/printsheriff.tflite" ]; then
+    printf '%s\n' 'Feiloppdagelse er allerede installert.'
+    exit 0
+fi
+apt-get install -y python3-venv ca-certificates curl
+work=$(mktemp -d /opt/.centauri3d-failure.XXXXXXXX)
+trap 'rm -rf "$work"' EXIT HUP INT TERM
+python3 -m venv "$work"
+"$work/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: ai-edge-litert==2.1.5 'numpy<3' 'Pillow<13'
+curl --fail --silent --show-error --location --proto '=https' --max-time 60 \
+    https://api.printsheriff.com/v1/model --output "$work/printsheriff.tflite"
+printf '%s  %s\n' 2339f7b4f8bbc106ab48f3800d4430cd601ff568f9882c093fde76f965189b8e "$work/printsheriff.tflite" | sha256sum --check
+"$work/bin/python" -c 'from ai_edge_litert.interpreter import Interpreter; import PIL, numpy, sys; Interpreter(model_path=sys.argv[1], num_threads=1).allocate_tensors()' "$work/printsheriff.tflite"
+chmod 0755 "$work"
+mv -T "$work" "$target"
+printf '%s\n' 'Klart. Aktiver feiloppdagelse under Innstillinger i Centauri3D Control.'

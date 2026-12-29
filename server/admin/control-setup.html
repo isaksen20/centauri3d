@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Førstegangsoppsett · Centauri3D Control</title>
+<link rel="stylesheet" href="/admin/style.css">
+<link rel="stylesheet" href="/admin/control.css">
+</head>
+<body class="control">
+<header class="top"><span class="brand"><img class="brand-mark" src="/admin/logo.png" alt="">Centauri3D Control</span></header>
+<main class="login wizard">
+<article>
+<p class="muted">Trinn 2 av 2 · Skriver</p>
+<h1>Koble til en skriver</h1>
+{{template "notice" .}}
+{{if .Printers}}
+<ul>{{range .Printers}}<li>{{.Name}}</li>{{end}}</ul>
+{{else}}
+<p class="muted">Søk på lokalnettet eller oppgi adressen til en Centauri Carbon, Moonraker eller OctoPrint.</p>
+{{end}}
+<form method="post" action="/admin/action">{{template "control-wizard-fields" .}}<button name="action" value="discover">Søk på lokalnettet</button></form>
+{{range .Found}}
+<form class="result" method="post" action="/admin/action">
+{{template "control-wizard-fields" $}}
+<input type="hidden" name="kind" value="{{.Kind}}">
+<input type="hidden" name="name" value="{{.Name}}">
+<input type="hidden" name="address" value="{{.Address}}">
+<span>{{.Name}} · {{.Address}}</span>
+<button name="action" value="add">Legg til</button>
+</form>
+{{end}}
+<details>
+<summary>Oppgi adresse manuelt</summary>
+<form class="stack editor" method="post" action="/admin/action">
+{{template "control-wizard-fields" .}}
+<label>Adresse<input name="address" required maxlength="160" placeholder="192.168.1.110"></label>
+<label>Skrivertype<select name="kind"><option value="auto">Oppdag automatisk</option><option value="cc1">Centauri Carbon 1</option><option value="moonraker">Klipper / Moonraker</option><option value="octoprint">OctoPrint</option></select></label>
+<label>API-nøkkel<input type="password" name="api_key" autocomplete="off" maxlength="512"></label>
+<button name="action" value="add">Legg til skriver</button>
+</form>
+</details>
+<form method="post" action="/admin/control/setup">
+{{template "csrf" .}}
+<input type="hidden" name="view" value="{{.ControlView}}">
+<button class="primary">{{if .Printers}}Åpne Centauri3D Control{{else}}Koble til skriver senere{{end}}</button>
+</form>
+</article>
+</main>
+</body>
+</html>
+{{define "control-wizard-fields"}}
+{{template "csrf" .}}<input type="hidden" name="control_setup" value="1"><input type="hidden" name="view" value="{{.ControlView}}">
+{{end}}

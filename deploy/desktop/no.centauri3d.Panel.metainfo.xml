@@ -2,7 +2,7 @@
 <component type="desktop-application">
   <id>no.centauri3d.Panel</id>
   <metadata_license>CC0-1.0</metadata_license>
-  <name>Centauri3D</name>
+  <name>Centauri3D Control</name>
   <developer id="no.centauri3d"><name>Centauri3D</name></developer>
   <summary>Administer the local 3D printer server</summary>
   <summary xml:lang="nb">Administrer den lokale 3D-skriverserveren</summary>

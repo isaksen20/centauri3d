@@ -474,4 +474,7 @@
     <string name="canvas_unload_instructions">"Abra o CANVAS na impressora, selecione o slot %1$d e toque em Descarregar. Aguarde a conclusão antes de retirar o filamento."</string>
     <string name="canvas_resume_waiting">"Selecione um slot que a impressora indique como carregado. A impressora controla a atribuição dos slots."</string>
     <string name="canvas_resume_confirm">"A impressora indica que o slot %1$d está carregado. Continuar com a atribuição atual?"</string>
+    <string name="failure_detected">Possível falha de espaguete</string>
+    <string name="failure_pause_requested">Pausa solicitada</string>
+    <string name="failure_pause_failed">Não foi possível pausar a impressora</string>
 </resources>

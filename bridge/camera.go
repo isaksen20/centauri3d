@@ -283,6 +283,10 @@ func openCCStream(ctx context.Context, address *url.URL) (*JPEGStream, error) {
 func (h *Hub) Photo(id string) ([]byte, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 18*time.Second)
 	defer cancel()
+	return h.PhotoContext(ctx, id)
+}
+
+func (h *Hub) PhotoContext(ctx context.Context, id string) ([]byte, error) {
 	stream, err := h.OpenCamera(ctx, id)
 	if err != nil {
 		return nil, err

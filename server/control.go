@@ -1,0 +1,182 @@
+package main
+
+import (
+	"crypto/subtle"
+	"io"
+	"log"
+	"net/http"
+	"path/filepath"
+	"sort"
+
+	"centauri3d/bridge"
+)
+
+func controlView(value string) string {
+	if value == "touch" {
+		return value
+	}
+	return "web"
+}
+
+func controlLocation(view string) string {
+	if view == "touch" {
+		return "/admin/control?view=touch"
+	}
+	return "/admin/control"
+}
+
+func (a *app) controlRoutes(routes *http.ServeMux) {
+	routes.HandleFunc("GET /admin/control", a.showControl)
+	routes.HandleFunc("POST /admin/control/setup", a.finishControlSetup)
+	for _, asset := range []struct{ name, contentType string }{
+		{"control.css", "text/css; charset=utf-8"},
+		{"control.js", "text/javascript; charset=utf-8"},
+	} {
+		routes.HandleFunc("GET /admin/"+asset.name, func(w http.ResponseWriter, r *http.Request) {
+			data, _ := adminFiles.ReadFile("admin/" + asset.name)
+			w.Header().Set("Content-Type", asset.contentType)
+			w.Write(data)
+		})
+	}
+	routes.HandleFunc("GET /admin/control/data/{op}", a.controlData)
+	routes.HandleFunc("POST /admin/control/action", a.controlAction)
+	routes.HandleFunc("POST /admin/control/upload", a.controlUpload)
+}
+
+func (a *app) showControl(w http.ResponseWriter, r *http.Request) {
+	view := controlView(r.URL.Query().Get("view"))
+	key, session := a.adminSession(r)
+	if a.setupPending() || key == "" {
+		pending := a.setupPending()
+		a.renderAdmin(w, r, adminData{Setup: pending, Login: !pending, ControlLogin: true, ControlView: view}, http.StatusOK)
+		return
+	}
+	a.credentialMu.RLock()
+	wizard := a.credentials.ControlSetup
+	a.credentialMu.RUnlock()
+	a.renderControl(w, adminData{CSRF: session.CSRF, ControlView: view}, http.StatusOK, wizard)
+}
+
+func (a *app) renderControl(w http.ResponseWriter, data adminData, status int, wizard bool) {
+	data.Printers = a.hub.List()
+	sort.Slice(data.Printers, func(i, j int) bool { return data.Printers[i].Name < data.Printers[j].Name })
+	page := "control.html"
+	if wizard {
+		page = "control-setup.html"
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.WriteHeader(status)
+	if err := adminPage.ExecuteTemplate(w, page, data); err != nil {
+		log.Printf("Kunne ikke vise Centauri3D Control: %v", err)
+	}
+}
+
+func (a *app) finishControlSetup(w http.ResponseWriter, r *http.Request) {
+	key, session := a.adminSession(r)
+	if key == "" {
+		http.Redirect(w, r, "/admin/control", http.StatusSeeOther)
+		return
+	}
+	if !adminForm(w, r) {
+		return
+	}
+	if subtle.ConstantTimeCompare([]byte(session.CSRF), []byte(r.PostForm.Get("csrf"))) != 1 {
+		http.Error(w, "Ugyldig skjemaøkt", http.StatusForbidden)
+		return
+	}
+	view := controlView(r.PostForm.Get("view"))
+	a.credentialMu.Lock()
+	defer a.credentialMu.Unlock()
+	next := a.credentials
+	if next.ControlSetup {
+		next.ControlSetup = false
+		if err := writeJSONFile(filepath.Join(a.directory, "credentials.json"), next); err != nil {
+			a.renderControl(w, adminData{CSRF: session.CSRF, ControlView: view, Error: "Kunne ikke lagre oppsettet."}, http.StatusInternalServerError, true)
+			return
+		}
+		a.credentials = next
+	}
+	http.Redirect(w, r, controlLocation(view), http.StatusSeeOther)
+}
+
+func (a *app) controlData(w http.ResponseWriter, r *http.Request) {
+	if key, _ := a.adminSession(r); key == "" {
+		fail(w, http.StatusUnauthorized, "Logg inn på nytt.")
+		return
+	}
+	switch op := r.PathValue("op"); op {
+	case "status", "files", "timelapses":
+		result, err := a.hub.Call(op, r.URL.Query().Get("id"), nil)
+		if err != nil {
+			fail(w, http.StatusUnprocessableEntity, err.Error())
+			return
+		}
+		if op == "status" {
+			a.addFailureStatus(r.URL.Query().Get("id"), result)
+		}
+		jsonReply(w, http.StatusOK, result)
+	case "failure-image":
+		a.failureImage(w, r)
+	case "preview":
+		a.filePreview(w, r)
+	case "camera":
+		a.streamCamera(w, r, func() bool {
+			key, _ := a.adminSession(r)
+			return key != ""
+		})
+	case "timelapse":
+		a.timelapse(w, r)
+	default:
+		http.NotFound(w, r)
+	}
+}
+
+func (a *app) controlMutation(w http.ResponseWriter, r *http.Request) bool {
+	key, session := a.adminSession(r)
+	if key == "" {
+		fail(w, http.StatusUnauthorized, "Logg inn på nytt.")
+		return false
+	}
+	if subtle.ConstantTimeCompare([]byte(session.CSRF), []byte(r.Header.Get("X-Centauri3D-CSRF"))) != 1 {
+		fail(w, http.StatusForbidden, "Ugyldig skjemaøkt.")
+		return false
+	}
+	return true
+}
+
+func (a *app) controlAction(w http.ResponseWriter, r *http.Request) {
+	if !a.controlMutation(w, r) {
+		return
+	}
+	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 16<<10))
+	if err != nil {
+		fail(w, http.StatusBadRequest, "Ugyldig forespørsel.")
+		return
+	}
+	result, err := a.hub.Call("action", r.URL.Query().Get("id"), body)
+	if err != nil {
+		fail(w, http.StatusUnprocessableEntity, err.Error())
+		return
+	}
+	jsonReply(w, http.StatusOK, result)
+}
+
+func (a *app) controlUpload(w http.ResponseWriter, r *http.Request) {
+	if !a.controlMutation(w, r) {
+		return
+	}
+	select {
+	case a.uploads <- struct{}{}:
+		defer func() { <-a.uploads }()
+	default:
+		fail(w, http.StatusTooManyRequests, "Vent til den pågående overføringen er ferdig.")
+		return
+	}
+	query := r.URL.Query()
+	result, err := a.hub.UploadWhenIdle(query.Get("id"), query.Get("file"), http.MaxBytesReader(w, r.Body, bridge.MaxUpload))
+	if err != nil {
+		fail(w, http.StatusUnprocessableEntity, err.Error())
+		return
+	}
+	jsonReply(w, http.StatusOK, result)
+}

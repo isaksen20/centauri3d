@@ -43,10 +43,11 @@ const defaultPort = "8553"
 const defaultAdminPort = "8554"
 
 type credentials struct {
-	User  string
-	Salt  []byte
-	Hash  []byte
-	Setup bool `json:",omitempty"`
+	User         string
+	Salt         []byte
+	Hash         []byte
+	Setup        bool `json:",omitempty"`
+	ControlSetup bool `json:",omitempty"`
 }
 type session struct {
 	Expires time.Time
@@ -54,6 +55,7 @@ type session struct {
 type app struct {
 	updates         updates.Checker
 	slicer          *slicerState
+	failure         *failureMonitor
 	hub             *bridge.Hub
 	directory       string
 	credentials     credentials
@@ -298,10 +300,15 @@ func serve(dir, listen, adminListen string) error {
 	if err != nil {
 		return err
 	}
+	a.failure, err = newFailureMonitor(dir)
+	if err != nil {
+		return err
+	}
 	srv := &http.Server{Addr: listen, Handler: a.routes(), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 5 * time.Minute, WriteTimeout: 12 * time.Minute, IdleTimeout: 45 * time.Second, MaxHeaderBytes: 16 << 10, TLSConfig: &tls.Config{MinVersion: tls.VersionTLS13}}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	a.slicer = newSlicer(ctx, dir)
+	go a.failure.run(ctx, a)
 	var slicerPrinters []string
 	for _, printer := range a.hub.List() {
 		slicerPrinters = append(slicerPrinters, printer.ID)
@@ -361,6 +368,7 @@ func (a *app) routes() http.Handler {
 	mux.HandleFunc("POST /v1/logout", a.authed(a.logout))
 	mux.HandleFunc("POST /v1/call/{op}", a.authed(a.call))
 	mux.HandleFunc("GET /v1/photo", a.authed(a.photo))
+	mux.HandleFunc("GET /v1/failure-image", a.authed(a.failureImage))
 	mux.HandleFunc("GET /v1/file-preview", a.authed(a.filePreview))
 	mux.HandleFunc("GET /v1/camera", a.authed(a.camera))
 	mux.HandleFunc("GET /v1/timelapse", a.authed(a.timelapse))
@@ -554,6 +562,9 @@ func (a *app) call(w http.ResponseWriter, r *http.Request) {
 		fail(w, 422, err.Error())
 		return
 	}
+	if op == "status" {
+		a.addFailureStatus(r.URL.Query().Get("id"), v)
+	}
 	jsonReply(w, 200, v)
 }
 func (a *app) photo(w http.ResponseWriter, r *http.Request) {
@@ -566,6 +577,15 @@ func (a *app) photo(w http.ResponseWriter, r *http.Request) {
 	w.Write(image)
 }
 func (a *app) camera(w http.ResponseWriter, r *http.Request) {
+	key := sessionKey(r)
+	a.streamCamera(w, r, func() bool {
+		a.Lock()
+		defer a.Unlock()
+		return time.Now().Before(a.sessions[key].Expires)
+	})
+}
+
+func (a *app) streamCamera(w http.ResponseWriter, r *http.Request, authorized func() bool) {
 	select {
 	case a.cameraSlots <- struct{}{}:
 		defer func() { <-a.cameraSlots }()
@@ -595,13 +615,9 @@ func (a *app) camera(w http.ResponseWriter, r *http.Request) {
 	controller := http.NewResponseController(w)
 	var sent time.Time
 	preview := r.URL.Query().Get("preview") == "1"
-	key := sessionKey(r)
 	for {
 		if !preview || time.Since(sent) >= 200*time.Millisecond {
-			a.Lock()
-			valid := time.Now().Before(a.sessions[key].Expires)
-			a.Unlock()
-			if !valid {
+			if !authorized() {
 				return
 			}
 			controller.SetWriteDeadline(time.Now().Add(5 * time.Second))

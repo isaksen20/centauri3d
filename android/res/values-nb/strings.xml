@@ -499,4 +499,7 @@
     <string name="canvas_unload_instructions">"Åpne CANVAS på skriveren, velg spor %1$d og trykk Uttak. Vent til skriveren er ferdig før du fjerner filamentet."</string>
     <string name="canvas_resume_waiting">"Velg et spor skriveren melder som lastet før du fortsetter. Skriveren styrer hvilke spor utskriften bruker."</string>
     <string name="canvas_resume_confirm">"Skriveren melder at spor %1$d er lastet. Vil du fortsette med sportildelingen som ligger i skriveren?"</string>
+    <string name="failure_detected">Mulig spagetti</string>
+    <string name="failure_pause_requested">Pause sendt til skriveren</string>
+    <string name="failure_pause_failed">Kunne ikke sette skriveren på pause</string>
 </resources>

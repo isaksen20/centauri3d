@@ -474,4 +474,7 @@
     <string name="canvas_unload_instructions">"Avaa CANVAS tulostimessa, valitse paikka %1$d ja valitse Poista. Odota ennen filamentin poistamista, kunnes tulostin on valmis."</string>
     <string name="canvas_resume_waiting">"Valitse paikka, jonka tulostin ilmoittaa ladatuksi. Tulostin päättää paikkojen määrityksen."</string>
     <string name="canvas_resume_confirm">"Tulostin ilmoittaa paikan %1$d olevan ladattu. Jatketaanko nykyisellä määrityksellä?"</string>
+    <string name="failure_detected">Mahdollinen spagettivirhe</string>
+    <string name="failure_pause_requested">Taukoa pyydetty</string>
+    <string name="failure_pause_failed">Tulostinta ei voitu keskeyttää</string>
 </resources>

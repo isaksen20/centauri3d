@@ -72,10 +72,38 @@ func TestFirstRunSetup(t *testing.T) {
 	if w := request("GET", "/admin", nil, cookies[0]); !strings.Contains(w.Body.String(), "KONTROLLPANEL") {
 		t.Fatal("wizard did not grant access to the dashboard")
 	}
+	if w.Header().Get("Location") != "/admin/control" {
+		t.Fatal("first-run account setup did not continue to Control")
+	}
+	wizard := request("GET", "/admin/control?view=touch", nil, cookies[0])
+	if wizard.Code != http.StatusOK || !strings.Contains(wizard.Body.String(), "Trinn 2 av 2") {
+		t.Fatalf("expected printer setup in touch mode: %d", wizard.Code)
+	}
+	csrf := regexp.MustCompile(`name="csrf" value="([^"]+)"`).FindStringSubmatch(wizard.Body.String())
+	if len(csrf) != 2 {
+		t.Fatal("printer setup rendered without CSRF token")
+	}
+	if denied := request("POST", "/admin/control/setup", url.Values{"csrf": {"invalid"}}, cookies[0]); denied.Code != http.StatusForbidden {
+		t.Fatalf("wizard accepted invalid CSRF token: %d", denied.Code)
+	}
+	done := request("POST", "/admin/control/setup", url.Values{"view": {"touch"}, "csrf": {csrf[1]}}, cookies[0])
+	if done.Code != http.StatusSeeOther || done.Header().Get("Location") != "/admin/control?view=touch" {
+		t.Fatalf("wizard did not complete in touch mode: %d %s", done.Code, done.Header().Get("Location"))
+	}
+	if panel := request("GET", "/admin/control?view=touch", nil, cookies[0]); panel.Code != http.StatusOK ||
+		!strings.Contains(panel.Body.String(), `data-view="touch"`) || strings.Contains(panel.Body.String(), "Trinn 2 av 2") {
+		t.Fatalf("expected touch panel after wizard: %d", panel.Code)
+	}
+	if denied := request("GET", "/admin/control/data/status", nil, nil); denied.Code != http.StatusUnauthorized {
+		t.Fatalf("Control data can be read without a session: %d", denied.Code)
+	}
+	if denied := request("POST", "/admin/control/action", nil, cookies[0]); denied.Code != http.StatusForbidden {
+		t.Fatalf("Control action accepted missing CSRF header: %d", denied.Code)
+	}
 	form.Set("user", "other")
 	request("POST", "/admin/setup", form, nil)
 	var saved credentials
-	if err := readJSONFile(path, &saved); err != nil || saved.Setup ||
+	if err := readJSONFile(path, &saved); err != nil || saved.Setup || saved.ControlSetup ||
 		!validCredentials(saved, "operator", form.Get("password")) || validCredentials(saved, "other", form.Get("password")) {
 		t.Fatalf("setup was not persisted or could be replayed: %v", err)
 	}

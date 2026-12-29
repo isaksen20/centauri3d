@@ -474,4 +474,7 @@
     <string name="canvas_unload_instructions">"Öppna CANVAS på skrivaren, välj spår %1$d och tryck på Mata ut. Vänta tills skrivaren är klar innan du tar bort filamentet."</string>
     <string name="canvas_resume_waiting">"Välj ett spår som skrivaren rapporterar som laddat innan du fortsätter. Skrivaren styr vilka spår utskriften använder."</string>
     <string name="canvas_resume_confirm">"Skrivaren rapporterar att spår %1$d är laddat. Fortsätta med skrivarens spårtilldelning?"</string>
+    <string name="failure_detected">Möjligt spagettifel</string>
+    <string name="failure_pause_requested">Paus skickad till skrivaren</string>
+    <string name="failure_pause_failed">Det gick inte att pausa skrivaren</string>
 </resources>

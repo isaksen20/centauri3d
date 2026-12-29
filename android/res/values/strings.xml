@@ -500,4 +500,7 @@
     <string name="canvas_unload_instructions">"On the printer, open CANVAS, select slot %1$d and tap Unload. Wait for the printer to finish before removing the filament."</string>
     <string name="canvas_resume_waiting">"Select a slot the printer reports as loaded before continuing. The printer controls the print’s slot mapping."</string>
     <string name="canvas_resume_confirm">"The printer reports that slot %1$d is loaded. Resume the print using the printer’s current slot mapping?"</string>
+    <string name="failure_detected">Possible spaghetti failure</string>
+    <string name="failure_pause_requested">Pause requested</string>
+    <string name="failure_pause_failed">Could not pause the printer</string>
 </resources>

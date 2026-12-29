@@ -10,6 +10,38 @@ import (
 	"strings"
 )
 
+// PauseForFailure rechecks the job under the same lock as other printer commands.
+func (h *Hub) PauseForFailure(id string, sampled Object) error {
+	p, err := h.get(id)
+	if err != nil {
+		return err
+	}
+	p.Lock()
+	defer p.Unlock()
+	current, err := p.snapshot()
+	if err != nil {
+		return err
+	}
+	if !SamePrint(sampled, current) || !trackedPrint(current) {
+		return errors.New("Utskriften har endret seg")
+	}
+	return p.applyAction("pause", current, Object{})
+}
+
+func trackedPrint(status Object) bool {
+	return status["state"] == "printing" && str(status["filename"]) != "" && str(status["job_outcome"]) == ""
+}
+
+func SamePrint(previous, current Object) bool {
+	if !trackedPrint(previous) || str(previous["filename"]) != str(current["filename"]) {
+		return false
+	}
+	if str(previous["job_id"]) != str(current["job_id"]) {
+		return false
+	}
+	return num(current["elapsed"])+2 >= num(previous["elapsed"]) && num(current["progress"])+0.5 >= num(previous["progress"])
+}
+
 func (p *Printer) action(a Object) error {
 	command := str(a["command"])
 	if command == "emergency" && p.Kind == "moonraker" {
@@ -20,6 +52,10 @@ func (p *Printer) action(a Object) error {
 	if err != nil {
 		return err
 	}
+	return p.applyAction(command, s, a)
+}
+
+func (p *Printer) applyAction(command string, s, a Object) error {
 	state := str(s["state"])
 	caps := obj(s["caps"])
 	job := command == "start" || command == "pause" || command == "resume" || command == "cancel"

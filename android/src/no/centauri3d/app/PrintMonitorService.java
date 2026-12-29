@@ -40,7 +40,7 @@ public final class PrintMonitorService extends Service {
     static final String ENABLED = "printNotifications";
     private static final String MONITOR = "print_monitor", ALERTS = "print_events", JOB_EVENTS = "print_job_events";
     private static final String STOP = "no.centauri3d.app.STOP_MONITOR";
-    private static final int LIVE_ID=1284, ALERT_ID=1285, JOB_EVENT_ID=1287;
+    private static final int LIVE_ID=1284, ALERT_ID=1285, JOB_EVENT_ID=1287, FAILURE_ID=1288;
     private static final long STATUS_INTERVAL=6000, PHOTO_INTERVAL=30000;
     static boolean appVisible;
     private static String monitoredPrinterID;
@@ -101,6 +101,11 @@ public final class PrintMonitorService extends Service {
         String call(Diagnostics app,String request) throws Exception {
             connect(app);
             return remoteMode?remote.call(request,id,"{}"):local.call(request,id,"{}");
+        }
+
+        byte[] failurePhoto(Diagnostics app,String event) throws Exception {
+            connect(app);
+            return remote.failureImage(id,event);
         }
 
         byte[] photo(Diagnostics app) throws Exception {
@@ -213,6 +218,8 @@ public final class PrintMonitorService extends Service {
         String state=string(value,"state"), outcome=string(value,"job_outcome");
         String file=string(value,"filename");
         String warning=string(value,"warning");
+        JSONObject failure=value.optJSONObject("failure_detection");
+        boolean failurePause="print_failure".equals(string(value,"pause_reason"));
         String reason=warning.toLowerCase(Locale.ROOT);
         boolean runout="filament_runout".equals(string(value,"pause_reason")) || reason.contains("filament runout")
                 || reason.contains("out of filament") || reason.contains("filament ran out");
@@ -229,6 +236,8 @@ public final class PrintMonitorService extends Service {
             if (cause==null || cause.key()!=slot.key()) notices.add(emptySlot(slot,canvas));
         }
         if (!notices.isEmpty()) publishAlert(monitor,String.join(" · ",notices),"");
+        if (failurePause) warning=text(R.string.failure_detected);
+        boolean failureAlert=publishFailure(monitor,failure,failurePause);
         monitor.warning=warning;
         if (outcome.equals("complete") || signal==R.string.utskrift_fullfort) monitor.summary=text(R.string.utskrift_fullfort);
         else if (outcome.equals("cancelled")) monitor.summary=text(R.string.utskrift_avbrutt);
@@ -256,6 +265,7 @@ public final class PrintMonitorService extends Service {
             }
         } else {
             removeOngoing();
+            if (failurePause && failureAlert) return;
             if (signal!=0) {
                 publishJobEvent(monitor,signal,warning);
                 return;
@@ -316,8 +326,13 @@ public final class PrintMonitorService extends Service {
     }
 
     private Bitmap readPhoto(Monitor monitor,int targetSize) {
+        return readPhoto(monitor,targetSize,"");
+    }
+
+    private Bitmap readPhoto(Monitor monitor,int targetSize,String failureEvent) {
         try {
-            byte[] bytes=monitor.photo((Diagnostics)getApplication());
+            Diagnostics app=(Diagnostics)getApplication();
+            byte[] bytes=failureEvent.isEmpty()?monitor.photo(app):monitor.failurePhoto(app,failureEvent);
             BitmapFactory.Options options=new BitmapFactory.Options();
             options.inJustDecodeBounds=true;
             BitmapFactory.decodeByteArray(bytes,0,bytes.length,options);
@@ -405,6 +420,43 @@ public final class PrintMonitorService extends Service {
             builder.setCustomBigContentView(expanded).setStyle(new Notification.DecoratedCustomViewStyle());
         } else builder.setStyle(new Notification.BigTextStyle().bigText(progressText+detail));
         return builder.build();
+    }
+
+    private boolean publishFailure(Monitor monitor,JSONObject event,boolean paused) {
+        if (event==null || !monitor.remoteMode) return false;
+        String id=string(event,"id");
+        String key="failureSeen."+monitor.address+"."+monitor.id;
+        if (id.isEmpty() || id.equals(prefs.getString(key,""))) return false;
+        prefs.edit().putString(key,id).apply();
+        String title=text(R.string.failure_detected);
+        String pause=string(event,"pause");
+        String file=string(event,"file");
+        String action=paused?text(R.string.utskrift_pa_pause):
+                pause.equals("requested")?text(R.string.failure_pause_requested):
+                pause.equals("failed")?text(R.string.failure_pause_failed):"";
+        String detail=action.isEmpty()?file:file+"\n"+action;
+        notifications.notify(monitor.id,FAILURE_ID,alertBuilder(ALERTS,monitor,title,detail)
+                .setStyle(new Notification.BigTextStyle().bigText(detail)).build());
+        if (paused) {
+            handler.postDelayed(() -> { if (target==monitor) stopSelf(); },18000);
+        }
+        photoWorker.execute(() -> {
+            Bitmap image=readPhoto(monitor,720,id);
+            handler.post(() -> {
+                if (target!=monitor) return;
+                if (image!=null) {
+                    for (StatusBarNotification active : notifications.getActiveNotifications()) {
+                        if (active.getId()!=FAILURE_ID || !monitor.id.equals(active.getTag())) continue;
+                        notifications.notify(monitor.id,FAILURE_ID,alertBuilder(ALERTS,monitor,title,detail)
+                                .setOnlyAlertOnce(true)
+                                .setStyle(new Notification.BigPictureStyle().bigPicture(image).setSummaryText(detail)).build());
+                        break;
+                    }
+                }
+                if (paused) stopSelf();
+            });
+        });
+        return true;
     }
 
     private void publishAlert(Monitor monitor,String title,String reason) {

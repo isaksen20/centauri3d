@@ -474,4 +474,7 @@
     <string name="canvas_unload_instructions">"Abre CANVAS en la impresora, elige la ranura %1$d y pulsa Descargar. Espera a que termine antes de retirar el filamento."</string>
     <string name="canvas_resume_waiting">"Elige una ranura que la impresora indique como cargada. La impresora controla la asignación de ranuras."</string>
     <string name="canvas_resume_confirm">"La impresora indica que la ranura %1$d está cargada. ¿Continuar con la asignación actual?"</string>
+    <string name="failure_detected">Posible fallo de espagueti</string>
+    <string name="failure_pause_requested">Pausa solicitada</string>
+    <string name="failure_pause_failed">No se pudo pausar la impresora</string>
 </resources>

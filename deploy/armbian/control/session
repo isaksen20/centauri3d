@@ -1,0 +1,29 @@
+#!/bin/sh
+set -eu
+
+assets=/run/centauri3d-control
+if [ -r "$assets/setup-code" ]; then
+    zenity --text-info --title='Centauri3D Control – oppsettskode' \
+        --filename="$assets/setup-code" --width=650 --height=210 || :
+fi
+
+# Trust only the local server certificate copied by first-boot provisioning.
+nssdb="$HOME/.local/share/pki/nssdb"
+mkdir -p "$nssdb"
+if [ ! -f "$nssdb/cert9.db" ]; then
+    certutil -N -d "sql:$nssdb" --empty-password
+fi
+certutil -D -d "sql:$nssdb" -n 'Centauri3D Control' 2>/dev/null || :
+certutil -A -d "sql:$nssdb" -n 'Centauri3D Control' -t 'P,,' -i "$assets/tls.crt"
+# Older Chromium builds read the legacy NSS path.
+mkdir -p "$HOME/.pki"
+if [ ! -e "$HOME/.pki/nssdb" ]; then
+    ln -s "$nssdb" "$HOME/.pki/nssdb"
+fi
+
+xset s off -dpms || :
+openbox &
+gsettings set org.onboard.auto-show enable true || :
+onboard &
+exec chromium --kiosk --no-first-run --no-default-browser-check \
+    --disable-session-crashed-bubble 'https://localhost:8554/admin/control?view=touch'

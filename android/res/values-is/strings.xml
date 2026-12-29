@@ -474,4 +474,7 @@
     <string name="canvas_unload_instructions">"Opnaðu CANVAS á prentaranum, veldu rauf %1$d og ýttu á Losa. Bíddu þar til prentarinn lýkur aðgerðinni áður en þú fjarlægir þráðinn."</string>
     <string name="canvas_resume_waiting">"Veldu rauf sem prentarinn tilkynnir að sé hlaðin. Prentarinn stjórnar úthlutun raufa."</string>
     <string name="canvas_resume_confirm">"Prentarinn tilkynnir að rauf %1$d sé hlaðin. Halda áfram með núverandi úthlutun?"</string>
+    <string name="failure_detected">Möguleg spaghettíbilun</string>
+    <string name="failure_pause_requested">Hlé beiðni send</string>
+    <string name="failure_pause_failed">Ekki tókst að gera hlé á prentaranum</string>
 </resources>

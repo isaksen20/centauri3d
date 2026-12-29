@@ -474,4 +474,7 @@
     <string name="canvas_unload_instructions">"Åbn CANVAS på printeren, vælg spor %1$d og tryk på Tag ud. Vent til printeren er færdig, før du fjerner filamentet."</string>
     <string name="canvas_resume_waiting">"Vælg et spor, som printeren melder er indført. Printeren styrer sporenes tildeling."</string>
     <string name="canvas_resume_confirm">"Printeren melder, at spor %1$d er indført. Fortsæt med printerens sportildeling?"</string>
+    <string name="failure_detected">Mulig spagettifejl</string>
+    <string name="failure_pause_requested">Pause sendt til printeren</string>
+    <string name="failure_pause_failed">Kunne ikke sætte printeren på pause</string>
 </resources>

@@ -76,7 +76,7 @@ def debugfs(partition, command):
     return output("debugfs", "-R", command, partition)
 
 
-def packages_for(partition, package, version, work):
+def packages_for(partition, package, version, work, control):
     status = work / "status"
     debugfs(partition, f'dump /var/lib/dpkg/status "{status}"')
     if not status.stat().st_size:
@@ -89,7 +89,8 @@ def packages_for(partition, package, version, work):
         "apt-get", "-o", "APT::Architecture=arm64", "-o", f"Dir::State::status={status}",
         "--no-install-recommends", "--no-remove",
     )
-    run(*apt, "-o", f"Dir::Cache::archives={packages}", "--download-only", "-y", "install", staged_package)
+    extra = (OVERLAY / "control/display-packages").read_text().splitlines() if control else []
+    run(*apt, "-o", f"Dir::Cache::archives={packages}", "--download-only", "-y", "install", staged_package, *extra)
     archives = sorted(packages.glob("*.deb"))
     for archive in archives:
         if output("dpkg-deb", "-f", archive, "Architecture") not in {"arm64", "all"}:
@@ -102,7 +103,7 @@ def packages_for(partition, package, version, work):
     return [*archives, sums]
 
 
-def add_overlay(partition, archives, work, console_boot):
+def add_overlay(partition, archives, work, console_boot, control):
     systemd = "/etc/systemd/system"
     enabled = f"{systemd}/multi-user.target.wants/{UNIT}"
     links = {
@@ -120,13 +121,22 @@ def add_overlay(partition, archives, work, console_boot):
     packages = f"{share}/packages"
     files = {f"{systemd}/{UNIT}": OVERLAY / UNIT, f"{lib}/setup": OVERLAY / "setup"}
     files.update({f"{packages}/{file.name}": file for file in archives})
-    commands = [f"mkdir {directory}" for directory in (lib, share, packages)]
+    directories = [lib, share, packages]
+    if control:
+        directories += ["/etc/lightdm", "/etc/lightdm/lightdm.conf.d", "/usr/share/xsessions"]
+        control_files = OVERLAY / "control"
+        files.update({
+            f"{lib}/control-session": control_files / "session",
+            "/etc/lightdm/lightdm.conf.d/80-centauri3d-control.conf": control_files / "lightdm.conf",
+            "/usr/share/xsessions/centauri3d-control.desktop": control_files / "centauri3d-control.desktop",
+        })
+    commands = [f"mkdir {directory}" for directory in directories]
     for target, source in files.items():
         # debugfs command files handle spaces in quoted host paths. Use staged names
         # owned by the container's root user and set the intended ext4 mode explicitly.
         staged = work / f"input-{len(commands)}"
         shutil.copyfile(source, staged)
-        mode = "0100755" if source.name == "setup" else "0100644"
+        mode = "0100755" if source.name in {"setup", "session"} else "0100644"
         commands.extend((
             f'write "{staged}" {target}',
             f"set_inode_field {target} mode {mode}",
@@ -146,7 +156,7 @@ def add_overlay(partition, archives, work, console_boot):
         debugfs(partition, f'dump {target} "{extracted}"')
         if checksum(extracted) != checksum(source):
             raise ValueError(f"Failed to verify {target} in the image")
-        mode = "0755" if source.name == "setup" else "0644"
+        mode = "0755" if source.name in {"setup", "session"} else "0644"
         if not re.search(rf"Mode:\s+{mode}\b", debugfs(partition, f"stat {target}")):
             raise ValueError(f"Unexpected mode for {target}")
     for target, destination in links.items():
@@ -154,12 +164,13 @@ def add_overlay(partition, archives, work, console_boot):
             raise ValueError(f"Failed to verify symlink {target}")
 
 
-def build(board, metadata, package, version, destination):
+def build(board, metadata, package, version, destination, control):
     print(f"Building Centauri3D OS for {board}", flush=True)
     cache = destination / ".armbian-cache"
     cache.mkdir(exist_ok=True)
     base = source_image(cache, board, metadata)
-    artifact = destination / f"Centauri3D-OS-{version}-{board}.img.xz"
+    edition = "Control" if control else "OS"
+    artifact = destination / f"Centauri3D-{edition}-{version}-{board}.img.xz"
     with tempfile.TemporaryDirectory(dir=destination) as tmp:
         work = Path(tmp)
         work.chmod(0o755)  # Allow APT's unprivileged downloader to use the archive cache.
@@ -175,8 +186,8 @@ def build(board, metadata, package, version, destination):
         os_release = debugfs(partition, "cat /etc/os-release").splitlines()
         if f"BOARD={board}" not in release or "ARCH=arm64" not in release or "VERSION_CODENAME=trixie" not in os_release:
             raise ValueError(f"Unexpected board, architecture or Debian version for {board}")
-        archives = packages_for(partition, package, version, work)
-        add_overlay(partition, archives, work, metadata.get("console_boot", False))
+        archives = packages_for(partition, package, version, work, control)
+        add_overlay(partition, archives, work, metadata.get("console_boot", False), control)
         run("e2fsck", "-fn", partition)
         with raw.open("r+b") as disk, partition.open("rb") as source:
             disk.seek(start)
@@ -200,7 +211,10 @@ def main():
     parser.add_argument("board", choices=[*profiles, "all"])
     parser.add_argument("package", type=Path, help="Centauri3D arm64 Debian package")
     parser.add_argument("--output", type=Path, default=ROOT / "dist")
+    parser.add_argument("--control", action="store_true", help="Bundle the touch display session for Raspberry Pi 3 and 4")
     args = parser.parse_args()
+    if args.control and args.board != "rpi4b":
+        parser.error("The Control test image is configured for rpi4b")
     package = args.package.resolve(strict=True)
     if (output("dpkg-deb", "-f", package, "Package") != "centauri3d"
             or output("dpkg-deb", "-f", package, "Architecture") != "arm64"):
@@ -213,7 +227,7 @@ def main():
     destination.mkdir(parents=True, exist_ok=True)
     boards = profiles if args.board == "all" else [args.board]
     for board in boards:
-        build(board, profiles[board], package, version, destination)
+        build(board, profiles[board], package, version, destination, args.control)
 
 
 if __name__ == "__main__":

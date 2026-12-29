@@ -474,4 +474,7 @@
     <string name="canvas_unload_instructions">"在打印机上打开 CANVAS，选择槽位 %1$d 并点按退料。等待操作完成后再取出耗材。"</string>
     <string name="canvas_resume_waiting">"请选择打印机报告为已加载的槽位。打印机管理槽位分配。"</string>
     <string name="canvas_resume_confirm">"打印机报告槽位 %1$d 已加载。继续使用打印机的当前槽位分配吗？"</string>
+    <string name="failure_detected">可能出现炒面故障</string>
+    <string name="failure_pause_requested">已请求暂停</string>
+    <string name="failure_pause_failed">无法暂停打印机</string>
 </resources>

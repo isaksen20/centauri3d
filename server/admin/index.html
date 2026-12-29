@@ -4,25 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/admin/logo.png" type="image/png">
-<title>Centauri3D · Server</title>
+<title>Centauri3D Control</title>
 <link rel="stylesheet" href="/admin/style.css">
 </head>
 <body>
-<header class="top"><a class="brand" href="/admin"><img class="brand-mark" src="/admin/logo.png" alt="" width="34" height="34"> Centauri3D</a>{{if not (or .Setup .Login)}}<form method="post" action="/admin/action"><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="quiet" name="action" value="logout">Logg ut</button></form>{{end}}</header>
+<header class="top"><a class="brand" href="/admin"><img class="brand-mark" src="/admin/logo.png" alt="" width="34" height="34"> Centauri3D Control</a>{{if not (or .Setup .Login)}}<form method="post" action="/admin/action"><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="quiet" name="action" value="logout">Logg ut</button></form>{{end}}</header>
 {{if .Setup}}
 <main class="login">
 <article>
-<h1>Sett opp Centauri3D</h1>
+<h1>Sett opp Centauri3D Control</h1>
+<p class="muted">Trinn 1 av 2 · Opprett konto</p>
 <p class="muted">Velg innloggingen du vil bruke i kontrollpanelet og når du parer appen manuelt.</p>
 {{template "notice" .}}
 <form class="stack" method="post" action="/admin/setup">
+<input type="hidden" name="view" value="{{.ControlView}}">
 <label>Oppsettskode<input type="password" name="setup_code" autocomplete="off" spellcheck="false" required autofocus aria-describedby="setup-help"></label>
 <div id="setup-help" class="muted">Høyreklikk på Centauri3D i startmenyen på serveren og velg <strong>Vis oppsettskoden</strong>.</div>
 <details><summary>Vis kommando for server uten skrivebord</summary><p><code>sudo cat /var/lib/centauri3d-setup/setup-code</code></p></details>
 <label>Brukernavn<input name="user" value="{{.User}}" maxlength="96" autocomplete="username" required></label>
 <label>Passord<input type="password" name="password" minlength="12" maxlength="256" autocomplete="new-password" required><small>Minst 12 tegn</small></label>
 <label>Gjenta passord<input type="password" name="repeat" minlength="12" maxlength="256" autocomplete="new-password" required></label>
-<button class="primary">Opprett konto og åpne kontrollpanelet</button>
+<button class="primary">Opprett konto og fortsett</button>
 </form>
 </article>
 </main>
@@ -34,6 +36,7 @@
 <p class="muted">Bruk serverens brukernavn og passord.</p>
 {{template "notice" .}}
 <form class="stack" method="post" action="/admin/login">
+{{if .ControlLogin}}<input type="hidden" name="control" value="1"><input type="hidden" name="view" value="{{.ControlView}}">{{end}}
 <label>Brukernavn<input name="user" maxlength="96" autocomplete="username" required autofocus></label>
 <label>Passord<input type="password" name="password" maxlength="256" autocomplete="current-password" required></label>
 <button class="primary">Logg inn</button>
@@ -43,7 +46,7 @@
 {{else}}
 <main class="shell">
 <nav aria-label="Kontrollpanel">
-<a href="#overview">Oversikt</a><a href="#printers">Skrivere</a><a href="#pairing">Paring</a><a href="#settings">Innstillinger</a><a href="/admin/slicer">Slicer</a><a href="/admin/updates#updates">Oppdateringer</a><a href="#help">Hjelp</a>
+<a href="/admin/control">Utskriftsstyring</a><a href="#overview">Oversikt</a><a href="#printers">Skrivere</a><a href="#pairing">Paring</a><a href="#settings">Innstillinger</a><a href="/admin/slicer">Slicer</a><a href="/admin/updates#updates">Oppdateringer</a><a href="#help">Hjelp</a>
 </nav>
 <div class="main">
 <section id="overview">
@@ -143,7 +146,31 @@
 </section>
 <section id="settings">
 <h2>Innstillinger</h2>
-<div class="columns">
+<article id="failure-settings" class="sessions">
+<h3>Feiloppdagelse (spagetti)</h3>
+<p class="muted">PrintSheriff analyserer kameraet med valgt intervall under utskrift. To bilder på rad over terskelen utløser et varsel.</p>
+{{if not .FailureReady}}
+<p>Installer detektoren én gang fra serverens kommandolinje.</p>
+<p><code>sudo /usr/lib/centauri3d/install-failure-detection</code></p>
+{{end}}
+{{range .Printers}}
+{{$setting := index $.FailureSettings .ID}}
+<form method="post" action="/admin/action#failure-settings" class="stack editor">
+{{template "csrf" $}}<input type="hidden" name="id" value="{{.ID}}">
+<strong>{{.Name}}</strong>
+<label class="tick"><input type="checkbox" name="enabled" {{if $setting.Enabled}}checked{{end}}> Aktiver feiloppdagelse</label>
+<div class="fields">
+<label>Handling<select name="mode"><option value="notify">Bare varsle</option><option value="pause" {{if eq $setting.Mode "pause"}}selected{{end}}>Varsle og sett utskriften på pause</option></select></label>
+<label>Bildeutsnitt<select name="crop"><option value="center">Midten</option><option value="left" {{if eq $setting.Crop "left"}}selected{{end}}>Venstre</option><option value="right" {{if eq $setting.Crop "right"}}selected{{end}}>Høyre</option></select></label>
+<label>Intervall i sekunder<input type="number" name="interval" min="1" max="60" step="1" value="{{if $setting.Interval}}{{$setting.Interval}}{{else}}60{{end}}" required></label>
+<label>Minste score for pause (%)<input type="number" name="pause_threshold" min="1" max="100" step="1" value="{{if $setting.PauseThreshold}}{{$setting.PauseThreshold}}{{else}}80{{end}}" required><small>Brukes når du velger varsling og pause. Bare varsling bruker 80 %.</small></label>
+</div>
+{{with index $.FailureErrors .ID}}<p class="error" role="status">{{.}}</p>{{end}}
+<div><button name="action" value="failure-settings">Lagre feiloppdagelse</button></div>
+</form>
+{{else}}<p>Legg til en skriver med kamera for å bruke feiloppdagelse.</p>{{end}}
+</article>
+<div class="columns editor">
 <article>
 <h3>Server</h3>
 <form class="stack" method="post" action="/admin/action">{{template "csrf" .}}

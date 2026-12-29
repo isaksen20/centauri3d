@@ -474,4 +474,7 @@
     <string name="canvas_unload_instructions">"Ouvrez CANVAS sur l’imprimante, sélectionnez le logement %1$d et appuyez sur Décharger. Attendez la fin de l’opération avant de retirer le filament."</string>
     <string name="canvas_resume_waiting">"Choisissez un logement indiqué comme chargé. L’imprimante gère l’affectation des logements."</string>
     <string name="canvas_resume_confirm">"L’imprimante indique que le logement %1$d est chargé. Reprendre avec l’affectation actuelle ?"</string>
+    <string name="failure_detected">Possible échec de type spaghetti</string>
+    <string name="failure_pause_requested">Pause demandée</string>
+    <string name="failure_pause_failed">Impossible de mettre l’imprimante en pause</string>
 </resources>

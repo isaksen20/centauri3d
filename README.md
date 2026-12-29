@@ -6,7 +6,7 @@ Android-app for Centauri Carbon 1 med CANVAS, Klipper/Moonraker og OctoPrint. Ap
 
 ## Bruk på lokalnettet
 
-Installer [Centauri3D-0.3.13.apk](https://github.com/isaksen20/centauri3d-releases/releases/download/v0.3.13/Centauri3D-0.3.13.apk) på Android 7.0 eller nyere. APK-en er bygget for arm64 og x86_64.
+Installer [Centauri3D-0.3.14.apk](https://github.com/isaksen20/centauri3d-releases/releases/download/v0.3.14/Centauri3D-0.3.14.apk) på Android 7.0 eller nyere. APK-en er bygget for arm64 og x86_64.
 
 1. Koble telefonen til samme Wi-Fi som skriveren.
 2. Åpne **Lokalt nettverk** og velg **Søk på nettverket** eller **Oppgi IP**. Bruk skriverens lokale IP-adresse.
@@ -25,6 +25,20 @@ Oversettelsene ligger i `android/res/values*/strings.xml`. Behold ressursnøklen
 Velg skriveren og tillat varsler når Android spør. Under aktiv utskrift kan du åpne det vedvarende varselet for å se fremdrift og kamerabilde. Ved pause, stopp, feil eller fullføring erstattes fremdriftsvarselet med et eget varsel med lyd og vibrering i henhold til Androids varselinnstillinger. Varslet viser årsaken hvis skriveren oppgir den, og får et nytt kamerabilde hvis kameraet svarer. Når du fortsetter en utskrift fra skriveren mens appen er i bakgrunnen, må du åpne Centauri3D igjen for å gjenoppta overvåkingen.
 
 Lokalmodus kobler telefonen direkte til skriveren. CC1s SDCP bruker lokalnettets tilgangskontroll og sender skriverdata ukryptert. Bruk et Wi-Fi du stoler på.
+
+### Feiloppdagelse med PrintSheriff
+
+Feiloppdagelse kjører på Debian-serveren og er av som standard. Installer analysemotoren én gang på serveren:
+
+```sh
+sudo /usr/lib/centauri3d/install-failure-detection
+```
+
+Åpne **Innstillinger → Feiloppdagelse** i serverpanelet. Aktiver funksjonen per skriver med kamera. Velg et bildeutsnitt og et intervall mellom **1 og 60 sekunder**. Standard er 60. Serveren analyserer bildene lokalt under aktiv utskrift og gjør én analyse om gangen. På tregere maskinvare kan en runde ta lengre tid enn intervallet.
+
+Velg **Bare varsle** eller **Varsle og sett utskriften på pause**. I varslingsmodus utløser to sammenhengende bilder med minst 80 % modellscore én hendelse. I pausemodus kan du velge terskel fra 1 til 100 %. Når to bilder på rad når terskelen, varsler serveren og sjekker utskriften på nytt før pausekommandoen sendes. Bruk varslingsmodus til du har prøvd kameraet på vanlige utskrifter med støtte og fargeskift.
+
+Se varselet med kamerabilde i nettvisningen. Android-appen varsler med lyd og bilde når den er paret med serveren og overvåker den aktuelle utskriften. Kameraopptakene sendes ikke til PrintSheriff. Installasjonen laster modellen fra [PrintSheriff](https://printsheriff.com/technical) og verifiserer kontrollsummen. Det åpne [PrintSheriff-programtillegget](https://github.com/xeonqq/octoprint_printsheriff) er prosjektet bak modellen.
 
 ## Slicer på serveren
 
@@ -54,27 +68,33 @@ Rundt **4 GB RAM** er et utgangspunkt for små jobber. La sliceren være av på 
 
 Centauri3D OS er et oppstartbart serverbilde basert på Armbian og Debian 13. Det finnes et felles ARM64-bilde for Raspberry Pi 3A+, 3B, 3B+ og 4B, og kortspesifikke bilder for Orange Pi 5, Zero 3, Zero 2W, Zero 3W og 4 Pro. [Se installasjons- og byggeveiledningen](deploy/armbian/README.md).
 
+## Centauri3D Control
+
+Centauri3D Control åpner utskriftsstyringen i nettleseren. Velg **Berøringsvisning** for å få store knapper og loddrett meny på høyre side. Første gangs oppstart leder gjennom oppsettskode, valg av konto og tilkobling til skriver. Åpne **Koble til app** for å vise QR-koden på skjermen eller fra en nettleser på lokalnettet.
+
+Control bruker de dokumenterte grensesnittene fra [OctoPrint](https://github.com/OctoPrint/OctoPrint) (AGPL-3.0) og [Moonraker](https://github.com/Arksine/moonraker) for å koble til eksisterende installasjoner. Se [Control-testbildet](deploy/armbian/README.md#centauri3d-control-med-berøringsskjerm) for skjerm og touch på Raspberry Pi.
+
 ## Server på Debian eller Raspberry Pi
 
-Installer pakken som passer serveren. Bruk [Centauri3D for Debian amd64](https://github.com/isaksen20/centauri3d-releases/releases/download/v0.3.13/centauri3d_0.3.13-1_amd64.deb) på Intel/AMD og [Centauri3D for Debian arm64](https://github.com/isaksen20/centauri3d-releases/releases/download/v0.3.13/centauri3d_0.3.13-1_arm64.deb) på 64-bit Raspberry Pi OS eller Debian.
+Installer pakken som passer serveren. Bruk [Centauri3D for Debian amd64](https://github.com/isaksen20/centauri3d-releases/releases/download/v0.3.14/centauri3d_0.3.14-1_amd64.deb) på Intel/AMD og [Centauri3D for Debian arm64](https://github.com/isaksen20/centauri3d-releases/releases/download/v0.3.14/centauri3d_0.3.14-1_arm64.deb) på 64-bit Raspberry Pi OS eller Debian.
 
 ```sh
-sudo apt install ./centauri3d_0.3.13-1_amd64.deb
+sudo apt install ./centauri3d_0.3.14-1_amd64.deb
 # På en 64-bit Raspberry Pi:
-sudo apt install ./centauri3d_0.3.13-1_arm64.deb
+sudo apt install ./centauri3d_0.3.14-1_arm64.deb
 ```
 
 Pakken installerer systemd-tjenesten og beholder innlogging, skrivere, sertifikat og paringer i `/var/lib/centauri3d` ved oppgradering. Bruk `/usr/bin/centauri3d` i kommandoene nedenfor når du har installert med `.deb`.
 
 ### Førstegangsoppsett
 
-1. Start **Centauri3D** fra startmenyen eller med **Launch** i Discover. Ved en ny installasjon åpnes veiviseren i nettleseren. Fra en annen maskin på lokalnettet kan du åpne `https://centauri3d.local:8554/`.
-2. Høyreklikk på **Centauri3D** i startmenyen på serveren og velg **Vis oppsettskoden**. På en server uten skrivebord kan du hente koden med `sudo cat /var/lib/centauri3d-setup/setup-code`. Her står også sertifikatets fingeravtrykk.
+1. Start **Centauri3D Control** fra startmenyen eller med **Launch** i Discover. Ved en ny installasjon åpnes veiviseren i nettleseren. Fra en annen maskin på lokalnettet kan du åpne `https://centauri3d.local:8554/`.
+2. Høyreklikk på **Centauri3D Control** i startmenyen på serveren og velg **Vis oppsettskoden**. På en server uten skrivebord kan du hente koden med `sudo cat /var/lib/centauri3d-setup/setup-code`. Her står også sertifikatets fingeravtrykk.
 3. Lim inn oppsettskoden, velg brukernavn og passord og trykk **Opprett konto og åpne kontrollpanelet**. Koden blir ugyldig så snart kontoen er opprettet.
 
 ### Kontrollpanel
 
-På serverens skrivebord åpner du **Centauri3D** fra startmenyen, eller bruker **Launch** i KDE Discover etter installasjon. Den kjørbare filen `/usr/bin/centauri3d-panel` åpner kontrollpanelet på `https://localhost:8554/` i standardnettleseren. Debian starter selve serveren som en systemd-tjeneste. Hvis tjenesten er stoppet, ber snarveien systemd starte den før nettleseren åpnes. Skrivebordet kan be om administratorgodkjenning.
+På serverens skrivebord åpner du **Centauri3D Control** fra startmenyen, eller bruker **Launch** i KDE Discover etter installasjon. Den kjørbare filen `/usr/bin/centauri3d-panel` åpner kontrollpanelet på `https://localhost:8554/` i standardnettleseren. Debian starter selve serveren som en systemd-tjeneste. Hvis tjenesten er stoppet, ber snarveien systemd starte den før nettleseren åpnes. Skrivebordet kan be om administratorgodkjenning.
 
 Åpne **https://centauri3d.local:8554/** på samme lokalnett. Hvis nettleseren ikke finner navnet, bruk `https://SERVERENS-IP:8554/`. Debian-pakken bruker Avahi for å publisere `centauri3d.local`. Serveren bruker et selvsignert sertifikat, så nettleseren kan vise en advarsel. Sammenlign sertifikatets SHA-256-fingeravtrykk med opplysningene fra serveren før du skriver inn koden eller logger inn første gang.
 

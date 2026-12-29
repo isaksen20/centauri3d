@@ -474,4 +474,7 @@
     <string name="canvas_unload_instructions">"Öffne CANVAS am Drucker, wähle Fach %1$d und tippe auf Entladen. Warte auf den Abschluss, bevor du das Filament entfernst."</string>
     <string name="canvas_resume_waiting">"Wähle ein vom Drucker als geladen gemeldetes Fach. Der Drucker steuert die Fachzuordnung."</string>
     <string name="canvas_resume_confirm">"Der Drucker meldet Fach %1$d als geladen. Druck mit der aktuellen Fachzuordnung fortsetzen?"</string>
+    <string name="failure_detected">Möglicher Spaghetti-Druckfehler</string>
+    <string name="failure_pause_requested">Pause angefordert</string>
+    <string name="failure_pause_failed">Drucker konnte nicht pausiert werden</string>
 </resources>

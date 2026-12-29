@@ -14,7 +14,9 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -47,6 +49,8 @@ type adminData struct {
 	Version, UpdateError      string
 	Update                    updates.Status
 	Login, Setup              bool
+	ControlLogin              bool
+	ControlView               string
 	User, CSRF, Notice, Error string
 	Address, API, Fingerprint string
 	RemoteAddress             string
@@ -55,6 +59,9 @@ type adminData struct {
 	Settings                  adminSettings
 	Printers, Found           []bridge.Device
 	Pairings                  []shownPairing
+	FailureReady              bool
+	FailureSettings           map[string]failureSetting
+	FailureErrors             map[string]string
 }
 
 func (a *app) serveAdmin(ctx context.Context, address string) {
@@ -89,8 +96,11 @@ func (a *app) serveAdmin(ctx context.Context, address string) {
 
 func (a *app) adminRoutes() http.Handler {
 	routes := http.NewServeMux()
-	routes.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) { http.Redirect(w, r, "/admin", http.StatusSeeOther) })
+	routes.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, "/admin/control", http.StatusSeeOther)
+	})
 	routes.HandleFunc("GET /admin", a.showAdmin)
+	a.controlRoutes(routes)
 	routes.HandleFunc("GET /admin/slicer", a.adminSlicer)
 	routes.HandleFunc("POST /admin/slicer/enable", a.adminSlicer)
 	routes.HandleFunc("GET /admin/slicer.js", func(w http.ResponseWriter, r *http.Request) {
@@ -123,7 +133,7 @@ func (a *app) adminRoutes() http.Handler {
 			return
 		}
 		w.Header().Set("Cache-Control", "no-store")
-		w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'; form-action 'self'; base-uri 'none'")
+		w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; form-action 'self'; base-uri 'none'")
 		w.Header().Set("Referrer-Policy", "no-referrer")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		origin.ServeHTTP(w, r)
@@ -166,6 +176,17 @@ func (a *app) renderAdmin(w http.ResponseWriter, r *http.Request, data adminData
 		a.Unlock()
 		sort.Slice(data.Pairings, func(i, j int) bool { return data.Pairings[i].Expiry < data.Pairings[j].Expiry })
 		data.Printers = a.hub.List()
+		if a.failure != nil {
+			data.FailureReady = failureRuntimeReady()
+			a.failure.mu.Lock()
+			data.FailureSettings = make(map[string]failureSetting, len(a.failure.settings))
+			data.FailureErrors = make(map[string]string, len(a.failure.errors))
+			for id, setting := range a.failure.settings {
+				data.FailureSettings[id] = setting
+				data.FailureErrors[id] = a.failure.errors[id]
+			}
+			a.failure.mu.Unlock()
+		}
 		sort.Slice(data.Printers, func(i, j int) bool { return data.Printers[i].Name < data.Printers[j].Name })
 		data.Fingerprint, _ = serverFingerprint(a.directory)
 		data.API = a.apiPort
@@ -216,7 +237,7 @@ func (a *app) finishSetup(w http.ResponseWriter, r *http.Request) {
 	user := strings.TrimSpace(r.PostForm.Get("user"))
 	password, repeat := r.PostForm.Get("password"), r.PostForm.Get("repeat")
 	code := strings.TrimSpace(r.PostForm.Get("setup_code"))
-	data := adminData{Setup: true, User: user}
+	data := adminData{Setup: true, User: user, ControlView: controlView(r.PostForm.Get("view"))}
 	reject := func(status int, message string) {
 		data.Error = message
 		a.renderAdmin(w, r, data, status)
@@ -251,13 +272,14 @@ func (a *app) finishSetup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	next := newCredentials(user, password)
+	next.ControlSetup = true
 	if err := writeJSONFile(filepath.Join(a.directory, "credentials.json"), next); err != nil {
 		log.Printf("Kunne ikke lagre førstegangsoppsettet: %v", err)
 		reject(http.StatusInternalServerError, "Kunne ikke lagre oppsettet. Prøv igjen.")
 		return
 	}
 	a.credentials = next
-	a.startAdminSession(w, r)
+	a.startAdminSession(w, r, controlLocation(data.ControlView))
 }
 
 func adminForm(w http.ResponseWriter, r *http.Request) bool {
@@ -277,13 +299,18 @@ func (a *app) loginAdmin(w http.ResponseWriter, r *http.Request) {
 	if !adminForm(w, r) {
 		return
 	}
+	data := adminData{Login: true, ControlLogin: r.PostForm.Get("control") == "1", ControlView: controlView(r.PostForm.Get("view"))}
+	reject := func(status int, message string) {
+		data.Error = message
+		a.renderAdmin(w, r, data, status)
+	}
 	user, password := r.PostForm.Get("user"), r.PostForm.Get("password")
 	if len(user) > 96 || len(password) > 256 {
-		a.renderAdmin(w, r, adminData{Login: true, Error: "Ugyldig brukernavn eller passord."}, http.StatusBadRequest)
+		reject(http.StatusBadRequest, "Ugyldig brukernavn eller passord.")
 		return
 	}
 	if !a.allowed(r) {
-		a.renderAdmin(w, r, adminData{Login: true, Error: "For mange innloggingsforsøk. Prøv igjen om ett minutt."}, http.StatusTooManyRequests)
+		reject(http.StatusTooManyRequests, "For mange innloggingsforsøk. Prøv igjen om ett minutt.")
 		return
 	}
 	select {
@@ -296,13 +323,17 @@ func (a *app) loginAdmin(w http.ResponseWriter, r *http.Request) {
 	a.credentialMu.RLock()
 	defer a.credentialMu.RUnlock()
 	if !validCredentials(a.credentials, user, password) {
-		a.renderAdmin(w, r, adminData{Login: true, Error: "Feil brukernavn eller passord."}, http.StatusUnauthorized)
+		reject(http.StatusUnauthorized, "Feil brukernavn eller passord.")
 		return
 	}
-	a.startAdminSession(w, r)
+	destination := "/admin"
+	if data.ControlLogin {
+		destination = controlLocation(data.ControlView)
+	}
+	a.startAdminSession(w, r, destination)
 }
 
-func (a *app) startAdminSession(w http.ResponseWriter, r *http.Request) {
+func (a *app) startAdminSession(w http.ResponseWriter, r *http.Request, destination string) {
 	secret := token(32)
 	now := time.Now()
 	a.Lock()
@@ -319,7 +350,7 @@ func (a *app) startAdminSession(w http.ResponseWriter, r *http.Request) {
 	a.browserSessions[digest(secret)] = browserSession{CSRF: token(24), Expires: now.Add(8 * time.Hour)}
 	a.Unlock()
 	setAdminCookie(w, secret, 8*60*60)
-	http.Redirect(w, r, "/admin", http.StatusSeeOther)
+	http.Redirect(w, r, destination, http.StatusSeeOther)
 }
 
 func (a *app) adminAction(w http.ResponseWriter, r *http.Request) {
@@ -418,6 +449,19 @@ func (a *app) adminAction(w http.ResponseWriter, r *http.Request) {
 		}
 		err = a.revokeBrowserPairings(value("action") == "revoke-all", value("id"))
 		data.Notice = "Valgte paringer er trukket tilbake."
+	case "failure-settings":
+		id := value("id")
+		if a.failure == nil || !slices.ContainsFunc(a.hub.List(), func(d bridge.Device) bool { return d.ID == id }) {
+			err = errors.New("Skriveren er ikke lagt til")
+			break
+		}
+		interval, _ := strconv.Atoi(value("interval"))
+		threshold, _ := strconv.Atoi(value("pause_threshold"))
+		err = a.failure.configure(id, failureSetting{
+			Enabled: value("enabled") == "on", Mode: value("mode"), Crop: value("crop"),
+			Interval: interval, PauseThreshold: threshold,
+		})
+		data.Notice = "Feiloppdagelse er oppdatert."
 	case "settings":
 		settings := adminSettings{Name: strings.TrimSpace(value("name")), Discovery: value("discovery") == "on"}
 		if settings.Name == "" || len(settings.Name) > 100 {
@@ -446,6 +490,11 @@ func (a *app) adminAction(w http.ResponseWriter, r *http.Request) {
 		data.Notice = ""
 		data.Error = err.Error()
 		code = http.StatusUnprocessableEntity
+	}
+	if value("control_setup") == "1" && (value("action") == "add" || value("action") == "discover") {
+		data.ControlView = controlView(value("view"))
+		a.renderControl(w, data, code, true)
+		return
 	}
 	a.renderAdmin(w, r, data, code)
 }
@@ -496,6 +545,7 @@ func (a *app) updateAdminCredentials(user, current, password, repeat string) err
 		return errors.New("Nåværende passord er feil")
 	}
 	n := newCredentials(user, password)
+	n.ControlSetup = a.credentials.ControlSetup
 	if err := writeJSONFile(filepath.Join(a.directory, "credentials.json"), n); err != nil {
 		return err
 	}

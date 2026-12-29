@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Centauri3D Control</title>
+<link rel="icon" href="/admin/logo.png" type="image/png">
+<link rel="stylesheet" href="/admin/style.css">
+<link rel="stylesheet" href="/admin/control.css">
+<script defer src="/admin/control.js"></script>
+</head>
+<body class="control {{if eq .ControlView "touch"}}touch{{end}}" data-view="{{.ControlView}}">
+<header class="top">
+<a class="brand" href="/admin/control{{if eq .ControlView "touch"}}?view=touch{{end}}"><img class="brand-mark" src="/admin/logo.png" alt="">Centauri3D Control</a>
+<div class="control-links">
+{{if eq .ControlView "touch"}}<a href="/admin/control">Nettvisning</a>{{else}}<a href="/admin/control?view=touch">Berøringsvisning</a>{{end}}
+<a href="/admin#pairing">Koble til app</a>
+</div>
+</header>
+<main class="control-shell" data-csrf="{{.CSRF}}">
+<div class="control-sidebar">
+<article class="connection">
+<h2>Tilkobling</h2>
+{{if .Printers}}
+<label>Skriver<select id="printer">{{range .Printers}}<option value="{{.ID}}" data-kind="{{.Kind}}">{{.Name}}</option>{{end}}</select></label>
+<p id="state" role="status">Henter status …</p>
+{{else}}
+<p>Ingen skrivere er lagt til.</p><a class="control-link" href="/admin#printers">Legg til skriver</a>
+{{end}}
+</article>
+<article id="job">
+<h2>Utskriftsjobb</h2>
+<aside class="failure-warning" id="failure-warning" role="status" hidden>
+<strong>Mulig spagetti</strong><p id="failure-detail"></p><a id="failure-image" target="_blank" rel="noopener">Åpne kamerabildet</a>
+</aside>
+<div class="job-summary">
+<div class="model" id="model"><img id="model-image" alt="Forhåndsvisning av modellen" hidden><span id="model-placeholder">Ingen modellforhåndsvisning</span></div>
+<div class="job-info">
+<strong id="filename">Ingen aktiv utskrift</strong>
+<p><strong id="percent">—</strong> <span id="remaining"></span></p>
+<progress id="progress" max="100" aria-label="Fremdrift"></progress>
+<div class="job-buttons"><button id="pause" data-command="pause" disabled>Pause</button><button id="cancel" class="danger" data-command="cancel" disabled>Stopp</button></div>
+</div>
+</div>
+<div class="touch-temperatures" id="overview-temperatures"></div>
+</article>
+<article id="files-panel">
+<h2>Filer</h2>
+<label class="file-input">Last opp G-kode<input id="upload" type="file" accept=".gcode,.gco,.g" disabled></label>
+<ul id="files"></ul>
+</article>
+</div>
+<nav class="control-navigation" aria-label="Skriverstyring">
+<button data-panel="temperature" class="web-tab" aria-pressed="true">Temperatur</button>
+<button data-panel="overview" class="touch-tab" aria-pressed="true">Oversikt</button>
+<button data-panel="movement" aria-pressed="false">Styring</button>
+<button data-panel="file-preview" aria-pressed="false"><span class="web-label">G-kode</span><span class="touch-label">Filer</span></button>
+<button data-panel="timelapses" class="web-tab" aria-pressed="false" hidden>Timelapse</button>
+<a class="control-link" href="/admin#settings">Innstillinger</a>
+</nav>
+<div class="control-content">
+<p id="control-message" role="status" hidden></p>
+<div data-content="overview" hidden></div>
+<div data-content="temperature">
+<article class="chart-card"><h2>Temperatur over tid</h2><canvas id="chart" width="960" height="300" aria-label="Temperaturgraf" role="img"></canvas><p id="chart-legend"></p></article>
+<div class="control-columns">
+<article><h2>Temperaturer</h2><div id="temperatures"></div></article>
+<article id="camera-card" hidden><h2>Kamera</h2><img id="camera" alt="Bildestrøm fra skriveren"><button id="camera-retry" hidden>Prøv kamera på nytt</button></article>
+</div>
+</div>
+<div data-content="movement" hidden>
+<div class="control-columns movement">
+<article id="motion" hidden>
+<h2>Akser</h2>
+<div class="jog">
+<button class="y-plus" data-axis="y" data-sign="1">↑ Y+</button><button class="y-minus" data-axis="y" data-sign="-1">↓ Y−</button>
+<button class="x-minus" data-axis="x" data-sign="-1">← X−</button><button class="x-plus" data-axis="x" data-sign="1">→ X+</button>
+<button class="home" data-command="home" aria-label="Kjør aksene hjem">⌂</button>
+<button class="z-plus" data-axis="z" data-sign="1">↑ Z+</button><button class="z-minus" data-axis="z" data-sign="-1">↓ Z−</button>
+</div>
+<label>Steglengde<select id="step"><option value="0.1">0,1 mm</option><option value="1" selected>1 mm</option><option value="10">10 mm</option></select></label>
+</article>
+<div class="stack">
+<article><h2>Temperatur</h2><div id="motion-temperatures"></div></article>
+<article id="speed-panel" hidden>
+<h2>Utskriftshastighet</h2>
+<form id="speed-form" class="stack">
+<label>Hastighet i prosent<input id="speed-range" type="range" min="25" max="200" value="100"></label>
+<label>Angi prosent<input id="speed-value" type="number" min="25" max="200" value="100" required></label>
+<button>Lagre hastighet</button>
+</form>
+</article>
+</div>
+</div>
+</div>
+<div data-content="file-preview" hidden>
+<article id="file-detail"><h2 id="selected-file">Velg en G-kodefil</h2><img id="file-image" alt="Forhåndsvisning av valgt modell" hidden><p id="file-placeholder" hidden>Filen har ingen tilgjengelig forhåndsvisning.</p><button id="start" disabled>Skriv ut</button></article>
+</div>
+<div data-content="timelapses" hidden><article><h2>Timelapse</h2><ul id="videos"></ul></article></div>
+</div>
+</main>
+</body>
+</html>

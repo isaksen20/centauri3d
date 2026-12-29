@@ -2,7 +2,14 @@
 set -eu
 
 state=/var/lib/centauri3d-image
+control=/usr/local/lib/centauri3d-image/control-session
+if [ -x "$control" ] && ! getent passwd centauri3d-panel >/dev/null; then
+    adduser --disabled-password --gecos '' centauri3d-panel
+fi
 if [ ! -f "$state/provisioned" ]; then
+    if [ -x "$control" ]; then
+        systemctl mask --runtime lightdm.service
+    fi
     cd /usr/local/share/centauri3d-image/packages
     sha256sum --check --quiet SHA256SUMS
     # APT still uses its file transport for .deb arguments. Only load the
@@ -11,6 +18,9 @@ if [ ! -f "$state/provisioned" ]; then
         -o Dir::Etc::sourcelist=/dev/null -o Dir::Etc::sourceparts=- \
         -o Dir::State::lists=/dev/null \
         --yes --no-install-recommends --no-remove install "$PWD"/*.deb
+    if [ -x "$control" ]; then
+        systemctl disable lightdm.service
+    fi
     install -d -m 0755 "$state"
     touch "$state/provisioned"
 fi
@@ -25,5 +35,20 @@ if [ -c /dev/tty2 ] && [ -r "$setup_code" ] &&
         cat "$setup_code"
         printf '\n%s\n' 'Ctrl+Alt+F1: lokal Linux-innlogging'
     } > /dev/tty2
-    chvt 2 || true
+    if [ ! -x "$control" ]; then
+        chvt 2 || true
+    fi
+fi
+
+
+if [ -x "$control" ]; then
+    assets=/run/centauri3d-control
+    install -d -o root -g centauri3d-panel -m 0750 "$assets"
+    install -o root -g centauri3d-panel -m 0640 /var/lib/centauri3d/tls.crt "$assets/tls.crt"
+    if [ -r "$setup_code" ] &&
+        grep -Eq '"Setup"[[:space:]]*:[[:space:]]*true' /var/lib/centauri3d/credentials.json; then
+        install -o root -g centauri3d-panel -m 0640 "$setup_code" "$assets/setup-code"
+    fi
+    systemctl unmask --runtime lightdm.service
+    systemctl --no-block start lightdm.service
 fi

@@ -474,4 +474,7 @@
     <string name="canvas_unload_instructions">"プリンターの CANVAS 画面でスロット %1$d を選び、アンロードを押します。完了してからフィラメントを取り外してください。"</string>
     <string name="canvas_resume_waiting">"プリンターがロード済みと報告するスロットを選択してください。スロットの割り当てはプリンターが管理します。"</string>
     <string name="canvas_resume_confirm">"スロット %1$d がロード済みです。プリンターの現在の割り当てで印刷を再開しますか？"</string>
+    <string name="failure_detected">スパゲッティ状の造形失敗の可能性</string>
+    <string name="failure_pause_requested">一時停止を要求しました</string>
+    <string name="failure_pause_failed">プリンターを一時停止できませんでした</string>
 </resources>
