@@ -1,5 +1,6 @@
-# Centauri3D OS
+# Centauri3D OS · testutgave
 
+**Alle minnekortbildene er under testing.**
 Centauri3D OS bruker Armbian med Debian 13 (ARM64), Centauri3D-server og nettleserpanelet.
 
 | Kort | Velg bilde med dette suffikset | Armbian-grunnlag |
@@ -15,7 +16,7 @@ Bruk bildet for den nøyaktige Orange Pi-modellen. Kort med samme prosessor har 
 
 ## Installer på minnekort
 
-[Last ned de oppdaterte minnekortbildene fra GitHub](https://github.com/isaksen20/centauri3d-releases/releases/tag/v0.3.13).
+[Last ned de oppdaterte minnekortbildene fra GitHub](https://github.com/isaksen20/centauri3d-releases/releases/tag/v0.3.17-os-test).
 
 1. Velg en `Centauri3D-OS-*.img.xz` for kortmodellen din i [balenaEtcher](https://etcher.balena.io/). Velg riktig microSD-kort som mål. Etcher overskriver alt på dette kortet. La Etcher fullføre skriving og verifisering.
 2. Sett kortet i maskinen og koble om mulig til Ethernet, skjerm og tastatur før du slår på strømmen. Armbian utvider filsystemet, og Centauri3D installeres fra pakkene på kortet. Dette kan ta noen minutter og krever ingen nedlasting. Bruk Armbians førstegangsveiviser på konsollen for å velge Wi-Fi på kort som trenger trådløs tilkobling.
@@ -40,7 +41,7 @@ Kjør fra roten av prosjektet. Bruk en Centauri3D-pakke for **arm64** i `dist/`.
 podman build -t localhost/centauri3d-image-builder:trixie \
   -f deploy/armbian/Containerfile deploy/armbian
 podman run --rm -v "$PWD:/workspace" localhost/centauri3d-image-builder:trixie \
-  python3 scripts/build-armbian.py all dist/centauri3d_0.3.13-1_arm64.deb
+  python3 scripts/build-armbian.py all dist/centauri3d_0.3.17-1_arm64.deb
 ```
 
 Bruk kortets bildesuffiks uten `.img.xz` i stedet for `all` for å bygge ett kort. Bygget krever nett og flere GB ledig plass. Det kjører uten privilegert container eller loop-enheter. På SELinux-systemer kan arbeidsområdet trenge volumflagget `:Z`.
@@ -49,12 +50,12 @@ Bruk kortets bildesuffiks uten `.img.xz` i stedet for `all` for å bygge ett kor
 
 ```sh
 cd dist
-sha256sum -c Centauri3D-OS-0.3.13-1-rpi4b.img.xz.sha256
+sha256sum -c Centauri3D-OS-0.3.17-1-rpi4b.img.xz.sha256
 ```
 
 ## Centauri3D Control med berøringsskjerm
 
-Control er et eget testbilde for Raspberry Pi 3 og 4. Det installerer skjermøkten og Debian-pakkene for grafikk og inndata ved første oppstart. Server og nettleseroppsett fungerer også når kortet kjøres uten skjerm.
+Control er et eget testbilde for Raspberry Pi 3 og 4. Velg filen som begynner med `Centauri3D-Control-` i testutgivelsen. Det installerer skjermøkten og Debian-pakkene for grafikk og inndata ved første oppstart. Server og nettleseroppsett fungerer også når kortet kjøres uten skjerm.
 
 - **HDMI med USB-touch.** Koble til HDMI for bilde og USB-datakabelen for touch. Xorg og libinput bruker Linux-driverne i Armbian-kjernen for kompatible USB HID-enheter. Mange generiske printerskjermer bruker denne kombinasjonen.
 - **Raspberry Pi Touch Display og Touch Display 2.** Disse bruker DSI. Bruk automatisk deteksjon der firmwaren støtter det. Ved manuell konfigurasjon velger du overlayet for skjermmodellen i Pi-ens firmwarekonfigurasjon. Originalskjermen bruker `vc4-kms-dsi-7inch`. Se også [Touch Display 2](https://www.raspberrypi.com/documentation/accessories/touch-display-2.html) for 5- og 7-tommersvariantene.
@@ -65,7 +66,7 @@ Bygg Control-testbildet med en Centauri3D ARM64-pakke som inneholder Control:
 
 ```sh
 podman run --rm -v "$PWD:/workspace" localhost/centauri3d-image-builder:trixie \
-  python3 scripts/build-armbian.py rpi4b dist/centauri3d_0.3.14~control1-1_arm64.deb --control
+  python3 scripts/build-armbian.py rpi4b dist/centauri3d_0.3.17-1_arm64.deb --control
 ```
 
 Åpne `/admin/control?view=touch` for berøringsvisningen eller `/admin/control` for nettvisningen. Veiviseren leder gjennom engangskode, konto og registrering av skriver.

@@ -493,4 +493,5 @@
     <string name="failure_threshold_help">Die Schwelle für eine sofortige Pause muss mindestens so hoch sein wie die Pausenschwelle.</string>
     <string name="failure_input_range">Gib einen Wert zwischen %1$d und %2$d ein.</string>
     <string name="failure_saved">Einstellungen zur Fehlererkennung gespeichert.</string>
+    <string name="failure_recheck_install">Installation erneut prüfen</string>
 </resources>

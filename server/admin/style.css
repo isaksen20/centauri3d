@@ -21,3 +21,5 @@ dl{margin:0 0 12px}dl div{display:flex;justify-content:space-between;border-bott
 .login.slicer-page{align-items:start}.slicer-page article{width:min(100%,680px);display:grid;gap:16px}
 .slicer-install{margin-top:12px}.slicer-install textarea{font:14px/1.5 ui-monospace,monospace}
 .slicer-install .printer-actions{margin-top:0;flex-wrap:wrap}
+
+.failure-recheck{color:var(--green);text-decoration:underline}

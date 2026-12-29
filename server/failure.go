@@ -101,10 +101,18 @@ func newFailureMonitor(dir string) (*failureMonitor, error) {
 }
 
 func failureRuntimeReady() bool {
-	for _, file := range []string{failurePython, failureModel, failureScript} {
-		if info, err := os.Stat(file); err != nil || !info.Mode().IsRegular() {
+	if _, err := exec.LookPath(failurePython); err != nil {
+		return false
+	}
+	for _, path := range []string{failureModel, failureScript} {
+		if info, err := os.Stat(path); err != nil || !info.Mode().IsRegular() || info.Size() == 0 {
 			return false
 		}
+		file, err := os.Open(path)
+		if err != nil {
+			return false
+		}
+		file.Close()
 	}
 	return true
 }
@@ -190,7 +198,7 @@ func (m *failureMonitor) configure(id string, setting failureSetting) error {
 		return errors.New("Ugyldige innstillinger for feiloppdagelse")
 	}
 	if setting.Enabled && !m.ready() {
-		return errors.New("Installer PrintSheriff før du aktiverer feiloppdagelse")
+		return errors.New("PrintSheriff er ikke tilgjengelig. Kjør sudo /usr/lib/centauri3d/install-failure-detection på serveren, og åpne innstillingene på nytt.")
 	}
 	m.mu.Lock()
 	defer m.mu.Unlock()

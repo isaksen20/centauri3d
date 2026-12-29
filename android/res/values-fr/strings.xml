@@ -493,4 +493,5 @@
     <string name="failure_threshold_help">Le seuil de pause immédiate doit être au moins égal au seuil de pause.</string>
     <string name="failure_input_range">Saisissez une valeur entre %1$d et %2$d.</string>
     <string name="failure_saved">Paramètres de détection enregistrés.</string>
+    <string name="failure_recheck_install">Vérifier de nouveau l’installation</string>
 </resources>

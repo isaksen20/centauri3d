@@ -1,24 +1,66 @@
 #!/bin/sh
 set -eu
+
 if [ "$(id -u)" != 0 ]; then
     printf '%s\n' 'Kjør med sudo.' >&2
     exit 1
 fi
 
+umask 022
 target=/opt/centauri3d-failure
-if [ -x "$target/bin/python" ] && [ -f "$target/printsheriff.tflite" ]; then
-    printf '%s\n' 'Feiloppdagelse er allerede installert.'
+check_runtime() {
+    [ -x "$1/bin/python" ] && [ -s "$1/printsheriff.tflite" ] || return 1
+    set -- "$1/bin/python" -I -c \
+        'from ai_edge_litert.interpreter import Interpreter; import PIL, numpy, sys; Interpreter(model_path=sys.argv[1], num_threads=1).allocate_tensors()' \
+        "$1/printsheriff.tflite"
+    if getent passwd centauri3d >/dev/null; then
+        set -- runuser -u centauri3d -- "$@"
+    fi
+    "$@"
+}
+
+if [ "${1:-}" = --check ]; then
+    if check_runtime "$target"; then
+        printf '%s\n' 'PrintSheriff er installert og kan laste modellen.'
+        exit 0
+    fi
+    printf '%s\n' 'PrintSheriff er utilgjengelig. Kjør installasjonskommandoen igjen uten --check.' >&2
+    exit 1
+fi
+if [ "$#" -ne 0 ]; then
+    printf '%s\n' 'Bruk install-failure-detection eller install-failure-detection --check.' >&2
+    exit 2
+fi
+exec 9>/run/lock/centauri3d-failure.lock
+if ! flock -n 9; then
+    printf '%s\n' 'En installasjon pågår allerede.' >&2
+    exit 1
+fi
+if check_runtime "$target"; then
+    printf '%s\n' 'PrintSheriff er allerede installert og kan laste modellen.'
     exit 0
 fi
+
 apt-get install -y python3-venv ca-certificates curl
 work=$(mktemp -d /opt/.centauri3d-failure.XXXXXXXX)
 trap 'rm -rf "$work"' EXIT HUP INT TERM
+chmod 0755 "$work"
 python3 -m venv "$work"
 "$work/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: ai-edge-litert==2.1.5 'numpy<3' 'Pillow<13'
 curl --fail --silent --show-error --location --proto '=https' --max-time 60 \
     https://api.printsheriff.com/v1/model --output "$work/printsheriff.tflite"
 printf '%s  %s\n' 2339f7b4f8bbc106ab48f3800d4430cd601ff568f9882c093fde76f965189b8e "$work/printsheriff.tflite" | sha256sum --check
-"$work/bin/python" -c 'from ai_edge_litert.interpreter import Interpreter; import PIL, numpy, sys; Interpreter(model_path=sys.argv[1], num_threads=1).allocate_tensors()' "$work/printsheriff.tflite"
-chmod 0755 "$work"
-mv -T "$work" "$target"
-printf '%s\n' 'Klart. Aktiver feiloppdagelse under Innstillinger i Centauri3D Control.'
+check_runtime "$work"
+previous=
+if [ -e "$target" ] || [ -L "$target" ]; then
+    previous=$(mktemp -d /opt/.centauri3d-failure-backup.XXXXXXXX)
+    mv -T "$target" "$previous/runtime"
+fi
+if ! mv -T "$work" "$target"; then
+    if [ -n "$previous" ]; then mv -T "$previous/runtime" "$target"; fi
+    exit 1
+fi
+if [ -n "$previous" ]; then
+    printf '%s\n' "Tidligere installasjon er bevart i $previous."
+fi
+printf '%s\n' 'Klart. Åpne Innstillinger → Feiloppdagelse på nytt og aktiver funksjonen.'

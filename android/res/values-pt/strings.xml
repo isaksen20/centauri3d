@@ -493,4 +493,5 @@
     <string name="failure_threshold_help">O limite imediato deve ser igual ou superior ao limite de pausa.</string>
     <string name="failure_input_range">Insira um valor entre %1$d e %2$d.</string>
     <string name="failure_saved">Configurações de detecção salvas.</string>
+    <string name="failure_recheck_install">Verificar a instalação novamente</string>
 </resources>

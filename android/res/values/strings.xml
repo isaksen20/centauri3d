@@ -519,4 +519,5 @@
     <string name="failure_threshold_help">The immediate threshold must be at least as high as the pause threshold.</string>
     <string name="failure_input_range">Enter a value between %1$d and %2$d.</string>
     <string name="failure_saved">Failure detection settings saved.</string>
+    <string name="failure_recheck_install">Check installation again</string>
 </resources>

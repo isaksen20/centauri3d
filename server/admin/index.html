@@ -56,7 +56,7 @@
 <div><span>Aktive app-paringer</span><strong>{{len .Pairings}}</strong></div>
 <div><span>Oppetid</span><strong>{{.Uptime}}</strong></div>
 </div>
-{{template "notice" .}}
+{{if not .FailurePrinterID}}{{template "notice" .}}{{end}}
 </section>
 <section id="printers">
 <div class="section-head"><h2>Skrivere</h2><form method="post" action="/admin/action">{{template "csrf" .}}<button name="action" value="discover">Søk på nettet</button></form></div>
@@ -150,15 +150,17 @@
 <h3>Feiloppdagelse (spagetti)</h3>
 <p class="muted">PrintSheriff analyserer kameraet med valgt intervall under utskrift. Ved mistanke analyserer serveren nye bilder fortløpende i 15 sekunder for å bekrefte feilen.</p>
 {{if not .FailureReady}}
-<p>Installer detektoren én gang fra serverens kommandolinje.</p>
+<p class="message error" role="status">PrintSheriff er ikke tilgjengelig. Installer detektoren på maskinen som kjører Centauri3D-serveren.</p>
 <p><code>sudo /usr/lib/centauri3d/install-failure-detection</code></p>
+<p><a class="failure-recheck" href="/admin#failure-settings">Sjekk installasjonen på nytt</a></p>
 {{end}}
 {{range .Printers}}
 {{$setting := index $.FailureSettings .ID}}
 <form method="post" action="/admin/action#failure-settings" class="stack editor">
 {{template "csrf" $}}<input type="hidden" name="id" value="{{.ID}}">
 <strong>{{.Name}}</strong>
-<label class="tick"><input type="checkbox" name="enabled" {{if $setting.Enabled}}checked{{end}}> Aktiver feiloppdagelse</label>
+{{if eq $.FailurePrinterID .ID}}{{template "notice" $}}{{end}}
+<label class="tick"><input type="checkbox" name="enabled" {{if $setting.Enabled}}checked{{else if not $.FailureReady}}disabled{{end}}> Aktiver feiloppdagelse</label>
 <div class="fields">
 <label>Handling<select name="mode"><option value="notify">Bare varsle</option><option value="pause" {{if eq $setting.Mode "pause"}}selected{{end}}>Varsle og sett utskriften på pause</option></select></label>
 <label>Bildeutsnitt<select name="crop"><option value="center">Midten</option><option value="left" {{if eq $setting.Crop "left"}}selected{{end}}>Venstre</option><option value="right" {{if eq $setting.Crop "right"}}selected{{end}}>Høyre</option></select></label>

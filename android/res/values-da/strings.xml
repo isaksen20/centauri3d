@@ -493,4 +493,5 @@
     <string name="failure_threshold_help">Den øjeblikkelige tærskel skal mindst være lig med pausetærsklen.</string>
     <string name="failure_input_range">Indtast en værdi mellem %1$d og %2$d.</string>
     <string name="failure_saved">Indstillinger for fejlregistrering er gemt.</string>
+    <string name="failure_recheck_install">Tjek installationen igen</string>
 </resources>

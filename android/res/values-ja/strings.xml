@@ -493,4 +493,5 @@
     <string name="failure_threshold_help">即時停止のしきい値は通常の一時停止のしきい値以上にしてください。</string>
     <string name="failure_input_range">%1$d から %2$d の間の値を入力してください。</string>
     <string name="failure_saved">失敗検出の設定を保存しました。</string>
+    <string name="failure_recheck_install">インストールを再確認</string>
 </resources>

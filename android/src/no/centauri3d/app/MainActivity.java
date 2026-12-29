@@ -834,6 +834,10 @@ public final class MainActivity extends Activity {
             TextView command=text("sudo /usr/lib/centauri3d/install-failure-detection",14,TEXT,false);
             command.setTextIsSelectable(true);
             form.addView(command);
+            full(form,getString(R.string.failure_recheck_install),false,() ->
+                    operation(getString(R.string.failure_settings_title),
+                            () -> new JSONObject(connection.failureSettings(id)),
+                            updated -> renderFailureSettings(connection,id,updated)));
             space(form,10);
         }
         Switch enabled=new Switch(this);

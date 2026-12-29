@@ -493,4 +493,5 @@
     <string name="failure_threshold_help">立即暂停阈值不得低于暂停阈值。</string>
     <string name="failure_input_range">请输入 %1$d 到 %2$d 之间的值。</string>
     <string name="failure_saved">故障检测设置已保存。</string>
+    <string name="failure_recheck_install">重新检查安装</string>
 </resources>

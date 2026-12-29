@@ -207,3 +207,50 @@ func TestAdminLocalOnlyAndSeparateFromPrinterAPI(t *testing.T) {
 		t.Fatalf("public API serves admin: %d", out.Code)
 	}
 }
+
+func TestFailureSettingsShowsInstallationErrorAtPrinter(t *testing.T) {
+	dir := t.TempDir()
+	devices := filepath.Join(dir, "printers.json")
+	if err := writeJSONFile(devices, []bridge.Device{{ID: "first", Name: "Verksted", Kind: "cc1", Address: "192.168.1.110"}}); err != nil {
+		t.Fatal(err)
+	}
+	hub, err := bridge.NewHub(devices)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m, err := newFailureMonitor(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ready := false
+	m.ready = func() bool { return ready }
+	secret := token(32)
+	a := &app{hub: hub, directory: dir, failure: m,
+		browserSessions: map[string]browserSession{digest(secret): {CSRF: "valid", Expires: time.Now().Add(time.Hour)}}}
+	handler := a.adminRoutes()
+	form := url.Values{"csrf": {"valid"}, "action": {"failure-settings"}, "id": {"first"}, "enabled": {"on"},
+		"mode": {"notify"}, "crop": {"center"}, "interval": {"60"}, "pause_threshold": {"80"}, "immediate_threshold": {"97"}}
+	request := func() *httptest.ResponseRecorder {
+		r := httptest.NewRequest("POST", "https://localhost:8554/admin/action", strings.NewReader(form.Encode()))
+		r.RemoteAddr = "127.0.0.1:12345"
+		r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		r.AddCookie(&http.Cookie{Name: adminCookie, Value: secret})
+		w := httptest.NewRecorder()
+		handler.ServeHTTP(w, r)
+		return w
+	}
+	w := request()
+	_, section, ok := strings.Cut(w.Body.String(), `id="failure-settings"`)
+	if w.Code != http.StatusUnprocessableEntity || !ok ||
+		!strings.Contains(section, "og åpne innstillingene på nytt") ||
+		!strings.Contains(section, `name="enabled" disabled`) || m.configuration("first").Enabled {
+		t.Fatalf("missing inline error for unavailable runtime: %d", w.Code)
+	}
+	ready = true
+	w = request()
+	_, section, _ = strings.Cut(w.Body.String(), `id="failure-settings"`)
+	if w.Code != http.StatusOK || !strings.Contains(section, "Feiloppdagelse er oppdatert.") ||
+		!strings.Contains(section, `name="enabled" checked`) || !m.configuration("first").Enabled {
+		t.Fatalf("activation not confirmed below the correct heading: %d", w.Code)
+	}
+}

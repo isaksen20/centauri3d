@@ -59,6 +59,7 @@ type adminData struct {
 	Printers, Found           []bridge.Device
 	Pairings                  []shownPairing
 	FailureReady              bool
+	FailurePrinterID          string
 	FailureSettings           map[string]failureSetting
 	FailureErrors             map[string]string
 }
@@ -176,7 +177,7 @@ func (a *app) renderAdmin(w http.ResponseWriter, r *http.Request, data adminData
 		sort.Slice(data.Pairings, func(i, j int) bool { return data.Pairings[i].Expiry < data.Pairings[j].Expiry })
 		data.Printers = a.hub.List()
 		if a.failure != nil {
-			data.FailureReady = failureRuntimeReady()
+			data.FailureReady = a.failure.ready()
 			a.failure.mu.Lock()
 			data.FailureSettings = make(map[string]failureSetting, len(a.failure.settings))
 			data.FailureErrors = make(map[string]string, len(a.failure.errors))
@@ -454,6 +455,7 @@ func (a *app) adminAction(w http.ResponseWriter, r *http.Request) {
 			err = errors.New("Skriveren er ikke lagt til")
 			break
 		}
+		data.FailurePrinterID = id
 		interval, _ := strconv.Atoi(value("interval"))
 		threshold, _ := strconv.Atoi(value("pause_threshold"))
 		immediate, _ := strconv.Atoi(value("immediate_threshold"))

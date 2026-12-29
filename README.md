@@ -6,7 +6,7 @@ Android-app for Centauri Carbon 1 med CANVAS, Klipper/Moonraker og OctoPrint. Ap
 
 ## Bruk på lokalnettet
 
-Installer [Centauri3D-0.3.16.apk](https://github.com/isaksen20/centauri3d-releases/releases/download/v0.3.16/Centauri3D-0.3.16.apk) på Android 7.0 eller nyere. APK-en er bygget for arm64 og x86_64.
+Installer [Centauri3D-0.3.17.apk](https://github.com/isaksen20/centauri3d-releases/releases/download/v0.3.17/Centauri3D-0.3.17.apk) på Android 7.0 eller nyere. APK-en er bygget for arm64 og x86_64.
 
 1. Koble telefonen til samme Wi-Fi som skriveren.
 2. Åpne **Lokalt nettverk** og velg **Søk på nettverket** eller **Oppgi IP**. Bruk skriverens lokale IP-adresse.
@@ -34,7 +34,7 @@ Feiloppdagelse kjører på Debian-serveren og er av som standard. Installer anal
 sudo /usr/lib/centauri3d/install-failure-detection
 ```
 
-Åpne **Innstillinger → Feiloppdagelse** i serverpanelet. Aktiver funksjonen per skriver med kamera. Velg et bildeutsnitt og et intervall mellom **1 og 60 sekunder**. Standard er 60. Serveren analyserer bildene lokalt under aktiv utskrift og gjør én analyse om gangen. På tregere maskinvare kan en runde ta lengre tid enn intervallet.
+Åpne **Innstillinger → Feiloppdagelse** i serverpanelet etter installasjonen. Hvis skjermbildet allerede er åpent, velg **Sjekk installasjonen på nytt**. Aktiver funksjonen per skriver med kamera. Velg et bildeutsnitt og et intervall mellom **1 og 60 sekunder**. Standard er 60. Serveren analyserer bildene lokalt under aktiv utskrift og gjør én analyse om gangen. På tregere maskinvare kan en runde ta lengre tid enn intervallet.
 
 Du kan også åpne **Innstillinger → Feiloppdagelse** i den parede Android-appen og velge skriver. Appen og nettleseren bruker de samme innstillingene på serveren.
 
@@ -68,7 +68,7 @@ Rundt **4 GB RAM** er et utgangspunkt for små jobber. La sliceren være av på 
 
 ## Centauri3D OS på minnekort
 
-Centauri3D OS er et oppstartbart serverbilde basert på Armbian og Debian 13. Det finnes et felles ARM64-bilde for Raspberry Pi 3A+, 3B, 3B+ og 4B, og kortspesifikke bilder for Orange Pi 5, Zero 3, Zero 2W, Zero 3W og 4 Pro. [Se installasjons- og byggeveiledningen](deploy/armbian/README.md).
+**Centauri3D OS er under testing.** Det er et oppstartbart serverbilde basert på Armbian og Debian 13. Det finnes et felles ARM64-bilde for Raspberry Pi 3A+, 3B, 3B+ og 4B, og kortspesifikke bilder for Orange Pi 5, Zero 3, Zero 2W, Zero 3W og 4 Pro. Raspberry Pi 3 og 4 har også et eget Control-testbilde for berøringsskjerm. [Se installasjons- og byggeveiledningen](deploy/armbian/README.md).
 
 ## Centauri3D Control
 
@@ -78,12 +78,12 @@ Control bruker de dokumenterte grensesnittene fra [OctoPrint](https://github.com
 
 ## Server på Debian eller Raspberry Pi
 
-Installer pakken som passer serveren. Bruk [Centauri3D for Debian amd64](https://github.com/isaksen20/centauri3d-releases/releases/download/v0.3.16/centauri3d_0.3.16-1_amd64.deb) på Intel/AMD og [Centauri3D for Debian arm64](https://github.com/isaksen20/centauri3d-releases/releases/download/v0.3.16/centauri3d_0.3.16-1_arm64.deb) på 64-bit Raspberry Pi OS eller Debian.
+Installer pakken som passer serveren. Bruk [Centauri3D for Debian amd64](https://github.com/isaksen20/centauri3d-releases/releases/download/v0.3.17/centauri3d_0.3.17-1_amd64.deb) på Intel/AMD og [Centauri3D for Debian arm64](https://github.com/isaksen20/centauri3d-releases/releases/download/v0.3.17/centauri3d_0.3.17-1_arm64.deb) på 64-bit Raspberry Pi OS eller Debian.
 
 ```sh
-sudo apt install ./centauri3d_0.3.16-1_amd64.deb
+sudo apt install ./centauri3d_0.3.17-1_amd64.deb
 # På en 64-bit Raspberry Pi:
-sudo apt install ./centauri3d_0.3.16-1_arm64.deb
+sudo apt install ./centauri3d_0.3.17-1_arm64.deb
 ```
 
 Pakken installerer systemd-tjenesten og beholder innlogging, skrivere, sertifikat og paringer i `/var/lib/centauri3d` ved oppgradering. Bruk `/usr/bin/centauri3d` i kommandoene nedenfor når du har installert med `.deb`.

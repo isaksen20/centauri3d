@@ -493,4 +493,5 @@
     <string name="failure_threshold_help">Mörk fyrir tafarlaust hlé verða að vera að minnsta kosti jafn há og mörk fyrir hlé.</string>
     <string name="failure_input_range">Sláðu inn gildi á milli %1$d og %2$d.</string>
     <string name="failure_saved">Stillingar villugreiningar vistaðar.</string>
+    <string name="failure_recheck_install">Athuga uppsetningu aftur</string>
 </resources>
