@@ -4,12 +4,15 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
+	"encoding/json"
 	"errors"
+	"io"
 	"math"
 	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -122,6 +125,56 @@ func scoreFailure(ctx context.Context, jpeg []byte, crop string) (float64, error
 	return score, nil
 }
 
+func (a *app) hasFailurePrinter(id string) bool {
+	return a.failure != nil && id != "" &&
+		slices.ContainsFunc(a.hub.List(), func(d bridge.Device) bool { return d.ID == id })
+}
+
+func (m *failureMonitor) configuration(id string) failureSetting {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	setting := m.settings[id]
+	if setting.Mode == "" {
+		setting.Mode = "notify"
+	}
+	if setting.Crop == "" {
+		setting.Crop = "center"
+	}
+	if setting.Interval == 0 {
+		setting.Interval = failureDefaultInterval
+	}
+	if setting.PauseThreshold == 0 {
+		setting.PauseThreshold = failureDefaultThreshold
+	}
+	setting.ImmediateThreshold = setting.ImmediatePercent()
+	return setting
+}
+
+func (a *app) failureSettingsAPI(w http.ResponseWriter, r *http.Request) {
+	id := r.URL.Query().Get("id")
+	if !a.hasFailurePrinter(id) {
+		fail(w, http.StatusNotFound, "Skriveren er ikke lagt til")
+		return
+	}
+	if r.Method == http.MethodPut {
+		var setting failureSetting
+		decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 2048))
+		decoder.DisallowUnknownFields()
+		if decoder.Decode(&setting) != nil || decoder.Decode(new(any)) != io.EOF {
+			fail(w, http.StatusBadRequest, "Ugyldige innstillinger for feiloppdagelse")
+			return
+		}
+		if err := a.failure.configure(id, setting); err != nil {
+			fail(w, http.StatusUnprocessableEntity, err.Error())
+			return
+		}
+	}
+	jsonReply(w, http.StatusOK, struct {
+		Ready    bool           `json:"ready"`
+		Settings failureSetting `json:"settings"`
+	}{a.failure.ready(), a.failure.configuration(id)})
+}
+
 func (m *failureMonitor) configure(id string, setting failureSetting) error {
 	if setting.Interval < 1 || setting.Interval > 60 {
 		return errors.New("Velg mellom 1 og 60 sekunder")
@@ -142,7 +195,11 @@ func (m *failureMonitor) configure(id string, setting failureSetting) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	old, exists := m.settings[id]
-	setting.revision = old.revision + 1
+	setting.revision = old.revision
+	if exists && old == setting {
+		return nil
+	}
+	setting.revision++
 	m.settings[id] = setting
 	if err := writeJSONFile(m.path, m.settings); err != nil {
 		if exists {

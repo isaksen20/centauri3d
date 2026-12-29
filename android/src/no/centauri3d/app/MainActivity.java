@@ -125,6 +125,7 @@ public final class MainActivity extends Activity {
     private Switch monitorSwitch;
     private String notificationPrinter="";
     private boolean notificationMode;
+    private Runnable closeFailureSettings=this::showSettings;
     private LinearLayout updateSummary;
     private JSONObject appUpdate, serverUpdate;
     private String appUpdateError="", serverUpdateError="";
@@ -260,6 +261,7 @@ public final class MainActivity extends Activity {
             case "overview": case "add": case "discover": showPrinters(); break;
             case "updates": closeUpdates(); break;
             case "settings": closeSettings(); break;
+            case "failure-settings": closeFailureSettings.run(); break;
             case "printers": case "pair": case "local-pair": case "find-server": case "diagnostics": welcome(); break;
             default: dashboard("overview"); break;
         }
@@ -789,6 +791,14 @@ public final class MainActivity extends Activity {
         label(card,getString(R.string.sprak));
         paragraph(card,language==null?getString(R.string.systemsprak):language);
         full(card,getString(R.string.velg_sprak),true,() -> pickLanguage(false));
+        if (useRemote && remote!=null && printers.length()>0) {
+            LinearLayout detection=card(body);
+            label(detection,getString(R.string.failure_settings_title));
+            for (int i=0;i<printers.length();i++) {
+                JSONObject item=printers.optJSONObject(i);
+                if (item!=null) full(detection,item.optString("name"),false,() -> showFailureSettings(item,this::showSettings));
+            }
+        }
         LinearLayout debug=card(body);
         label(debug,getString(R.string.diagnostikk));
         Switch enabled=new Switch(this);
@@ -800,6 +810,102 @@ public final class MainActivity extends Activity {
         enabled.setOnCheckedChangeListener((button,checked) -> diagnostics.setEnabled(checked));
         debug.addView(enabled);
         full(debug,getString(R.string.debug_send),false,this::sendDebugReport);
+    }
+
+    private void showFailureSettings(JSONObject item,Runnable back) {
+        Remote connection=remote;
+        if (!useRemote || connection==null) return;
+        String id=item.optString("id");
+        closeFailureSettings=back;
+        scaffold("failure-settings",item.optString("name"),getString(R.string.failure_settings_title),back);
+        long view=page;
+        operation(getString(R.string.failure_settings_title),() -> new JSONObject(connection.failureSettings(id)),result -> {
+            if (view==page && connection==remote) renderFailureSettings(connection,id,result);
+        });
+    }
+
+    private void renderFailureSettings(Remote connection,String id,JSONObject response) throws Exception {
+        JSONObject settings=response.getJSONObject("settings");
+        boolean ready=response.getBoolean("ready");
+        body.removeAllViews();
+        LinearLayout form=card(body);
+        if (!ready) {
+            paragraph(form,getString(R.string.failure_setup_required));
+            TextView command=text("sudo /usr/lib/centauri3d/install-failure-detection",14,TEXT,false);
+            command.setTextIsSelectable(true);
+            form.addView(command);
+            space(form,10);
+        }
+        Switch enabled=new Switch(this);
+        enabled.setText(R.string.failure_enabled);
+        enabled.setTextColor(TEXT);
+        enabled.setThumbTintList(toggleColors());
+        enabled.setMinHeight(dp(48));
+        enabled.setChecked(settings.getBoolean("Enabled"));
+        enabled.setEnabled(ready || enabled.isChecked());
+        if (!ready) enabled.setOnCheckedChangeListener((button,checked) -> button.setEnabled(checked));
+        form.addView(enabled);
+        space(form,8);
+        Spinner mode=failureChoice(form,R.string.failure_action,
+                new int[]{R.string.failure_notify_only,R.string.failure_notify_pause},
+                settings.getString("Mode").equals("pause")?1:0);
+        String[] crops={"center","left","right"};
+        String crop=settings.getString("Crop");
+        Spinner region=failureChoice(form,R.string.failure_crop,
+                new int[]{R.string.failure_center,R.string.failure_left,R.string.failure_right},
+                crop.equals("left")?1:crop.equals("right")?2:0);
+        EditText interval=failureNumber(form,R.string.failure_interval,settings.getInt("Interval"));
+        EditText threshold=failureNumber(form,R.string.failure_pause_score,settings.getInt("PauseThreshold"));
+        EditText immediate=failureNumber(form,R.string.failure_immediate_score,settings.getInt("ImmediateThreshold"));
+        paragraph(form,getString(R.string.failure_threshold_help));
+        full(form,getString(R.string.lagre),true,() -> {
+            int seconds=boundedFailureNumber(interval,1,60);
+            int pause=boundedFailureNumber(threshold,1,100);
+            int urgent=boundedFailureNumber(immediate,1,100);
+            if (seconds<0 || pause<0 || urgent<0) return;
+            if (urgent<pause) {
+                immediate.setError(getString(R.string.failure_threshold_help));
+                immediate.requestFocus();
+                return;
+            }
+            JSONObject next=json("Enabled",enabled.isChecked(),"Mode",mode.getSelectedItemPosition()==1?"pause":"notify",
+                    "Crop",crops[region.getSelectedItemPosition()],"Interval",seconds,"PauseThreshold",pause,"ImmediateThreshold",urgent);
+            operation(getString(R.string.lagre),() -> new JSONObject(connection.saveFailureSettings(id,next.toString())),saved -> {
+                renderFailureSettings(connection,id,saved);
+                Toast.makeText(this,R.string.failure_saved,Toast.LENGTH_SHORT).show();
+            });
+        });
+    }
+
+    private Spinner failureChoice(LinearLayout parent,int title,int[] labels,int selected) {
+        label(parent,getString(title));
+        ArrayList<String> display=new ArrayList<>();
+        for (int entry:labels) display.add(getString(entry));
+        ArrayAdapter<String> adapter=new ArrayAdapter<>(this,android.R.layout.simple_spinner_item,display);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        Spinner picker=new Spinner(this);
+        picker.setAdapter(adapter);
+        picker.setSelection(selected);
+        picker.setContentDescription(getString(title));
+        parent.addView(picker,new LinearLayout.LayoutParams(-1,dp(48)));
+        space(parent,8);
+        return picker;
+    }
+
+    private EditText failureNumber(LinearLayout parent,int title,int value) {
+        EditText field=input(parent,getString(title),"",Integer.toString(value),false);
+        field.setInputType(InputType.TYPE_CLASS_NUMBER);
+        field.setContentDescription(getString(title));
+        return field;
+    }
+
+    private int boundedFailureNumber(EditText field,int minimum,int maximum) {
+        int number=-1;
+        try { number=Integer.parseInt(value(field)); }
+        catch (NumberFormatException ignored) {}
+        if (number>=minimum && number<=maximum) return number;
+        field.setError(getString(R.string.failure_input_range,minimum,maximum));
+        return -1;
     }
 
     private void sendDebugReport() {
@@ -1342,6 +1448,10 @@ public final class MainActivity extends Activity {
             }
         });
         job.addView(monitorSwitch);
+        if (useRemote && remote!=null) {
+            JSONObject selected=printer;
+            full(job,getString(R.string.failure_settings_title),false,() -> showFailureSettings(selected,() -> dashboard("overview")));
+        }
         String state=status.optString("state");
         TextView stateView=text(stateLabel(state),13,state.equals("error") ? RED : GREEN,true);
         job.addView(stateView);

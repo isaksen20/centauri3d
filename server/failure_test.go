@@ -5,6 +5,9 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -180,5 +183,68 @@ func TestImmediatePauseThreshold(t *testing.T) {
 	}
 	if got := (failureSetting{PauseThreshold: 99}).ImmediatePercent(); got != 99 {
 		t.Fatalf("legacy pause threshold was lowered: %d", got)
+	}
+}
+
+func TestPairedFailureSettings(t *testing.T) {
+	dir := t.TempDir()
+	devices := filepath.Join(dir, "printers.json")
+	if err := os.WriteFile(devices, []byte(`[{"id":"first","name":"First","kind":"cc1","address":"192.168.1.110"},{"id":"second","name":"Second","kind":"cc1","address":"192.168.1.111"}]`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	hub, err := bridge.NewHub(devices)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m, err := newFailureMonitor(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	available := false
+	m.ready = func() bool { return available }
+	secret := token(32)
+	a := &app{hub: hub, failure: m, sessions: map[string]session{digest(secret): {Expires: time.Now().Add(time.Hour)}}}
+	h := a.routes()
+	request := func(method, id, data string, authenticated bool) *httptest.ResponseRecorder {
+		r := httptest.NewRequest(method, "/v1/failure-settings?id="+id, strings.NewReader(data))
+		if authenticated {
+			r.Header.Set("Authorization", "Bearer "+secret)
+		}
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		return w
+	}
+	initial := request(http.MethodGet, "first", "", true)
+	if initial.Code != 200 || !strings.Contains(initial.Body.String(), `"ImmediateThreshold":97`) ||
+		!strings.Contains(initial.Body.String(), `"ready":false`) {
+		t.Fatalf("unavailable default: %d %s", initial.Code, initial.Body)
+	}
+	update := `{"Enabled":true,"Mode":"pause","Crop":"right","Interval":12,"PauseThreshold":89,"ImmediateThreshold":96}`
+	if result := request(http.MethodPut, "first", update, false); result.Code != 401 {
+		t.Fatalf("unauthenticated change: %d", result.Code)
+	}
+	if result := request(http.MethodPut, "first", update, true); result.Code != 422 {
+		t.Fatalf("enabled an unavailable detector: %d", result.Code)
+	}
+	available = true
+	if result := request(http.MethodPut, "missing", update, true); result.Code != 404 {
+		t.Fatalf("unknown device: %d", result.Code)
+	}
+	if result := request(http.MethodPut, "first", update+"{}", true); result.Code != 400 {
+		t.Fatalf("accepted trailing data: %d", result.Code)
+	}
+	if result := request(http.MethodPut, "first", update, true); result.Code != 200 {
+		t.Fatalf("settings save: %d %s", result.Code, result.Body)
+	}
+	reloaded, err := newFailureMonitor(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s := reloaded.configuration("first"); !s.Enabled || s.Mode != "pause" || s.Crop != "right" || s.Interval != 12 ||
+		s.PauseThreshold != 89 || s.ImmediateThreshold != 96 {
+		t.Fatalf("settings were not shared with the server worker: %+v", s)
+	}
+	if s := reloaded.configuration("second"); s.Enabled || s.Interval != 60 {
+		t.Fatalf("settings crossed over to a different printer: %+v", s)
 	}
 }

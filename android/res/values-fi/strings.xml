@@ -477,4 +477,20 @@
     <string name="failure_detected">Mahdollinen spagettivirhe</string>
     <string name="failure_pause_requested">Taukoa pyydetty</string>
     <string name="failure_pause_failed">Tulostinta ei voitu keskeyttää</string>
+    <string name="failure_settings_title">Tulostusvirheiden tunnistus</string>
+    <string name="failure_setup_required">Asenna ensin PrintSheriff palvelimelle.</string>
+    <string name="failure_enabled">Ota virheentunnistus käyttöön</string>
+    <string name="failure_action">Toiminto</string>
+    <string name="failure_notify_only">Vain ilmoitus</string>
+    <string name="failure_notify_pause">Ilmoita ja keskeytä</string>
+    <string name="failure_crop">Kuvan rajaus</string>
+    <string name="failure_center">Keskellä</string>
+    <string name="failure_left">Vasemmalla</string>
+    <string name="failure_right">Oikealla</string>
+    <string name="failure_interval">Tarkistusväli sekunteina</string>
+    <string name="failure_pause_score" formatted="false">Keskeytysraja (%)</string>
+    <string name="failure_immediate_score" formatted="false">Välittömän keskeytyksen raja (%)</string>
+    <string name="failure_threshold_help">Välittömän keskeytyksen rajan on oltava vähintään keskeytysrajan suuruinen.</string>
+    <string name="failure_input_range">Anna arvo väliltä %1$d–%2$d.</string>
+    <string name="failure_saved">Virheentunnistuksen asetukset tallennettu.</string>
 </resources>

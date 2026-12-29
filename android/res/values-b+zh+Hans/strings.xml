@@ -477,4 +477,20 @@
     <string name="failure_detected">可能出现炒面故障</string>
     <string name="failure_pause_requested">已请求暂停</string>
     <string name="failure_pause_failed">无法暂停打印机</string>
+    <string name="failure_settings_title">打印故障检测</string>
+    <string name="failure_setup_required">请先在服务器上安装 PrintSheriff。</string>
+    <string name="failure_enabled">启用故障检测</string>
+    <string name="failure_action">操作</string>
+    <string name="failure_notify_only">仅通知</string>
+    <string name="failure_notify_pause">通知并暂停</string>
+    <string name="failure_crop">摄像头画面裁剪</string>
+    <string name="failure_center">居中</string>
+    <string name="failure_left">左侧</string>
+    <string name="failure_right">右侧</string>
+    <string name="failure_interval">检查间隔（秒）</string>
+    <string name="failure_pause_score" formatted="false">暂停阈值（%）</string>
+    <string name="failure_immediate_score" formatted="false">立即暂停阈值（%）</string>
+    <string name="failure_threshold_help">立即暂停阈值不得低于暂停阈值。</string>
+    <string name="failure_input_range">请输入 %1$d 到 %2$d 之间的值。</string>
+    <string name="failure_saved">故障检测设置已保存。</string>
 </resources>

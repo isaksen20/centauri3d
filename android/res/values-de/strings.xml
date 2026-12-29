@@ -477,4 +477,20 @@
     <string name="failure_detected">Möglicher Spaghetti-Druckfehler</string>
     <string name="failure_pause_requested">Pause angefordert</string>
     <string name="failure_pause_failed">Drucker konnte nicht pausiert werden</string>
+    <string name="failure_settings_title">Druckfehlererkennung</string>
+    <string name="failure_setup_required">Installiere zuerst PrintSheriff auf dem Server.</string>
+    <string name="failure_enabled">Fehlererkennung aktivieren</string>
+    <string name="failure_action">Aktion</string>
+    <string name="failure_notify_only">Nur benachrichtigen</string>
+    <string name="failure_notify_pause">Benachrichtigen und pausieren</string>
+    <string name="failure_crop">Bildausschnitt</string>
+    <string name="failure_center">Mitte</string>
+    <string name="failure_left">Links</string>
+    <string name="failure_right">Rechts</string>
+    <string name="failure_interval">Prüfintervall (Sekunden)</string>
+    <string name="failure_pause_score" formatted="false">Schwelle für Pause (%)</string>
+    <string name="failure_immediate_score" formatted="false">Schwelle für sofortige Pause (%)</string>
+    <string name="failure_threshold_help">Die Schwelle für eine sofortige Pause muss mindestens so hoch sein wie die Pausenschwelle.</string>
+    <string name="failure_input_range">Gib einen Wert zwischen %1$d und %2$d ein.</string>
+    <string name="failure_saved">Einstellungen zur Fehlererkennung gespeichert.</string>
 </resources>

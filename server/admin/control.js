@@ -90,8 +90,18 @@ function renderCamera() {
 
 function drawChart() {
     const canvas = get("chart");
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    if (width === 0 || height === 0) return;
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+    const backingWidth = Math.round(width * pixelRatio);
+    const backingHeight = Math.round(height * pixelRatio);
+    if (canvas.width !== backingWidth || canvas.height !== backingHeight) {
+        canvas.width = backingWidth;
+        canvas.height = backingHeight;
+    }
     const ctx = canvas.getContext("2d");
-    const {width, height} = canvas;
+    ctx.setTransform(backingWidth / width, 0, 0, backingHeight / height, 0, 0);
     const left = 50, top = 16, bottom = height - 34, right = width - 20;
     const heaters = Object.keys(status.temps || {}).slice(0, colors.length);
     const readings = history.flatMap(sample => heaters.map(name => sample.temps[name]?.actual || 0));
@@ -99,16 +109,17 @@ function drawChart() {
     const end = Date.now();
     const start = end - Math.max(60000, end - (history[0]?.time || end));
     ctx.clearRect(0, 0, width, height);
-    ctx.font = "14px system-ui";
+    ctx.font = "12px system-ui";
     ctx.fillStyle = "#aeb8b3";
     ctx.strokeStyle = "#313735";
-    for (let i = 0; i <= 5; i++) {
-        const y = bottom - (bottom - top) * i / 5;
+    const ticks = height < 145 ? 3 : 5;
+    for (let i = 0; i <= ticks; i++) {
+        const y = bottom - (bottom - top) * i / ticks;
         ctx.beginPath();
         ctx.moveTo(left, y);
         ctx.lineTo(right, y);
         ctx.stroke();
-        ctx.fillText(String(Math.round(max * i / 5)) + "°", 8, y + 4);
+        ctx.fillText(String(Math.round(max * i / ticks)) + "°", 8, y + 4);
     }
     ctx.fillText(Math.ceil((end - start) / 60000) + " min siden", left, height - 10);
     ctx.fillText("Nå", right - 20, height - 10);
@@ -373,3 +384,6 @@ if (printer) {
     setInterval(refresh, 4000);
 }
 showTab(tab);
+window.addEventListener("resize", () => {
+    if (tab === "temperature") drawChart();
+});

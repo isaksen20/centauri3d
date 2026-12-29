@@ -502,4 +502,20 @@
     <string name="failure_detected">Mulig spagetti</string>
     <string name="failure_pause_requested">Pause sendt til skriveren</string>
     <string name="failure_pause_failed">Kunne ikke sette skriveren på pause</string>
+    <string name="failure_settings_title">Feiloppdagelse</string>
+    <string name="failure_setup_required">Installer PrintSheriff på serveren først.</string>
+    <string name="failure_enabled">Aktiver feiloppdagelse</string>
+    <string name="failure_action">Handling</string>
+    <string name="failure_notify_only">Bare varsle</string>
+    <string name="failure_notify_pause">Varsle og sett på pause</string>
+    <string name="failure_crop">Bildeutsnitt</string>
+    <string name="failure_center">Midten</string>
+    <string name="failure_left">Venstre</string>
+    <string name="failure_right">Høyre</string>
+    <string name="failure_interval">Intervall i sekunder</string>
+    <string name="failure_pause_score" formatted="false">Terskel for pause (%)</string>
+    <string name="failure_immediate_score" formatted="false">Terskel for umiddelbar pause (%)</string>
+    <string name="failure_threshold_help">Terskelen for umiddelbar pause må være minst like høy som terskelen for vanlig pause.</string>
+    <string name="failure_input_range">Skriv inn en verdi mellom %1$d og %2$d.</string>
+    <string name="failure_saved">Innstillingene for feiloppdagelse er lagret.</string>
 </resources>

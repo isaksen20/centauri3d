@@ -477,4 +477,20 @@
     <string name="failure_detected">Possible échec de type spaghetti</string>
     <string name="failure_pause_requested">Pause demandée</string>
     <string name="failure_pause_failed">Impossible de mettre l’imprimante en pause</string>
+    <string name="failure_settings_title">Détection des échecs</string>
+    <string name="failure_setup_required">Installez d’abord PrintSheriff sur le serveur.</string>
+    <string name="failure_enabled">Activer la détection</string>
+    <string name="failure_action">Action</string>
+    <string name="failure_notify_only">Avertir uniquement</string>
+    <string name="failure_notify_pause">Avertir et mettre en pause</string>
+    <string name="failure_crop">Recadrage de la caméra</string>
+    <string name="failure_center">Centre</string>
+    <string name="failure_left">Gauche</string>
+    <string name="failure_right">Droite</string>
+    <string name="failure_interval">Intervalle en secondes</string>
+    <string name="failure_pause_score" formatted="false">Seuil de pause (%)</string>
+    <string name="failure_immediate_score" formatted="false">Seuil de pause immédiate (%)</string>
+    <string name="failure_threshold_help">Le seuil de pause immédiate doit être au moins égal au seuil de pause.</string>
+    <string name="failure_input_range">Saisissez une valeur entre %1$d et %2$d.</string>
+    <string name="failure_saved">Paramètres de détection enregistrés.</string>
 </resources>

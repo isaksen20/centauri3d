@@ -477,4 +477,20 @@
     <string name="failure_detected">Möjligt spagettifel</string>
     <string name="failure_pause_requested">Paus skickad till skrivaren</string>
     <string name="failure_pause_failed">Det gick inte att pausa skrivaren</string>
+    <string name="failure_settings_title">Felidentifiering</string>
+    <string name="failure_setup_required">Installera först PrintSheriff på servern.</string>
+    <string name="failure_enabled">Aktivera felidentifiering</string>
+    <string name="failure_action">Åtgärd</string>
+    <string name="failure_notify_only">Meddela bara</string>
+    <string name="failure_notify_pause">Meddela och pausa</string>
+    <string name="failure_crop">Bildutsnitt</string>
+    <string name="failure_center">Mitten</string>
+    <string name="failure_left">Vänster</string>
+    <string name="failure_right">Höger</string>
+    <string name="failure_interval">Intervall i sekunder</string>
+    <string name="failure_pause_score" formatted="false">Tröskel för paus (%)</string>
+    <string name="failure_immediate_score" formatted="false">Tröskel för omedelbar paus (%)</string>
+    <string name="failure_threshold_help">Tröskeln för omedelbar paus måste vara minst lika hög som pauströskeln.</string>
+    <string name="failure_input_range">Ange ett värde mellan %1$d och %2$d.</string>
+    <string name="failure_saved">Inställningarna för felidentifiering har sparats.</string>
 </resources>

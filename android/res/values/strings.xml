@@ -503,4 +503,20 @@
     <string name="failure_detected">Possible spaghetti failure</string>
     <string name="failure_pause_requested">Pause requested</string>
     <string name="failure_pause_failed">Could not pause the printer</string>
+    <string name="failure_settings_title">Print failure detection</string>
+    <string name="failure_setup_required">Install PrintSheriff on the server first.</string>
+    <string name="failure_enabled">Enable failure detection</string>
+    <string name="failure_action">Action</string>
+    <string name="failure_notify_only">Notify only</string>
+    <string name="failure_notify_pause">Notify and pause</string>
+    <string name="failure_crop">Camera crop</string>
+    <string name="failure_center">Center</string>
+    <string name="failure_left">Left</string>
+    <string name="failure_right">Right</string>
+    <string name="failure_interval">Check interval (seconds)</string>
+    <string name="failure_pause_score" formatted="false">Pause threshold (%)</string>
+    <string name="failure_immediate_score" formatted="false">Immediate pause threshold (%)</string>
+    <string name="failure_threshold_help">The immediate threshold must be at least as high as the pause threshold.</string>
+    <string name="failure_input_range">Enter a value between %1$d and %2$d.</string>
+    <string name="failure_saved">Failure detection settings saved.</string>
 </resources>

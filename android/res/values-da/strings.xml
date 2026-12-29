@@ -477,4 +477,20 @@
     <string name="failure_detected">Mulig spagettifejl</string>
     <string name="failure_pause_requested">Pause sendt til printeren</string>
     <string name="failure_pause_failed">Kunne ikke sætte printeren på pause</string>
+    <string name="failure_settings_title">Fejlregistrering</string>
+    <string name="failure_setup_required">Installer først PrintSheriff på serveren.</string>
+    <string name="failure_enabled">Aktivér fejlregistrering</string>
+    <string name="failure_action">Handling</string>
+    <string name="failure_notify_only">Kun besked</string>
+    <string name="failure_notify_pause">Send besked og sæt på pause</string>
+    <string name="failure_crop">Billedudsnit</string>
+    <string name="failure_center">Midten</string>
+    <string name="failure_left">Venstre</string>
+    <string name="failure_right">Højre</string>
+    <string name="failure_interval">Interval i sekunder</string>
+    <string name="failure_pause_score" formatted="false">Tærskel for pause (%)</string>
+    <string name="failure_immediate_score" formatted="false">Tærskel for øjeblikkelig pause (%)</string>
+    <string name="failure_threshold_help">Den øjeblikkelige tærskel skal mindst være lig med pausetærsklen.</string>
+    <string name="failure_input_range">Indtast en værdi mellem %1$d og %2$d.</string>
+    <string name="failure_saved">Indstillinger for fejlregistrering er gemt.</string>
 </resources>

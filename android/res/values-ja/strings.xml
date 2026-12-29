@@ -477,4 +477,20 @@
     <string name="failure_detected">スパゲッティ状の造形失敗の可能性</string>
     <string name="failure_pause_requested">一時停止を要求しました</string>
     <string name="failure_pause_failed">プリンターを一時停止できませんでした</string>
+    <string name="failure_settings_title">造形失敗の検出</string>
+    <string name="failure_setup_required">先にサーバーに PrintSheriff をインストールしてください。</string>
+    <string name="failure_enabled">失敗検出を有効にする</string>
+    <string name="failure_action">動作</string>
+    <string name="failure_notify_only">通知のみ</string>
+    <string name="failure_notify_pause">通知して一時停止</string>
+    <string name="failure_crop">カメラ画像の切り抜き</string>
+    <string name="failure_center">中央</string>
+    <string name="failure_left">左</string>
+    <string name="failure_right">右</string>
+    <string name="failure_interval">確認間隔（秒）</string>
+    <string name="failure_pause_score" formatted="false">一時停止のしきい値（%）</string>
+    <string name="failure_immediate_score" formatted="false">即時停止のしきい値（%）</string>
+    <string name="failure_threshold_help">即時停止のしきい値は通常の一時停止のしきい値以上にしてください。</string>
+    <string name="failure_input_range">%1$d から %2$d の間の値を入力してください。</string>
+    <string name="failure_saved">失敗検出の設定を保存しました。</string>
 </resources>

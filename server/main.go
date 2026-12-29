@@ -369,6 +369,8 @@ func (a *app) routes() http.Handler {
 	mux.HandleFunc("POST /v1/call/{op}", a.authed(a.call))
 	mux.HandleFunc("GET /v1/photo", a.authed(a.photo))
 	mux.HandleFunc("GET /v1/failure-image", a.authed(a.failureImage))
+	mux.HandleFunc("GET /v1/failure-settings", a.authed(a.failureSettingsAPI))
+	mux.HandleFunc("PUT /v1/failure-settings", a.authed(a.failureSettingsAPI))
 	mux.HandleFunc("GET /v1/file-preview", a.authed(a.filePreview))
 	mux.HandleFunc("GET /v1/camera", a.authed(a.camera))
 	mux.HandleFunc("GET /v1/timelapse", a.authed(a.timelapse))

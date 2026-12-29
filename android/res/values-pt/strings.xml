@@ -477,4 +477,20 @@
     <string name="failure_detected">Possível falha de espaguete</string>
     <string name="failure_pause_requested">Pausa solicitada</string>
     <string name="failure_pause_failed">Não foi possível pausar a impressora</string>
+    <string name="failure_settings_title">Detecção de falhas de impressão</string>
+    <string name="failure_setup_required">Instale primeiro o PrintSheriff no servidor.</string>
+    <string name="failure_enabled">Ativar detecção de falhas</string>
+    <string name="failure_action">Ação</string>
+    <string name="failure_notify_only">Apenas avisar</string>
+    <string name="failure_notify_pause">Avisar e pausar</string>
+    <string name="failure_crop">Recorte da câmera</string>
+    <string name="failure_center">Centro</string>
+    <string name="failure_left">Esquerda</string>
+    <string name="failure_right">Direita</string>
+    <string name="failure_interval">Intervalo em segundos</string>
+    <string name="failure_pause_score" formatted="false">Limite de pausa (%)</string>
+    <string name="failure_immediate_score" formatted="false">Limite de pausa imediata (%)</string>
+    <string name="failure_threshold_help">O limite imediato deve ser igual ou superior ao limite de pausa.</string>
+    <string name="failure_input_range">Insira um valor entre %1$d e %2$d.</string>
+    <string name="failure_saved">Configurações de detecção salvas.</string>
 </resources>

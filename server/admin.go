@@ -14,7 +14,6 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
-	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -451,7 +450,7 @@ func (a *app) adminAction(w http.ResponseWriter, r *http.Request) {
 		data.Notice = "Valgte paringer er trukket tilbake."
 	case "failure-settings":
 		id := value("id")
-		if a.failure == nil || !slices.ContainsFunc(a.hub.List(), func(d bridge.Device) bool { return d.ID == id }) {
+		if !a.hasFailurePrinter(id) {
 			err = errors.New("Skriveren er ikke lagt til")
 			break
 		}

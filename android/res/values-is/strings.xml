@@ -477,4 +477,20 @@
     <string name="failure_detected">Möguleg spaghettíbilun</string>
     <string name="failure_pause_requested">Hlé beiðni send</string>
     <string name="failure_pause_failed">Ekki tókst að gera hlé á prentaranum</string>
+    <string name="failure_settings_title">Greining prentvillna</string>
+    <string name="failure_setup_required">Settu PrintSheriff fyrst upp á þjóninum.</string>
+    <string name="failure_enabled">Virkja villugreiningu</string>
+    <string name="failure_action">Aðgerð</string>
+    <string name="failure_notify_only">Aðeins tilkynning</string>
+    <string name="failure_notify_pause">Tilkynna og gera hlé</string>
+    <string name="failure_crop">Myndsnið</string>
+    <string name="failure_center">Miðja</string>
+    <string name="failure_left">Vinstri</string>
+    <string name="failure_right">Hægri</string>
+    <string name="failure_interval">Tími milli athugana í sekúndum</string>
+    <string name="failure_pause_score" formatted="false">Mörk fyrir hlé (%)</string>
+    <string name="failure_immediate_score" formatted="false">Mörk fyrir tafarlaust hlé (%)</string>
+    <string name="failure_threshold_help">Mörk fyrir tafarlaust hlé verða að vera að minnsta kosti jafn há og mörk fyrir hlé.</string>
+    <string name="failure_input_range">Sláðu inn gildi á milli %1$d og %2$d.</string>
+    <string name="failure_saved">Stillingar villugreiningar vistaðar.</string>
 </resources>

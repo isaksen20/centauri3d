@@ -19,7 +19,7 @@
 .control button[data-command=pause]:enabled,.control button[data-command=resume]:enabled{color:var(--green)}
 .control-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .chart-card{margin-bottom:12px}
-#chart{display:block;background:var(--bg);width:100%;height:auto;border-radius:6px}
+#chart{display:block;background:var(--bg);width:100%;height:clamp(120px,18vh,175px);border-radius:6px}
 #chart-legend{padding-top:8px;color:var(--muted);font-size:.85rem}
 .connection #state{margin-top:10px;color:var(--green)}
 .job-summary{display:grid;gap:12px}
@@ -37,7 +37,7 @@ progress{width:100%;accent-color:var(--green)}
 #files button{text-align:left;width:100%;overflow-wrap:anywhere}
 #files button[aria-current=true]{border-color:var(--green);color:var(--green)}
 #videos a,.control-link{display:inline-block;padding:10px;color:var(--green)}
-#camera{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:var(--bg)}
+#camera{display:block;width:100%;aspect-ratio:4/3;max-height:39vh;object-fit:contain;background:var(--bg)}
 #start{margin-top:12px}
 .heater{display:grid;grid-template-columns:1fr minmax(64px,90px) auto;align-items:end;gap:8px;margin:8px 0}
 .heater p{font-size:.93rem;overflow-wrap:anywhere}
