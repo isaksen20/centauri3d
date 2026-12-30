@@ -17,7 +17,7 @@
 {{if .Printers}}
 <ul>{{range .Printers}}<li>{{.Name}}</li>{{end}}</ul>
 {{else}}
-<p class="muted">Søk på lokalnettet eller oppgi adressen til en Centauri Carbon, Moonraker eller OctoPrint.</p>
+<p class="muted">Søket finner skrivere på lokalnettet og en eventuell Moonraker på denne serveren. Du kan også oppgi skriveradressen selv.</p>
 {{end}}
 <form method="post" action="/admin/action">{{template "control-wizard-fields" .}}<button name="action" value="discover">Søk på lokalnettet</button></form>
 {{range .Found}}
@@ -39,6 +39,7 @@
 <label>Skrivertype<select name="kind"><option value="auto">Oppdag automatisk</option><option value="cc1">Centauri Carbon 1</option><option value="moonraker">Klipper / Moonraker</option><option value="octoprint">OctoPrint</option><option value="marlin">Marlin USB</option></select></label>
 <label>Fingeravtrykk for USB-node<input name="fingerprint" maxlength="128" placeholder="Ved Marlin USB på en annen server"></label>
 <label>API-nøkkel<input type="password" name="api_key" autocomplete="off" maxlength="512"></label>
+<p class="muted">Hvis Moonraker kjører på denne serveren og krever API-nøkkel, bruk <code>http://127.0.0.1:7125</code> som adresse.</p>
 <button name="action" value="add">Legg til skriver</button>
 </form>
 </details>

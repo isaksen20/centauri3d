@@ -18,7 +18,7 @@ const usbLocalAddress = "http://127.0.0.1:5000"
 const localMoonrakerAddress = "http://127.0.0.1:7125"
 
 func (d Device) endpoint() (*url.URL, error) {
-	if d.Kind == "moonraker" && d.Address == localMoonrakerAddress {
+	if (d.Kind == "moonraker" || d.Kind == "auto") && d.Address == localMoonrakerAddress {
 		return url.Parse(localMoonrakerAddress)
 	}
 	if d.Kind != "marlin" {

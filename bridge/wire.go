@@ -189,8 +189,11 @@ func probeHTTP(address, kind, key string, c *http.Client) (Device, bool) {
 	if json.NewDecoder(io.LimitReader(res.Body, 128<<10)).Decode(&m) != nil {
 		return d, false
 	}
-	if kind == "moonraker" && exists(obj(m["result"]), "klippy_state") {
+	if kind == "moonraker" && str(obj(m["result"])["klippy_state"]) != "" {
 		d.Name = "Klipper"
+		if d.Address == localMoonrakerAddress {
+			d.Name = "Klipper på serveren"
+		}
 		return d, true
 	}
 	if kind == "octoprint" && (strings.Contains(strings.ToLower(str(m["text"])), "octoprint") || (exists(m, "api") && exists(m, "server") && exists(m, "text"))) {
@@ -200,6 +203,12 @@ func probeHTTP(address, kind, key string, c *http.Client) (Device, bool) {
 	return d, false
 }
 func detect(address, key string) (Device, error) {
+	if address == localMoonrakerAddress {
+		if d, ok := probeHTTP(address, "moonraker", key, mediaHTTP); ok {
+			return d, nil
+		}
+		return Device{}, errors.New("Fant ikke lokal Moonraker på port 7125. Sjekk tjenesten og eventuell API-nøkkel")
+	}
 	u, err := printerURL(address)
 	if err != nil {
 		return Device{}, err
@@ -226,7 +235,11 @@ func Discover() []Device {
 	for _, address := range nets {
 		addresses = append(addresses, address.String())
 	}
-	return DiscoverOn(addresses)
+	found := DiscoverOn(addresses)
+	if d, ok := probeHTTP(localMoonrakerAddress, "moonraker", "", mediaHTTP); ok {
+		found = append([]Device{d}, found...)
+	}
+	return found
 }
 
 // DiscoverOn accepts interface address/prefix pairs, including those Android reports.

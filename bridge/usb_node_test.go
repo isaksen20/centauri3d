@@ -3,8 +3,10 @@ package bridge
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 )
 
@@ -58,6 +60,34 @@ func TestLocalMoonrakerEndpointIsExplicit(t *testing.T) {
 	}
 	if err := validate(Device{Kind: "moonraker", Address: localMoonrakerAddress}); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestDetectLocalMoonrakerUsesOnlyServerInfo(t *testing.T) {
+	original := mediaHTTP
+	t.Cleanup(func() { mediaHTTP = original })
+	for _, test := range []struct {
+		body string
+		ok   bool
+	}{
+		{`{"result":{"klippy_state":"ready"}}`, true},
+		{`{"result":{"klippy_state":"disconnected"}}`, true},
+		{`{"result":{"klippy_state":42}}`, false},
+		{`{"text":"OctoPrint"}`, false},
+	} {
+		mediaHTTP = &http.Client{Transport: testTransport(func(r *http.Request) (*http.Response, error) {
+			if r.Method != http.MethodGet || r.URL.String() != localMoonrakerAddress+"/server/info" || r.Header.Get("X-Api-Key") != "custom-key" {
+				t.Fatalf("unexpected local Moonraker probe: %s %s", r.Method, r.URL)
+			}
+			return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(test.body))}, nil
+		})}
+		device, err := detect(localMoonrakerAddress, "custom-key")
+		if (err == nil) != test.ok {
+			t.Fatalf("expected successful probe=%t, got %v", test.ok, err)
+		}
+		if test.ok && (device.Kind != "moonraker" || device.Address != localMoonrakerAddress || device.Key != "custom-key") {
+			t.Fatalf("wrong local Moonraker device: %#v", device)
+		}
 	}
 }
 

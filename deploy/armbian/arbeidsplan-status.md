@@ -70,3 +70,9 @@ Centauri3D 0.3.21 deler USB-nodens kamerakilde mellom OctoPrint, den lokale Cent
 En Debian 13-test med OctoPrint, simulert seriell Marlin og imitert kamerakilde bekreftet at hovedserveren kunne hente et stillbilde og tre ulike MJPEG-bilder, og at kameraendepunktet avviste en klient uten tilgang. Pi-en til brukeren viste interne kodeker, men ingen kameraenhet ved første inspeksjon. Fysisk kameratest krever en tilgjengelig capture-enhet.
 
 **Tillegg** i adminpanelet samler status og oppsett for PrintSheriff, OrcaSlicer og Bubblewrap. Bubblewrap-testen kjører en avgrenset prosess med samme grunnisolasjon som sliceren. Installerkommandoene kjøres i en separat, administratorgodkjent Linux-terminal. Direkte webinstallasjon og avinstallasjon er fortsatt egne leveranser.
+
+## Fysisk CSI-kamera og oppdagelse av lokal Moonraker
+
+På Raspberry Pi 3 B med OV5647 måtte oppstartskonfigurasjonen velge Armbian-kjernens Unicam-driver. CSI-tjenesten kan bruke libcamera eller lese Bayer-bilder fra Unicam og gjøre dem om til JPEG med GStreamer. Kameraet ble testet gjennom OctoPrint, nodens Centauri3D Control og hovedserverens nettvisning og Android-API. Etter at hovedserveren ble oppdatert fra 0.3.20-1 til 0.3.21-1, leverte den 640 × 480 og omtrent 10 bilder/s via nodens eksisterende paring. Tilgang uten godkjent nodeparing ble avvist.
+
+Skriversøket i Control-veiviseren og Android koblet til en Centauri3D-server finner nå en eksisterende Moonraker på `http://127.0.0.1:7125`. Ved krav om API-nøkkel kan brukeren oppgi adressen og nøkkelen manuelt. En isolert integrasjonstest bekreftet oppdagelse, registrering og temperaturstatus med en simulert Moonraker. Fysisk Klipper-maskinvare og veiviser for å konfigurere klippy og MCU er fortsatt egne oppgaver.
