@@ -54,6 +54,8 @@ type adminData struct {
 	UpdateStage               updates.StageStatus
 	UpdatePreflight           string
 	UpdatePreflightError      string
+	UpdateInstall             installStatus
+	UpdateInstallerAvailable  bool
 	NodeUpdates               []nodeUpdateRow
 	Login, Setup              bool
 	ControlLogin              bool
@@ -72,11 +74,11 @@ type adminData struct {
 	FailureErrors             map[string]string
 }
 
-func (a *app) serveAdmin(ctx context.Context, address string) {
+func (a *app) serveAdmin(ctx context.Context, address string) bool {
 	socket, err := net.Listen("tcp", address)
 	if err != nil {
 		log.Printf("Kontrollpanelet kunne ikke lytte på %s: %v", address, err)
-		return
+		return false
 	}
 	srv := &http.Server{
 		Handler: a.adminRoutes(), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second,
@@ -106,6 +108,7 @@ func (a *app) serveAdmin(ctx context.Context, address string) {
 			log.Printf("Kontrollpanelet stoppet: %v", err)
 		}
 	}()
+	return true
 }
 
 func (a *app) adminRoutes() http.Handler {
@@ -147,6 +150,7 @@ func (a *app) adminRoutes() http.Handler {
 	routes.HandleFunc("GET /admin/updates/download", a.downloadUpdate)
 	routes.HandleFunc("POST /admin/updates/stage", a.startUpdateStage)
 	routes.HandleFunc("POST /admin/updates/preflight", a.updatePreflight)
+	routes.HandleFunc("POST /admin/updates/install", a.adminInstallUpdate)
 	routes.HandleFunc("GET /admin/updates/node", a.manageNodeUpdate)
 	routes.HandleFunc("POST /admin/updates/node", a.manageNodeUpdate)
 	routes.HandleFunc("GET /admin/updates/stage", a.showUpdateStage)
@@ -232,6 +236,8 @@ func (a *app) renderAdmin(w http.ResponseWriter, r *http.Request, data adminData
 		data.Printers = a.hub.List()
 		if data.ShowUpdates {
 			data.NodeUpdates = a.nodeUpdateRows()
+			data.UpdateInstall = installState(updateAgentState)
+			data.UpdateInstallerAvailable = installerAvailable()
 		}
 		if a.failure != nil {
 			data.FailureReady = a.failure.ready()

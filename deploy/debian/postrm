@@ -7,4 +7,5 @@ fi
 if [ "$1" = purge ] && command -v deb-systemd-helper >/dev/null; then
     deb-systemd-helper purge centauri3d.service >/dev/null
     deb-systemd-helper purge centauri3d-host-power.socket >/dev/null
+    deb-systemd-helper purge centauri3d-updater.socket >/dev/null
 fi

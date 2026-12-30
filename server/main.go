@@ -159,6 +159,10 @@ func main() {
 	switch mode {
 	case "version":
 		fmt.Println(version)
+	case "update-agent":
+		err = updateAgent()
+	case "update-recover":
+		err = recoverUpdate()
 	case "init":
 		if *setup {
 			err = initSetup(*data)
@@ -350,6 +354,7 @@ func serve(dir, listen, adminListen string, imageLocal bool) error {
 	if err := a.slicer.migratePrinters(slicerPrinters); err != nil {
 		return err
 	}
+	adminReady := adminListen == ""
 	if adminListen != "" {
 		a.serverContext = ctx
 		a.terminal = newTerminal()
@@ -360,7 +365,7 @@ func serve(dir, listen, adminListen string, imageLocal bool) error {
 			}
 			a.serveUSBNode(ctx, adminListen)
 		}
-		a.serveAdmin(ctx, adminListen)
+		adminReady = a.serveAdmin(ctx, adminListen)
 	}
 	go func() {
 		<-ctx.Done()
@@ -388,8 +393,23 @@ func serve(dir, listen, adminListen string, imageLocal bool) error {
 			}()
 		}
 	}
+	pair, err := tls.LoadX509KeyPair(filepath.Join(dir, "tls.crt"), filepath.Join(dir, "tls.key"))
+	if err != nil {
+		return err
+	}
+	srv.TLSConfig.Certificates = []tls.Certificate{pair}
+	listener, err := net.Listen("tcp", listen)
+	if err != nil {
+		return err
+	}
+	defer listener.Close()
+	if os.Getenv("RUNTIME_DIRECTORY") == filepath.Dir(serverReadyFile) && adminReady {
+		if err := writeJSONFile(serverReadyFile, serverReady{Version: version, PID: os.Getpid()}); err != nil {
+			log.Printf("Kunne ikke skrive oppstartskontroll: %v", err)
+		}
+	}
 	log.Printf("Centauri3D lytter med HTTPS på %s", listen)
-	err = srv.ListenAndServeTLS(filepath.Join(dir, "tls.crt"), filepath.Join(dir, "tls.key"))
+	err = srv.ServeTLS(listener, "", "")
 	if errors.Is(err, http.ErrServerClosed) {
 		return nil
 	}

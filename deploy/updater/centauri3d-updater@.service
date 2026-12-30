@@ -1,0 +1,19 @@
+[Unit]
+Description=Centauri3D signed package transaction
+CollectMode=inactive-or-failed
+
+[Service]
+Type=oneshot
+User=root
+Group=centauri3d
+ExecStart=/usr/bin/centauri3d update-agent
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+StateDirectory=centauri3d-updater
+StateDirectoryMode=0750
+UMask=0027
+TimeoutStartSec=10min
+NoNewPrivileges=yes
+ProtectHome=yes
+PrivateTmp=yes

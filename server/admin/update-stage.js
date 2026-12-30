@@ -2,6 +2,7 @@
 
 const progress = document.getElementById("update-stage-progress");
 const status = document.getElementById("update-stage-status");
+const installStatus = document.getElementById("update-install-status");
 
 async function checkStage() {
     try {
@@ -29,3 +30,22 @@ async function checkStage() {
 }
 
 if (progress) checkStage();
+
+async function checkInstall() {
+    try {
+        const response = await fetch("/admin/updates/stage", {cache: "no-store"});
+        if (response.status === 401) {
+            location.reload();
+            return;
+        }
+        if (response.ok && (await response.json()).install?.phase !== installStatus.dataset.phase) {
+            location.reload();
+            return;
+        }
+    } catch {
+        // Omstart av tjenesten kan bryte forbindelsen midlertidig.
+    }
+    setTimeout(checkInstall, 2000);
+}
+
+if (installStatus) checkInstall();

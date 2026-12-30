@@ -1,0 +1,14 @@
+[Unit]
+Description=Centauri3D verified update agent
+
+[Socket]
+ListenStream=/run/centauri3d-updater.sock
+SocketUser=root
+SocketGroup=centauri3d
+SocketMode=0660
+Accept=yes
+MaxConnections=2
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

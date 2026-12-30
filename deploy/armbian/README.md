@@ -58,6 +58,16 @@ centauri3d verify-update -manifest release-signed.json centauri3d_0.3.18-1_arm64
 
 En ferdig pakke kan hentes selv om serveren mister internett. Ved omstart under nedlasting markerer Centauri3D jobben som avbrutt og lar administratoren prøve på nytt.
 
+På nyere Centauri3D OS-bilder kan administratoren installere og aktivere oppdateringen fra **Oppdateringer**. På en eksisterende installasjon som bruker den pakkede systemd-tjenesten, aktiver oppdateringsagenten én gang på Linux-verten:
+
+```sh
+sudo systemctl enable --now centauri3d-updater.socket
+```
+
+Velg **Klargjør oppdatering**, deretter **Installer oppdatering**. Serveren kontrollerer signaturen og skriverstatus, tar en lokal kopi av sentrale innstillinger og installerer Centauri3D-pakken. Velg deretter **Aktiver ny versjon** for å starte Centauri3D-tjenesten på nytt. Nye skrive- og skriverhandlinger gjennom Centauri3D sperres under vedlikeholdsvinduet.
+
+Hvis oppdateringen blir avbrutt, vises gjenopprettingsstatus. Sjekk `sudo journalctl -u 'centauri3d-updater@*'`. Sikkerhetskopien av sentrale innstillinger ligger i `/var/lib/centauri3d-updater/previous-config`. Når Debian igjen viser Centauri3D som ferdig installert og tjenesten svarer med den installerte versjonen, kan en lokal administrator oppheve sperren med `sudo centauri3d update-recover`. Selve pakke- eller konfigurasjonsreparasjonen gjøres manuelt.
+
 ### Førstegangsoppsett over seriekonsoll
 
 Bruk seriekonsollen på Orange Pi Zero 3W, eller på Orange Pi 4 Pro hvis skjermbildet uteblir. Koble en 3,3 V USB–UART-adapter til kortets feilsøkingskontakt som vist i håndboken for [Zero 3W](https://cdn.promelec.ru/upload/items/2026/10/22/OrangePi_Zero3W_A733_User%20Manual_v1.0.pdf) eller [4 Pro](https://orangepi.net/wp-content/uploads/2026/01/OrangePi_4_Pro_A733_User-Manual_v1.4.pdf). Bruk 115200 baud, 8 databiter, ingen paritet, 1 stoppbit og ingen flytkontroll. Fullfør [Armbians første innlogging](https://docs.armbian.com/getting-started/first-boot-and-login/) og kjør `sudo cat /var/lib/centauri3d-setup/setup-code` for å lese koden. Åpne deretter veiviseren på `https://centauri3d.local:8554/` på en annen enhet på lokalnettet.

@@ -13,7 +13,7 @@
     let pending = false;
     let timer = null;
 
-    function showAlerts({update, stage = {}, problems = [], power, offline = false}) {
+    function showAlerts({update, stage = {}, install = {}, problems = [], power, offline = false}) {
         const count = Number(Boolean(update)) + problems.length;
         bell.setAttribute("aria-label", count ? "Servervarsler: " + count + " aktive" : "Servervarsler");
         counter.hidden = !count;
@@ -28,6 +28,7 @@
             get("server-update-title").textContent = "Serveroppdatering " + update + " er tilgjengelig";
             const busy = stage.phase === "checking" || stage.phase === "downloading";
             const ready = stage.phase === "ready" && stage.version === update;
+            const installing = ["installing", "activating", "restart_required", "recovery"].includes(install.phase);
             const progress = get("server-update-progress");
             progress.hidden = !busy;
             if (busy && stage.size > 0) {
@@ -36,11 +37,15 @@
             } else {
                 progress.removeAttribute("value");
             }
-            get("server-update-status").textContent = ready
-                ? "Pakken er verifisert og klar til installasjon med APT."
+            get("server-update-status").textContent = install.phase === "restart_required"
+                ? "Pakken er installert. Aktiver den nye versjonen under Oppdateringer."
+                : install.phase === "installing" ? "Serveren installerer den signerte pakken."
+                : install.phase === "activating" ? "Kontrollerer den nye versjonen etter omstart."
+                : install.phase === "recovery" ? "Se Oppdateringer for gjenopprettingsstatus."
+                : ready ? "Pakken er verifisert. Fortsett under Oppdateringer."
                 : busy ? "Serveren laster ned og verifiserer pakken."
                 : "Du kan starte klargjøringen her. Varselet blir stående til den nye versjonen kjører.";
-            get("server-update-start").hidden = busy || ready;
+            get("server-update-start").hidden = busy || ready || installing;
         }
         powerForm.hidden = !power;
         get("host-power-enable").hidden = power || offline;

@@ -13,6 +13,7 @@ import (
 type controlAlerts struct {
 	Update   string              `json:"update,omitempty"`
 	Stage    updates.StageStatus `json:"stage"`
+	Install  installStatus       `json:"install"`
 	Problems []string            `json:"problems,omitempty"`
 	Power    bool                `json:"power"`
 }
@@ -55,6 +56,7 @@ func (a *app) showControlAlerts(w http.ResponseWriter, r *http.Request) {
 	var err error
 	alert.Update, err = a.updateNotice(r.Context())
 	alert.Stage = a.stageStatus()
+	alert.Install = installState(updateAgentState)
 	if alert.Update == "" && alert.Stage.Phase == "ready" && alert.Stage.Version != "" {
 		alert.Update = alert.Stage.Version
 	}
@@ -63,6 +65,9 @@ func (a *app) showControlAlerts(w http.ResponseWriter, r *http.Request) {
 	}
 	if alert.Stage.Phase == "failed" {
 		alert.Problems = append(alert.Problems, "Serveren kunne ikke klargjøre oppdateringen.")
+	}
+	if alert.Install.NeedsAttention() {
+		alert.Problems = append(alert.Problems, "Serveroppdateringen trenger oppfølging. Se Oppdateringer.")
 	}
 	if a.failure != nil {
 		a.failure.mu.Lock()

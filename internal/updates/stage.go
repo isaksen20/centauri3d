@@ -50,7 +50,7 @@ func NewStager(ctx context.Context, checker *Checker, dir, component, installed 
 	case "checking", "downloading":
 		_ = s.setLocked(StageStatus{Phase: "failed", Version: s.status.Version, Failure: "interrupted"})
 	case "ready":
-		if _, err := s.releaseOnDisk(); err != nil {
+		if _, _, err := s.releaseOnDisk(); err != nil {
 			_ = s.setLocked(StageStatus{Phase: "idle"})
 		}
 	}
@@ -182,38 +182,43 @@ func (s *Stager) savePackage(asset Asset, signed []byte) error {
 	return os.Rename(file.Name(), s.path("package.deb"))
 }
 
-func (s *Stager) releaseOnDisk() (Asset, error) {
+func (s *Stager) releaseOnDisk() (Asset, []byte, error) {
 	manifest, err := os.Open(s.path("release-signed.json"))
 	if err != nil {
-		return Asset{}, err
+		return Asset{}, nil, err
 	}
 	defer manifest.Close()
 	signed, err := io.ReadAll(io.LimitReader(manifest, maxEnvelope+1))
 	if err != nil {
-		return Asset{}, err
+		return Asset{}, nil, err
 	}
 	verified, err := verifyEnvelope(signed, s.checker.key)
 	if err != nil {
-		return Asset{}, err
+		return Asset{}, nil, err
 	}
 	release, err := verified.Check(s.component, s.installed)
 	if err != nil || !release.Available || release.Latest.Version != s.status.Version {
-		return Asset{}, ErrStageUnavailable
+		return Asset{}, nil, ErrStageUnavailable
 	}
-	return release.Latest, nil
+	return release.Latest, signed, nil
 }
 
 // OpenReadyPackage revalidates the saved package using the signed release, even offline.
 func (s *Stager) OpenReadyPackage() (*os.File, Asset, error) {
+	file, asset, _, err := s.OpenReadyRelease()
+	return file, asset, err
+}
+
+func (s *Stager) OpenReadyRelease() (*os.File, Asset, []byte, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.status.Phase != "ready" {
-		return nil, Asset{}, ErrStageUnavailable
+		return nil, Asset{}, nil, ErrStageUnavailable
 	}
-	asset, err := s.releaseOnDisk()
+	asset, signed, err := s.releaseOnDisk()
 	if err != nil {
 		_ = s.setLocked(StageStatus{Phase: "failed", Version: s.status.Version, Failure: "verify"})
-		return nil, Asset{}, err
+		return nil, Asset{}, nil, err
 	}
 	file, err := os.Open(s.path("package.deb"))
 	if err == nil {
@@ -227,7 +232,7 @@ func (s *Stager) OpenReadyPackage() (*os.File, Asset, error) {
 	}
 	if err != nil {
 		_ = s.setLocked(StageStatus{Phase: "failed", Version: s.status.Version, Failure: "verify"})
-		return nil, Asset{}, err
+		return nil, Asset{}, nil, err
 	}
-	return file, asset, nil
+	return file, asset, signed, nil
 }

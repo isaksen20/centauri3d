@@ -213,20 +213,49 @@
 {{else if .Update.Installed}}<p>Serveren er oppdatert.</p>{{end}}
 {{if .UpdatePreflight}}<p class="message" role="status">{{.UpdatePreflight}}</p>{{end}}
 {{if .UpdatePreflightError}}<p class="message error" role="alert">{{.UpdatePreflightError}}</p>{{end}}
+{{with .UpdateInstall}}
+{{if or (eq .Phase "installing") (eq .Phase "activating")}}
+<p id="update-install-status" role="status" data-phase="{{.Phase}}">{{if eq .Phase "activating"}}Kontrollerer Centauri3D etter omstart …{{else}}Installerer Centauri3D-pakken …{{end}}</p>
+{{else if eq .Phase "restart_required"}}
+<p class="message">Versjon <strong>{{.Version}}</strong> er installert. Aktiver den med en omstart av Centauri3D-tjenesten.</p>
+<form method="post" action="/admin/updates/install" class="stack">
+{{template "csrf" $}}
+<input type="hidden" name="version" value="{{.Version}}">
+<label>Administratorpassord<input name="password" type="password" maxlength="256" autocomplete="current-password" required></label>
+<button class="primary" name="action" value="activate">Aktiver ny versjon</button>
+</form>
+{{else if eq .Phase "complete"}}
+<p class="message" role="status">Centauri3D {{.Version}} ble aktivert og bestod oppstartskontrollen.</p>
+{{else if eq .Phase "failed"}}
+<p class="message error" role="alert">{{if eq .Failure "recovered"}}Serveren kjører igjen etter lokal gjenoppretting. Oppdateringen ble ikke aktivert.{{else}}Installeringen stoppet under forberedelsen. Se oppdateringsloggen på serveren før du prøver igjen.{{end}}</p>
+{{else if eq .Phase "recovery"}}
+<p class="message error" role="alert">Oppdateringen trenger oppfølging. Sjekk <code>journalctl -u 'centauri3d-updater@*'</code>. Når den installerte Centauri3D-tjenesten kjører igjen, kan en lokal administrator oppheve sperren med <code>sudo centauri3d update-recover</code>.</p>
+{{end}}
+{{end}}
 {{with .UpdateStage}}
 {{if or (eq .Phase "checking") (eq .Phase "downloading")}}
 <p id="update-stage-status" role="status">Laster ned og verifiserer pakken på serveren.</p>
 <progress id="update-stage-progress" aria-labelledby="update-stage-status" {{if gt .Size 0}}max="{{.Size}}" value="{{.Received}}"{{end}}></progress>
 {{else if eq .Phase "ready"}}
-<p>Serverversjon <strong>{{.Version}}</strong> er verifisert og klar til nedlasting.</p>
+{{if not $.UpdateInstall.BlocksWork}}
+<p>Serverversjon <strong>{{.Version}}</strong> er verifisert og klar til installasjon.</p>
+{{if $.UpdateInstallerAvailable}}
+<form method="post" action="/admin/updates/install" class="stack">
+{{template "csrf" $}}
+<input type="hidden" name="version" value="{{.Version}}">
+<label>Administratorpassord<input name="password" type="password" maxlength="256" autocomplete="current-password" required></label>
+<button class="primary" name="action" value="install">Installer oppdatering</button>
+</form>
+{{else}}<p>Aktiver nettinstallasjon lokalt med <code>sudo systemctl enable --now centauri3d-updater.socket</code>.</p>{{end}}
 <form method="get" action="/admin/updates/staged-package"><button class="primary">Last ned oppdatering</button></form>
 <form method="post" action="/admin/updates/preflight">{{template "csrf" $}}<button>Sjekk APT-installasjonen</button></form>
 <p>Når skriverne er ledige, åpne .deb-filen i Discover på serveren eller kjør <code>sudo apt install ./{{.File}}</code>.</p>
+{{end}}
 {{else if eq .Phase "failed"}}
 <p class="message error" role="alert">{{if eq .Failure "interrupted"}}Serveren ble startet på nytt under nedlastingen. Klargjør pakken på nytt.{{else if eq .Failure "no_update"}}Ingen nyere serverpakke er tilgjengelig.{{else if eq .Failure "release"}}Serveren kunne ikke hente en gyldig signert oppdateringsliste.{{else if eq .Failure "storage"}}Serveren kunne ikke lagre oppdateringsjobben.{{else if eq .Failure "verify"}}Den lagrede pakken kunne ikke verifiseres. Klargjør pakken på nytt.{{else}}Nedlastingen eller verifiseringen mislyktes. Prøv igjen.{{end}}</p>
 {{end}}
 {{end}}
-{{if and (ne .UpdateStage.Phase "checking") (ne .UpdateStage.Phase "downloading")}}
+{{if and (not .UpdateInstall.BlocksWork) (ne .UpdateStage.Phase "checking") (ne .UpdateStage.Phase "downloading")}}
 {{if or (and .Update.Available (or (ne .UpdateStage.Version .Update.Latest.Version) (ne .UpdateStage.Phase "ready"))) (eq .UpdateStage.Phase "failed")}}
 <form method="post" action="/admin/updates/stage">{{template "csrf" .}}<button class="primary">{{if eq .UpdateStage.Phase "failed"}}Prøv klargjøring igjen{{else}}Klargjør oppdatering{{end}}</button></form>
 {{end}}
@@ -245,6 +274,8 @@
 <progress data-node-progress aria-label="Nedlastingsfremdrift" hidden></progress>
 <div class="printer-actions">
 <button type="button" data-node-stage disabled>Klargjør oppdatering</button>
+<button type="button" data-node-install disabled>Installer oppdatering</button>
+<button type="button" data-node-activate disabled>Aktiver ny versjon</button>
 <button type="button" data-node-reboot disabled>Start noden på nytt</button>
 <a href="{{.Admin}}">Åpne nodens oppdateringer</a>
 </div>
@@ -253,9 +284,9 @@
 <dialog id="node-reboot" class="toolbar-dialog" aria-labelledby="node-reboot-title">
 <form method="dialog" class="section-head"><h2 id="node-reboot-title">Start node på nytt</h2><button>Lukk</button></form>
 <form id="node-reboot-form" class="stack">
-<p>Du starter hele Linux-noden på nytt. Den tilkoblede skriveren må være ledig.</p>
+<p id="node-action-explanation"></p>
 <label>Passordet til hovedserveren<input type="password" name="password" maxlength="256" autocomplete="current-password" required></label>
-<button type="submit">Start noden på nytt</button>
+<button id="node-action-submit" type="submit">Start noden på nytt</button>
 </form>
 <p id="node-reboot-status" role="status"></p>
 </dialog>

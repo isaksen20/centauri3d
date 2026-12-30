@@ -8,13 +8,14 @@
     const rebootForm = document.getElementById("node-reboot-form");
     const rebootStatus = document.getElementById("node-reboot-status");
     let selected = null;
+    let operation = "";
 
-    async function nodeRequest(row, action, password = "") {
+    async function nodeRequest(row, action, password = "", version = "") {
         const url = "/admin/updates/node";
         const response = action ? await fetch(url, {
             method: "POST",
             headers: {"X-Centauri3D-CSRF": panel.dataset.csrf},
-            body: new URLSearchParams({id: row.dataset.node, action, password}),
+            body: new URLSearchParams({id: row.dataset.node, action, password, version}),
         }) : await fetch(url + "?" + new URLSearchParams({id: row.dataset.node}), {cache: "no-store"});
         const report = await response.json();
         if (!response.ok) throw new Error(report.error || "Fikk ikke kontakt med noden.");
@@ -26,18 +27,32 @@
         row.loading = true;
         const stageButton = row.querySelector("[data-node-stage]");
         const rebootButton = row.querySelector("[data-node-reboot]");
+        const installButton = row.querySelector("[data-node-install]");
+        const activateButton = row.querySelector("[data-node-activate]");
         const status = row.querySelector("[data-node-status]");
         const progress = row.querySelector("[data-node-progress]");
         stageButton.disabled = true;
         try {
             const report = await nodeRequest(row, stage ? "stage" : null);
             const job = report.stage || {};
-            row.preparing = ["checking", "downloading"].includes(job.phase);
+            const installation = report.install || {};
+            row.preparing = ["checking", "downloading"].includes(job.phase) || ["installing", "activating"].includes(installation.phase);
             const ready = job.phase === "ready";
-            stageButton.disabled = row.preparing || (!report.update && !stage) || (ready && report.update === job.version);
-            rebootButton.disabled = !report.reboot || row.preparing;
-            const note = row.preparing ? "Klargjør oppdateringen …"
-                : ready ? "Pakke " + job.version + " er verifisert og klar på noden."
+            const blocked = ["restart_required", "recovery", "installing", "activating"].includes(installation.phase);
+            stageButton.disabled = row.preparing || blocked || (!report.update && !stage) || (ready && report.update === job.version);
+            rebootButton.disabled = !report.reboot || row.preparing || blocked;
+            installButton.disabled = !(report.can_install && ready) || blocked || row.preparing;
+            activateButton.disabled = !report.can_install || installation.phase !== "restart_required";
+            row.installVersion = job.version;
+            row.activateVersion = installation.version;
+            const note = installation.phase === "installing" ? "Installerer den signerte pakken …"
+                : installation.phase === "activating" ? "Kontrollerer noden etter omstart …"
+                : installation.phase === "restart_required" ? "Versjon " + installation.version + " er installert og venter på aktivering."
+                : installation.phase === "recovery" ? "Oppdateringen trenger oppfølging på noden."
+                : installation.phase === "failed" ? "Installasjonen stoppet under forberedelsen."
+                : row.preparing ? "Klargjør oppdateringen …"
+                : ready ? "Pakke " + job.version + " er verifisert og klar på noden." +
+                    (report.can_install ? "" : " Aktiver oppdateringsagenten og gi hovedserveren installasjonstilgang på noden.")
                 : job.phase === "failed" ? "Klargjøringen mislyktes. Sjekk Oppdateringer på noden."
                 : report.update ? "Oppdatering " + report.update + " er tilgjengelig." : report.problem || "Ingen nyere pakke funnet.";
             status.textContent = "Kjører " + report.installed + ". " + note;
@@ -51,35 +66,51 @@
         } catch (err) {
             status.textContent = err.message;
             if (!stage) rebootButton.disabled = true;
+            installButton.disabled = activateButton.disabled = true;
             progress.hidden = true;
         } finally {
             row.loading = false;
         }
     }
 
+    const labels = {
+        reboot: ["Start noden på nytt", "Hele Linux-noden starter på nytt."],
+        install: ["Installer oppdateringen", "Den signerte pakken installeres på denne noden."],
+        activate: ["Aktiver ny versjon", "Centauri3D-tjenesten på noden starter på nytt."],
+    };
+    function ask(row, action) {
+        selected = row;
+        operation = action;
+        const [title, explanation] = labels[action];
+        document.getElementById("node-reboot-title").textContent = title + " · " + row.querySelector("h4").textContent;
+        document.getElementById("node-action-explanation").textContent = explanation + " Skriveren må være ledig.";
+        document.getElementById("node-action-submit").textContent = title;
+        rebootStatus.textContent = "";
+        rebootForm.hidden = false;
+        dialog.showModal();
+    }
     for (const row of rows) {
         row.querySelector("[data-node-stage]").onclick = () => refresh(row, true);
-        row.querySelector("[data-node-reboot]").onclick = () => {
-            selected = row;
-            document.getElementById("node-reboot-title").textContent = "Start " + row.querySelector("h4").textContent + " på nytt";
-            rebootStatus.textContent = "";
-            rebootForm.hidden = false;
-            dialog.showModal();
-        };
+        for (const action of Object.keys(labels)) {
+            row.querySelector("[data-node-" + action + "]").onclick = () => ask(row, action);
+        }
     }
     rebootForm.onsubmit = async event => {
         event.preventDefault();
         const row = selected;
+        const action = operation;
         const submit = rebootForm.querySelector("button");
         submit.disabled = true;
         rebootStatus.textContent = "Kontrollerer noden …";
         try {
             const password = rebootForm.elements.password.value;
             rebootForm.elements.password.value = "";
-            await nodeRequest(row, "reboot", password);
-            rebootStatus.textContent = "Noden starter på nytt om noen sekunder.";
+            const target = action === "install" ? row.installVersion : row.activateVersion;
+            await nodeRequest(row, action, password, target);
+            rebootStatus.textContent = action === "reboot" ? "Noden starter på nytt om noen sekunder." : "Noden har startet handlingen.";
             rebootForm.hidden = true;
             row.querySelector("[data-node-status]").textContent = rebootStatus.textContent;
+            if (action !== "reboot") refresh(row);
         } catch (err) {
             rebootStatus.textContent = err.message;
         } finally {

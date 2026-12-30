@@ -113,7 +113,9 @@ Hvis libcamera finner OV5647 på den driveren, men melder `Failed to register ca
 
 ## Vedlikehold av skrivernoder
 
-På noden åpner du **Serverrolle** og velger **Tillat oppdateringer og omstart** for paringen til hovedserveren. På hovedserveren bruker du **Innstillinger → Oppdateringer → Skrivernoder**. Hver oppføring viser versjonen noden kjører og har egne knapper for klargjøring og omstart. Hovedserveren følger én klargjøring om gangen. Når pakken er klar, åpner du nodens oppdateringsside for nedlasting og APT-installasjon.
+På noden åpner du **Serverrolle** og velger **Tillat klargjøring og omstart** for paringen til hovedserveren. Aktiver i tillegg **Tillat installasjon og aktivering** hvis hovedserveren skal kunne installere signerte pakker. På eksisterende noder aktiverer du oppdateringsagenten med `sudo systemctl enable --now centauri3d-updater.socket`.
+
+På hovedserveren bruker du **Innstillinger → Oppdateringer → Skrivernoder**. Hver oppføring viser versjonen noden kjører og har egne knapper for klargjøring, installasjon, aktivering og omstart. Hovedserveren følger én nodeoppdatering om gangen. Både installasjon og aktivering krever hovedserverens administratorpassord og at nodens skriver er ledig. Hvis oppdateringsagenten er av, kan den klargjorte pakken fortsatt lastes ned fra nodens oppdateringsside og installeres med APT.
 
 Omstart fra hovedserveren krever hovedserverens administratorpassord. Noden kontrollerer at skriveren er ledig før den planlegger omstart. Strømstyring er aktivert ved førstegangsoppsett av nye Centauri3D OS-bilder. På eksisterende installasjoner kan du aktivere den lokalt på hver vert:
 

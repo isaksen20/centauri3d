@@ -14,16 +14,18 @@ import (
 )
 
 type NodeUpdateStatus struct {
-	Installed string              `json:"installed"`
-	Update    string              `json:"update"`
-	Problem   string              `json:"problem,omitempty"`
-	Stage     updates.StageStatus `json:"stage"`
-	Reboot    bool                `json:"reboot"`
+	Installed  string                `json:"installed"`
+	Update     string                `json:"update"`
+	Problem    string                `json:"problem,omitempty"`
+	Stage      updates.StageStatus   `json:"stage"`
+	Install    updates.InstallStatus `json:"install"`
+	CanInstall bool                  `json:"can_install"`
+	Reboot     bool                  `json:"reboot"`
 }
 
 var nodeMaintenanceHTTP = client(25 * time.Second)
 
-func (h *Hub) NodeMaintenance(ctx context.Context, id, operation string) (NodeUpdateStatus, error) {
+func (h *Hub) NodeMaintenance(ctx context.Context, id, operation, target string) (NodeUpdateStatus, error) {
 	p, err := h.get(id)
 	if err != nil {
 		return NodeUpdateStatus{}, err
@@ -38,6 +40,8 @@ func (h *Hub) NodeMaintenance(ctx context.Context, id, operation string) (NodeUp
 		method = http.MethodPost
 	case "reboot":
 		method, endpoint = http.MethodPost, "/maintenance/reboot"
+	case "install", "activate":
+		method, endpoint = http.MethodPost, "/maintenance/"+operation
 	default:
 		return NodeUpdateStatus{}, errors.New("Ukjent vedlikeholdshandling")
 	}
@@ -56,6 +60,11 @@ func (h *Hub) NodeMaintenance(ctx context.Context, id, operation string) (NodeUp
 		return NodeUpdateStatus{}, err
 	}
 	request.Header.Set("Authorization", "Bearer "+p.Key)
+	if operation == "install" || operation == "activate" {
+		query := request.URL.Query()
+		query.Set("version", target)
+		request.URL.RawQuery = query.Encode()
+	}
 	response, err := c.Do(request)
 	if err != nil {
 		return NodeUpdateStatus{}, errors.New("Fikk ikke kontakt med noden")

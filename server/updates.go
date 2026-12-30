@@ -19,16 +19,18 @@ var version = "0.3.7-1"
 func (a *app) serverUpdate(w http.ResponseWriter, r *http.Request) {
 	result, err := a.updates.Check(r.Context(), "server_"+runtime.GOARCH, version, false)
 	stage := a.stageStatus()
+	installation := installState(updateAgentState)
 	if err != nil {
-		if stage.Phase == "idle" {
+		if stage.Phase == "idle" && installation.Phase == "" {
 			fail(w, http.StatusBadGateway, err.Error())
 			return
 		}
 	}
 	jsonReply(w, http.StatusOK, struct {
 		updates.Status
-		Stage updates.StageStatus `json:"stage"`
-	}{result, stage})
+		Stage   updates.StageStatus `json:"stage"`
+		Install installStatus       `json:"install"`
+	}{result, stage, installation})
 }
 
 func (a *app) showUpdates(w http.ResponseWriter, r *http.Request) {
@@ -84,7 +86,11 @@ func (a *app) showUpdateStage(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusUnauthorized, "Logg inn på nytt.")
 		return
 	}
-	jsonReply(w, http.StatusOK, a.stageStatus())
+	stage := a.stageStatus()
+	jsonReply(w, http.StatusOK, struct {
+		updates.StageStatus
+		Install installStatus `json:"install"`
+	}{stage, installState(updateAgentState)})
 }
 
 func (a *app) downloadStagedUpdate(w http.ResponseWriter, r *http.Request) {

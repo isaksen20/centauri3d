@@ -4,4 +4,5 @@ set -eu
 if [ "$1" = remove ] && [ -d /run/systemd/system ]; then
     deb-systemd-invoke stop centauri3d.service
     systemctl stop centauri3d-host-power.socket
+    systemctl stop centauri3d-updater.socket
 fi

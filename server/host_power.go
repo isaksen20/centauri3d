@@ -61,6 +61,11 @@ func (a *app) maintenanceRequest(w http.ResponseWriter) bool {
 		fail(w, http.StatusConflict, "Serveren er i ferd med å starte på nytt eller slå seg av.")
 		return false
 	}
+	if installState(updateAgentState).BlocksWork() {
+		a.maintenance.leave()
+		fail(w, http.StatusConflict, "Fullfør serveroppdateringen før du starter en ny skriverhandling.")
+		return false
+	}
 	return true
 }
 
@@ -167,6 +172,10 @@ func (a *app) performHostPower(w http.ResponseWriter, r *http.Request, action, a
 		}
 	}()
 	stage := a.stageStatus()
+	if installState(updateAgentState).BlocksWork() {
+		fail(w, http.StatusConflict, "Fullfør serveroppdateringen før du starter verten på nytt eller slår den av.")
+		return
+	}
 	if stage.Phase == "checking" || stage.Phase == "downloading" {
 		fail(w, http.StatusConflict, "Vent til oppdateringspakken er ferdig klargjort.")
 		return

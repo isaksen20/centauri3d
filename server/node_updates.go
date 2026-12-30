@@ -42,6 +42,7 @@ func (a *app) manageNodeUpdate(w http.ResponseWriter, r *http.Request) {
 	}
 	id := r.URL.Query().Get("id")
 	operation := "status"
+	target := ""
 	user := ""
 	if r.Method == http.MethodPost {
 		if !a.controlMutation(w, r) || !adminForm(w, r) {
@@ -49,11 +50,12 @@ func (a *app) manageNodeUpdate(w http.ResponseWriter, r *http.Request) {
 		}
 		id = r.PostForm.Get("id")
 		operation = r.PostForm.Get("action")
-		if operation != "stage" && operation != "reboot" {
-			fail(w, http.StatusBadRequest, "Velg klargjøring eller omstart.")
+		target = r.PostForm.Get("version")
+		if operation != "stage" && operation != "reboot" && operation != "install" && operation != "activate" {
+			fail(w, http.StatusBadRequest, "Velg en gyldig vedlikeholdshandling.")
 			return
 		}
-		if operation == "reboot" {
+		if operation != "stage" {
 			var ok bool
 			user, ok = a.maintenancePassword(w, r)
 			if !ok {
@@ -74,25 +76,25 @@ func (a *app) manageNodeUpdate(w http.ResponseWriter, r *http.Request) {
 		}
 		defer a.nodeActionMu.Unlock()
 
-		if operation == "stage" && a.nodeUpdateTarget != "" && a.nodeUpdateTarget != id {
+		if operation != "reboot" && a.nodeUpdateTarget != "" && a.nodeUpdateTarget != id {
 			for _, linked := range a.hub.List() {
 				if linked.ID != a.nodeUpdateTarget || linked.Kind != "marlin" {
 					continue
 				}
-				last, err := a.hub.NodeMaintenance(r.Context(), linked.ID, "status")
+				last, err := a.hub.NodeMaintenance(r.Context(), linked.ID, "status", "")
 				if err != nil {
 					fail(w, http.StatusConflict, "Sjekk "+linked.Name+" før du starter en ny nodeoppdatering.")
 					return
 				}
-				if last.Stage.Phase == "checking" || last.Stage.Phase == "downloading" {
-					fail(w, http.StatusConflict, "Vent til "+linked.Name+" er ferdig med klargjøringen.")
+				if last.Stage.Phase == "checking" || last.Stage.Phase == "downloading" || last.Install.BlocksWork() {
+					fail(w, http.StatusConflict, "Fullfør oppdateringen på "+linked.Name+" først.")
 					return
 				}
 				break
 			}
 		}
 	}
-	status, err := a.hub.NodeMaintenance(r.Context(), id, operation)
+	status, err := a.hub.NodeMaintenance(r.Context(), id, operation, target)
 	if err != nil {
 		fail(w, http.StatusBadGateway, err.Error())
 		return
@@ -102,12 +104,12 @@ func (a *app) manageNodeUpdate(w http.ResponseWriter, r *http.Request) {
 		jsonReply(w, http.StatusAccepted, map[string]string{"action": "reboot"})
 		return
 	}
-	if operation == "stage" {
+	if operation != "status" {
 		a.nodeUpdateTarget = id
 		if err := writeJSONFile(filepath.Join(a.directory, "node-update-target.json"), id); err != nil {
 			log.Printf("Kunne ikke lagre aktiv nodeoppdatering: %v", err)
 		}
-		log.Printf("Administrator %q ba om oppdateringsklargjøring på skriver-node %s", user, id)
+		log.Printf("Administrator %q ba om nodehandling %s på %s", user, operation, id)
 	}
 	jsonReply(w, http.StatusOK, status)
 }
@@ -123,6 +125,16 @@ func (a *app) nodeMaintenance(w http.ResponseWriter, r *http.Request, config usb
 	case endpoint == "/maintenance/reboot" && r.Method == http.MethodPost:
 		a.performHostPower(w, r, "reboot", peer.Label)
 		return
+	case (endpoint == "/maintenance/install" || endpoint == "/maintenance/activate") && r.Method == http.MethodPost:
+		if !peer.InstallUpdates {
+			fail(w, http.StatusForbidden, "Gi hovedserveren installasjonstilgang på noden under Serverrolle.")
+			return
+		}
+		if err := a.performUpdate(r.Context(), strings.TrimPrefix(endpoint, "/maintenance/"), r.URL.Query().Get("version"), peer.Label); err != nil {
+			fail(w, http.StatusConflict, err.Error())
+			return
+		}
+		jsonReply(w, http.StatusAccepted, bridge.NodeUpdateStatus{Installed: version, Stage: a.stageStatus(), Install: installState(updateAgentState), CanInstall: true})
 	case endpoint == "/maintenance/update" && r.Method == http.MethodPost:
 		if a.updateStage == nil {
 			fail(w, http.StatusServiceUnavailable, "Oppdateringslageret er utilgjengelig")
@@ -143,6 +155,8 @@ func (a *app) nodeMaintenance(w http.ResponseWriter, r *http.Request, config usb
 		var err error
 		report.Update, err = a.updateNotice(r.Context())
 		report.Stage = a.stageStatus()
+		report.Install = installState(updateAgentState)
+		report.CanInstall = peer.InstallUpdates && installerAvailable()
 		if err != nil {
 			report.Problem = "Noden kunne ikke sjekke oppdateringer."
 		}

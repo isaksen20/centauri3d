@@ -20,9 +20,10 @@ import (
 )
 
 type usbPeer struct {
-	Label       string
-	IP          string
-	Maintenance bool `json:",omitempty"`
+	Label          string
+	IP             string
+	Maintenance    bool `json:",omitempty"`
+	InstallUpdates bool `json:",omitempty"`
 }
 
 type usbRequest struct {
@@ -75,7 +76,7 @@ func (a *app) manageUSBPeer(action, id string) error {
 		} else {
 			pending.State = usbpair.Denied
 		}
-	case "revoke", "maintenance-on", "maintenance-off":
+	case "revoke", "maintenance-on", "maintenance-off", "install-on", "install-off":
 		next := a.usbRole
 		next.Peers = maps.Clone(next.Peers)
 		peer, ok := next.Peers[id]
@@ -85,7 +86,19 @@ func (a *app) manageUSBPeer(action, id string) error {
 		if action == "revoke" {
 			delete(next.Peers, id)
 		} else {
-			peer.Maintenance = action == "maintenance-on"
+			switch action {
+			case "maintenance-on":
+				peer.Maintenance = true
+			case "maintenance-off":
+				peer.Maintenance, peer.InstallUpdates = false, false
+			case "install-on":
+				if !peer.Maintenance {
+					return errors.New("Aktiver vedlikeholdstilgang først")
+				}
+				peer.InstallUpdates = true
+			case "install-off":
+				peer.InstallUpdates = false
+			}
 			next.Peers[id] = peer
 		}
 		if err := writeJSONFile(filepath.Join(a.directory, "usb-node.json"), next); err != nil {

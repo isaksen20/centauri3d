@@ -29,6 +29,9 @@ if [ ! -f "$state/provisioned" ]; then
     if [ -f /usr/lib/systemd/system/centauri3d-host-power.socket ]; then
         systemctl enable --now centauri3d-host-power.socket
     fi
+    if [ -f /usr/lib/systemd/system/centauri3d-updater.socket ]; then
+        systemctl enable --now centauri3d-updater.socket
+    fi
     install -d -m 0755 "$state"
     touch "$state/provisioned"
 fi

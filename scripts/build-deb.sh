@@ -36,11 +36,13 @@ for arch in amd64 arm64; do
     install -m 0644 deploy/centauri3d.service "$staging/usr/share/centauri3d/legacy.service"
     sed -e 's|/usr/local/bin/centauri3d|/usr/bin/centauri3d|' \
         -e 's/^Wants=network-online.target$/Wants=avahi-daemon.service/' \
-        -e 's/^After=network-online.target$/After=network.target avahi-daemon.service/' deploy/centauri3d.service \
+        -e 's/^After=network-online.target$/After=network.target avahi-daemon.service/' \
+        -e '/^StateDirectoryMode=/a RuntimeDirectory=centauri3d' deploy/centauri3d.service \
         > "$staging/usr/lib/systemd/system/centauri3d.service"
     install -m 0644 deploy/camera/centauri3d-camera.service "$staging/usr/lib/systemd/system/centauri3d-camera.service"
     install -D -m 0755 deploy/power/host-power "$staging/usr/lib/centauri3d/host-power"
     install -m 0644 deploy/power/centauri3d-host-power.socket deploy/power/centauri3d-host-power@.service "$staging/usr/lib/systemd/system/"
+    install -m 0644 deploy/updater/centauri3d-updater.socket deploy/updater/centauri3d-updater@.service "$staging/usr/lib/systemd/system/"
     if [ "$arch" = arm64 ]; then
         install -m 0644 deploy/camera/centauri3d-camera-csi.service "$staging/usr/lib/systemd/system/centauri3d-camera-csi.service"
         install -D -m 0644 deploy/camera/csi-stream.py "$staging/usr/lib/centauri3d/csi-stream.py"
