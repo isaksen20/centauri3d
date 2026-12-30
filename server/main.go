@@ -55,25 +55,29 @@ type session struct {
 	Expires time.Time
 }
 type app struct {
-	terminal        *terminalState
-	serverContext   context.Context
-	usbAvailable    bool
-	usbRole         usbRole
-	usbReady        atomic.Bool
-	usbPending      map[string]*usbRequest
-	updates         updates.Checker
-	updateStage     *updates.Stager
-	slicer          *slicerState
-	failure         *failureMonitor
-	hub             *bridge.Hub
-	directory       string
-	credentials     credentials
-	credentialMu    sync.RWMutex
-	settings        adminSettings
-	browserSessions map[string]browserSession
-	started         time.Time
-	apiPort         string
-	pairingMu       sync.Mutex
+	terminal         *terminalState
+	serverContext    context.Context
+	usbAvailable     bool
+	usbRole          usbRole
+	usbReady         atomic.Bool
+	usbPending       map[string]*usbRequest
+	updates          updates.Checker
+	updateStage      *updates.Stager
+	updateNoticeMu   sync.Mutex
+	maintenance      maintenanceGate
+	nodeActionMu     sync.Mutex
+	nodeUpdateTarget string
+	slicer           *slicerState
+	failure          *failureMonitor
+	hub              *bridge.Hub
+	directory        string
+	credentials      credentials
+	credentialMu     sync.RWMutex
+	settings         adminSettings
+	browserSessions  map[string]browserSession
+	started          time.Time
+	apiPort          string
+	pairingMu        sync.Mutex
 	sync.Mutex
 	sessions    map[string]session
 	limit       map[string]quota
@@ -328,6 +332,7 @@ func serve(dir, listen, adminListen string, imageLocal bool) error {
 	if err != nil {
 		return err
 	}
+	_ = readJSONFile(filepath.Join(dir, "node-update-target.json"), &a.nodeUpdateTarget)
 	a.failure, err = newFailureMonitor(dir)
 	if err != nil {
 		return err
@@ -413,12 +418,12 @@ func (a *app) routes() http.Handler {
 	mux.HandleFunc("GET /v1/camera", a.authed(a.camera))
 	mux.HandleFunc("GET /v1/timelapse", a.authed(a.timelapse))
 	mux.HandleFunc("GET /v1/update", a.authed(a.serverUpdate))
-	mux.HandleFunc("POST /v1/upload", a.authed(a.upload))
+	mux.HandleFunc("POST /v1/upload", a.authed(a.guardPrinterMutation(a.upload)))
 	mux.HandleFunc("GET /v1/slicer", a.authed(a.slicerAPI))
-	mux.HandleFunc("POST /v1/slicer", a.authed(a.slicerAPI))
-	mux.HandleFunc("POST /v1/slicer/profiles", a.authed(a.slicerAPI))
+	mux.HandleFunc("POST /v1/slicer", a.authed(a.guardPrinterMutation(a.slicerAPI)))
+	mux.HandleFunc("POST /v1/slicer/profiles", a.authed(a.guardPrinterMutation(a.slicerAPI)))
 	mux.HandleFunc("GET /v1/slicer/result", a.authed(a.slicerResult))
-	mux.HandleFunc("POST /v1/slicer/result", a.authed(a.slicerResult))
+	mux.HandleFunc("POST /v1/slicer/result", a.authed(a.guardPrinterMutation(a.slicerResult)))
 	mux.HandleFunc("GET /v1/slicer/bed", a.authed(a.slicerAPI))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
@@ -596,6 +601,20 @@ func (a *app) call(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		fail(w, 400, "Ugyldig forespørsel")
 		return
+	}
+	switch op {
+	case "action":
+		if !allowSafetyAction(b) {
+			if !a.maintenanceRequest(w) {
+				return
+			}
+			defer a.maintenance.leave()
+		}
+	case "add", "remove", "usb_pair_start", "usb_pair_status":
+		if !a.maintenanceRequest(w) {
+			return
+		}
+		defer a.maintenance.leave()
 	}
 	v, err := a.hub.Call(op, r.URL.Query().Get("id"), b)
 	if err != nil {

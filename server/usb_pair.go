@@ -20,8 +20,9 @@ import (
 )
 
 type usbPeer struct {
-	Label string
-	IP    string
+	Label       string
+	IP          string
+	Maintenance bool `json:",omitempty"`
 }
 
 type usbRequest struct {
@@ -74,12 +75,21 @@ func (a *app) manageUSBPeer(action, id string) error {
 		} else {
 			pending.State = usbpair.Denied
 		}
-	case "revoke":
+	case "revoke", "maintenance-on", "maintenance-off":
 		next := a.usbRole
 		next.Peers = maps.Clone(next.Peers)
-		delete(next.Peers, id)
+		peer, ok := next.Peers[id]
+		if !ok {
+			return errors.New("Tilkoblingen finnes ikke lenger")
+		}
+		if action == "revoke" {
+			delete(next.Peers, id)
+		} else {
+			peer.Maintenance = action == "maintenance-on"
+			next.Peers[id] = peer
+		}
 		if err := writeJSONFile(filepath.Join(a.directory, "usb-node.json"), next); err != nil {
-			return errors.New("Kunne ikke fjerne tilgangen")
+			return errors.New("Kunne ikke lagre tilgangen")
 		}
 		a.usbRole = next
 	default:
@@ -190,6 +200,10 @@ func (a *app) usbConnect(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		id = r.PostForm.Get("request")
+		if !a.maintenanceRequest(w) {
+			return
+		}
+		defer a.maintenance.leave()
 		progress, err := a.hub.CheckUSBPair(r.Context(), id)
 		if r.Header.Get("Accept") == "application/json" {
 			if err != nil {

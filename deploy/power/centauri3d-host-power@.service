@@ -1,0 +1,16 @@
+[Unit]
+Description=Centauri3D host power request
+CollectMode=inactive-or-failed
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/centauri3d/host-power
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+TimeoutStartSec=10s
+NoNewPrivileges=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+RestrictAddressFamilies=AF_UNIX

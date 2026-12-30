@@ -54,6 +54,7 @@ type adminData struct {
 	UpdateStage               updates.StageStatus
 	UpdatePreflight           string
 	UpdatePreflightError      string
+	NodeUpdates               []nodeUpdateRow
 	Login, Setup              bool
 	ControlLogin              bool
 	ControlView               string
@@ -146,10 +147,17 @@ func (a *app) adminRoutes() http.Handler {
 	routes.HandleFunc("GET /admin/updates/download", a.downloadUpdate)
 	routes.HandleFunc("POST /admin/updates/stage", a.startUpdateStage)
 	routes.HandleFunc("POST /admin/updates/preflight", a.updatePreflight)
+	routes.HandleFunc("GET /admin/updates/node", a.manageNodeUpdate)
+	routes.HandleFunc("POST /admin/updates/node", a.manageNodeUpdate)
 	routes.HandleFunc("GET /admin/updates/stage", a.showUpdateStage)
 	routes.HandleFunc("GET /admin/updates/staged-package", a.downloadStagedUpdate)
 	routes.HandleFunc("GET /admin/update-stage.js", func(w http.ResponseWriter, r *http.Request) {
 		script, _ := adminFiles.ReadFile("admin/update-stage.js")
+		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
+		w.Write(script)
+	})
+	routes.HandleFunc("GET /admin/node-updates.js", func(w http.ResponseWriter, r *http.Request) {
+		script, _ := adminFiles.ReadFile("admin/node-updates.js")
 		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
 		w.Write(script)
 	})
@@ -222,6 +230,9 @@ func (a *app) renderAdmin(w http.ResponseWriter, r *http.Request, data adminData
 		a.Unlock()
 		sort.Slice(data.Pairings, func(i, j int) bool { return data.Pairings[i].Expiry < data.Pairings[j].Expiry })
 		data.Printers = a.hub.List()
+		if data.ShowUpdates {
+			data.NodeUpdates = a.nodeUpdateRows()
+		}
 		if a.failure != nil {
 			data.FailureReady = a.failure.ready()
 			a.failure.mu.Lock()
@@ -418,6 +429,13 @@ func (a *app) adminAction(w http.ResponseWriter, r *http.Request) {
 	value := r.PostForm.Get
 	data := adminData{CSRF: s.CSRF}
 	var err error
+	switch value("action") {
+	case "add", "edit", "remove":
+		if !a.maintenanceRequest(w) {
+			return
+		}
+		defer a.maintenance.leave()
+	}
 	switch value("action") {
 	case "logout":
 		if a.terminal != nil {

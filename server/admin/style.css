@@ -23,3 +23,12 @@ dl{margin:0 0 12px}dl div{display:flex;justify-content:space-between;border-bott
 .slicer-install .printer-actions{margin-top:0;flex-wrap:wrap}
 
 .failure-recheck{color:var(--green);text-decoration:underline}
+
+.toolbar-dialog{max-width:min(calc(100% - 24px),450px);width:100%;margin:12px 12px auto auto;padding:18px;border:1px solid var(--edge);border-radius:12px;background:var(--panel);color:var(--text)}
+.toolbar-dialog::backdrop{background:#0009}
+.toolbar-dialog section{margin:12px 0 0}
+.toolbar-dialog h2{margin:0}
+.toolbar-dialog form.stack{margin-top:12px}
+#node-updates{margin-top:18px}
+#node-updates h3,#node-updates h4,#node-updates .muted,#node-updates .printer-actions{margin:0}
+#node-updates progress{width:100%;accent-color:var(--green)}

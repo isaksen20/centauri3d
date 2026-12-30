@@ -1,6 +1,7 @@
 package updates
 
 import (
+	"context"
 	"crypto/ed25519"
 	"crypto/x509"
 	_ "embed"
@@ -45,6 +46,28 @@ func verifyEnvelope(data []byte, key ed25519.PublicKey) (Manifest, error) {
 		return m, errors.New("Den signerte oppdateringslisten er ugyldig")
 	}
 	return m, nil
+}
+
+// CheckSigned returns the validated release metadata and its signed envelope.
+func (c *Checker) CheckSigned(ctx context.Context, component, installed string) (Status, []byte, error) {
+	c.Lock()
+	defer c.Unlock()
+	status, err := c.checkLocked(ctx, component, installed, false)
+	if err != nil {
+		return status, nil, err
+	}
+	if len(c.signed) == 0 {
+		return Status{}, nil, errors.New("Oppdateringslisten mangler signatur")
+	}
+	return status, c.signed, nil
+}
+
+func (c *Checker) CheckSaved(data []byte, component, installed string) (Status, error) {
+	manifest, err := verifyEnvelope(data, c.key)
+	if err != nil {
+		return Status{}, err
+	}
+	return manifest.Check(component, installed)
 }
 
 // VerifyServerPackage verifies a local copy against the same publisher key and

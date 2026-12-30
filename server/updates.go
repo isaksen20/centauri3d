@@ -68,6 +68,10 @@ func (a *app) startUpdateStage(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusServiceUnavailable, "Oppdateringslageret er utilgjengelig")
 		return
 	}
+	if !a.maintenanceRequest(w) {
+		return
+	}
+	defer a.maintenance.leave()
 	if err := a.updateStage.Start(); err != nil && !errors.Is(err, updates.ErrStageBusy) {
 		fail(w, http.StatusInternalServerError, "Kunne ikke klargjøre oppdateringslageret")
 		return

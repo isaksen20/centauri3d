@@ -224,7 +224,7 @@ func (p *Printer) moonStatus() (Object, error) {
 	j := obj(status["print_stats"])
 	jobState := str(j["state"])
 	switch jobState {
-	case "standby", "complete", "cancelled", "":
+	case "standby", "complete", "cancelled":
 		m["state"] = "idle"
 	case "printing", "paused", "error":
 		m["state"] = j["state"]

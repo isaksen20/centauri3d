@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="/admin/style.css">
 <link rel="stylesheet" href="/admin/control.css">
 <script defer src="/admin/control.js"></script>
+<script defer src="/admin/control-toolbar.js"></script>
 </head>
 <body class="control {{if eq .ControlView "touch"}}touch{{end}}" data-view="{{.ControlView}}">
 <header class="top">
@@ -16,8 +17,44 @@
 {{if eq .ControlView "touch"}}<a href="/admin/control">Nettvisning</a>{{else}}<a href="/admin/control?view=touch">Berøringsvisning</a>{{end}}
 {{if .USBAvailable}}<a href="/admin/usb">Serverrolle</a>{{end}}
 <a href="/admin#pairing">Koble til app</a>
+<div class="control-toolbar">
+<button type="button" id="server-alerts-button" aria-label="Servervarsler" aria-haspopup="dialog" title="Servervarsler">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 6-3 7-3 9h18c0-2-3-3-3-9M10 21h4"/></svg>
+<span id="server-alert-count" class="server-alert-count" hidden></span>
+</button>
+<button type="button" id="host-power-button" aria-label="Omstart og avslutning" aria-haspopup="dialog" title="Omstart og avslutning">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M6.4 6.4a8 8 0 1 0 11.2 0"/></svg>
+</button>
+</div>
 </div>
 </header>
+<dialog id="server-alerts" class="toolbar-dialog" aria-labelledby="server-alert-heading">
+<form method="dialog" class="section-head"><h2 id="server-alert-heading">Servervarsler</h2><button>Lukk</button></form>
+<p id="server-alert-empty">Henter serverstatus …</p>
+<p id="server-alert-error" class="message error" role="status" hidden></p>
+<section id="server-alert-update" class="stack" hidden>
+<strong id="server-update-title"></strong>
+<p id="server-update-status"></p>
+<progress id="server-update-progress" aria-label="Nedlastingsfremdrift" hidden></progress>
+<form id="server-update-start" method="post" action="/admin/updates/stage">
+{{template "csrf" .}}<button class="primary">Start oppdatering</button>
+</form>
+<a href="/admin/updates#updates" class="control-link">Åpne oppdateringer</a>
+</section>
+</dialog>
+<dialog id="host-power" class="toolbar-dialog" aria-labelledby="host-power-heading">
+<form method="dialog" class="section-head"><h2 id="host-power-heading">Strømstyring</h2><button>Lukk</button></form>
+<p id="host-power-note">Sjekker om strømstyring er tilgjengelig …</p>
+<p id="host-power-enable" class="muted" hidden><code>sudo systemctl enable --now centauri3d-host-power.socket</code></p>
+<form id="host-power-form" class="stack" hidden>
+<label>Administratorpassord<input type="password" name="password" maxlength="256" autocomplete="current-password" required></label>
+<div class="printer-actions">
+<button type="submit" name="action" value="reboot">Start serveren på nytt</button>
+<button type="submit" name="action" value="shutdown" class="danger">Slå av serveren</button>
+</div>
+</form>
+<p id="host-power-status" class="message" role="status" hidden></p>
+</dialog>
 <main class="control-shell" data-csrf="{{.CSRF}}">
 <div class="control-sidebar">
 <article class="connection">

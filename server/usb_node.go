@@ -58,6 +58,10 @@ func (a *app) usbSetup(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "Ugyldig skjemaøkt", http.StatusForbidden)
 			return
 		}
+		if !a.maintenanceRequest(w) {
+			return
+		}
+		defer a.maintenance.leave()
 		if action := r.PostForm.Get("peer_action"); action != "" {
 			if err := a.manageUSBPeer(action, r.PostForm.Get("peer")); err != nil {
 				http.Error(w, err.Error(), http.StatusUnprocessableEntity)
@@ -193,9 +197,19 @@ func (a *app) usbEdge(proxy http.Handler) http.Handler {
 				a.serveUSBVideo(w, r, cameraProxy, action, func() bool { return usbClientAllowed(a.usbConfig(), r) })
 				return
 			}
+			if strings.HasPrefix(endpoint, "/maintenance/") {
+				a.nodeMaintenance(w, r, config, endpoint)
+				return
+			}
 			if !usbAPIAllowed(r.Method, endpoint) {
 				http.NotFound(w, r)
 				return
+			}
+			if r.Method != http.MethodGet {
+				if !a.maintenanceRequest(w) {
+					return
+				}
+				defer a.maintenance.leave()
 			}
 			r.Header.Set("X-Api-Key", config.Key)
 			r.URL.Path = endpoint
@@ -231,6 +245,12 @@ func (a *app) usbEdge(proxy http.Handler) http.Handler {
 			}
 			http.NotFound(w, r)
 			return
+		}
+		if r.Method != http.MethodGet && r.Method != http.MethodHead && r.Method != http.MethodOptions {
+			if !a.maintenanceRequest(w) {
+				return
+			}
+			defer a.maintenance.leave()
 		}
 		proxy.ServeHTTP(w, r)
 	}))

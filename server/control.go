@@ -28,10 +28,13 @@ func controlLocation(view string) string {
 
 func (a *app) controlRoutes(routes *http.ServeMux) {
 	routes.HandleFunc("GET /admin/control", a.showControl)
+	routes.HandleFunc("GET /admin/control/alerts", a.showControlAlerts)
+	routes.HandleFunc("POST /admin/control/power", a.hostPower)
 	routes.HandleFunc("POST /admin/control/setup", a.finishControlSetup)
 	for _, asset := range []struct{ name, contentType string }{
 		{"control.css", "text/css; charset=utf-8"},
 		{"control.js", "text/javascript; charset=utf-8"},
+		{"control-toolbar.js", "text/javascript; charset=utf-8"},
 	} {
 		routes.HandleFunc("GET /admin/"+asset.name, func(w http.ResponseWriter, r *http.Request) {
 			data, _ := adminFiles.ReadFile("admin/" + asset.name)
@@ -155,6 +158,12 @@ func (a *app) controlAction(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusBadRequest, "Ugyldig forespørsel.")
 		return
 	}
+	if !allowSafetyAction(body) {
+		if !a.maintenanceRequest(w) {
+			return
+		}
+		defer a.maintenance.leave()
+	}
 	result, err := a.hub.Call("action", r.URL.Query().Get("id"), body)
 	if err != nil {
 		fail(w, http.StatusUnprocessableEntity, err.Error())
@@ -167,6 +176,10 @@ func (a *app) controlUpload(w http.ResponseWriter, r *http.Request) {
 	if !a.controlMutation(w, r) {
 		return
 	}
+	if !a.maintenanceRequest(w) {
+		return
+	}
+	defer a.maintenance.leave()
 	select {
 	case a.uploads <- struct{}{}:
 		defer func() { <-a.uploads }()

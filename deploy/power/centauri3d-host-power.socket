@@ -1,0 +1,14 @@
+[Unit]
+Description=Centauri3D host power controls
+
+[Socket]
+ListenStream=/run/centauri3d-host-power.sock
+SocketUser=root
+SocketGroup=centauri3d
+SocketMode=0660
+Accept=yes
+MaxConnections=3
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

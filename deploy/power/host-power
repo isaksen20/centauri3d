@@ -1,0 +1,18 @@
+#!/bin/sh
+set -eu
+
+action=$(/usr/bin/head -c 16)
+case "$action" in
+    reboot) command=reboot ;;
+    shutdown) command=poweroff ;;
+    *) printf 'DENIED\n'; exit 1 ;;
+esac
+
+# The fixed timer name also rejects a second request while one is queued.
+if /usr/bin/systemd-run --quiet --unit=centauri3d-host-power-timer \
+    --on-active=5s --timer-property=AccuracySec=1s /usr/bin/systemctl --no-wall "$command"; then
+    printf 'OK\n'
+else
+    printf 'DENIED\n'
+    exit 1
+fi

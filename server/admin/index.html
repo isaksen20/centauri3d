@@ -6,7 +6,7 @@
 <link rel="icon" href="/admin/logo.png" type="image/png">
 <title>Centauri3D Control</title>
 <link rel="stylesheet" href="/admin/style.css">
-{{if .ShowUpdates}}<script defer src="/admin/update-stage.js"></script>{{end}}
+{{if .ShowUpdates}}<script defer src="/admin/update-stage.js"></script><script defer src="/admin/node-updates.js"></script>{{end}}
 </head>
 <body>
 <header class="top"><a class="brand" href="/admin"><img class="brand-mark" src="/admin/logo.png" alt="" width="34" height="34"> Centauri3D Control</a>{{if not (or .Setup .Login)}}<form method="post" action="/admin/action"><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="quiet" name="action" value="logout">Logg ut</button></form>{{end}}</header>
@@ -152,6 +152,7 @@
 {{if .TerminalAvailable}}<p><a href="/admin/terminal">Linux-terminal og APT</a></p>{{end}}
 <h2>Innstillinger</h2>
 <p><a href="/admin/addons">Tillegg</a></p>
+<p><a href="/admin/updates#updates">Oppdateringer for server og skrivernoder</a></p>
 {{if .CameraSettingsAvailable}}<p><a href="/admin/camera">Kamerainnstillinger</a></p>{{end}}
 <article id="failure-settings" class="sessions">
 <h3>Feiloppdagelse (spagetti)</h3>
@@ -233,6 +234,33 @@
 {{end}}
 <form method="get" action="/admin/updates#updates"><button>Sjekk etter oppdatering</button></form>
 </article>
+{{if .NodeUpdates}}
+<div id="node-updates" class="stack" data-csrf="{{.CSRF}}">
+<h3>Skrivernoder</h3>
+{{range .NodeUpdates}}
+<article class="stack" data-node="{{.ID}}">
+<h4>{{.Name}}</h4>
+<p class="muted">{{.Address}}</p>
+<p data-node-status role="status">Henter status …</p>
+<progress data-node-progress aria-label="Nedlastingsfremdrift" hidden></progress>
+<div class="printer-actions">
+<button type="button" data-node-stage disabled>Klargjør oppdatering</button>
+<button type="button" data-node-reboot disabled>Start noden på nytt</button>
+<a href="{{.Admin}}">Åpne nodens oppdateringer</a>
+</div>
+</article>
+{{end}}
+<dialog id="node-reboot" class="toolbar-dialog" aria-labelledby="node-reboot-title">
+<form method="dialog" class="section-head"><h2 id="node-reboot-title">Start node på nytt</h2><button>Lukk</button></form>
+<form id="node-reboot-form" class="stack">
+<p>Du starter hele Linux-noden på nytt. Den tilkoblede skriveren må være ledig.</p>
+<label>Passordet til hovedserveren<input type="password" name="password" maxlength="256" autocomplete="current-password" required></label>
+<button type="submit">Start noden på nytt</button>
+</form>
+<p id="node-reboot-status" role="status"></p>
+</dialog>
+</div>
+{{end}}
 </section>
 <section id="help">
 <h2>Hjelp med serveroppsett</h2>

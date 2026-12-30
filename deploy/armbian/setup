@@ -26,6 +26,9 @@ if [ ! -f "$state/provisioned" ]; then
     if [ -x "$control" ]; then
         systemctl disable lightdm.service
     fi
+    if [ -f /usr/lib/systemd/system/centauri3d-host-power.socket ]; then
+        systemctl enable --now centauri3d-host-power.socket
+    fi
     install -d -m 0755 "$state"
     touch "$state/provisioned"
 fi

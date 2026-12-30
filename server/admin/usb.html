@@ -36,7 +36,7 @@
 <form method="post" action="/admin/usb">
 <input type="hidden" name="csrf" value="{{$.CSRF}}">
 <input type="hidden" name="peer" value="{{.ID}}">
-<p>{{.Label}} · {{.IP}} <button name="peer_action" value="revoke">Fjern tilgang</button></p>
+<p>{{.Label}} · {{.IP}} {{if .Maintenance}}<button name="peer_action" value="maintenance-off">Fjern tilgang til oppdateringer og omstart</button>{{else}}<button name="peer_action" value="maintenance-on">Tillat oppdateringer og omstart</button>{{end}} <button name="peer_action" value="revoke">Fjern tilgang</button></p>
 </form>
 {{end}}{{end}}
 <details><summary>Fingeravtrykk for eldre hovedservere</summary><p><code>{{.Fingerprint}}</code></p></details>
