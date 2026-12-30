@@ -91,4 +91,20 @@ FPS=15
 
 Sjekk at kameraet støtter formatet og oppløsningen med `v4l2-ctl --device KAMERASTI --list-formats-ext`. Start deretter tjenesten med `sudo systemctl enable --now centauri3d-camera`. Strømmen blir tilgjengelig i Centauri3D når kameraet leverer bilder. Begge Centauri3D-servere må ha kamerastøtten ved bruk av en hovedserver. Bruk siste APK ved direkte tilkobling fra Android.
 
-For visning i OctoPrint kan Classic Webcam bruke `/webcam/?action=stream` og snapshot-adressen `http://127.0.0.1:8088/snapshot`. Strømmen bruker USB-nodens eksisterende innlogging eller en godkjent Centauri3D-klient. Et kamera med flatkabel kan trenge Pi-spesifikt libcamera-oppsett.
+For visning i OctoPrint kan Classic Webcam bruke `/webcam/?action=stream` og snapshot-adressen `http://127.0.0.1:8088/snapshot`. Strømmen bruker USB-nodens eksisterende innlogging eller en godkjent Centauri3D-klient.
+
+## Raspberry Pi-kamera med flatkabel (CSI)
+
+CSI-tjenesten bruker libcamera og GStreamer. På Raspberry Pi med Armbian og Debian 13 må `trixie-backports` være tilgjengelig i APT.
+
+```sh
+sudo apt update
+sudo apt install --no-install-recommends gstreamer1.0-libcamera/trixie-backports libcamera-ipa/trixie-backports gstreamer1.0-tools gstreamer1.0-plugins-base gstreamer1.0-plugins-good
+sudo systemctl enable --now centauri3d-camera-csi
+```
+
+Velg én kameratjeneste per node. CSI- og USB-tjenestene deler porten på selve Pi-en og bruker samme kamerastier i OctoPrint og Centauri3D.
+
+På Raspberry Pi 3 B kan Armbians kamerakonfigurasjon bruke `brcm,bcm2835-unicam` selv om kjernen bare tilbyr `brcm,bcm2835-unicam-upstream`. Kontroller dette med `tr -d '\000' </sys/firmware/devicetree/base/soc/csi@7e801000/compatible` og `modinfo -F alias bcm2835_unicam`. Ved akkurat dette avviket kan du bruke `/usr/share/centauri3d/rpi3-unicam-upstream.dts`. Bygg den med `dtc -@ -I dts -O dtb`, lagre resultatet som `/boot/firmware/overlays/centauri3d-unicam-upstream.dtbo`, ta en kopi av `/boot/firmware/config.txt` og legg til `dtoverlay=centauri3d-unicam-upstream` under `[all]`. Vent til skriveren er ledig før du starter Pi-en på nytt.
+
+Hvis libcamera finner OV5647 på den driveren, men melder `Failed to register camera`, kan CSI-tjenesten hente råbilder direkte fra driveren og gjøre dem om til JPEG. Installer `v4l-utils` og `gstreamer1.0-plugins-bad` med APT, legg `CSI_OV5647_RAW=1` i `/etc/centauri3d/camera-csi.conf` og start CSI-tjenesten på nytt.

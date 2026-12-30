@@ -39,6 +39,11 @@ for arch in amd64 arm64; do
         -e 's/^After=network-online.target$/After=network.target avahi-daemon.service/' deploy/centauri3d.service \
         > "$staging/usr/lib/systemd/system/centauri3d.service"
     install -m 0644 deploy/camera/centauri3d-camera.service "$staging/usr/lib/systemd/system/centauri3d-camera.service"
+    if [ "$arch" = arm64 ]; then
+        install -m 0644 deploy/camera/centauri3d-camera-csi.service "$staging/usr/lib/systemd/system/centauri3d-camera-csi.service"
+        install -D -m 0644 deploy/camera/csi-stream.py "$staging/usr/lib/centauri3d/csi-stream.py"
+        install -m 0644 deploy/camera/rpi3-unicam-upstream.dts "$staging/usr/share/centauri3d/"
+    fi
     for script in postinst prerm postrm; do
         install -m 0755 "deploy/debian/$script" "$staging/DEBIAN/$script"
     done

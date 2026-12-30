@@ -1,0 +1,24 @@
+[Unit]
+Description=Centauri3D Raspberry Pi CSI camera (libcamera)
+After=local-fs.target
+Conflicts=centauri3d-camera.service
+ConditionFileIsExecutable=/usr/bin/gst-launch-1.0
+
+[Service]
+Type=simple
+DynamicUser=yes
+SupplementaryGroups=video render
+Environment=XDG_CACHE_HOME=/run/centauri3d-camera-csi
+EnvironmentFile=-/etc/centauri3d/camera-csi.conf
+RuntimeDirectory=centauri3d-camera-csi
+ExecStart=/usr/bin/python3 /usr/lib/centauri3d/csi-stream.py
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+PrivateTmp=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_NETLINK
+
+[Install]
+WantedBy=multi-user.target
