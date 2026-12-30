@@ -110,3 +110,13 @@ På Raspberry Pi 3 B kan Armbians kamerakonfigurasjon bruke `brcm,bcm2835-unicam
 Hvis libcamera finner OV5647 på den driveren, men melder `Failed to register camera`, kan CSI-tjenesten hente råbilder direkte fra driveren og gjøre dem om til JPEG. Installer `v4l-utils` og `gstreamer1.0-plugins-bad` med APT, legg `CSI_OV5647_RAW=1` i `/etc/centauri3d/camera-csi.conf` og start CSI-tjenesten på nytt.
 
 Åpne **Innstillinger → Kamerainnstillinger** i Centauri3D på Pi-en for å justere lysstyrke, kontrast, fargemetning og gamma. OV5647 bruker automatisk eksponering, forsterkning og hvitbalanse som standard. Verdiene lagres på Pi-en, og samme bilde brukes i OctoPrint, på hovedserveren og i appen. Det kan ta noen sekunder før forhåndsvisningen viser de nye verdiene.
+
+## Vedlikehold av skrivernoder
+
+På noden åpner du **Serverrolle** og velger **Tillat oppdateringer og omstart** for paringen til hovedserveren. På hovedserveren bruker du **Innstillinger → Oppdateringer → Skrivernoder**. Hver oppføring viser versjonen noden kjører og har egne knapper for klargjøring og omstart. Hovedserveren følger én klargjøring om gangen. Når pakken er klar, åpner du nodens oppdateringsside for nedlasting og APT-installasjon.
+
+Omstart fra hovedserveren krever hovedserverens administratorpassord. Noden kontrollerer at skriveren er ledig før den planlegger omstart. Strømstyring er aktivert ved førstegangsoppsett av nye Centauri3D OS-bilder. På eksisterende installasjoner kan du aktivere den lokalt på hver vert:
+
+```sh
+sudo systemctl enable --now centauri3d-host-power.socket
+```
