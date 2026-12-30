@@ -52,11 +52,25 @@ Vanlige Debian-oppdateringer og Centauri3D-utgivelser har hver sin kilde. Når d
 
 Stå i mappen der pakken ligger. Skriv `ls` og trykk Enter for å se filnavnet. Bytt ut `filnavn.deb` med navnet du ser.
 
+Forhåndsvis hva APT vil gjøre:
+
 ```sh
-sudo apt install --no-remove ./filnavn.deb
+sudo apt install --simulate --no-remove ./filnavn.deb
 ```
 
-Vent til APT er ferdig og åpne Centauri3D på nytt. Ved oppgradering av Centauri3D kan kontrollpanelet og terminaløkten koble fra mens tjenesten starter. Til slutt kan du gå tilbake til **Linux-terminal og APT** og trykke **Lukk terminaløkten**.
+Start deretter installasjonen som en egen Linux-jobb. Da fortsetter APT hvis oppgraderingen av Centauri3D lukker nettleserterminalen.
+
+```sh
+sudo systemd-run --unit=centauri3d-apt --collect /usr/bin/apt-get -y --no-remove install "$(realpath ./filnavn.deb)"
+```
+
+Åpne Centauri3D på nytt når tjenesten er oppe. Du kan sjekke installasjonsloggen med denne kommandoen:
+
+```sh
+sudo journalctl -u centauri3d-apt -b -n 50 --no-pager
+```
+
+Til slutt kan du gå tilbake til **Linux-terminal og APT** og trykke **Lukk terminaløkten**.
 
 ### Slå på terminalintegrasjonen på en ordinær Debian-server
 
