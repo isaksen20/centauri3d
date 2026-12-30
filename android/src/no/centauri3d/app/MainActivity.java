@@ -668,6 +668,7 @@ public final class MainActivity extends Activity {
         tile(tools,getString(R.string.sok_pa_nettverket),true,this::discover);
         tile(tools,getString(R.string.oppgi_ip),false,() -> add(new JSONObject()));
         body.addView(tools);
+        full(body,getString(R.string.usb_printer_add),false,this::addUSBManually);
         space(body,12);
         refreshPrinterSummaries();
         full(body,getString(R.string.diagnostikk),false,() -> diagnosticsPage(this::showPrinters));
@@ -1202,8 +1203,12 @@ public final class MainActivity extends Activity {
             for (int i=0;i<list.length();i++) {
                 JSONObject item = list.optJSONObject(i);
                 if (item != null) full(body,item.optString("name")+"  ·  "+item.optString("address"),
-                        false,() -> add(item));
+                        false,() -> {
+                            if ("marlin".equals(item.optString("kind"))) beginUSBPair(item.optString("address"),item.optString("name"));
+                            else add(item);
+                        });
             }
+            full(body,getString(R.string.usb_printer_add),false,this::addUSBManually);
             full(body,getString(R.string.oppgi_ip_manuelt),true,() -> add(new JSONObject()));
         }, e -> { if (page == token) { body.removeAllViews(); paragraph(body,message(e));
             full(body,getString(R.string.oppgi_ip_manuelt),true,() -> add(new JSONObject())); } });
@@ -1222,6 +1227,44 @@ public final class MainActivity extends Activity {
             }
         }
         return String.join(",", addresses);
+    }
+
+    private void addUSBManually() {
+        scaffold("add",modeName(),getString(R.string.usb_printer_add),this::showPrinters);
+        LinearLayout form=card(body);
+        EditText address=input(form,getString(R.string.ip_adresse),"192.168.1.148","",false);
+        EditText name=input(form,getString(R.string.visningsnavn),getString(R.string.valgfritt),"",false);
+        full(form,getString(R.string.koble_til),true,() -> beginUSBPair(value(address),value(name)));
+    }
+
+    private void beginUSBPair(String address,String name) {
+        final boolean mode=useRemote;
+        operation(getString(R.string.kobler_til_skriver),() -> new JSONObject(call(mode,"usb_pair_start","",
+                json("address",address,"name",name,"label","Centauri3D Android"))),request -> {
+            scaffold("add",modeName(),getString(R.string.usb_printer_add),this::showPrinters);
+            paragraph(body,getString(R.string.usb_printer_approve));
+            String host=Uri.parse(request.optString("address")).getHost();
+            if (host!=null && !host.isEmpty()) {
+                Uri node=new Uri.Builder().scheme("https").encodedAuthority(host+":8554").path("/admin/usb").build();
+                full(body,getString(R.string.usb_printer_open_node),true,() -> {
+                    Intent open=new Intent(Intent.ACTION_VIEW,node);
+                    if (open.resolveActivity(getPackageManager())!=null) startActivity(open);
+                });
+            }
+            pollUSBPair(mode,request.getString("id"),page);
+        });
+    }
+
+    private void pollUSBPair(boolean mode,String id,long currentPage) {
+        if (page!=currentPage || isFinishing() || isDestroyed()) return;
+        async(() -> new JSONObject(call(mode,"usb_pair_status",id,null)),result -> {
+            if (page!=currentPage) return;
+            switch (result.optString("state")) {
+                case "approved": select(result.getJSONObject("printer")); break;
+                case "denied": showError(getString(R.string.usb_printer_denied)); break;
+                default: timer.postDelayed(() -> pollUSBPair(mode,id,currentPage),2000);
+            }
+        },error -> { if (page==currentPage) showError(message(error)); });
     }
 
     private void add(JSONObject found) {

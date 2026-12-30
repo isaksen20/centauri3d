@@ -496,4 +496,8 @@
     <string name="failure_recheck_install">Vérifier de nouveau l’installation</string>
     <string name="camera_fullscreen">Plein écran</string>
     <string name="camera_exit_fullscreen">Quitter le plein écran</string>
+    <string name="usb_printer_add">Ajouter une imprimante Marlin USB</string>
+    <string name="usb_printer_approve">Approuvez la connexion dans Rôle du serveur sur le nœud imprimante.</string>
+    <string name="usb_printer_open_node">Ouvrir le nœud imprimante</string>
+    <string name="usb_printer_denied">La connexion a été refusée sur le nœud imprimante.</string>
 </resources>

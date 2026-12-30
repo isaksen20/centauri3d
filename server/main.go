@@ -59,6 +59,7 @@ type app struct {
 	usbAvailable    bool
 	usbRole         usbRole
 	usbReady        atomic.Bool
+	usbPending      map[string]*usbRequest
 	updates         updates.Checker
 	slicer          *slicerState
 	failure         *failureMonitor

@@ -496,4 +496,8 @@
     <string name="failure_recheck_install">インストールを再確認</string>
     <string name="camera_fullscreen">全画面</string>
     <string name="camera_exit_fullscreen">全画面を終了</string>
+    <string name="usb_printer_add">Marlin USB プリンターを追加</string>
+    <string name="usb_printer_approve">プリンターノードのサーバーロール画面で接続を承認してください。</string>
+    <string name="usb_printer_open_node">プリンターノードを開く</string>
+    <string name="usb_printer_denied">プリンターノードで接続が拒否されました。</string>
 </resources>

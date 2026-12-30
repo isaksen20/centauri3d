@@ -522,4 +522,8 @@
     <string name="failure_recheck_install">Check installation again</string>
     <string name="camera_fullscreen">Full screen</string>
     <string name="camera_exit_fullscreen">Exit full screen</string>
+    <string name="usb_printer_add">Add Marlin USB printer</string>
+    <string name="usb_printer_approve">Approve the connection under Server role on the printer node.</string>
+    <string name="usb_printer_open_node">Open printer node</string>
+    <string name="usb_printer_denied">The connection was declined on the printer node.</string>
 </resources>

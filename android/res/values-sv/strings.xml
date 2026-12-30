@@ -496,4 +496,8 @@
     <string name="failure_recheck_install">Kontrollera installationen igen</string>
     <string name="camera_fullscreen">Helskärm</string>
     <string name="camera_exit_fullscreen">Avsluta helskärm</string>
+    <string name="usb_printer_add">Lägg till Marlin USB-skrivare</string>
+    <string name="usb_printer_approve">Godkänn anslutningen under Serverroll på skrivarnoden.</string>
+    <string name="usb_printer_open_node">Öppna skrivarnoden</string>
+    <string name="usb_printer_denied">Anslutningen avvisades på skrivarnoden.</string>
 </resources>

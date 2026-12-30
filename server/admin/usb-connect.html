@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="nb">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Centauri3D · Legg til USB-skriver</title><link rel="stylesheet" href="/admin/style.css"></head>
+<body><main class="login wizard"><article>
+<h1>Godkjenn på USB-skrivernoden</h1>
+<p>Åpne <strong>Serverrolle</strong> på Pi-en og godkjenn tilkoblingen fra denne hovedserveren.</p>
+<p><a href="{{.Node}}" target="_blank" rel="noopener noreferrer">Åpne USB-skrivernoden</a></p>
+<form id="usb-connect-status" method="post" action="/admin/usb/connect">
+<input type="hidden" name="csrf" value="{{.CSRF}}">
+<input type="hidden" name="request" value="{{.ID}}">
+<button>Kontroller tilkoblingen</button>
+</form>
+<p id="usb-connect-message" role="status">{{.Message}}</p>
+<p><a href="/admin#printers">Tilbake til skrivere</a></p>
+</article></main><script src="/admin/usb-connect.js" defer></script></body></html>

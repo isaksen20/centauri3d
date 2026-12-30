@@ -12,6 +12,7 @@ import (
 	"log"
 	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"sort"
@@ -113,6 +114,13 @@ func (a *app) adminRoutes() http.Handler {
 	routes.HandleFunc("/admin/linux/", a.terminalProxy)
 	routes.HandleFunc("GET /admin/usb", a.usbSetup)
 	routes.HandleFunc("POST /admin/usb", a.usbSetup)
+	routes.HandleFunc("GET /admin/usb/connect", a.usbConnect)
+	routes.HandleFunc("POST /admin/usb/connect", a.usbConnect)
+	routes.HandleFunc("GET /admin/usb-connect.js", func(w http.ResponseWriter, r *http.Request) {
+		script, _ := adminFiles.ReadFile("admin/usb-connect.js")
+		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
+		w.Write(script)
+	})
 	a.controlRoutes(routes)
 	routes.HandleFunc("GET /admin/slicer", a.adminSlicer)
 	routes.HandleFunc("POST /admin/slicer/enable", a.adminSlicer)
@@ -412,8 +420,20 @@ func (a *app) adminAction(w http.ResponseWriter, r *http.Request) {
 	case "add", "edit":
 		d := bridge.Device{ID: value("id"), Name: value("name"), Address: value("address"), Kind: value("kind"), Key: value("api_key"), Camera: value("camera"), Fingerprint: value("fingerprint")}
 		if value("action") == "add" {
-			_, err = a.hub.Add(d)
-			data.Notice = "Skriveren er lagt til."
+			if d.Kind == "marlin" && d.Key == "" {
+				a.Lock()
+				label := a.settings.Name
+				a.Unlock()
+				var connection bridge.USBPairProgress
+				connection, err = a.hub.StartUSBPair(r.Context(), d.Address, d.Name, label)
+				if err == nil {
+					http.Redirect(w, r, "/admin/usb/connect?request="+url.QueryEscape(connection.ID), http.StatusSeeOther)
+					return
+				}
+			} else {
+				_, err = a.hub.Add(d)
+				data.Notice = "Skriveren er lagt til."
+			}
 		} else {
 			err = a.hub.Update(d, value("clear_key") == "on")
 			data.Notice = "Skriveren er oppdatert."

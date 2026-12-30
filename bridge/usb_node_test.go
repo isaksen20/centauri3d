@@ -49,3 +49,14 @@ func TestMarlinEndpointRequiresLocalEngineOrSecureNode(t *testing.T) {
 		}
 	}
 }
+
+func TestLocalMoonrakerEndpointIsExplicit(t *testing.T) {
+	for _, addr := range []string{"http://127.0.0.1:5000", "http://localhost:7125", "http://127.0.0.1:80"} {
+		if err := validate(Device{Kind: "moonraker", Address: addr}); err == nil {
+			t.Fatalf("allowed unintended local endpoint %s", addr)
+		}
+	}
+	if err := validate(Device{Kind: "moonraker", Address: localMoonrakerAddress}); err != nil {
+		t.Fatal(err)
+	}
+}

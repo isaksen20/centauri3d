@@ -18,12 +18,32 @@
 <p><a href="{{.Address}}">Åpne USB-oppsett</a></p>
 <p>Velg USB-port og hastighet i OctoPrint. Opprett en API-nøkkel og lagre den her. Hovedserveren finner noden når USB-skriveren er tilkoblet.</p>
 <p>{{if .Ready}}Skriveren er tilkoblet og kan oppdages.{{else}}Venter på en tilkoblet USB-skriver og en gyldig API-nøkkel.{{end}}</p>
-<p>Fingeravtrykk til hovedserveren</p><code>{{.Fingerprint}}</code>
+<h2>Godkjenn skrivertilkoblinger</h2>
+{{if .Pending}}
+{{range .Pending}}
+<form class="stack editor" method="post" action="/admin/usb">
+<input type="hidden" name="csrf" value="{{$.CSRF}}">
+<input type="hidden" name="peer" value="{{.ID}}">
+<p><strong>{{.Label}}</strong> · {{.IP}}</p>
+<div><button class="primary" name="peer_action" value="approve">Godkjenn</button> <button name="peer_action" value="deny">Avvis</button></div>
+</form>
+{{end}}
+{{else}}<p>Ingen nye forespørsler.</p>{{end}}
+<p><a href="/admin/usb">Oppdater listen</a></p>
+{{if .Peers}}
+<h2>Godkjente tilkoblinger</h2>
+{{range .Peers}}
+<form method="post" action="/admin/usb">
+<input type="hidden" name="csrf" value="{{$.CSRF}}">
+<input type="hidden" name="peer" value="{{.ID}}">
+<p>{{.Label}} · {{.IP}} <button name="peer_action" value="revoke">Fjern tilgang</button></p>
+</form>
+{{end}}{{end}}
+<details><summary>Fingeravtrykk for eldre hovedservere</summary><p><code>{{.Fingerprint}}</code></p></details>
 {{end}}
 <p><a href="/admin#printers">Gå til skrivere</a></p>
 </article></main></body></html>
 
 {{define "usb-node-fields"}}{{if eq .Kind "marlin"}}
-<label>OctoPrint API-nøkkel<input name="api_key" type="password" autocomplete="off" maxlength="128" required></label>
-<label>Fingeravtrykk fra nodens serverrolle<input name="fingerprint" maxlength="128" required></label>
+<small>Godkjenn tilkoblingen på USB-skrivernoden.</small>
 {{end}}{{end}}

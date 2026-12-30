@@ -496,4 +496,8 @@
     <string name="failure_recheck_install">Installation erneut prüfen</string>
     <string name="camera_fullscreen">Vollbild</string>
     <string name="camera_exit_fullscreen">Vollbild beenden</string>
+    <string name="usb_printer_add">Marlin-USB-Drucker hinzufügen</string>
+    <string name="usb_printer_approve">Bestätige die Verbindung unter Serverrolle auf dem Druckerknoten.</string>
+    <string name="usb_printer_open_node">Druckerknoten öffnen</string>
+    <string name="usb_printer_denied">Die Verbindung wurde am Druckerknoten abgelehnt.</string>
 </resources>

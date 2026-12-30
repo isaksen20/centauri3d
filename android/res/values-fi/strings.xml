@@ -496,4 +496,8 @@
     <string name="failure_recheck_install">Tarkista asennus uudelleen</string>
     <string name="camera_fullscreen">Koko näyttö</string>
     <string name="camera_exit_fullscreen">Poistu koko näytöstä</string>
+    <string name="usb_printer_add">Lisää Marlin USB -tulostin</string>
+    <string name="usb_printer_approve">Hyväksy yhteys tulostinsolmun palvelinrooliasetuksissa.</string>
+    <string name="usb_printer_open_node">Avaa tulostinsolmu</string>
+    <string name="usb_printer_denied">Yhteys hylättiin tulostinsolmussa.</string>
 </resources>

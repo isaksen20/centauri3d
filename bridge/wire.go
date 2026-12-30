@@ -17,6 +17,8 @@ import (
 	"syscall"
 	"time"
 
+	"centauri3d/internal/usbpair"
+
 	"github.com/gorilla/websocket"
 )
 
@@ -92,6 +94,10 @@ func (p *Printer) requestSized(ctx context.Context, c *http.Client, method, endp
 		r.ContentLength = size
 	}
 	if p.Kind == "marlin" && u.Scheme == "https" {
+		if usbpair.ValidToken(p.Key) {
+			r.Header.Del("X-Api-Key")
+			r.Header.Set("Authorization", "Bearer "+p.Key)
+		}
 		// A Printer is serialized by the Hub during calls and by its owner while probed.
 		if p.usbTransport == nil {
 			pin, err := usbPin(p.Fingerprint)
@@ -275,7 +281,7 @@ func DiscoverOn(addresses []string) []Device {
 	wg.Add(1)
 	go func() {
 		defer wg.Done()
-		nodes := discoverUSB(broadcasts)
+		nodes := discoverUSB(addresses)
 		lock.Lock()
 		out = append(out, nodes...)
 		lock.Unlock()

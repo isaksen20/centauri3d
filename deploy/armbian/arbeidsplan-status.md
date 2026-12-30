@@ -54,3 +54,11 @@ Fullskjermkamera kan gjennomføres uavhengig. Gjenbruk den aktive kameravisninge
 - Søket annonserer en USB-node etter at OctoPrint har rapportert en aktiv USB-seriell tilkobling. Hovedserveren kan styre både Pi-noden og en vanlig nettverkstilkoblet CC1. Det skrives ingen printerfirmware.
 - Linux-terminalen bruker Cockpit med lokal socket, Linux-pålogging, ny Centauri3D-bekreftelse og en tidsbegrenset økt. Terminalen er tilgjengelig på dedikerte Pi-testbilder. Debian-verter kan aktivere den med et eget vertsskript. APT-veiledningen beskriver både Debian-pakker og vanlig manuell Centauri3D-oppgradering.
 - Debian 13-integrasjonstesten bekreftet søk, tilkoblet Marlin-simulator, innlesing av temperatur, filopplasting fra hovedserveren og utføring av den opplastede testfilen på en pseudoterminal. Separat test logget inn som Linux-bruker i Cockpit, kjørte `apt-get --version` gjennom en PTY og stengte tilgangen da terminaløkten ble deaktivert. Fysisk Raspberry Pi og Marlin-maskinvare er neste akseptansetest. Klipper over direkte USB er en separat leveranse.
+
+## Godkjenning av USB-node og test av serveroppdatering
+
+Centauri3D Web og Android kan velge en tilkoblet Marlin USB-node fra lokalnettsøket. Noden krever at en administrator godkjenner den enkelte klienten. Centauri3D gir godkjente klienter en avgrenset tilgang og bruker OctoPrint-nøkkelen internt på Pi-en. Sertifikatet låses fra første kontakt, forespørsler utløper, og tilgang kan fjernes under **Serverrolle**. Eksisterende tilkoblinger med API-nøkkel fungerer videre.
+
+Pi-en ble oppgradert fra `0.3.19~marlin3-1` til `0.3.20-1` via nettleserterminalen. Den installerte versjonen verifiserte signaturen på manifest og ARM64-pakke. APT-simuleringen endret bare `centauri3d`. Den separate systemd-jobben installerte pakken, og Marlin-skriveren forble registrert. En testhovedserver fant den fysiske Pi-en med lokal kringkasting og leste dyse- og platetemperaturen etter godkjenning. Testtilgangen ble opphevet og avvist ved neste forespørsel.
+
+Neste skriveretappe begynner med støtte for en eksisterende Moonraker på `http://127.0.0.1:7125`. Den deler den vanlige Klipper-adapteren. Fysisk Klipper over USB og oppsett av klippy gjenstår.

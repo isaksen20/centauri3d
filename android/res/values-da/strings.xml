@@ -496,4 +496,8 @@
     <string name="failure_recheck_install">Tjek installationen igen</string>
     <string name="camera_fullscreen">Fuld skærm</string>
     <string name="camera_exit_fullscreen">Afslut fuld skærm</string>
+    <string name="usb_printer_add">Tilføj Marlin USB-printer</string>
+    <string name="usb_printer_approve">Godkend forbindelsen under Serverrolle på printernoden.</string>
+    <string name="usb_printer_open_node">Åbn printernoden</string>
+    <string name="usb_printer_denied">Forbindelsen blev afvist på printernoden.</string>
 </resources>

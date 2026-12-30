@@ -496,4 +496,8 @@
     <string name="failure_recheck_install">重新检查安装</string>
     <string name="camera_fullscreen">全屏</string>
     <string name="camera_exit_fullscreen">退出全屏</string>
+    <string name="usb_printer_add">添加 Marlin USB 打印机</string>
+    <string name="usb_printer_approve">请在打印机节点的服务器角色页面批准连接。</string>
+    <string name="usb_printer_open_node">打开打印机节点</string>
+    <string name="usb_printer_denied">打印机节点拒绝了连接。</string>
 </resources>

@@ -10,11 +10,17 @@ import (
 	"net/url"
 	"strings"
 	"time"
+
+	"centauri3d/internal/usbpair"
 )
 
 const usbLocalAddress = "http://127.0.0.1:5000"
+const localMoonrakerAddress = "http://127.0.0.1:7125"
 
 func (d Device) endpoint() (*url.URL, error) {
+	if d.Kind == "moonraker" && d.Address == localMoonrakerAddress {
+		return url.Parse(localMoonrakerAddress)
+	}
 	if d.Kind != "marlin" {
 		return printerURL(d.Address)
 	}
@@ -22,7 +28,7 @@ func (d Device) endpoint() (*url.URL, error) {
 		return url.Parse(usbLocalAddress)
 	}
 	u, err := printerURL(d.Address)
-	if err != nil || u.Scheme != "https" || u.Port() != "8555" {
+	if err != nil || u.Scheme != "https" || u.Port() != usbpair.Port {
 		return nil, errors.New("Bruk http://127.0.0.1:5000 for egen USB-skriver eller https://PI-IP:8555 for en USB-node")
 	}
 	return u, nil

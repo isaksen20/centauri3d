@@ -1,6 +1,11 @@
 package main
 
 import (
+	"bytes"
+	"encoding/json"
+	"path/filepath"
+
+	"centauri3d/internal/usbpair"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -91,5 +96,79 @@ func TestSelectingUSBNodeOpensSetupOnce(t *testing.T) {
 	}
 	if a.usbConfig().Key != "example" {
 		t.Fatal("API key was not saved")
+	}
+}
+
+func TestUSBPeerNeedsLocalApprovalAndCanBeRevoked(t *testing.T) {
+	a := &app{directory: t.TempDir(), usbRole: usbRole{Role: "node", Key: "internal-octo-key"}}
+	a.usbReady.Store(true)
+	var forwardedKey string
+	handler := a.usbEdge(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		forwardedKey = r.Header.Get("X-Api-Key")
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	secret := usbpair.Secret()
+	request := func(path, peer, token string, payload any) *httptest.ResponseRecorder {
+		var payloadBytes []byte
+		if payload != nil {
+			payloadBytes, _ = json.Marshal(payload)
+		}
+		req := httptest.NewRequest(http.MethodPost, "https://localhost:8555"+path, bytes.NewReader(payloadBytes))
+		req.RemoteAddr = peer
+		if token != "" {
+			req.Header.Set("Authorization", "Bearer "+token)
+		}
+		rec := httptest.NewRecorder()
+		handler.ServeHTTP(rec, req)
+		return rec
+	}
+	first := request("/node/pair", "127.0.0.1:12345", "", usbpair.Request{Label: "Master", Secret: secret})
+	var pair usbpair.Reply
+	if first.Code != http.StatusCreated || json.Unmarshal(first.Body.Bytes(), &pair) != nil || pair.State != usbpair.Pending {
+		t.Fatalf("start pairing: HTTP %d", first.Code)
+	}
+	poll := func(peer, key string) (int, usbpair.Reply) {
+		res := request("/node/pair/status", peer, "", usbpair.Request{ID: pair.ID, Secret: key})
+		var response usbpair.Reply
+		_ = json.Unmarshal(res.Body.Bytes(), &response)
+		return res.Code, response
+	}
+	if code, pending := poll("127.0.0.1:10000", secret); code != http.StatusOK || pending.Token != "" {
+		t.Fatalf("unexpected token before approval, HTTP %d", code)
+	}
+	if err := a.manageUSBPeer("approve", pair.ID); err != nil {
+		t.Fatal(err)
+	}
+	for _, wrong := range []struct{ ip, secret string }{{"127.0.0.2:10000", secret}, {"127.0.0.1:10000", usbpair.Secret()}} {
+		if code, resp := poll(wrong.ip, wrong.secret); code != http.StatusNotFound || resp.Token != "" {
+			t.Fatalf("unrelated client received pairing result, HTTP %d", code)
+		}
+	}
+	if len(a.usbConfig().Peers) != 0 {
+		t.Fatal("issued token before the legitimate client claimed it")
+	}
+	code, approved := poll("127.0.0.1:10000", secret)
+	if code != http.StatusOK || !usbpair.ValidToken(approved.Token) || approved.Token == "internal-octo-key" {
+		t.Fatal("did not issue node-scoped authorization")
+	}
+	if code, retried := poll("127.0.0.1:10000", secret); code != http.StatusOK || retried.Token != approved.Token {
+		t.Fatal("retry changed authorization")
+	}
+	var disk usbRole
+	if err := readJSONFile(filepath.Join(a.directory, "usb-node.json"), &disk); err != nil || disk.Peers[digest(approved.Token)].Label != "Master" {
+		t.Fatal("did not persist approved client")
+	}
+	res := request("/node/api/job", "127.0.0.1:10000", approved.Token, nil)
+	if res.Code != http.StatusNoContent || forwardedKey != "internal-octo-key" {
+		t.Fatal("did not forward the locally owned OctoPrint key")
+	}
+	if err := a.manageUSBPeer("revoke", digest(approved.Token)); err != nil {
+		t.Fatal(err)
+	}
+	if rec := request("/node/api/job", "127.0.0.1:10000", approved.Token, nil); rec.Code != http.StatusNotFound {
+		t.Fatal("revoked client retained printer access")
+	}
+	if _, revoked := poll("127.0.0.1:10000", secret); revoked.Token != "" {
+		t.Fatal("pairing retry restored revoked access")
 	}
 }

@@ -40,6 +40,7 @@ type Printer struct {
 type Hub struct {
 	sync.Mutex
 	printers map[string]*Printer
+	usbPairs map[string]*usbEnrollment
 	file     string
 }
 
@@ -175,7 +176,7 @@ func (h *Hub) Add(d Device) (Device, error) {
 		d.Name = map[string]string{"cc1": "Centauri Carbon", "moonraker": "Klipper", "octoprint": "OctoPrint", "marlin": "Marlin USB"}[d.Kind]
 	}
 	if d.Kind == "moonraker" {
-		u, _ := printerURL(d.Address)
+		u, _ := d.endpoint()
 		if u.Port() == "" && u.Scheme == "http" && !strings.HasPrefix(d.Address, "http://") {
 			u.Host = net.JoinHostPort(u.Hostname(), "7125")
 			d.Address = u.String()
@@ -249,6 +250,14 @@ func (h *Hub) Call(op, id string, data []byte) (any, error) {
 		return h.List(), nil
 	case "discover":
 		return Discover(), nil
+	case "usb_pair_start":
+		var args struct{ Address, Name, Label string }
+		if err := json.Unmarshal(data, &args); err != nil {
+			return nil, err
+		}
+		return h.StartUSBPair(context.Background(), args.Address, args.Name, args.Label)
+	case "usb_pair_status":
+		return h.CheckUSBPair(context.Background(), id)
 	case "add":
 		var d Device
 		if err := json.Unmarshal(data, &d); err != nil {

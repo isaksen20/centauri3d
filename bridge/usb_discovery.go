@@ -54,7 +54,7 @@ func ServeUSBDiscovery(ctx context.Context, device func() (string, bool)) error 
 	}
 }
 
-func discoverUSB(broadcasts []string) []Device {
+func discoverUSB(addresses []string) []Device {
 	socket, err := net.ListenUDP("udp4", &net.UDPAddr{})
 	if err != nil {
 		return nil
@@ -66,10 +66,21 @@ func discoverUSB(broadcasts []string) []Device {
 	challenge := randomHex(12)
 	request, _ := json.Marshal(usbAnnouncement{Protocol: usbDiscoveryProtocol, Request: challenge})
 	_ = socket.SetDeadline(time.Now().Add(1300 * time.Millisecond))
-	for _, broadcast := range broadcasts {
-		ip := net.ParseIP(broadcast)
-		if ip != nil {
-			_, _ = socket.WriteToUDP(request, &net.UDPAddr{IP: ip, Port: usbDiscoveryPort})
+	networks := []*net.IPNet{}
+	broadcasts := map[string]bool{}
+	for _, address := range addresses {
+		ip, network, err := net.ParseCIDR(address)
+		if err != nil || !private(ip) {
+			continue
+		}
+		networks = append(networks, network)
+		broadcast := append(net.IP(nil), ip.To4()...)
+		for i := range broadcast {
+			broadcast[i] |= ^network.Mask[i]
+		}
+		if key := broadcast.String(); !broadcasts[key] {
+			_, _ = socket.WriteToUDP(request, &net.UDPAddr{IP: broadcast, Port: usbDiscoveryPort})
+			broadcasts[key] = true
 		}
 	}
 	seen := map[string]bool{}
@@ -81,7 +92,7 @@ func discoverUSB(broadcasts []string) []Device {
 			return nodes
 		}
 		ip := source.IP.String()
-		if seen[ip] || !private(source.IP) || source.Port != usbDiscoveryPort {
+		if seen[ip] || !lanpair.FromLocalNetwork(source.IP, networks) || source.Port != usbDiscoveryPort {
 			continue
 		}
 		var reply usbAnnouncement

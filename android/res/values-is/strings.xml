@@ -496,4 +496,8 @@
     <string name="failure_recheck_install">Athuga uppsetningu aftur</string>
     <string name="camera_fullscreen">Heilskjár</string>
     <string name="camera_exit_fullscreen">Hætta í heilskjá</string>
+    <string name="usb_printer_add">Bæta við Marlin USB-prentara</string>
+    <string name="usb_printer_approve">Samþykktu tenginguna undir Hlutverk þjóns á prenthnútnum.</string>
+    <string name="usb_printer_open_node">Opna prenthnút</string>
+    <string name="usb_printer_denied">Tengingunni var hafnað á prenthnútnum.</string>
 </resources>

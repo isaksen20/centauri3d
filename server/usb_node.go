@@ -18,15 +18,17 @@ import (
 
 	"centauri3d/bridge"
 	"centauri3d/internal/lanpair"
+	"centauri3d/internal/usbpair"
 )
 
 const usbService = "/usr/lib/systemd/system/centauri3d-usb.service"
 const usbCookie = "centauri3d_usb"
-const usbPort = "8555"
+const usbPort = usbpair.Port
 
 type usbRole struct {
-	Role string
-	Key  string
+	Role  string
+	Key   string
+	Peers map[string]usbPeer `json:",omitempty"`
 }
 
 func (a *app) usbConfig() usbRole {
@@ -55,23 +57,37 @@ func (a *app) usbSetup(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "Ugyldig skjemaøkt", http.StatusForbidden)
 			return
 		}
-		next := config
-		next.Role = r.PostForm.Get("role")
-		switch next.Role {
-		case "main":
-			next.Key = ""
-		case "node":
-			if value := strings.TrimSpace(r.PostForm.Get("key")); value != "" {
-				next.Key = value
+		if action := r.PostForm.Get("peer_action"); action != "" {
+			if err := a.manageUSBPeer(action, r.PostForm.Get("peer")); err != nil {
+				http.Error(w, err.Error(), http.StatusUnprocessableEntity)
+				return
 			}
-		default:
+			http.Redirect(w, r, "/admin/usb", http.StatusSeeOther)
+			return
+		}
+		role := r.PostForm.Get("role")
+		if role != "main" && role != "node" {
 			http.Error(w, "Velg en serverrolle", http.StatusBadRequest)
 			return
 		}
 		a.Lock()
-		openSetup := a.usbRole.Role != "node" && next.Role == "node"
+		next := a.usbRole
+		next.Role = role
+		if role == "main" {
+			next.Key = ""
+			next.Peers = nil
+		} else if value := strings.TrimSpace(r.PostForm.Get("key")); value != "" {
+			next.Key = value
+		}
+		openSetup := a.usbRole.Role != "node" && role == "node"
 		err := writeJSONFile(filepath.Join(a.directory, "usb-node.json"), next)
 		if err == nil {
+			if next.Key != a.usbRole.Key || role != a.usbRole.Role {
+				a.usbReady.Store(false)
+			}
+			if role == "main" {
+				a.usbPending = nil
+			}
 			a.usbRole = next
 		}
 		a.Unlock()
@@ -87,10 +103,12 @@ func (a *app) usbSetup(w http.ResponseWriter, r *http.Request) {
 	}
 	fingerprint, _ := serverFingerprint(a.directory)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	pending, peers := a.pendingUSBPeers()
 	data := struct {
 		CSRF, Role, Address, Fingerprint, Notice string
 		Ready                                    bool
-	}{session.CSRF, config.Role, usbSetupURL(r.Host), fingerprint, message, a.usbReady.Load()}
+		Pending, Peers                           []shownUSBPeer
+	}{session.CSRF, config.Role, usbSetupURL(r.Host), fingerprint, message, a.usbReady.Load(), pending, peers}
 	if err := adminPage.ExecuteTemplate(w, "usb.html", data); err != nil {
 		log.Printf("Kunne ikke vise USB-oppsett: %v", err)
 	}
@@ -158,14 +176,27 @@ func (a *app) usbEdge(proxy http.Handler) http.Handler {
 			http.NotFound(w, r)
 			return
 		}
+		if r.URL.Path == "/node/pair" || r.URL.Path == "/node/pair/status" {
+			a.usbPairAPI(w, r)
+			return
+		}
 		if strings.HasPrefix(r.URL.Path, "/node/") {
 			endpoint := strings.TrimPrefix(r.URL.Path, "/node")
-			provided := r.Header.Get("X-Api-Key")
-			if !usbAPIAllowed(r.Method, endpoint) || config.Key == "" ||
-				subtle.ConstantTimeCompare([]byte(digest(provided)), []byte(digest(config.Key))) != 1 {
+			if !usbAPIAllowed(r.Method, endpoint) || config.Key == "" {
 				http.NotFound(w, r)
 				return
 			}
+			bearer, _ := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
+			if usbpair.ValidToken(bearer) {
+				if _, allowed := config.Peers[digest(bearer)]; !allowed {
+					http.NotFound(w, r)
+					return
+				}
+			} else if provided := r.Header.Get("X-Api-Key"); subtle.ConstantTimeCompare([]byte(digest(provided)), []byte(digest(config.Key))) != 1 {
+				http.NotFound(w, r)
+				return
+			}
+			r.Header.Set("X-Api-Key", config.Key)
 			r.URL.Path = endpoint
 			r.URL.RawPath = ""
 			r.Header.Del("Cookie")
