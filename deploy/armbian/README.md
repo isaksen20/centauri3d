@@ -25,6 +25,37 @@ Bruk bildet for den nøyaktige Orange Pi-modellen. Kort med samme prosessor har 
 
 Hvis Etcher melder om feil ved utpakking eller verifisering, pakk ut `.img.xz` til `.img` og prøv igjen. Du kan også velge den komprimerte filen direkte som et egendefinert bilde i [Armbian Imager](https://docs.armbian.com/getting-started/writing-the-image/).
 
+### Førstegangsoppsett fra fil på Raspberry Pi
+
+Testbildet fra `0.3.18~ota1-1` for Raspberry Pi 3 og 4 har `usrwificonfig.txt` på den lesbare oppstartspartisjonen. Etter flashing åpner du denne partisjonen på PC-en og fyller ut filen med et vanlig tekstprogram. Lagre den som UTF-8 med samme filnavn.
+
+```ini
+WIFI_SSID=
+WIFI_PASSWORD=
+WIFI_COUNTRY=NO
+USERNAME=
+PASSWORD=
+```
+
+- Skriv nettverksnavnet og Wi-Fi-passordet rett etter `=` ved bruk av WPA2-Personal. Tegn som `#`, `=` og anførselstegn inne i feltet er en del av verdien. Bruk riktig landkode. Ved Ethernet lar du navn og Wi-Fi-passord stå tomme.
+- Velg Centauri3D-brukernavn og passord på minst 12 tegn. Disse gjelder Centauri3D. Eventuell Linux-bruker opprettes via Armbians lokale konsoll.
+- Sett inn kortet og start Pi-en. Etter oppstart åpner du **https://centauri3d.local:8554/** fra en annen enhet på lokalnettet og logger inn med brukeren fra filen. Hvis lokalnavnet ikke virker, bruk IP-adressen fra ruterens klientliste. Serveren bruker et eget sertifikat som kan bekreftes med `sudo centauri3d fingerprint -data /var/lib/centauri3d` på Pi-en.
+- Hvis Wi-Fi ikke får adresse, kan du slå av enheten og rette filen på PC-en, eller bruke Ethernet med tomme Wi-Fi-felt. Sjekk eventuelt `sudo journalctl -b -u centauri3d-image-setup` på konsollen. Mens administratoroppsettet venter, er Centauri3D bare tilgjengelig fra selve enheten.
+- Etter vellykket import erstattes filen med en tom mal. Flash-lagring kan fortsatt inneholde rester av tidligere innhold. Oppbevar minnekortet forsvarlig.
+
+Denne flyten gjelder nyere Raspberry Pi-testbilder. Eldre bilder og Orange Pi bruker konsollflyten beskrevet nedenfor.
+
+### Test en signert serveroppdatering
+
+Pakk ut oppdateringstesten på Pi-en og kjør kommandoene fra mappen med den signerte listen og ARM64-pakken. Vent til skriverne er ledige. Debian oppgraderer serveren og restarter tjenesten.
+
+```sh
+centauri3d verify-update -manifest release-signed.json centauri3d_0.3.18-1_arm64.deb &&
+  sudo apt install --no-remove ./centauri3d_0.3.18-1_arm64.deb
+```
+
+**Oppdateringer** i nettgrensesnittet bruker den signerte listen på GitHub når en signert utgivelse er publisert. Serveren kontrollerer signaturen og sjekksummen før nedlasting i nettgrensesnittet. Nettpanelet kan laste ned pakken. Selve installasjonen i dette testbildet gjøres med APT.
+
 ### Førstegangsoppsett over seriekonsoll
 
 Bruk seriekonsollen på Orange Pi Zero 3W, eller på Orange Pi 4 Pro hvis skjermbildet uteblir. Koble en 3,3 V USB–UART-adapter til kortets feilsøkingskontakt som vist i håndboken for [Zero 3W](https://cdn.promelec.ru/upload/items/2026/10/22/OrangePi_Zero3W_A733_User%20Manual_v1.0.pdf) eller [4 Pro](https://orangepi.net/wp-content/uploads/2026/01/OrangePi_4_Pro_A733_User-Manual_v1.4.pdf). Bruk 115200 baud, 8 databiter, ingen paritet, 1 stoppbit og ingen flytkontroll. Fullfør [Armbians første innlogging](https://docs.armbian.com/getting-started/first-boot-and-login/) og kjør `sudo cat /var/lib/centauri3d-setup/setup-code` for å lese koden. Åpne deretter veiviseren på `https://centauri3d.local:8554/` på en annen enhet på lokalnettet.
@@ -46,7 +77,7 @@ podman run --rm -v "$PWD:/workspace" localhost/centauri3d-image-builder:trixie \
 
 Bruk kortets bildesuffiks uten `.img.xz` i stedet for `all` for å bygge ett kort. Bygget krever nett og flere GB ledig plass. Det kjører uten privilegert container eller loop-enheter. På SELinux-systemer kan arbeidsområdet trenge volumflagget `:Z`.
 
-[Prosjektets låste Armbian-utgaver](images.json) kontrolleres med SHA-256. Bygget legger inn Centauri3D og nødvendige Debian-avhengigheter i rotfilsystemet. Partisjonstabellen og det kortspesifikke oppstartsoppsettet fra Armbian beholdes. Hver ny installasjon oppretter sitt eget sertifikat og sin egen oppsettskode ved første oppstart. Basen lagres i `dist/.armbian-cache/`. Ferdige `.img.xz` og tilhørende `.sha256` ligger i `dist/`.
+[Prosjektets låste Armbian-utgaver](images.json) kontrolleres med SHA-256. Bygget legger inn Centauri3D og nødvendige Debian-avhengigheter i rotfilsystemet. Partisjonstabellen og det kortspesifikke oppstartsoppsettet fra Armbian beholdes. Raspberry Pi-bygg legger malen på den eksisterende FAT-partisjonen. Hver ny installasjon oppretter sitt eget sertifikat og sin egen oppsettskode ved første oppstart. Basen lagres i `dist/.armbian-cache/`. Ferdige `.img.xz` og tilhørende `.sha256` ligger i `dist/`.
 
 ```sh
 cd dist

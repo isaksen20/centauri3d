@@ -1,7 +1,8 @@
 {
   "rpi4b": {
     "url": "https://se.sbcmirror.org/armbian-dl/rpi4b/archive/Armbian_26.11.3_Rpi4b_trixie_current_6.18.65_minimal.img.xz",
-    "sha256": "71486b4cbb469d9ffca4b1518893566910b5750bd44d3212f3c0bd73840cc610"
+    "sha256": "71486b4cbb469d9ffca4b1518893566910b5750bd44d3212f3c0bd73840cc610",
+    "boot_config": true
   },
   "orangepi5": {
     "url": "https://se.sbcmirror.org/armbian-dl/orangepi5/archive/Armbian_26.11.3_Orangepi5_trixie_vendor_6.1.172_minimal.img.xz",

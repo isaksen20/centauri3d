@@ -127,7 +127,7 @@ func readJSONFile(name string, out any) error {
 }
 func main() {
 	if len(os.Args) < 2 {
-		log.Fatal("Bruk centauri3d init, serve, fingerprint, pair-code, password eller revoke-all")
+		log.Fatal("Bruk centauri3d init, serve, fingerprint, pair-code, password, revoke-all eller verify-update")
 	}
 	mode := os.Args[1]
 	f := flag.NewFlagSet(mode, flag.ExitOnError)
@@ -136,6 +136,10 @@ func main() {
 	adminListen := f.String("admin-listen", ":"+defaultAdminPort, "Lytteadresse for administrasjon, tom for å slå av")
 	user := f.String("user", "admin", "Brukernavn ved init")
 	setup := f.Bool("setup", false, "Opprett en engangskode for nettleseroppsett ved init")
+	imageLocal := f.Bool("image-setup-local", false, "Begrens uferdig minnekortoppsett til konsollen")
+	imageBoot := f.String("boot", "", "Montert oppstartspartisjon for minnekortoppsett")
+	renderer := f.String("renderer", "", "Netplan-backend i minnekortbildet")
+	manifest := f.String("manifest", "", "Signert oppdateringsliste")
 	address := f.String("address", "", "Lokal IP:port for en engangskode")
 	f.Parse(os.Args[2:])
 	var err error
@@ -149,13 +153,23 @@ func main() {
 			err = initServer(*data, *user)
 		}
 	case "serve":
-		err = serve(*data, *listen, *adminListen)
+		err = serve(*data, *listen, *adminListen, *imageLocal)
+	case "image-setup":
+		err = configureImage(*data, *imageBoot, *renderer)
+	case "image-credentials":
+		err = importImageCredentials(*data, *user, os.Stdin)
 	case "pair-code":
 		err = printInvitation(*data, *address)
 	case "fingerprint":
 		err = printFingerprint(*data)
 	case "password":
 		err = resetPassword(*data)
+	case "verify-update":
+		if *manifest == "" || f.NArg() != 1 {
+			err = errors.New("Bruk centauri3d verify-update -manifest release-signed.json <pakke.deb>")
+		} else {
+			err = verifyLocalServerUpdate(*manifest, f.Arg(0))
+		}
 	case "revoke-all":
 		err = revokePairings(*data)
 	default:
@@ -274,8 +288,8 @@ func serverFingerprint(dir string) (string, error) {
 	h := sha256.Sum256(cert.Bytes)
 	return strings.ToUpper(hex.EncodeToString(h[:])), nil
 }
-func serve(dir, listen, adminListen string) error {
-	a := &app{directory: dir, sessions: make(map[string]session), limit: make(map[string]quota), pairSlots: make(chan struct{}, 2), uploads: make(chan struct{}, 2), discovery: make(chan struct{}, 1), cameraSlots: make(chan struct{}, 6)}
+func serve(dir, listen, adminListen string, imageLocal bool) error {
+	a := &app{updates: updates.ServerChecker(), directory: dir, sessions: make(map[string]session), limit: make(map[string]quota), pairSlots: make(chan struct{}, 2), uploads: make(chan struct{}, 2), discovery: make(chan struct{}, 1), cameraSlots: make(chan struct{}, 6)}
 	a.started = time.Now()
 	a.settings = adminSettings{Name: "Centauri3D", Discovery: true}
 	if err := readJSONFile(filepath.Join(dir, "server-settings.json"), &a.settings); err != nil && !os.IsNotExist(err) {
@@ -288,6 +302,11 @@ func serve(dir, listen, adminListen string) error {
 	}
 	if len(a.credentials.Salt) != 16 || len(a.credentials.Hash) != 32 || (a.credentials.User == "") != a.credentials.Setup {
 		return errors.New("Ugyldig brukeroppsett")
+	}
+	if imageLocal && a.credentials.Setup {
+		listen = imageSetupListen(listen)
+		adminListen = imageSetupListen(adminListen)
+		log.Print("Fullfør førstegangsoppsettet på den fysiske enheten eller med usrwificonfig.txt.")
 	}
 	if err := readJSONFile(filepath.Join(dir, "sessions.json"), &a.sessions); err != nil && !os.IsNotExist(err) {
 		return err

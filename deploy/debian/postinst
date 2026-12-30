@@ -47,7 +47,7 @@ elif deb-systemd-helper debian-installed "$unit" || { [ "$migrated" = true ] && 
 else
     deb-systemd-helper enable "$unit" >/dev/null
 fi
-if [ -d /run/systemd/system ]; then
+if [ -d /run/systemd/system ] && [ "${CENTAURI_IMAGE_DEFER_START:-false}" != true ]; then
     systemctl daemon-reload
     if [ -n "${2:-}" ] || [ "$migrated" = true ]; then
         deb-systemd-invoke try-restart "$unit"

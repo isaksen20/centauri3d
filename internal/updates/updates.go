@@ -2,6 +2,7 @@ package updates
 
 import (
 	"context"
+	"crypto/ed25519"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -20,8 +21,10 @@ import (
 const Repository = "isaksen20/centauri3d-releases"
 const site = "https://github.com/" + Repository
 const feed = "https://raw.githubusercontent.com/" + Repository + "/main/release.json"
+const signedFeed = "https://raw.githubusercontent.com/" + Repository + "/main/release-signed.json"
 const MaxPackage = 64 << 20
 
+var debianVersionPattern = regexp.MustCompile(`^([0-9]{1,8}\.[0-9]{1,8}\.[0-9]{1,8})(~[A-Za-z0-9.]{1,40})?(-[0-9]{1,8})?$`)
 var versionPattern = regexp.MustCompile(`^[0-9]{1,8}\.[0-9]{1,8}\.[0-9]{1,8}(-[0-9]{1,8})?$`)
 
 type Asset struct {
@@ -54,16 +57,23 @@ func Download(ctx context.Context, asset Asset, file *os.File) error {
 	if res.StatusCode != http.StatusOK || (res.ContentLength >= 0 && res.ContentLength != asset.Size) {
 		return errors.New("GitHub leverte ikke den forventede oppdateringspakken")
 	}
+	if err := verifyPackage(asset, res.Body, file); err != nil {
+		return err
+	}
+	_, err = file.Seek(0, io.SeekStart)
+	return err
+}
+
+func verifyPackage(asset Asset, reader io.Reader, output io.Writer) error {
 	hash := sha256.New()
-	n, err := io.Copy(io.MultiWriter(file, hash), io.LimitReader(res.Body, asset.Size+1))
+	n, err := io.Copy(io.MultiWriter(output, hash), io.LimitReader(reader, asset.Size+1))
 	if err != nil {
 		return err
 	}
 	if n != asset.Size || !strings.EqualFold(hex.EncodeToString(hash.Sum(nil)), asset.SHA256) {
 		return errors.New("Oppdateringspakken samsvarer ikke med sjekksummen")
 	}
-	_, err = file.Seek(0, io.SeekStart)
-	return err
+	return nil
 }
 
 type Manifest struct {
@@ -90,12 +100,15 @@ func (m Manifest) valid() bool {
 func (m Manifest) Check(component, installed string) (Status, error) {
 	status := Status{Installed: installed}
 	asset := m.Components[component]
-	if !m.valid() || !versionPattern.MatchString(installed) || !versionPattern.MatchString(asset.Version) {
+	if !m.valid() || !versionPattern.MatchString(asset.Version) {
 		return status, errors.New("Ugyldig eller manglende versjonsinformasjon")
 	}
 	var filename string
 	switch component {
 	case "android":
+		if !versionPattern.MatchString(installed) {
+			return status, errors.New("Ugyldig installert Android-versjon")
+		}
 		if asset.Version != strings.TrimPrefix(m.Tag, "v") {
 			return status, errors.New("Android-versjonen samsvarer ikke med utgivelsen")
 		}
@@ -113,7 +126,21 @@ func (m Manifest) Check(component, installed string) (Status, error) {
 		asset.URL != site+"/releases/download/"+m.Tag+"/"+filename {
 		return status, errors.New("Utgivelsen mangler en gyldig oppdateringsfil")
 	}
-	status.Latest, status.Available = asset, newer(asset.Version, installed)
+	status.Latest = asset
+	if component == "android" {
+		status.Available = newer(asset.Version, installed)
+		return status, nil
+	}
+	current := debianVersionPattern.FindStringSubmatch(installed)
+	if current == nil {
+		return status, errors.New("Ugyldig installert Centauri3D-versjon")
+	}
+	if current[2] != "" && current[1] == strings.TrimPrefix(m.Tag, "v") {
+		// Debian sorts a tilde suffix before the base release.
+		status.Available = true
+	} else {
+		status.Available = newer(asset.Version, current[1]+current[3])
+	}
 	return status, nil
 }
 
@@ -139,13 +166,14 @@ type Checker struct {
 	manifest Manifest
 	err      error
 	expires  time.Time
+	key      ed25519.PublicKey
 }
 
 func (c *Checker) Check(ctx context.Context, component, installed string, refresh bool) (Status, error) {
 	c.Lock()
 	defer c.Unlock()
 	if time.Now().After(c.expires) || (refresh && time.Until(c.expires) < 29*time.Minute) {
-		c.manifest, c.err = load(ctx)
+		c.manifest, c.err = c.load(ctx)
 		delay := 30 * time.Minute
 		if c.err != nil {
 			delay = time.Minute
@@ -158,16 +186,20 @@ func (c *Checker) Check(ctx context.Context, component, installed string, refres
 	return c.manifest.Check(component, installed)
 }
 
-func load(ctx context.Context) (Manifest, error) {
+func (c *Checker) load(ctx context.Context) (Manifest, error) {
 	var m Manifest
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, feed, nil)
+	url, limit := feed, maxManifest
+	if c.key != nil {
+		url, limit = signedFeed, maxEnvelope
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
 		return m, err
 	}
-	c := http.Client{Timeout: 5 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error {
+	client := http.Client{Timeout: 5 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error {
 		return http.ErrUseLastResponse
 	}}
-	res, err := c.Do(req)
+	res, err := client.Do(req)
 	if err != nil {
 		return m, errors.New("Kunne ikke kontakte GitHub")
 	}
@@ -175,8 +207,14 @@ func load(ctx context.Context) (Manifest, error) {
 	if res.StatusCode != http.StatusOK {
 		return m, fmt.Errorf("Oppdateringslisten på GitHub er utilgjengelig (HTTP %d)", res.StatusCode)
 	}
-	data, err := io.ReadAll(io.LimitReader(res.Body, 32<<10))
-	if err != nil || len(data) == 32<<10 || json.Unmarshal(data, &m) != nil || !m.valid() {
+	data, err := io.ReadAll(io.LimitReader(res.Body, int64(limit)+1))
+	if err != nil || len(data) > limit {
+		return m, errors.New("GitHub returnerte en ugyldig oppdateringsliste")
+	}
+	if c.key != nil {
+		return verifyEnvelope(data, c.key)
+	}
+	if json.Unmarshal(data, &m) != nil || !m.valid() {
 		return m, errors.New("GitHub returnerte en ugyldig oppdateringsliste")
 	}
 	return m, nil

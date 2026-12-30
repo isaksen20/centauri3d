@@ -33,3 +33,17 @@ Fullskjermkamera kan gjennomføres uavhengig. Gjenbruk den aktive kameravisninge
 - Signert Android-test-APK ble installert i Android 36-emulatoren. Fullskjerm, rotasjon, lukkeknapp og systemets tilbakeknapp bestod med den simulerte kamerakilden.
 - `sh scripts/build-deb.sh 0.3.18~arbeidsplan1-1` bygget begge arkitekturer. `dpkg-deb -x` og `systemd-analyze verify` kontrollerte den pakkede tjenesteenheten. Den gamle enhetsfilen til migreringssjekken beholdes.
 - Kamera og nettopplasting trenger videre fysisk test. Oppsettfilen, FAT-endringene for Orange Pi og OTA-agenten er ikke implementert i denne leveransen.
+
+
+## Raspberry Pi-test med oppsettfil og signerte serverpakker
+
+- Raspberry Pi bruker den eksisterende FAT-partisjonen for `usrwificonfig.txt`. Tjenesten beholder Centauri3D på den lokale konsollen mens oppsett venter, validerer filen, bruker Armbians Netplan med systemd-networkd, oppretter første Centauri3D-administrator og erstatter filen med en tom mal. Ethernet krever bare administratorfeltene. Det er ingen partisjonstabellendring. Funksjonen er avgrenset til det nye Pi-bildet.
+- Serveren bruker kun en Ed25519-signert oppdateringsliste. Den offentlige nøkkelen er bygd inn. GitHubs eksisterende Android-manifest beholdes parallelt for APK-oppdateringer. Publiseringsskriptet signerer og kontrollerer servermanifestet før det oppdaterer feeden, og tar nøkkelstien fra `CENTAURI_UPDATE_SIGNING_KEY`. Tidligere utgaver kan installere oppdatereren som én vanlig Debian-pakke.
+- Første testflyt er verifisert nedlasting og eksplisitt installasjon via APT. Arbeidet med separat installasjonsagent, venting på ledig skriver, aktivering fra nett/app, signert APT-repository og gjenoppretting står fortsatt igjen. Ingen GitHub-feed eller offentlig utgivelse er endret.
+
+### Verifisering av Raspberry Pi-testbildet
+
+- `go test ./...` og `go vet ./internal/updates ./server` bestod. Testene dekker BOM, CRLF, spesialtegn, ugyldige felt og bevaring av en eksisterende administrator.
+- Debian 13-containeren installerte `0.3.18~ota1-1`, avviste endret pakke, feil arkitektur, usignert liste og allerede installert versjon, og oppgraderte til signert `0.3.18-1`. Identitet og data under `/var/lib/centauri3d` var byte-identiske etter oppgradering. En separat nettverksisolert test av prosessen bekreftet loopback før admin-import og vanlig binding på begge porter etterpå.
+- Imagebygget verifiserte offline pakkeavhengigheter, skrive- og lesetest av malen på FAT, uendret partisjonstabell og `e2fsck -fn` og `fsck.fat -n`. `sha256sum -c` og `xz --test` på det ferdige arkivet bestod. Netplan 1.x genererte konfigurasjon for Raspberry Pis nettverksbackend med norsk landkode, spesialtegn i SSID og avledet WPA-nøkkel.
+- Fysisk oppstart, radiodriver, DHCP, mDNS og ARM64-oppgradering testes på selve Pi-en. Bootpartisjonen bruker eksisterende FAT og er skrivebeskyttet mot ordinære Linux-brukere mens systemet kjører. FAT-malen kan redigeres fra en PC før første oppstart.

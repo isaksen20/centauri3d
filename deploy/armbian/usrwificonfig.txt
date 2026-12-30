@@ -1,0 +1,8 @@
+# Centauri3D – lagre som UTF-8 før oppstart
+# For Ethernet kan alle WIFI-feltene stå tomme.
+# Skriv verdiene rett etter =, uten ekstra anførselstegn.
+WIFI_SSID=
+WIFI_PASSWORD=
+WIFI_COUNTRY=NO
+USERNAME=
+PASSWORD=

@@ -103,7 +103,7 @@ def packages_for(partition, package, version, work, control):
     return [*archives, sums]
 
 
-def add_overlay(partition, archives, work, console_boot, control):
+def add_overlay(partition, archives, work, console_boot, control, boot_config):
     systemd = "/etc/systemd/system"
     enabled = f"{systemd}/multi-user.target.wants/{UNIT}"
     links = {
@@ -122,6 +122,18 @@ def add_overlay(partition, archives, work, console_boot, control):
     files = {f"{systemd}/{UNIT}": OVERLAY / UNIT, f"{lib}/setup": OVERLAY / "setup"}
     files.update({f"{packages}/{file.name}": file for file in archives})
     directories = [lib, share, packages]
+    if boot_config:
+        directories.append(f"{systemd}/centauri3d.service.d")
+        files[f"{systemd}/centauri3d.service.d/30-first-boot.conf"] = OVERLAY / "first-boot.conf"
+        files[f"{share}/usrwificonfig.txt"] = OVERLAY / "usrwificonfig.txt"
+        fstab = work / "fstab"
+        original = debugfs(partition, "cat /etc/fstab")
+        private, count = re.subn(r"(?m)^(\S+\s+/boot/firmware\s+vfat\s+)defaults(\s+.+)$",
+                                 r"\1defaults,fmask=0177,dmask=0077\2", original)
+        if count != 1:
+            raise ValueError("Expected an existing Raspberry Pi FAT mount in fstab")
+        fstab.write_text(private + "\n")
+        files["/etc/fstab"] = fstab
     if control:
         directories += ["/etc/lightdm", "/etc/lightdm/lightdm.conf.d", "/usr/share/xsessions"]
         control_files = OVERLAY / "control"
@@ -132,6 +144,8 @@ def add_overlay(partition, archives, work, console_boot, control):
         })
     commands = [f"mkdir {directory}" for directory in directories]
     for target, source in files.items():
+        if target == "/etc/fstab":
+            commands.append("rm /etc/fstab")
         # debugfs command files handle spaces in quoted host paths. Use staged names
         # owned by the container's root user and set the intended ext4 mode explicitly.
         staged = work / f"input-{len(commands)}"
@@ -164,6 +178,33 @@ def add_overlay(partition, archives, work, console_boot, control):
             raise ValueError(f"Failed to verify symlink {target}")
 
 
+
+def add_boot_config(raw, work):
+    table = json.loads(output("sfdisk", "--json", raw))["partitiontable"]
+    candidates = [part for part in table["partitions"] if part["type"].lower() in {"b", "c", "e"}]
+    if table["label"] != "dos" or len(candidates) != 1:
+        raise ValueError("Expected one existing Raspberry Pi FAT boot partition")
+    sector_size = table["sectorsize"]
+    start = candidates[0]["start"] * sector_size
+    size = candidates[0]["size"] * sector_size
+    boot = work / "boot.fat"
+    template = OVERLAY / "usrwificonfig.txt"
+    extracted = work / "boot-config.txt"
+    with raw.open("rb") as disk, boot.open("wb") as target:
+        disk.seek(start)
+        transfer(disk, target, size)
+    run("mcopy", "-i", boot, "-o", template, "::usrwificonfig.txt")
+    run("mcopy", "-i", boot, "::usrwificonfig.txt", extracted)
+    if checksum(template) != checksum(extracted):
+        raise ValueError("Failed to verify usrwificonfig.txt on Raspberry Pi FAT")
+    run("fsck.fat", "-n", boot)
+    with raw.open("r+b") as disk, boot.open("rb") as source:
+        disk.seek(start)
+        transfer(source, disk, size)
+    if json.loads(output("sfdisk", "--json", raw))["partitiontable"] != table:
+        raise ValueError("Raspberry Pi partition table changed")
+
+
 def build(board, metadata, package, version, destination, control):
     print(f"Building Centauri3D OS for {board}", flush=True)
     cache = destination / ".armbian-cache"
@@ -187,13 +228,16 @@ def build(board, metadata, package, version, destination, control):
         if f"BOARD={board}" not in release or "ARCH=arm64" not in release or "VERSION_CODENAME=trixie" not in os_release:
             raise ValueError(f"Unexpected board, architecture or Debian version for {board}")
         archives = packages_for(partition, package, version, work, control)
-        add_overlay(partition, archives, work, metadata.get("console_boot", False), control)
+        boot_config = metadata.get("boot_config", False)
+        add_overlay(partition, archives, work, metadata.get("console_boot", False), control, boot_config)
         run("e2fsck", "-fn", partition)
         with raw.open("r+b") as disk, partition.open("rb") as source:
             disk.seek(start)
             transfer(source, disk, size)
         if root_partition(raw) != (start, size):
             raise ValueError("Root partition layout changed")
+        if boot_config:
+            add_boot_config(raw, work)
         compressed = work / artifact.name
         with compressed.open("wb") as target:
             run("xz", "-T2", "-1", "--stdout", raw, stdout=target)

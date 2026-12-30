@@ -3,6 +3,11 @@ set -eu
 
 state=/var/lib/centauri3d-image
 control=/usr/local/lib/centauri3d-image/control-session
+template=/usr/local/share/centauri3d-image/usrwificonfig.txt
+has_boot_config=false
+if [ -f "$template" ]; then
+    has_boot_config=true
+fi
 if [ -x "$control" ] && ! getent passwd centauri3d-panel >/dev/null; then
     adduser --disabled-password --gecos '' centauri3d-panel
 fi
@@ -14,7 +19,7 @@ if [ ! -f "$state/provisioned" ]; then
     sha256sum --check --quiet SHA256SUMS
     # APT still uses its file transport for .deb arguments. Only load the
     # bundled packages and installed state so the installer can run offline.
-    DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=90 \
+    CENTAURI_IMAGE_DEFER_START="$has_boot_config" DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=90 \
         -o Dir::Etc::sourcelist=/dev/null -o Dir::Etc::sourceparts=- \
         -o Dir::State::lists=/dev/null \
         --yes --no-install-recommends --no-remove install "$PWD"/*.deb
@@ -25,13 +30,24 @@ if [ ! -f "$state/provisioned" ]; then
     touch "$state/provisioned"
 fi
 
+if [ "$has_boot_config" = true ]; then
+    /usr/bin/centauri3d image-setup -data /var/lib/centauri3d -boot /boot/firmware -renderer networkd || :
+    systemctl daemon-reload
+    systemctl --no-block start centauri3d.service
+fi
+
 # The one-time code and TLS fingerprint belong on the physical console.
 setup_code=/var/lib/centauri3d-setup/setup-code
 if [ -c /dev/tty2 ] && [ -r "$setup_code" ] &&
     grep -Eq '"Setup"[[:space:]]*:[[:space:]]*true' /var/lib/centauri3d/credentials.json; then
     {
         printf '\033[2J\033[H%s\n\n' 'Centauri3D OS'
-        printf '%s\n\n' 'Aapne https://centauri3d.local:8554/ paa lokalnettet.'
+        if [ "$has_boot_config" = true ]; then
+            printf '%s\n\n' 'Tilgang: fyll inn usrwificonfig.txt på minnekortet og start på nytt.'
+            printf '%s\n' 'Lokal nettleser: https://localhost:8554/. Start centauri3d.service på nytt etter lokal veiviser.'
+        else
+            printf '%s\n\n' 'Aapne https://centauri3d.local:8554/ paa lokalnettet.'
+        fi
         cat "$setup_code"
         printf '\n%s\n' 'Ctrl+Alt+F1: lokal Linux-innlogging'
     } > /dev/tty2
@@ -45,6 +61,7 @@ if [ -x "$control" ]; then
     assets=/run/centauri3d-control
     install -d -o root -g centauri3d-panel -m 0750 "$assets"
     install -o root -g centauri3d-panel -m 0640 /var/lib/centauri3d/tls.crt "$assets/tls.crt"
+    rm -f "$assets/setup-code"
     if [ -r "$setup_code" ] &&
         grep -Eq '"Setup"[[:space:]]*:[[:space:]]*true' /var/lib/centauri3d/credentials.json; then
         install -o root -g centauri3d-panel -m 0640 "$setup_code" "$assets/setup-code"

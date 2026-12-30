@@ -1,5 +1,5 @@
 FROM docker.io/library/debian:trixie-slim
 RUN dpkg --add-architecture arm64 \
     && apt-get update \
-    && apt-get install -y --no-install-recommends ca-certificates curl e2fsprogs fdisk python3 xz-utils
+    && apt-get install -y --no-install-recommends ca-certificates curl dosfstools e2fsprogs fdisk mtools python3 xz-utils
 WORKDIR /workspace

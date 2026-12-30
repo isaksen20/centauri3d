@@ -1,10 +1,12 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"mime"
 	"net/http"
 	"os"
+	"path/filepath"
 	"runtime"
 	"time"
 
@@ -70,4 +72,29 @@ func (a *app) downloadUpdate(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/vnd.debian.binary-package")
 	w.Header().Set("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": result.Latest.File}))
 	http.ServeContent(w, r, result.Latest.File, time.Time{}, file)
+}
+
+func verifyLocalServerUpdate(manifestPath, packagePath string) error {
+	manifest, err := os.Open(manifestPath)
+	if err != nil {
+		return err
+	}
+	defer manifest.Close()
+	pkg, err := os.Open(packagePath)
+	if err != nil {
+		return err
+	}
+	defer pkg.Close()
+	status, err := updates.VerifyServerPackage(manifest, pkg, "server_"+runtime.GOARCH, version)
+	if err != nil {
+		return err
+	}
+	if filepath.Base(packagePath) != status.Latest.File {
+		return errors.New("Pakken har feil filnavn")
+	}
+	if !status.Available {
+		return errors.New("Pakken er ikke nyere enn denne serveren")
+	}
+	fmt.Printf("Signatur og pakke verifisert for Centauri3D %s (%s).\n", status.Latest.Version, runtime.GOARCH)
+	return nil
 }

@@ -5,6 +5,7 @@ root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$root"
 : "${ANDROID_HOME:?Sett ANDROID_HOME til Android SDK-mappen}"
 : "${1:?Oppgi en fil med utgivelsesnotater}"
+: "${CENTAURI_UPDATE_SIGNING_KEY:?Oppgi stien til oppdateringsnøkkelen}"
 notes=$(realpath "$1")
 repo=isaksen20/centauri3d-releases
 temp=$(mktemp -d)
@@ -12,6 +13,7 @@ trap 'find "$temp" -depth -delete' EXIT
 git_github() { git -c credential.helper= -c 'credential.helper=!gh auth git-credential' "$@"; }
 
 tag=$(python3 scripts/prepare-release.py "$temp/assets" "${ANDROID_BUILD_TOOLS:-$ANDROID_HOME/build-tools/35.0.0}/apksigner")
+python3 scripts/sign-release.py "$temp/assets/release.json" "$temp/assets/release-signed.json" --key "$CENTAURI_UPDATE_SIGNING_KEY"
 set -- "$temp/assets/"*
 if [ "${CENTAURI_RELEASE_IMAGES:-0}" = 1 ]; then
     cp "$temp/assets/SHA256SUMS" "$temp/assets/SHA256SUMS-all"
@@ -52,7 +54,7 @@ if [ "$(gh release view "$tag" --repo "$repo" --json isDraft --jq .isDraft)" = t
 fi
 mkdir "$temp/verify"
 gh release download "$tag" --repo "$repo" --dir "$temp/verify" \
-    --pattern '*.apk' --pattern '*.deb' --pattern 'SHA256SUMS' --pattern 'release.json'
+    --pattern '*.apk' --pattern '*.deb' --pattern 'SHA256SUMS' --pattern 'release.json' --pattern 'release-signed.json'
 if [ "${CENTAURI_RELEASE_IMAGES:-0}" = 1 ]; then
     gh release view "$tag" --repo "$repo" --json assets --jq '.assets[] | select(.state=="uploaded") | .digest + "  " + .name' > "$temp/uploaded"
     for file do
@@ -64,10 +66,11 @@ fi
 (cd "$temp/verify" && sha256sum -c SHA256SUMS)
 cmp "$temp/assets/SHA256SUMS" "$temp/verify/SHA256SUMS"
 cmp "$temp/assets/release.json" "$temp/verify/release.json"
+cmp "$temp/assets/release-signed.json" "$temp/verify/release-signed.json"
 gh release edit "$tag" --repo "$repo" --draft=false --latest
-cp "$temp/assets/release.json" "$temp/repo/release.json"
+cp "$temp/assets/release.json" "$temp/assets/release-signed.json" "$temp/repo/"
 cp "$temp/assets/SHA256SUMS" "$temp/repo/SHA256SUMS"
-git -C "$temp/repo" add release.json SHA256SUMS
+git -C "$temp/repo" add release.json release-signed.json SHA256SUMS
 if ! git -C "$temp/repo" diff --cached --quiet; then
     git -C "$temp/repo" -c user.name=Centauri3D -c user.email=centauri3d@users.noreply.github.com commit -m "Publiser oppdateringer for $tag"
     git_github -C "$temp/repo" push origin HEAD:main
