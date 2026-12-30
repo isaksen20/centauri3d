@@ -54,7 +54,9 @@ centauri3d verify-update -manifest release-signed.json centauri3d_0.3.18-1_arm64
   sudo apt install --no-remove ./centauri3d_0.3.18-1_arm64.deb
 ```
 
-**Oppdateringer** i nettgrensesnittet bruker den signerte listen på GitHub når en signert utgivelse er publisert. Serveren kontrollerer signaturen og sjekksummen før nedlasting i nettgrensesnittet. Nettpanelet kan laste ned pakken. Selve installasjonen i dette testbildet gjøres med APT.
+**Oppdateringer** i nettgrensesnittet bruker den signerte listen på GitHub når en signert utgivelse er publisert. Velg **Klargjør oppdatering** for å hente pakken i bakgrunnen. Når serveren har kontrollert pakken, kan du bruke **Last ned oppdatering** i nettgrensesnittet og installere .deb-filen med APT når skriverne er ledige. Android viser fremdriften under **Oppdateringer** når appen er paret med serveren.
+
+En ferdig pakke kan hentes selv om serveren mister internett. Ved omstart under nedlasting markerer Centauri3D jobben som avbrutt og lar administratoren prøve på nytt.
 
 ### Førstegangsoppsett over seriekonsoll
 

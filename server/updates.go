@@ -1,6 +1,7 @@
 package main
 
 import (
+	"crypto/subtle"
 	"errors"
 	"fmt"
 	"mime"
@@ -17,17 +18,23 @@ var version = "0.3.7-1"
 
 func (a *app) serverUpdate(w http.ResponseWriter, r *http.Request) {
 	result, err := a.updates.Check(r.Context(), "server_"+runtime.GOARCH, version, false)
+	stage := a.stageStatus()
 	if err != nil {
-		fail(w, http.StatusBadGateway, err.Error())
-		return
+		if stage.Phase == "idle" {
+			fail(w, http.StatusBadGateway, err.Error())
+			return
+		}
 	}
-	jsonReply(w, http.StatusOK, result)
+	jsonReply(w, http.StatusOK, struct {
+		updates.Status
+		Stage updates.StageStatus `json:"stage"`
+	}{result, stage})
 }
 
 func (a *app) showUpdates(w http.ResponseWriter, r *http.Request) {
 	if key, s := a.adminSession(r); key != "" {
 		result, err := a.updates.Check(r.Context(), "server_"+runtime.GOARCH, version, true)
-		data := adminData{CSRF: s.CSRF, ShowUpdates: true, Update: result}
+		data := adminData{CSRF: s.CSRF, ShowUpdates: true, Update: result, UpdateStage: a.stageStatus()}
 		if err != nil {
 			data.UpdateError = err.Error()
 		}
@@ -35,6 +42,63 @@ func (a *app) showUpdates(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	http.Redirect(w, r, "/admin", http.StatusSeeOther)
+}
+
+func (a *app) stageStatus() updates.StageStatus {
+	if a.updateStage == nil {
+		return updates.StageStatus{Phase: "idle"}
+	}
+	return a.updateStage.Status()
+}
+
+func (a *app) startUpdateStage(w http.ResponseWriter, r *http.Request) {
+	key, session := a.adminSession(r)
+	if key == "" {
+		fail(w, http.StatusUnauthorized, "Logg inn på nytt.")
+		return
+	}
+	if !adminForm(w, r) {
+		return
+	}
+	if subtle.ConstantTimeCompare([]byte(session.CSRF), []byte(r.PostForm.Get("csrf"))) != 1 {
+		fail(w, http.StatusForbidden, "Ugyldig skjemaøkt")
+		return
+	}
+	if a.updateStage == nil {
+		fail(w, http.StatusServiceUnavailable, "Oppdateringslageret er utilgjengelig")
+		return
+	}
+	if err := a.updateStage.Start(); err != nil && !errors.Is(err, updates.ErrStageBusy) {
+		fail(w, http.StatusInternalServerError, "Kunne ikke klargjøre oppdateringslageret")
+		return
+	}
+	http.Redirect(w, r, "/admin/updates#updates", http.StatusSeeOther)
+}
+
+func (a *app) showUpdateStage(w http.ResponseWriter, r *http.Request) {
+	if key, _ := a.adminSession(r); key == "" {
+		fail(w, http.StatusUnauthorized, "Logg inn på nytt.")
+		return
+	}
+	jsonReply(w, http.StatusOK, a.stageStatus())
+}
+
+func (a *app) downloadStagedUpdate(w http.ResponseWriter, r *http.Request) {
+	if key, _ := a.adminSession(r); key == "" {
+		fail(w, http.StatusUnauthorized, "Logg inn på nytt.")
+		return
+	}
+	if a.updateStage == nil {
+		fail(w, http.StatusNotFound, "Ingen verifisert serverpakke er klar")
+		return
+	}
+	file, asset, err := a.updateStage.OpenReadyPackage()
+	if err != nil {
+		fail(w, http.StatusConflict, "Kunne ikke verifisere en klargjort pakke. Prøv å klargjøre pakken på nytt.")
+		return
+	}
+	defer file.Close()
+	serveUpdatePackage(w, r, asset, file)
 }
 
 func (a *app) downloadUpdate(w http.ResponseWriter, r *http.Request) {
@@ -69,9 +133,13 @@ func (a *app) downloadUpdate(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, fmt.Sprintf("Nedlastingen mislyktes. %s", err), http.StatusBadGateway)
 		return
 	}
+	serveUpdatePackage(w, r, result.Latest, file)
+}
+
+func serveUpdatePackage(w http.ResponseWriter, r *http.Request, asset updates.Asset, file *os.File) {
 	w.Header().Set("Content-Type", "application/vnd.debian.binary-package")
-	w.Header().Set("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": result.Latest.File}))
-	http.ServeContent(w, r, result.Latest.File, time.Time{}, file)
+	w.Header().Set("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": asset.File}))
+	http.ServeContent(w, r, asset.File, time.Time{}, file)
 }
 
 func verifyLocalServerUpdate(manifestPath, packagePath string) error {

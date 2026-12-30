@@ -130,6 +130,7 @@ public final class MainActivity extends Activity {
     private boolean notificationMode;
     private Runnable closeFailureSettings=this::showSettings;
     private LinearLayout updateSummary;
+    private final Runnable serverStagePoll=this::refreshServerStage;
     private JSONObject appUpdate, serverUpdate;
     private String appUpdateError="", serverUpdateError="";
     private long nextUpdateCheck;
@@ -213,7 +214,7 @@ public final class MainActivity extends Activity {
         visible = true;
         if (monitorSwitch!=null && screen.equals("overview"))
             monitorSwitch.setChecked(monitorEnabled());
-        checkUpdates(false);
+        checkUpdates(screen.equals("updates"));
         if (screen.equals("camera")) startCamera(false);
         else if (screen.equals("overview")) updatePreview();
         if (sliceViewer!=null) sliceViewer.onResume();
@@ -243,6 +244,7 @@ public final class MainActivity extends Activity {
     @Override protected void onPause() {
         visible = false;
         timer.removeCallbacks(clock);
+        timer.removeCallbacks(serverStagePoll);
         if (sliceViewer!=null) sliceViewer.onPause();
         stopCamera();
         super.onPause();
@@ -779,7 +781,7 @@ public final class MainActivity extends Activity {
     private void updatesPage() {
         scaffold("updates","CENTAURI3D",getString(R.string.oppdateringer),this::closeUpdates);
         showUpdateDetails();
-        checkUpdates(false);
+        checkUpdates(true);
     }
 
     private void closeUpdates() {
@@ -997,6 +999,7 @@ public final class MainActivity extends Activity {
     }
 
     private void showUpdateDetails() {
+        timer.removeCallbacks(serverStagePoll);
         body.removeAllViews();
         LinearLayout app=card(body);
         label(app,"ANDROID");
@@ -1011,11 +1014,38 @@ public final class MainActivity extends Activity {
             label(server,getString(R.string.heading_paret_server));
             if (serverUpdate!=null) paragraph(server,(getString(R.string.installert_versjon)+" ")+serverUpdate.optString("installed"));
             String serverLatest=availableVersion(serverUpdate);
-            if (!serverLatest.isEmpty()) {
+            JSONObject stage=checkedServer==remote && serverUpdate!=null?serverUpdate.optJSONObject("stage"):null;
+            String phase=stage==null?"":stage.optString("phase");
+            if (phase.equals("checking") || phase.equals("downloading")) {
+                long bytes=stage.optLong("received");
+                long size=stage.optLong("size");
+                int percent=(int)(100*Math.min(Math.max(bytes,0),Math.max(size,1))/Math.max(size,1));
+                paragraph(server,size>0?getString(R.string.server_stage_progress,percent):getString(R.string.server_stage_checking));
+                timer.postDelayed(serverStagePoll,3000);
+            } else if (phase.equals("ready")) {
+                paragraph(server,getString(R.string.server_stage_ready,stage.optString("version")));
+            } else if (phase.equals("failed")) {
+                paragraph(server,getString(R.string.server_stage_failed));
+            } else if (!serverLatest.isEmpty()) {
                 paragraph(server,(getString(R.string.versjon)+" ")+serverLatest+(" "+getString(R.string.er_tilgjengelig_velg_oppdateringer_last_ned_oppdatering)));
             } else paragraph(server,!serverUpdateError.isEmpty()?serverUpdateError:serverUpdate==null?getString(R.string.henter_serverstatus):getString(R.string.serveren_er_oppdatert));
         }
         full(body,checkingUpdates?getString(R.string.sjekker):getString(R.string.sjekk_etter_oppdateringer),false,() -> checkUpdates(true));
+    }
+
+    private void refreshServerStage() {
+        if (!screen.equals("updates") || !useRemote || remote==null || !visible || checkingUpdates) return;
+        Remote connection=remote;
+        async(() -> new JSONObject(connection.serverUpdate()), report -> {
+            if (!screen.equals("updates") || connection!=remote || !useRemote) return;
+            serverUpdate=report;
+            serverUpdateError="";
+            checkedServer=connection;
+            showUpdateDetails();
+        }, error -> {
+            if (screen.equals("updates") && connection==remote)
+                timer.postDelayed(serverStagePoll,5000);
+        });
     }
 
     private String installedVersion() {

@@ -74,7 +74,7 @@
     <string name="en_fil_med_dette_navnet_finnes_allerede" formatted="false">"この名前を持つファイルは既にプリンタに存在しています"</string>
     <string name="engangskode" formatted="false">"ワンタイムコード"</string>
     <string name="er_tilgjengelig" formatted="false">"入手可能です"</string>
-    <string name="er_tilgjengelig_velg_oppdateringer_last_ned_oppdatering" formatted="false">"アップデート → アップデートダウンロードをサーバーのコントロールパネルで選択してください。"</string>
+    <string name="er_tilgjengelig_velg_oppdateringer_last_ned_oppdatering" formatted="false">"が利用できます。サーバーのコントロールパネルの「更新」からパッケージを準備してください。"</string>
     <string name="et_skriversok_pagar_allerede" formatted="false">"書き方検索は既に進行中"</string>
     <string name="et_sok_pagar_allerede" formatted="false">"捜索が始まっています"</string>
     <string name="et_valgt_canvas_spor_er_tomt_eller" formatted="false">"選択された CANVAS スポーは空いているか利用できない"</string>
@@ -500,4 +500,8 @@
     <string name="usb_printer_approve">プリンターノードのサーバーロール画面で接続を承認してください。</string>
     <string name="usb_printer_open_node">プリンターノードを開く</string>
     <string name="usb_printer_denied">プリンターノードで接続が拒否されました。</string>
+    <string name="server_stage_checking">署名付きサーバーリリースを確認しています…</string>
+    <string name="server_stage_progress">サーバーパッケージを準備中（%1$d%%）</string>
+    <string name="server_stage_ready">サーバーパッケージ %1$s の準備ができました。サーバーのコントロールパネルの「更新」からダウンロードしてください。</string>
+    <string name="server_stage_failed">準備に失敗しました。サーバーのコントロールパネルの「更新」を確認してください。</string>
 </resources>

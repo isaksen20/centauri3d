@@ -74,7 +74,7 @@
     <string name="en_fil_med_dette_navnet_finnes_allerede" formatted="false">"这个名字的文件已经存在于打印机上"</string>
     <string name="engangskode" formatted="false">"一次性代码"</string>
     <string name="er_tilgjengelig" formatted="false">"现在可以使用。"</string>
-    <string name="er_tilgjengelig_velg_oppdateringer_last_ned_oppdatering" formatted="false">"在服务器的控制面板中选择更新 → 下载更新。"</string>
+    <string name="er_tilgjengelig_velg_oppdateringer_last_ned_oppdatering" formatted="false">"已可用。请在服务器控制面板中打开“更新”以准备软件包。"</string>
     <string name="et_skriversok_pagar_allerede" formatted="false">"一个写字正在进行中"</string>
     <string name="et_sok_pagar_allerede" formatted="false">"一个搜索已经在进行"</string>
     <string name="et_valgt_canvas_spor_er_tomt_eller" formatted="false">"选择的 CANVAS 轨迹是空的或无法使用的"</string>
@@ -500,4 +500,8 @@
     <string name="usb_printer_approve">请在打印机节点的服务器角色页面批准连接。</string>
     <string name="usb_printer_open_node">打开打印机节点</string>
     <string name="usb_printer_denied">打印机节点拒绝了连接。</string>
+    <string name="server_stage_checking">正在检查已签名的服务器版本…</string>
+    <string name="server_stage_progress">正在准备服务器软件包（%1$d%%）</string>
+    <string name="server_stage_ready">服务器软件包 %1$s 已就绪。请在服务器控制面板的“更新”中下载。</string>
+    <string name="server_stage_failed">软件包准备失败。请查看服务器控制面板中的“更新”。</string>
 </resources>

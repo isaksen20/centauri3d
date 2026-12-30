@@ -4,9 +4,19 @@ set -eu
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$root"
 : "${ANDROID_HOME:?Sett ANDROID_HOME til Android SDK-mappen}"
-: "${1:?Oppgi en fil med utgivelsesnotater}"
 : "${CENTAURI_UPDATE_SIGNING_KEY:?Oppgi stien til oppdateringsnøkkelen}"
+stage=
+if [ "${1:-}" = "--stage-only" ]; then
+    stage=${2:?Oppgi en ny mappe til lokal utgivelsestest}
+    if [ -e "$stage" ] || [ -L "$stage" ]; then
+        echo "Mappen til lokal utgivelsestest finnes allerede." >&2
+        exit 1
+    fi
+    shift 2
+fi
+: "${1:?Oppgi en fil med utgivelsesnotater}"
 notes=$(realpath "$1")
+test -f "$notes"
 repo=isaksen20/centauri3d-releases
 temp=$(mktemp -d)
 trap 'find "$temp" -depth -delete' EXIT
@@ -25,6 +35,14 @@ if [ "${CENTAURI_RELEASE_IMAGES:-0}" = 1 ]; then
         set -- "$@" "$root/dist/$name" "$root/dist/$name.sha256"
     done
     set -- "$@" "$temp/assets/SHA256SUMS-all"
+fi
+if [ -n "$stage" ]; then
+    (cd "$temp/assets" && sha256sum -c SHA256SUMS)
+    mkdir -- "$stage"
+    cp -- "$@" "$stage/"
+    cp -- "$notes" "$stage/release-notes.md"
+    printf 'Lokal utgivelsestest %s er klar i %s\n' "$tag" "$stage"
+    exit 0
 fi
 git_github clone "https://github.com/$repo.git" "$temp/repo"
 if ! git -C "$temp/repo" rev-parse --verify HEAD >/dev/null 2>&1; then

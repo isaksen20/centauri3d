@@ -37,6 +37,10 @@ type Asset struct {
 
 // Download writes and verifies one published asset before returning it to an installer.
 func Download(ctx context.Context, asset Asset, file *os.File) error {
+	return download(ctx, asset, file, nil)
+}
+
+func download(ctx context.Context, asset Asset, file *os.File, progress func(int64)) error {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, asset.URL, nil)
 	if err != nil {
 		return err
@@ -57,11 +61,22 @@ func Download(ctx context.Context, asset Asset, file *os.File) error {
 	if res.StatusCode != http.StatusOK || (res.ContentLength >= 0 && res.ContentLength != asset.Size) {
 		return errors.New("GitHub leverte ikke den forventede oppdateringspakken")
 	}
-	if err := verifyPackage(asset, res.Body, file); err != nil {
+	var output io.Writer = file
+	if progress != nil {
+		output = io.MultiWriter(file, progressWriter(progress))
+	}
+	if err := verifyPackage(asset, res.Body, output); err != nil {
 		return err
 	}
 	_, err = file.Seek(0, io.SeekStart)
 	return err
+}
+
+type progressWriter func(int64)
+
+func (write progressWriter) Write(p []byte) (int, error) {
+	write(int64(len(p)))
+	return len(p), nil
 }
 
 func verifyPackage(asset Asset, reader io.Reader, output io.Writer) error {
@@ -167,12 +182,18 @@ type Checker struct {
 	err      error
 	expires  time.Time
 	key      ed25519.PublicKey
+	signed   []byte
 }
 
 func (c *Checker) Check(ctx context.Context, component, installed string, refresh bool) (Status, error) {
 	c.Lock()
 	defer c.Unlock()
+	return c.checkLocked(ctx, component, installed, refresh)
+}
+
+func (c *Checker) checkLocked(ctx context.Context, component, installed string, refresh bool) (Status, error) {
 	if time.Now().After(c.expires) || (refresh && time.Until(c.expires) < 29*time.Minute) {
+		c.signed = nil
 		c.manifest, c.err = c.load(ctx)
 		delay := 30 * time.Minute
 		if c.err != nil {
@@ -212,7 +233,11 @@ func (c *Checker) load(ctx context.Context) (Manifest, error) {
 		return m, errors.New("GitHub returnerte en ugyldig oppdateringsliste")
 	}
 	if c.key != nil {
-		return verifyEnvelope(data, c.key)
+		verified, err := verifyEnvelope(data, c.key)
+		if err == nil {
+			c.signed = data
+		}
+		return verified, err
 	}
 	if json.Unmarshal(data, &m) != nil || !m.valid() {
 		return m, errors.New("GitHub returnerte en ugyldig oppdateringsliste")

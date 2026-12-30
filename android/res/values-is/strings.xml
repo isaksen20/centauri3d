@@ -74,7 +74,7 @@
     <string name="en_fil_med_dette_navnet_finnes_allerede" formatted="false">"Skrár með þessu nafni eru þegar á prentaranum"</string>
     <string name="engangskode" formatted="false">"Einnota kóði"</string>
     <string name="er_tilgjengelig" formatted="false">"er í boði."</string>
-    <string name="er_tilgjengelig_velg_oppdateringer_last_ned_oppdatering" formatted="false">"Veldu Uppfærslur → Sækja uppfærslur í stjórnborði netþjónarins."</string>
+    <string name="er_tilgjengelig_velg_oppdateringer_last_ned_oppdatering" formatted="false">"er í boði. Opnaðu Uppfærslur í stjórnborði netþjónsins til að undirbúa pakkann."</string>
     <string name="et_skriversok_pagar_allerede" formatted="false">"Skriftarleit er þegar í gangi"</string>
     <string name="et_sok_pagar_allerede" formatted="false">"Leitað er þegar í gangi."</string>
     <string name="et_valgt_canvas_spor_er_tomt_eller" formatted="false">"Valinn CANVAS spor er tóm eða óþægilegur"</string>
@@ -500,4 +500,8 @@
     <string name="usb_printer_approve">Samþykktu tenginguna undir Hlutverk þjóns á prenthnútnum.</string>
     <string name="usb_printer_open_node">Opna prenthnút</string>
     <string name="usb_printer_denied">Tengingunni var hafnað á prenthnútnum.</string>
+    <string name="server_stage_checking">Athuga undirritaða netþjónsútgáfu …</string>
+    <string name="server_stage_progress">Undirbý pakka netþjónsins (%1$d %%)</string>
+    <string name="server_stage_ready">Netþjónspakki %1$s er tilbúinn. Sæktu hann undir Uppfærslur í stjórnborði netþjónsins.</string>
+    <string name="server_stage_failed">Undirbúningur mistókst. Athugaðu Uppfærslur í stjórnborði netþjónsins.</string>
 </resources>

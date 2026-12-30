@@ -74,7 +74,7 @@
     <string name="en_fil_med_dette_navnet_finnes_allerede" formatted="false">"A file with this name already exists on the printer"</string>
     <string name="engangskode" formatted="false">"One-time code"</string>
     <string name="er_tilgjengelig" formatted="false">"is available."</string>
-    <string name="er_tilgjengelig_velg_oppdateringer_last_ned_oppdatering" formatted="false">"is available. Select Updates → Download update from the server control panel."</string>
+    <string name="er_tilgjengelig_velg_oppdateringer_last_ned_oppdatering" formatted="false">"is available. Open Updates in the server control panel to prepare the package."</string>
     <string name="et_skriversok_pagar_allerede" formatted="false">"A writing search is already underway"</string>
     <string name="et_sok_pagar_allerede" formatted="false">"A search is already underway"</string>
     <string name="et_valgt_canvas_spor_er_tomt_eller" formatted="false">"A selected CANVAS track is empty or unavailable"</string>
@@ -526,4 +526,8 @@
     <string name="usb_printer_approve">Approve the connection under Server role on the printer node.</string>
     <string name="usb_printer_open_node">Open printer node</string>
     <string name="usb_printer_denied">The connection was declined on the printer node.</string>
+    <string name="server_stage_checking">Checking the signed server release…</string>
+    <string name="server_stage_progress">Preparing the server package: %1$d%%</string>
+    <string name="server_stage_ready">Server package %1$s is ready. Download it from Updates in the server control panel.</string>
+    <string name="server_stage_failed">Package preparation failed. Check Updates in the server control panel.</string>
 </resources>

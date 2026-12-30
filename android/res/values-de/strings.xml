@@ -74,7 +74,7 @@
     <string name="en_fil_med_dette_navnet_finnes_allerede" formatted="false">"Eine Datei mit diesem Namen gibt es bereits auf dem Drucker"</string>
     <string name="engangskode" formatted="false">"Einmalcode"</string>
     <string name="er_tilgjengelig" formatted="false">"ist verfügbar."</string>
-    <string name="er_tilgjengelig_velg_oppdateringer_last_ned_oppdatering" formatted="false">"Wählen Sie Updates → Download Update im Control Panel des Servers."</string>
+    <string name="er_tilgjengelig_velg_oppdateringer_last_ned_oppdatering" formatted="false">"ist verfügbar. Öffnen Sie Updates im Server-Kontrollpanel, um das Paket vorzubereiten."</string>
     <string name="et_skriversok_pagar_allerede" formatted="false">"Eine Schreibsuche läuft bereits"</string>
     <string name="et_sok_pagar_allerede" formatted="false">"Eine Suche ist bereits im Gange"</string>
     <string name="et_valgt_canvas_spor_er_tomt_eller" formatted="false">"Eine ausgewählte CANVAS-Spur ist leer oder nicht verfügbar"</string>
@@ -500,4 +500,8 @@
     <string name="usb_printer_approve">Bestätige die Verbindung unter Serverrolle auf dem Druckerknoten.</string>
     <string name="usb_printer_open_node">Druckerknoten öffnen</string>
     <string name="usb_printer_denied">Die Verbindung wurde am Druckerknoten abgelehnt.</string>
+    <string name="server_stage_checking">Signierte Serverversion wird geprüft …</string>
+    <string name="server_stage_progress">Serverpaket wird vorbereitet (%1$d %%)</string>
+    <string name="server_stage_ready">Serverpaket %1$s ist bereit. Laden Sie es unter Updates im Server-Kontrollpanel herunter.</string>
+    <string name="server_stage_failed">Vorbereitung fehlgeschlagen. Öffnen Sie Updates im Server-Kontrollpanel.</string>
 </resources>

@@ -6,6 +6,7 @@
 <link rel="icon" href="/admin/logo.png" type="image/png">
 <title>Centauri3D Control</title>
 <link rel="stylesheet" href="/admin/style.css">
+{{if .ShowUpdates}}<script defer src="/admin/update-stage.js"></script>{{end}}
 </head>
 <body>
 <header class="top"><a class="brand" href="/admin"><img class="brand-mark" src="/admin/logo.png" alt="" width="34" height="34"> Centauri3D Control</a>{{if not (or .Setup .Login)}}<form method="post" action="/admin/action"><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="quiet" name="action" value="logout">Logg ut</button></form>{{end}}</header>
@@ -207,9 +208,24 @@
 {{if .UpdateError}}<p class="message error" role="alert">{{.UpdateError}}</p>
 {{else if .Update.Available}}
 <p>Serverversjon <strong>{{.Update.Latest.Version}}</strong> er tilgjengelig.</p>
-<form method="get" action="/admin/updates/download"><button class="primary">Last ned oppdatering</button></form>
-<p>Åpne den nedlastede Debian-pakken i Discover på serveren, eller installer den på serveren med <code>sudo apt install ./{{.Update.Latest.File}}</code>.</p>
 {{else}}<p>Serveren er oppdatert.</p>{{end}}
+{{with .UpdateStage}}
+{{if or (eq .Phase "checking") (eq .Phase "downloading")}}
+<p id="update-stage-status" role="status">Laster ned og verifiserer pakken på serveren.</p>
+<progress id="update-stage-progress" aria-labelledby="update-stage-status" {{if gt .Size 0}}max="{{.Size}}" value="{{.Received}}"{{end}}></progress>
+{{else if eq .Phase "ready"}}
+<p>Serverversjon <strong>{{.Version}}</strong> er verifisert og klar til nedlasting.</p>
+<form method="get" action="/admin/updates/staged-package"><button class="primary">Last ned oppdatering</button></form>
+<p>Når skriverne er ledige, åpne .deb-filen i Discover på serveren eller kjør <code>sudo apt install ./{{.File}}</code>.</p>
+{{else if eq .Phase "failed"}}
+<p class="message error" role="alert">{{if eq .Failure "interrupted"}}Serveren ble startet på nytt under nedlastingen. Klargjør pakken på nytt.{{else if eq .Failure "no_update"}}Ingen nyere serverpakke er tilgjengelig.{{else if eq .Failure "release"}}Serveren kunne ikke hente en gyldig signert oppdateringsliste.{{else if eq .Failure "storage"}}Serveren kunne ikke lagre oppdateringsjobben.{{else if eq .Failure "verify"}}Den lagrede pakken kunne ikke verifiseres. Klargjør pakken på nytt.{{else}}Nedlastingen eller verifiseringen mislyktes. Prøv igjen.{{end}}</p>
+{{end}}
+{{end}}
+{{if and (ne .UpdateStage.Phase "checking") (ne .UpdateStage.Phase "downloading")}}
+{{if or (and .Update.Available (or (ne .UpdateStage.Version .Update.Latest.Version) (ne .UpdateStage.Phase "ready"))) (eq .UpdateStage.Phase "failed")}}
+<form method="post" action="/admin/updates/stage">{{template "csrf" .}}<button class="primary">{{if eq .UpdateStage.Phase "failed"}}Prøv klargjøring igjen{{else}}Klargjør oppdatering{{end}}</button></form>
+{{end}}
+{{end}}
 {{end}}
 <form method="get" action="/admin/updates#updates"><button>Sjekk etter oppdatering</button></form>
 </article>

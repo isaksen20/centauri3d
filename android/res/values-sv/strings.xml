@@ -74,7 +74,7 @@
     <string name="en_fil_med_dette_navnet_finnes_allerede" formatted="false">"En fil med detta namn finns redan på skrivaren"</string>
     <string name="engangskode" formatted="false">"Engångskod"</string>
     <string name="er_tilgjengelig" formatted="false">"är tillgänglig."</string>
-    <string name="er_tilgjengelig_velg_oppdateringer_last_ned_oppdatering" formatted="false">"Välj Uppdateringar → Ladda ner uppdateringar i kontrollpanelen."</string>
+    <string name="er_tilgjengelig_velg_oppdateringer_last_ned_oppdatering" formatted="false">"är tillgänglig. Öppna Uppdateringar i serverns kontrollpanel för att förbereda paketet."</string>
     <string name="et_skriversok_pagar_allerede" formatted="false">"En skriversökning pågår redan"</string>
     <string name="et_sok_pagar_allerede" formatted="false">"En sökning pågår redan"</string>
     <string name="et_valgt_canvas_spor_er_tomt_eller" formatted="false">"Ett valt CANVAS-spår är tomt eller otillgängligt"</string>
@@ -500,4 +500,8 @@
     <string name="usb_printer_approve">Godkänn anslutningen under Serverroll på skrivarnoden.</string>
     <string name="usb_printer_open_node">Öppna skrivarnoden</string>
     <string name="usb_printer_denied">Anslutningen avvisades på skrivarnoden.</string>
+    <string name="server_stage_checking">Kontrollerar den signerade serverutgåvan …</string>
+    <string name="server_stage_progress">Förbereder serverpaketet (%1$d %%)</string>
+    <string name="server_stage_ready">Serverpaket %1$s är klart. Ladda ner det under Uppdateringar i serverns kontrollpanel.</string>
+    <string name="server_stage_failed">Förberedelsen misslyckades. Kontrollera Uppdateringar i serverns kontrollpanel.</string>
 </resources>

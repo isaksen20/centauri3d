@@ -28,6 +28,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"sync"
@@ -61,6 +62,7 @@ type app struct {
 	usbReady        atomic.Bool
 	usbPending      map[string]*usbRequest
 	updates         updates.Checker
+	updateStage     *updates.Stager
 	slicer          *slicerState
 	failure         *failureMonitor
 	hub             *bridge.Hub
@@ -333,6 +335,7 @@ func serve(dir, listen, adminListen string, imageLocal bool) error {
 	srv := &http.Server{Addr: listen, Handler: a.routes(), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 5 * time.Minute, WriteTimeout: 12 * time.Minute, IdleTimeout: 45 * time.Second, MaxHeaderBytes: 16 << 10, TLSConfig: &tls.Config{MinVersion: tls.VersionTLS13}}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	a.updateStage = updates.NewStager(ctx, &a.updates, filepath.Join(dir, "update-stage"), "server_"+runtime.GOARCH, version)
 	a.slicer = newSlicer(ctx, dir)
 	go a.failure.run(ctx, a)
 	var slicerPrinters []string

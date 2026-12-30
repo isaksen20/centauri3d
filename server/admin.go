@@ -50,6 +50,7 @@ type adminData struct {
 	ShowUpdates               bool
 	Version, UpdateError      string
 	Update                    updates.Status
+	UpdateStage               updates.StageStatus
 	Login, Setup              bool
 	ControlLogin              bool
 	ControlView               string
@@ -132,6 +133,14 @@ func (a *app) adminRoutes() http.Handler {
 	})
 	routes.HandleFunc("GET /admin/updates", a.showUpdates)
 	routes.HandleFunc("GET /admin/updates/download", a.downloadUpdate)
+	routes.HandleFunc("POST /admin/updates/stage", a.startUpdateStage)
+	routes.HandleFunc("GET /admin/updates/stage", a.showUpdateStage)
+	routes.HandleFunc("GET /admin/updates/staged-package", a.downloadStagedUpdate)
+	routes.HandleFunc("GET /admin/update-stage.js", func(w http.ResponseWriter, r *http.Request) {
+		script, _ := adminFiles.ReadFile("admin/update-stage.js")
+		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
+		w.Write(script)
+	})
 	routes.HandleFunc("POST /admin/setup", a.finishSetup)
 	routes.HandleFunc("POST /admin/login", a.loginAdmin)
 	routes.HandleFunc("POST /admin/action", a.adminAction)

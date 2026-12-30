@@ -74,7 +74,7 @@
     <string name="en_fil_med_dette_navnet_finnes_allerede" formatted="false">"En fil med dette navn findes allerede på printeren"</string>
     <string name="engangskode" formatted="false">"Engangskode"</string>
     <string name="er_tilgjengelig" formatted="false">"er tilgængelig."</string>
-    <string name="er_tilgjengelig_velg_oppdateringer_last_ned_oppdatering" formatted="false">"vælg Opdateringer → Download opdatering i serverens kontrolpanel."</string>
+    <string name="er_tilgjengelig_velg_oppdateringer_last_ned_oppdatering" formatted="false">"er tilgængelig. Åbn Opdateringer i serverens kontrolpanel for at klargøre pakken."</string>
     <string name="et_skriversok_pagar_allerede" formatted="false">"Et skriversøg er allerede på vej"</string>
     <string name="et_sok_pagar_allerede" formatted="false">"En søgen er allerede på gang"</string>
     <string name="et_valgt_canvas_spor_er_tomt_eller" formatted="false">"Et valgt CANVAS-spor er tomt eller utilgængeligt"</string>
@@ -500,4 +500,8 @@
     <string name="usb_printer_approve">Godkend forbindelsen under Serverrolle på printernoden.</string>
     <string name="usb_printer_open_node">Åbn printernoden</string>
     <string name="usb_printer_denied">Forbindelsen blev afvist på printernoden.</string>
+    <string name="server_stage_checking">Kontrollerer den signerede serverudgivelse …</string>
+    <string name="server_stage_progress">Klargør serverpakken (%1$d %%)</string>
+    <string name="server_stage_ready">Serverpakke %1$s er klar. Hent den under Opdateringer i serverens kontrolpanel.</string>
+    <string name="server_stage_failed">Klargøringen mislykkedes. Se Opdateringer i serverens kontrolpanel.</string>
 </resources>

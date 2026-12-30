@@ -74,7 +74,7 @@
     <string name="en_fil_med_dette_navnet_finnes_allerede" formatted="false">"Un archivo con este nombre ya existe en el impresor"</string>
     <string name="engangskode" formatted="false">"Código de un solo uso"</string>
     <string name="er_tilgjengelig" formatted="false">"está disponible."</string>
-    <string name="er_tilgjengelig_velg_oppdateringer_last_ned_oppdatering" formatted="false">"se encuentra disponible. Seleccione Actualizaciones → Descargar actualizaciones en el panel de control del servidor."</string>
+    <string name="er_tilgjengelig_velg_oppdateringer_last_ned_oppdatering" formatted="false">"está disponible. Abre Actualizaciones en el panel del servidor para preparar el paquete."</string>
     <string name="et_skriversok_pagar_allerede" formatted="false">"Una búsqueda de escritorio ya está en marcha"</string>
     <string name="et_sok_pagar_allerede" formatted="false">"Ya está en marcha una búsqueda"</string>
     <string name="et_valgt_canvas_spor_er_tomt_eller" formatted="false">"Una pista CANVAS seleccionada está vacía o inaccesible"</string>
@@ -500,4 +500,8 @@
     <string name="usb_printer_approve">Autoriza la conexión en Rol del servidor en el nodo de impresión.</string>
     <string name="usb_printer_open_node">Abrir nodo de impresión</string>
     <string name="usb_printer_denied">El nodo de impresión rechazó la conexión.</string>
+    <string name="server_stage_checking">Comprobando la versión firmada del servidor…</string>
+    <string name="server_stage_progress">Preparando el paquete del servidor (%1$d %%)</string>
+    <string name="server_stage_ready">El paquete del servidor %1$s está listo. Descárgalo desde Actualizaciones en el panel del servidor.</string>
+    <string name="server_stage_failed">No se pudo preparar el paquete. Consulta Actualizaciones en el panel del servidor.</string>
 </resources>

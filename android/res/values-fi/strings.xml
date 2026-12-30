@@ -74,7 +74,7 @@
     <string name="en_fil_med_dette_navnet_finnes_allerede" formatted="false">"Tämän nimellä oleva tiedosto on jo kirjoittajalla."</string>
     <string name="engangskode" formatted="false">"Kertakäyttökoodi"</string>
     <string name="er_tilgjengelig" formatted="false">"on saatavilla."</string>
-    <string name="er_tilgjengelig_velg_oppdateringer_last_ned_oppdatering" formatted="false">"Valitse päivityksiä → Ladata päivityksiä palvelimen ohjauspaneelista."</string>
+    <string name="er_tilgjengelig_velg_oppdateringer_last_ned_oppdatering" formatted="false">"on saatavilla. Valmistele paketti palvelimen hallintapaneelin Päivitykset-kohdassa."</string>
     <string name="et_skriversok_pagar_allerede" formatted="false">"Kirjoittajan etsintä on jo käynnissä"</string>
     <string name="et_sok_pagar_allerede" formatted="false">"Etsintä on jo käynnissä."</string>
     <string name="et_valgt_canvas_spor_er_tomt_eller" formatted="false">"Valitu CANVAS-jälki on tyhjä tai ei ole käytettävissä"</string>
@@ -500,4 +500,8 @@
     <string name="usb_printer_approve">Hyväksy yhteys tulostinsolmun palvelinrooliasetuksissa.</string>
     <string name="usb_printer_open_node">Avaa tulostinsolmu</string>
     <string name="usb_printer_denied">Yhteys hylättiin tulostinsolmussa.</string>
+    <string name="server_stage_checking">Tarkistetaan allekirjoitettua palvelinjulkaisua…</string>
+    <string name="server_stage_progress">Valmistellaan palvelinpakettia (%1$d %%)</string>
+    <string name="server_stage_ready">Palvelinpaketti %1$s on valmis. Lataa se palvelimen hallintapaneelin Päivitykset-kohdasta.</string>
+    <string name="server_stage_failed">Valmistelu epäonnistui. Tarkista Päivitykset palvelimen hallintapaneelista.</string>
 </resources>

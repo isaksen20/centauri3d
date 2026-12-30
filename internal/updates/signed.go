@@ -37,7 +37,7 @@ func ServerChecker() Checker {
 func verifyEnvelope(data []byte, key ed25519.PublicKey) (Manifest, error) {
 	var m Manifest
 	var signed envelope
-	if len(data) > maxEnvelope || json.Unmarshal(data, &signed) != nil ||
+	if len(key) != ed25519.PublicKeySize || len(data) > maxEnvelope || json.Unmarshal(data, &signed) != nil ||
 		len(signed.Manifest) > maxManifest || !ed25519.Verify(key, signed.Manifest, signed.Signature) {
 		return m, errors.New("Oppdateringslisten har ugyldig signatur")
 	}

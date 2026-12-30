@@ -76,3 +76,11 @@ En Debian 13-test med OctoPrint, simulert seriell Marlin og imitert kamerakilde 
 På Raspberry Pi 3 B med OV5647 måtte oppstartskonfigurasjonen velge Armbian-kjernens Unicam-driver. CSI-tjenesten kan bruke libcamera eller lese Bayer-bilder fra Unicam og gjøre dem om til JPEG med GStreamer. Kameraet ble testet gjennom OctoPrint, nodens Centauri3D Control og hovedserverens nettvisning og Android-API. Etter at hovedserveren ble oppdatert fra 0.3.20-1 til 0.3.21-1, leverte den 640 × 480 og omtrent 10 bilder/s via nodens eksisterende paring. Tilgang uten godkjent nodeparing ble avvist.
 
 Skriversøket i Control-veiviseren og Android koblet til en Centauri3D-server finner nå en eksisterende Moonraker på `http://127.0.0.1:7125`. Ved krav om API-nøkkel kan brukeren oppgi adressen og nøkkelen manuelt. En isolert integrasjonstest bekreftet oppdagelse, registrering og temperaturstatus med en simulert Moonraker. Fysisk Klipper-maskinvare og veiviser for å konfigurere klippy og MCU er fortsatt egne oppgaver.
+
+## Klargjøring av signert serveroppdatering
+
+Administrator kan starte klargjøring fra oppdateringssiden. Centauri3D bruker det eksisterende signerte manifestet, viser mottatte byte og lagrer én verifisert pakke. Fremdriften er tilgjengelig i nettleseren og for paret Android. En ferdig pakke kontrolleres på nytt mot den lokalt lagrede signerte listen ved nedlasting og kan hentes etter omstart uten internett. En avbrutt jobb må startes på nytt.
+
+`go test -race ./internal/updates ./server` bekreftet samtidighetskontroll, gjenoppretting og avvisning ved endring av pakken. En isolert Debian 13-test klargjorde de signerte amd64-pakkene 0.3.21-1 og 0.3.22-1, målte bytefremdrift i Android-API-et, hentet identiske pakkedata etter omstart med utilgjengelig oppdateringskilde, og avviste en manipulert pakke. APK 0.3.22 ble bygd og verifisert mot samme signeringssertifikat som 0.3.21. Kontrollert installasjon, separat aktivering og gjenoppretting etter mislykket installasjon er neste del av OTA.
+
+`scripts/publish-release.sh --stage-only MAPPE UTGIVELSESNOTATER` bruker samme pakkekrav, utgivernøkkel og sjekksummer som publiseringsflyten. Den versjonerte testmappen kan gjennomgås lokalt før GitHub-utgivelsen.
