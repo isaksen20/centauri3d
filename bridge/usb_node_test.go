@@ -60,3 +60,37 @@ func TestLocalMoonrakerEndpointIsExplicit(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestLocalMoonrakerUsesExistingAdapter(t *testing.T) {
+	fakeLAN(t, func(r *http.Request) (int, string) {
+		if r.URL.Host != "127.0.0.1:7125" || r.Header.Get("X-Api-Key") != "local-key" {
+			t.Fatal("Moonraker request did not stay on the configured local service")
+		}
+		switch r.URL.Path {
+		case "/server/info":
+			return http.StatusOK, `{"result":{"klippy_state":"ready"}}`
+		case "/printer/objects/list":
+			return http.StatusOK, `{"result":{"objects":["extruder","print_stats"]}}`
+		case "/printer/objects/query":
+			return http.StatusOK, `{"result":{"status":{"extruder":{"temperature":23,"target":0},"print_stats":{"state":"standby"}}}}`
+		}
+		t.Fatalf("Unexpected Moonraker request: %s", r.URL.Path)
+		return http.StatusNotFound, ""
+	})
+	h, err := NewHub("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	d, err := h.Add(Device{Kind: "moonraker", Address: localMoonrakerAddress, Key: "local-key"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := h.Call("status", d.ID, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	status := raw.(Object)
+	if status["state"] != "idle" || obj(status["temps"])["Dyse"] == nil {
+		t.Fatalf("Klipper status incomplete: %#v", status)
+	}
+}
