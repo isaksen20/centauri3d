@@ -74,6 +74,10 @@ Rundt **4 GB RAM** er et utgangspunkt for små jobber. La sliceren være av på 
 
 Centauri3D Control åpner utskriftsstyringen i nettleseren. Velg **Berøringsvisning** for å få store knapper og loddrett meny på høyre side. Første gangs oppstart leder gjennom oppsettskode, valg av konto og tilkobling til skriver. Åpne **Koble til app** for å vise QR-koden på skjermen eller fra en nettleser på lokalnettet.
 
+I **Kamera** kan du velge **Fullskjerm** både i nettleseren og i Android-appen. **Avslutt fullskjerm** går tilbake til normal visning. I Android kan du også bruke Tilbake. I nettleseren kan du bruke Escape, og kameraet åpnes i en stor visning hvis nettleseren ikke gir tilgang til fullskjerm.
+
+Fra **Filer** i nettgrensesnittet kan du følge overføringen av G-kode og eventuelt avbryte. Skriverens filliste oppdateres etter at skriveren har tatt imot filen. Velg et annet navn hvis en fil med samme navn allerede ligger på skriveren.
+
 Control bruker de dokumenterte grensesnittene fra [OctoPrint](https://github.com/OctoPrint/OctoPrint) (AGPL-3.0) og [Moonraker](https://github.com/Arksine/moonraker) for å koble til eksisterende installasjoner. Se [Control-testbildet](deploy/armbian/README.md#centauri3d-control-med-berøringsskjerm) for skjerm og touch på Raspberry Pi.
 
 ## Server på Debian eller Raspberry Pi

@@ -494,4 +494,6 @@
     <string name="failure_input_range">Anna arvo väliltä %1$d–%2$d.</string>
     <string name="failure_saved">Virheentunnistuksen asetukset tallennettu.</string>
     <string name="failure_recheck_install">Tarkista asennus uudelleen</string>
+    <string name="camera_fullscreen">Koko näyttö</string>
+    <string name="camera_exit_fullscreen">Poistu koko näytöstä</string>
 </resources>

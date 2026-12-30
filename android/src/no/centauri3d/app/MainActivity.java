@@ -124,6 +124,9 @@ public final class MainActivity extends Activity {
     private boolean pendingVideoRemote;
     private Switch monitorSwitch;
     private String notificationPrinter="";
+    private FrameLayout fullscreenCamera;
+    private int cameraWindowFlags, normalCameraPosition;
+    private final ArrayList<View> cameraHiddenViews=new ArrayList<>();
     private boolean notificationMode;
     private Runnable closeFailureSettings=this::showSettings;
     private LinearLayout updateSummary;
@@ -256,6 +259,10 @@ public final class MainActivity extends Activity {
         if (screen.equals("overview")) renderOverview();
     }
     @Override public void onBackPressed() {
+        if (fullscreenCamera!=null) {
+            leaveFullscreenCamera();
+            return;
+        }
         switch (screen) {
             case "welcome": super.onBackPressed(); break;
             case "overview": case "add": case "discover": showPrinters(); break;
@@ -334,6 +341,7 @@ public final class MainActivity extends Activity {
     }
 
     private void scaffold(String name, String eyebrow, String title, Runnable back) {
+        leaveFullscreenCamera();
         stopCamera();
         sliceViewer=null;
         sliceStatus=null;
@@ -357,7 +365,7 @@ public final class MainActivity extends Activity {
                 int types=WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout()|WindowInsets.Type.ime();
                 Insets padding=insets.getInsets(types);
                 v.setPadding(padding.left,padding.top,padding.right,padding.bottom);
-                if (bottomNav!=null) bottomNav.setVisibility(insets.isVisible(WindowInsets.Type.ime())?View.GONE:View.VISIBLE);
+                if (bottomNav!=null && fullscreenCamera==null) bottomNav.setVisibility(insets.isVisible(WindowInsets.Type.ime())?View.GONE:View.VISIBLE);
             } else {
                 v.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),
                         insets.getSystemWindowInsetRight(),insets.getStableInsetBottom());
@@ -2762,8 +2770,77 @@ public final class MainActivity extends Activity {
     }
     private void openCamera() {
         label(body,getString(R.string.heading_kamera));
+        full(body,getString(R.string.camera_fullscreen),false,this::enterFullscreenCamera);
         cameraImage(body,false);
         startCamera(false);
+    }
+
+    private void enterFullscreenCamera() {
+        if (fullscreenCamera!=null || image==null || !screen.equals("camera")) return;
+        for (int n=0;n<root.getChildCount();n++) {
+            View child=root.getChildAt(n);
+            if (child.getVisibility()==View.VISIBLE) {
+                cameraHiddenViews.add(child);
+                child.setVisibility(View.GONE);
+            }
+        }
+        fullscreenCamera=new FrameLayout(this);
+        fullscreenCamera.setBackgroundColor(Color.BLACK);
+        normalCameraPosition=body.indexOfChild(image);
+        body.removeView(image);
+        body.removeView(notice);
+        image.setAdjustViewBounds(false);
+        fullscreenCamera.addView(image,new FrameLayout.LayoutParams(-1,-1));
+        FrameLayout.LayoutParams note=new FrameLayout.LayoutParams(-1,-2,Gravity.BOTTOM);
+        note.setMargins(dp(12),0,dp(12),dp(12));
+        notice.setPadding(dp(10),dp(8),dp(10),dp(8));
+        notice.setBackground(shape(PANEL,EDGE,8));
+        fullscreenCamera.addView(notice,note);
+
+        LinearLayout actions=row();
+        actions.setPadding(dp(12),dp(8),dp(12),dp(8));
+        actions.setBackgroundColor(0xcc0c100d);
+        TextView title=text(printer.optString("name"),16,TEXT,true);
+        title.setSingleLine();
+        title.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        actions.addView(title,new LinearLayout.LayoutParams(0,-2,1));
+        actions.addView(button(getString(R.string.camera_exit_fullscreen),false,this::leaveFullscreenCamera));
+        fullscreenCamera.addView(actions,new FrameLayout.LayoutParams(-1,-2,Gravity.TOP));
+        root.addView(fullscreenCamera,new LinearLayout.LayoutParams(-1,0,1));
+
+        View decor=getWindow().getDecorView();
+        cameraWindowFlags=decor.getSystemUiVisibility();
+        if (Build.VERSION.SDK_INT>=30 && getWindow().getInsetsController()!=null) {
+            getWindow().getInsetsController().setSystemBarsBehavior(
+                    android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            getWindow().getInsetsController().hide(WindowInsets.Type.statusBars()|WindowInsets.Type.navigationBars());
+        } else {
+            decor.setSystemUiVisibility(cameraWindowFlags|View.SYSTEM_UI_FLAG_FULLSCREEN|
+                    View.SYSTEM_UI_FLAG_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+        }
+    }
+
+    private void leaveFullscreenCamera() {
+        if (fullscreenCamera==null) return;
+        fullscreenCamera.removeView(image);
+        fullscreenCamera.removeView(notice);
+        root.removeView(fullscreenCamera);
+        fullscreenCamera=null;
+        image.setAdjustViewBounds(true);
+        notice.setPadding(0,0,0,0);
+        notice.setBackground(null);
+        body.addView(image,normalCameraPosition,new LinearLayout.LayoutParams(-1,-2));
+        body.addView(notice,normalCameraPosition+1);
+        for (View child:cameraHiddenViews) child.setVisibility(View.VISIBLE);
+        cameraHiddenViews.clear();
+
+        if (Build.VERSION.SDK_INT>=30 && getWindow().getInsetsController()!=null) {
+            getWindow().getInsetsController().setSystemBarsBehavior(android.view.WindowInsetsController.BEHAVIOR_DEFAULT);
+            getWindow().getInsetsController().show(WindowInsets.Type.statusBars()|WindowInsets.Type.navigationBars());
+        } else {
+            getWindow().getDecorView().setSystemUiVisibility(cameraWindowFlags);
+        }
+        root.requestApplyInsets();
     }
     private void cameraImage(LinearLayout container, boolean preview) {
         image=new ImageView(this);

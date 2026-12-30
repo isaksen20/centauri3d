@@ -519,4 +519,6 @@
     <string name="failure_input_range">Skriv inn en verdi mellom %1$d og %2$d.</string>
     <string name="failure_saved">Innstillingene for feiloppdagelse er lagret.</string>
     <string name="failure_recheck_install">Sjekk installasjonen på nytt</string>
+    <string name="camera_fullscreen">Fullskjerm</string>
+    <string name="camera_exit_fullscreen">Avslutt fullskjerm</string>
 </resources>

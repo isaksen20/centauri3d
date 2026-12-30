@@ -47,6 +47,11 @@
 <article id="files-panel">
 <h2>Filer</h2>
 <label class="file-input">Last opp G-kode<input id="upload" type="file" accept=".gcode,.gco,.g" disabled></label>
+<div id="upload-status" class="stack" hidden>
+<p id="upload-message" role="status"></p>
+<progress id="upload-progress" max="100" aria-label="Opplastingsfremdrift" hidden></progress>
+<button id="upload-cancel" type="button" hidden>Avbryt opplasting</button>
+</div>
 <ul id="files"></ul>
 </article>
 </div>
@@ -65,7 +70,10 @@
 <article class="chart-card"><h2>Temperatur over tid</h2><canvas id="chart" width="960" height="150" aria-label="Temperaturgraf" role="img"></canvas><p id="chart-legend"></p></article>
 <div class="control-columns">
 <article><h2>Temperaturer</h2><div id="temperatures"></div></article>
-<article id="camera-card" hidden><h2>Kamera</h2><img id="camera" alt="Bildestrøm fra skriveren"><button id="camera-retry" hidden>Prøv kamera på nytt</button></article>
+<article id="camera-card" hidden>
+<header class="camera-header"><h2>Kamera <span id="camera-printer" hidden></span></h2><button id="camera-fullscreen" type="button" aria-pressed="false">Fullskjerm</button></header>
+<div class="camera-frame"><img id="camera" alt="Bildestrøm fra skriveren"><button id="camera-retry" hidden>Prøv kamera på nytt</button></div>
+</article>
 </div>
 </div>
 <div data-content="movement" hidden>

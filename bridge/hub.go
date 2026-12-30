@@ -2,6 +2,7 @@ package bridge
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -273,14 +274,18 @@ func (h *Hub) Call(op, id string, data []byte) (any, error) {
 	return nil, fmt.Errorf("Ukjent forespørsel")
 }
 func (h *Hub) Upload(id, name string, r io.Reader) (any, error) {
-	return h.upload(id, name, r, false)
+	return h.upload(context.Background(), id, name, r, false, false)
 }
 
 func (h *Hub) UploadWhenIdle(id, name string, r io.Reader) (any, error) {
-	return h.upload(id, name, r, true)
+	return h.upload(context.Background(), id, name, r, true, true)
 }
 
-func (h *Hub) upload(id, name string, r io.Reader, requireIdle bool) (any, error) {
+func (h *Hub) UploadFromControl(ctx context.Context, id, name string, r io.Reader) (any, error) {
+	return h.upload(ctx, id, name, r, true, false)
+}
+
+func (h *Hub) upload(ctx context.Context, id, name string, r io.Reader, requireIdle, reuse bool) (any, error) {
 	p, err := h.get(id)
 	if err != nil {
 		return nil, err
@@ -306,7 +311,10 @@ func (h *Hub) upload(id, name string, r io.Reader, requireIdle bool) (any, error
 	}
 	p.Lock()
 	defer p.Unlock()
-	return Object{"name": name}, p.upload(name, f, n, requireIdle)
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	return Object{"name": name}, p.upload(ctx, name, f, n, requireIdle, reuse)
 }
 func validFile(name string) bool {
 	if name == "" || len(name) > 1000 || strings.ContainsAny(name, "\\\r\n\x00") || strings.HasPrefix(name, "/") || path.Clean(name) != name || strings.HasPrefix(name, "../") {

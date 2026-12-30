@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"path/filepath"
 	"sort"
+	"time"
 
 	"centauri3d/bridge"
 )
@@ -173,7 +174,10 @@ func (a *app) controlUpload(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	query := r.URL.Query()
-	result, err := a.hub.UploadWhenIdle(query.Get("id"), query.Get("file"), http.MaxBytesReader(w, r.Body, bridge.MaxUpload))
+	controller := http.NewResponseController(w)
+	controller.SetReadDeadline(time.Now().Add(5 * time.Minute))
+	controller.SetWriteDeadline(time.Now().Add(12 * time.Minute))
+	result, err := a.hub.UploadFromControl(r.Context(), query.Get("id"), query.Get("file"), http.MaxBytesReader(w, r.Body, bridge.MaxUpload))
 	if err != nil {
 		fail(w, http.StatusUnprocessableEntity, err.Error())
 		return

@@ -12,7 +12,7 @@ const names = {idle: "Klar", printing: "Skriver ut", paused: "På pause", error:
 const colors = ["#48ff12", "#75adff", "#ffba76", "#e5b3f8"];
 let tab = touch ? "overview" : "temperature";
 let status = {};
-let history = [];
+let temperatureHistory = [];
 let selected = "";
 let pending = false;
 let polling = false;
@@ -75,6 +75,8 @@ function showTab(next) {
 function renderCamera() {
     const card = get("camera-card");
     card.hidden = touch || tab !== "temperature" || !status.caps?.camera;
+    if (card.hidden && card.classList.contains("camera-expanded")) closeCameraFullscreen();
+    get("camera-printer").textContent = printer ? "· " + printer.selectedOptions[0].textContent : "";
     const next = card.hidden ? "" : address("data/camera", {preview: "1"});
     if (cameraSource === next) return;
     cameraSource = next;
@@ -87,6 +89,61 @@ function renderCamera() {
         camera.removeAttribute("src");
     }
 }
+
+function setCameraFullscreen(expanded) {
+    get("camera-card").classList.toggle("camera-expanded", expanded);
+    get("camera-printer").hidden = !expanded;
+    const button = get("camera-fullscreen");
+    button.textContent = expanded ? "Avslutt fullskjerm" : "Fullskjerm";
+    button.setAttribute("aria-pressed", String(expanded));
+    if (!get("camera-card").hidden) button.focus();
+}
+
+async function openCameraFullscreen() {
+    const card = get("camera-card");
+    if (card.hidden || card.classList.contains("camera-expanded")) return;
+    setCameraFullscreen(true);
+    if (typeof card.requestFullscreen === "function") {
+        try {
+            await card.requestFullscreen();
+            if (!card.classList.contains("camera-expanded") && document.fullscreenElement === card) {
+                await document.exitFullscreen();
+            }
+            return;
+        } catch {
+            // The overlay remains available on browsers that reject native fullscreen.
+        }
+    }
+    if (card.classList.contains("camera-expanded")) {
+        history.pushState({...history.state, centauriCamera: true}, "");
+    }
+}
+
+function closeCameraFullscreen() {
+    setCameraFullscreen(false);
+    if (document.fullscreenElement === get("camera-card")) {
+        document.exitFullscreen().catch(() => {});
+    } else if (history.state?.centauriCamera) {
+        history.back();
+    }
+}
+
+get("camera-fullscreen").onclick = () => {
+    if (get("camera-card").classList.contains("camera-expanded")) closeCameraFullscreen();
+    else openCameraFullscreen();
+};
+document.addEventListener("fullscreenchange", () => {
+    if (!document.fullscreenElement && !history.state?.centauriCamera) setCameraFullscreen(false);
+});
+window.addEventListener("popstate", () => {
+    if (!history.state?.centauriCamera && get("camera-card").classList.contains("camera-expanded")) {
+        setCameraFullscreen(false);
+    }
+});
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !document.fullscreenElement &&
+        get("camera-card").classList.contains("camera-expanded")) closeCameraFullscreen();
+});
 
 function drawChart() {
     const canvas = get("chart");
@@ -104,10 +161,10 @@ function drawChart() {
     ctx.setTransform(backingWidth / width, 0, 0, backingHeight / height, 0, 0);
     const left = 50, top = 16, bottom = height - 34, right = width - 20;
     const heaters = Object.keys(status.temps || {}).slice(0, colors.length);
-    const readings = history.flatMap(sample => heaters.map(name => sample.temps[name]?.actual || 0));
+    const readings = temperatureHistory.flatMap(sample => heaters.map(name => sample.temps[name]?.actual || 0));
     const max = Math.max(100, Math.ceil(Math.max(0, ...readings) / 50) * 50);
     const end = Date.now();
-    const start = end - Math.max(60000, end - (history[0]?.time || end));
+    const start = end - Math.max(60000, end - (temperatureHistory[0]?.time || end));
     ctx.clearRect(0, 0, width, height);
     ctx.font = "12px system-ui";
     ctx.fillStyle = "#aeb8b3";
@@ -128,7 +185,7 @@ function drawChart() {
         ctx.strokeStyle = colors[index];
         ctx.lineWidth = 2;
         let connected = false;
-        for (const sample of history) {
+        for (const sample of temperatureHistory) {
             const value = sample.temps[name]?.actual;
             if (!Number.isFinite(value)) {
                 connected = false;
@@ -251,8 +308,8 @@ async function refresh(force = false) {
         if (printer.value !== id) return;
         status = result;
         if (result.temps) {
-            history.push({time: Date.now(), temps: result.temps});
-            history = history.slice(-300);
+            temperatureHistory.push({time: Date.now(), temps: result.temps});
+            temperatureHistory = temperatureHistory.slice(-300);
         }
     } catch (error) {
         if (printer.value !== id) return;
@@ -280,7 +337,7 @@ function chooseFile(file) {
 async function loadFiles() {
     const version = ++fileVersion;
     const files = await request("data/files");
-    if (version !== fileVersion) return;
+    if (version !== fileVersion) return [];
     const items = (files || []).map(file => {
         const item = document.createElement("li");
         const button = document.createElement("button");
@@ -291,6 +348,7 @@ async function loadFiles() {
         return item;
     });
     get("files").replaceChildren(...items);
+    return files || [];
 }
 
 async function loadVideos() {
@@ -339,12 +397,68 @@ for (const button of document.querySelectorAll("[data-command], [data-axis]")) {
 get("start").onclick = () => {
     if (selected && window.confirm("Starte " + selected + "?")) perform(() => command({command: "start", file: selected}));
 };
+let fileTransfer;
+function uploadFile(file) {
+    const xhr = new XMLHttpRequest();
+    const progress = get("upload-progress");
+    const message = get("upload-message");
+    const canceller = get("upload-cancel");
+    get("upload-status").hidden = false;
+    const title = file.name + " · " + new Intl.NumberFormat("nb", {
+        style: "unit", unit: file.size >= 1024 * 1024 ? "megabyte" : "kilobyte", maximumFractionDigits: 1
+    }).format(file.size / (file.size >= 1024 * 1024 ? 1024 * 1024 : 1024));
+    message.textContent = title;
+    progress.value = 0;
+    progress.hidden = false;
+    canceller.hidden = false;
+    fileTransfer = xhr;
+    return new Promise((resolve, reject) => {
+        xhr.open("POST", address("upload", {file: file.name}));
+        xhr.setRequestHeader("X-Centauri3D-CSRF", csrf);
+        xhr.responseType = "json";
+        xhr.upload.onprogress = event => {
+            if (event.lengthComputable) progress.value = event.loaded * 100 / event.total;
+        };
+        xhr.upload.onload = () => {
+            progress.removeAttribute("value");
+            message.textContent = title + " · Overfører til skriveren …";
+        };
+        xhr.onload = () => {
+            if (xhr.status >= 200 && xhr.status < 300 && xhr.response?.name) resolve(xhr.response.name);
+            else reject(new Error(xhr.response?.error || "Opplastingen mislyktes."));
+        };
+        xhr.onerror = () => reject(new Error("Tilkoblingen ble brutt under opplastingen."));
+        xhr.onabort = () => reject(new Error("Opplastingen ble avbrutt. Fillisten oppdateres fra skriveren."));
+        xhr.send(file);
+    }).finally(() => {
+        fileTransfer = null;
+        progress.hidden = true;
+        canceller.hidden = true;
+    });
+}
+
+get("upload-cancel").onclick = () => fileTransfer?.abort();
 get("upload").onchange = () => {
     const file = get("upload").files[0];
     get("upload").value = "";
     if (file) perform(async () => {
-        await request("upload", {file: file.name}, file);
-        await loadFiles();
+        const message = get("upload-message");
+        try {
+            const name = await uploadFile(file);
+            for (const delay of [0, 600, 1500, 3000]) {
+                if (delay) await new Promise(resolve => setTimeout(resolve, delay));
+                const files = await loadFiles();
+                if (files.some(entry => entry.name === name)) {
+                    message.textContent = name + " er lagt til.";
+                    return;
+                }
+                message.textContent = "Skriveren tok imot " + name + ". Venter på fillisten …";
+            }
+            message.textContent = "Skriveren tok imot " + name + ", men filen er ennå ikke i listen.";
+        } catch (error) {
+            message.textContent = error.message;
+            await loadFiles().catch(() => {});
+        }
     });
 };
 get("speed-range").oninput = event => { get("speed-value").value = event.target.value; };
@@ -363,9 +477,10 @@ get("camera-retry").onclick = () => {
 };
 
 function selectPrinter() {
+    get("upload-status").hidden = true;
     selected = "";
     status = {};
-    history = [];
+    temperatureHistory = [];
     modelSource = "";
     get("files").replaceChildren();
     get("selected-file").textContent = "Velg en G-kodefil";

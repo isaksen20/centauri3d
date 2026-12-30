@@ -2,6 +2,7 @@ package bridge
 
 import (
 	"bytes"
+	"context"
 	"crypto/md5" // The CC1 upload protocol requires this file checksum.
 	"encoding/hex"
 	"encoding/json"
@@ -488,7 +489,7 @@ func (p *Printer) files() ([]Object, error) {
 	return out, nil
 }
 
-func (p *Printer) upload(name string, f *os.File, size int64, requireIdle bool) error {
+func (p *Printer) upload(ctx context.Context, name string, f *os.File, size int64, requireIdle, reuse bool) error {
 	if p.Kind == "cc1" || requireIdle {
 		status, err := p.snapshot()
 		if err != nil {
@@ -506,7 +507,7 @@ func (p *Printer) upload(name string, f *os.File, size int64, requireIdle bool) 
 	}
 	// Only slicer results have a filename unique to this job and plate.
 	reusableSize := int64(0)
-	if requireIdle {
+	if reuse {
 		reusableSize = size
 	}
 	saved, err := p.uploadTarget(name, reusableSize)
@@ -538,7 +539,7 @@ func (p *Printer) upload(name string, f *os.File, size int64, requireIdle bool) 
 				return err
 			}
 			form.Close()
-			res, err := p.request(lanHTTP, "POST", "/uploadFile/upload", form.FormDataContentType(), buf)
+			res, err := p.requestContext(ctx, lanHTTP, "POST", "/uploadFile/upload", form.FormDataContentType(), buf)
 			if err != nil {
 				return err
 			}
@@ -571,7 +572,7 @@ func (p *Printer) upload(name string, f *os.File, size int64, requireIdle bool) 
 	prefix := append([]byte(nil), framing.Bytes()...)
 	framing.Reset()
 	form.Close()
-	return p.uploadHTTP(endpoint, form.FormDataContentType(), prefix, f, framing.Bytes(), size)
+	return p.uploadHTTP(ctx, endpoint, form.FormDataContentType(), prefix, f, framing.Bytes(), size)
 }
 func (p *Printer) uploadTarget(name string, reusableSize int64) (bool, error) {
 	files, err := p.files()
@@ -597,7 +598,7 @@ func (p *Printer) uploadTarget(name string, reusableSize int64) (bool, error) {
 	return false, nil
 }
 
-func (p *Printer) uploadHTTP(endpoint, t string, prefix []byte, f *os.File, suffix []byte, size int64) error {
+func (p *Printer) uploadHTTP(ctx context.Context, endpoint, t string, prefix []byte, f *os.File, suffix []byte, size int64) error {
 	u, _ := printerURL(p.Address)
 	stream := io.MultiReader(bytes.NewReader(prefix), f, bytes.NewReader(suffix))
 	req, err := newRequest("POST", strings.TrimSuffix(u.String(), "/")+endpoint, t, p.Key, stream)
@@ -605,7 +606,7 @@ func (p *Printer) uploadHTTP(endpoint, t string, prefix []byte, f *os.File, suff
 		return err
 	}
 	req.ContentLength = size + int64(len(prefix)+len(suffix))
-	res, err := uploadHTTP.Do(req)
+	res, err := uploadHTTP.Do(req.WithContext(ctx))
 	if err != nil {
 		return errors.New("Overføringen til skriveren ble brutt")
 	}

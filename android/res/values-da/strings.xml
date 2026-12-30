@@ -494,4 +494,6 @@
     <string name="failure_input_range">Indtast en værdi mellem %1$d og %2$d.</string>
     <string name="failure_saved">Indstillinger for fejlregistrering er gemt.</string>
     <string name="failure_recheck_install">Tjek installationen igen</string>
+    <string name="camera_fullscreen">Fuld skærm</string>
+    <string name="camera_exit_fullscreen">Afslut fuld skærm</string>
 </resources>

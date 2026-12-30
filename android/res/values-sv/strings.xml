@@ -494,4 +494,6 @@
     <string name="failure_input_range">Ange ett värde mellan %1$d och %2$d.</string>
     <string name="failure_saved">Inställningarna för felidentifiering har sparats.</string>
     <string name="failure_recheck_install">Kontrollera installationen igen</string>
+    <string name="camera_fullscreen">Helskärm</string>
+    <string name="camera_exit_fullscreen">Avsluta helskärm</string>
 </resources>

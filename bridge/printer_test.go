@@ -2,6 +2,7 @@ package bridge
 
 import (
 	"bytes"
+	"context"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -213,6 +214,10 @@ func TestSliceUploadRequiresIdleAndReusesExistingPlate(t *testing.T) {
 	active = false
 	if _, err := h.UploadWhenIdle("test", name, strings.NewReader("G28")); err != nil {
 		t.Fatalf("existing result could not be reused: %v", err)
+	}
+	if _, err := h.UploadFromControl(context.Background(), "test", name, strings.NewReader("G28")); err == nil ||
+		!strings.Contains(err.Error(), "finnes allerede") {
+		t.Fatalf("Control accepted a duplicate with the same length: %v", err)
 	}
 }
 

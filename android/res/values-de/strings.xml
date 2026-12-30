@@ -494,4 +494,6 @@
     <string name="failure_input_range">Gib einen Wert zwischen %1$d und %2$d ein.</string>
     <string name="failure_saved">Einstellungen zur Fehlererkennung gespeichert.</string>
     <string name="failure_recheck_install">Installation erneut prüfen</string>
+    <string name="camera_fullscreen">Vollbild</string>
+    <string name="camera_exit_fullscreen">Vollbild beenden</string>
 </resources>

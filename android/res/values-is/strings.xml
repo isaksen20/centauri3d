@@ -494,4 +494,6 @@
     <string name="failure_input_range">Sláðu inn gildi á milli %1$d og %2$d.</string>
     <string name="failure_saved">Stillingar villugreiningar vistaðar.</string>
     <string name="failure_recheck_install">Athuga uppsetningu aftur</string>
+    <string name="camera_fullscreen">Heilskjár</string>
+    <string name="camera_exit_fullscreen">Hætta í heilskjá</string>
 </resources>

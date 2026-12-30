@@ -494,4 +494,6 @@
     <string name="failure_input_range">Insira um valor entre %1$d e %2$d.</string>
     <string name="failure_saved">Configurações de detecção salvas.</string>
     <string name="failure_recheck_install">Verificar a instalação novamente</string>
+    <string name="camera_fullscreen">Tela cheia</string>
+    <string name="camera_exit_fullscreen">Sair da tela cheia</string>
 </resources>

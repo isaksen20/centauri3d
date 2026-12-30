@@ -494,4 +494,6 @@
     <string name="failure_input_range">请输入 %1$d 到 %2$d 之间的值。</string>
     <string name="failure_saved">故障检测设置已保存。</string>
     <string name="failure_recheck_install">重新检查安装</string>
+    <string name="camera_fullscreen">全屏</string>
+    <string name="camera_exit_fullscreen">退出全屏</string>
 </resources>

@@ -494,4 +494,6 @@
     <string name="failure_input_range">%1$d から %2$d の間の値を入力してください。</string>
     <string name="failure_saved">失敗検出の設定を保存しました。</string>
     <string name="failure_recheck_install">インストールを再確認</string>
+    <string name="camera_fullscreen">全画面</string>
+    <string name="camera_exit_fullscreen">全画面を終了</string>
 </resources>

@@ -37,7 +37,7 @@ progress{width:100%;accent-color:var(--green)}
 #files button{text-align:left;width:100%;overflow-wrap:anywhere}
 #files button[aria-current=true]{border-color:var(--green);color:var(--green)}
 #videos a,.control-link{display:inline-block;padding:10px;color:var(--green)}
-#camera{display:block;width:100%;aspect-ratio:4/3;max-height:39vh;object-fit:contain;background:var(--bg)}
+#camera{display:block;width:100%;aspect-ratio:4/3;max-height:36vh;object-fit:contain;background:var(--bg)}
 #start{margin-top:12px}
 .heater{display:grid;grid-template-columns:1fr minmax(64px,90px) auto;align-items:end;gap:8px;margin:8px 0}
 .heater p{font-size:.93rem;overflow-wrap:anywhere}
@@ -70,3 +70,10 @@ progress{width:100%;accent-color:var(--green)}
 
 .failure-warning{border:1px solid #ffba76;background:#332718;color:#ffe1bd;padding:10px;border-radius:8px;margin-bottom:10px}
 .failure-warning a{display:inline-block;margin-top:5px;text-decoration:underline}
+
+.camera-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.camera-header h2{margin:0}
+#camera-card.camera-expanded{position:fixed;inset:0;z-index:100;display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;margin:0;border:0;border-radius:0;background:#000}
+#camera-card.camera-expanded .camera-frame{display:grid;place-items:center;min-height:0}
+#camera-card.camera-expanded #camera{height:100%;max-height:none;aspect-ratio:auto;background:#000}
+body:has(#camera-card.camera-expanded){overflow:hidden}
