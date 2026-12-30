@@ -403,14 +403,18 @@ func (s *slicerState) finishSlice(printer, dir string, plates []string, err erro
 
 }
 
-func runOrca(ctx context.Context, engine, work string, args ...string) (string, error) {
-	sandbox := []string{"--unshare-all", "--die-with-parent", "--new-session",
+func slicerSandboxBase() []string {
+	return []string{"--unshare-all", "--die-with-parent", "--new-session",
 		"--ro-bind", "/usr", "/usr", "--symlink", "usr/lib", "/lib", "--symlink", "usr/lib64", "/lib64",
 		"--symlink", "usr/bin", "/bin", "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp",
 		"--ro-bind-try", "/etc/ld.so.cache", "/etc/ld.so.cache", "--ro-bind-try", "/etc/fonts", "/etc/fonts",
-		"--ro-bind-try", "/etc/alternatives", "/etc/alternatives",
+		"--ro-bind-try", "/etc/alternatives", "/etc/alternatives"}
+}
+
+func runOrca(ctx context.Context, engine, work string, args ...string) (string, error) {
+	sandbox := append(slicerSandboxBase(),
 		"--bind", work, "/work", "--chdir", "/work", "--clearenv",
-		"--setenv", "HOME", "/work", "--setenv", "PATH", "/usr/bin:/bin", "--setenv", "LC_ALL", "C.UTF-8"}
+		"--setenv", "HOME", "/work", "--setenv", "PATH", "/usr/bin:/bin", "--setenv", "LC_ALL", "C.UTF-8")
 	if err := os.MkdirAll(filepath.Join(work, "config", "system"), 0700); err != nil {
 		return "", err
 	}

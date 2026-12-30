@@ -98,16 +98,12 @@ func (p *Printer) requestSized(ctx context.Context, c *http.Client, method, endp
 			r.Header.Del("X-Api-Key")
 			r.Header.Set("Authorization", "Bearer "+p.Key)
 		}
-		// A Printer is serialized by the Hub during calls and by its owner while probed.
-		if p.usbTransport == nil {
-			pin, err := usbPin(p.Fingerprint)
-			if err != nil {
-				return nil, err
-			}
-			p.usbTransport = usbNodeTransport(pin)
+		transport, err := p.pinnedUSBTransport()
+		if err != nil {
+			return nil, err
 		}
 		pinned := *c
-		pinned.Transport = p.usbTransport
+		pinned.Transport = transport
 		c = &pinned
 	}
 	res, err := c.Do(r.WithContext(ctx))

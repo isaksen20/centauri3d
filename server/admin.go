@@ -109,6 +109,7 @@ func (a *app) adminRoutes() http.Handler {
 		http.Redirect(w, r, "/admin/control", http.StatusSeeOther)
 	})
 	routes.HandleFunc("GET /admin", a.showAdmin)
+	routes.HandleFunc("GET /admin/addons", a.adminAddons)
 	routes.HandleFunc("GET /admin/terminal", a.terminalSettings)
 	routes.HandleFunc("POST /admin/terminal", a.terminalSettings)
 	routes.HandleFunc("/admin/linux/", a.terminalProxy)

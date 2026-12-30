@@ -19,6 +19,7 @@ import (
 	"centauri3d/bridge"
 	"centauri3d/internal/lanpair"
 	"centauri3d/internal/usbpair"
+	"centauri3d/internal/usbvideo"
 )
 
 const usbService = "/usr/lib/systemd/system/centauri3d-usb.service"
@@ -166,6 +167,8 @@ func usbProxy(target *url.URL) *httputil.ReverseProxy {
 }
 
 func (a *app) usbEdge(proxy http.Handler) http.Handler {
+	cameraProxy := usbProxy(&url.URL{Scheme: "http", Host: usbvideo.Address})
+	cameraProxy.FlushInterval = -1
 	return http.NewCrossOriginProtection().Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		host, _, _ := net.SplitHostPort(r.RemoteAddr)
 		ip := net.ParseIP(host)
@@ -182,17 +185,15 @@ func (a *app) usbEdge(proxy http.Handler) http.Handler {
 		}
 		if strings.HasPrefix(r.URL.Path, "/node/") {
 			endpoint := strings.TrimPrefix(r.URL.Path, "/node")
-			if !usbAPIAllowed(r.Method, endpoint) || config.Key == "" {
+			if !usbClientAllowed(config, r) {
 				http.NotFound(w, r)
 				return
 			}
-			bearer, _ := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
-			if usbpair.ValidToken(bearer) {
-				if _, allowed := config.Peers[digest(bearer)]; !allowed {
-					http.NotFound(w, r)
-					return
-				}
-			} else if provided := r.Header.Get("X-Api-Key"); subtle.ConstantTimeCompare([]byte(digest(provided)), []byte(digest(config.Key))) != 1 {
+			if action, camera := strings.CutPrefix(endpoint, "/camera/"); camera {
+				a.serveUSBVideo(w, r, cameraProxy, action, func() bool { return usbClientAllowed(a.usbConfig(), r) })
+				return
+			}
+			if !usbAPIAllowed(r.Method, endpoint) {
 				http.NotFound(w, r)
 				return
 			}
@@ -216,20 +217,87 @@ func (a *app) usbEdge(proxy http.Handler) http.Handler {
 			http.Redirect(w, r, "/", http.StatusSeeOther)
 			return
 		}
-		cookie, err := r.Cookie(usbCookie)
-		if err != nil || len(cookie.Value) != 43 {
+		if !a.usbBrowserAllowed(r) {
 			http.Error(w, "Åpne USB-oppsettet fra Centauri3D-kontrollpanelet.", http.StatusUnauthorized)
 			return
 		}
-		a.Lock()
-		session := a.browserSessions[digest(cookie.Value)]
-		a.Unlock()
-		if !time.Now().Before(session.Expires) {
-			http.Error(w, "USB-oppsettet krever aktiv innlogging i Centauri3D.", http.StatusUnauthorized)
+		if r.URL.Path == "/webcam/" || r.URL.Path == "/webcam" {
+			action := r.URL.Query().Get("action")
+			if action == "stream" || action == "snapshot" {
+				a.serveUSBVideo(w, r, cameraProxy, action, func() bool {
+					return a.usbConfig().Role == "node" && a.usbBrowserAllowed(r)
+				})
+				return
+			}
+			http.NotFound(w, r)
 			return
 		}
 		proxy.ServeHTTP(w, r)
 	}))
+}
+
+func usbClientAllowed(config usbRole, r *http.Request) bool {
+	if config.Role != "node" || config.Key == "" {
+		return false
+	}
+	bearer, _ := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
+	if usbpair.ValidToken(bearer) {
+		_, allowed := config.Peers[digest(bearer)]
+		return allowed
+	}
+	return subtle.ConstantTimeCompare([]byte(digest(r.Header.Get("X-Api-Key"))), []byte(digest(config.Key))) == 1
+}
+
+func (a *app) usbBrowserAllowed(r *http.Request) bool {
+	cookie, err := r.Cookie(usbCookie)
+	if err != nil || len(cookie.Value) != 43 {
+		return false
+	}
+	a.Lock()
+	defer a.Unlock()
+	return time.Now().Before(a.browserSessions[digest(cookie.Value)].Expires)
+}
+
+func (a *app) serveUSBVideo(w http.ResponseWriter, r *http.Request, proxy http.Handler, action string, authorized func() bool) {
+	endpoint := usbvideo.Endpoint(action)
+	if r.Method != http.MethodGet || endpoint == "" {
+		http.NotFound(w, r)
+		return
+	}
+	if action != "state" {
+		select {
+		case a.cameraSlots <- struct{}{}:
+			defer func() { <-a.cameraSlots }()
+		default:
+			fail(w, http.StatusTooManyRequests, "For mange samtidige kameravisninger")
+			return
+		}
+	}
+	ctx, cancel := context.WithCancel(r.Context())
+	defer cancel()
+	if action == "stream" {
+		go func() {
+			ticker := time.NewTicker(3 * time.Second)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-ticker.C:
+					if !authorized() {
+						cancel()
+						return
+					}
+				}
+			}
+		}()
+	}
+	request := r.Clone(ctx)
+	request.URL.Path, request.URL.RawPath, request.URL.RawQuery = endpoint, "", ""
+	request.Header.Del("Cookie")
+	request.Header.Del("X-Api-Key")
+	request.Header.Del("Authorization")
+	proxy.ServeHTTP(w, request)
 }
 
 func (a *app) serveUSBNode(ctx context.Context, adminListen string) {

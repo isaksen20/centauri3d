@@ -77,3 +77,18 @@ Til slutt kan du gå tilbake til **Linux-terminal og APT** og trykke **Lukk term
 På Pi-testbildet er denne integrasjonen med fra start. På i5-serveren eller en annen Debian 13-vert krever den et eget, lokalt valg fra den som administrerer Linux-maskinen.
 
 Installer Centauri3D-pakken først, vent til eventuelle utskrifter er ferdige, og pakk ut aktiveringspakken på serveren. Åpne en lokal terminal i mappen som inneholder `enable` og kjør `sudo sh enable`. Skriptet setter Cockpit til å lytte bare på selve maskinen, installerer de nødvendige Debian-pakkene og restarter Centauri3D. Etterpå vises **Linux-terminal og APT** under **Innstillinger**. En eksisterende Cockpit-installasjon med egen konfigurasjon krever manuell integrasjon.
+
+## USB-kamera
+
+Et kamera med UVC/V4L2-støtte kan deles mellom OctoPrint og Centauri3D. I Linux-terminalen på Pi-en installerer du Debian-pakkene med `sudo apt update` og deretter `sudo apt install ustreamer v4l-utils`. Koble til kameraet og kjør `v4l2-ctl --list-devices`. Velg kameraets stabile sti fra `ls -l /dev/v4l/by-id/` og legg den i `/etc/centauri3d/camera.conf`:
+
+```ini
+DEVICE=/dev/v4l/by-id/usb-KAMERA-video-index0
+RESOLUTION=1280x720
+FORMAT=JPEG
+FPS=15
+```
+
+Sjekk at kameraet støtter formatet og oppløsningen med `v4l2-ctl --device KAMERASTI --list-formats-ext`. Start deretter tjenesten med `sudo systemctl enable --now centauri3d-camera`. Strømmen blir tilgjengelig i Centauri3D når kameraet leverer bilder. Begge Centauri3D-servere må ha kamerastøtten ved bruk av en hovedserver. Bruk siste APK ved direkte tilkobling fra Android.
+
+For visning i OctoPrint kan Classic Webcam bruke `/webcam/?action=stream` og snapshot-adressen `http://127.0.0.1:8088/snapshot`. Strømmen bruker USB-nodens eksisterende innlogging eller en godkjent Centauri3D-klient. Et kamera med flatkabel kan trenge Pi-spesifikt libcamera-oppsett.

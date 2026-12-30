@@ -38,6 +38,7 @@ for arch in amd64 arm64; do
         -e 's/^Wants=network-online.target$/Wants=avahi-daemon.service/' \
         -e 's/^After=network-online.target$/After=network.target avahi-daemon.service/' deploy/centauri3d.service \
         > "$staging/usr/lib/systemd/system/centauri3d.service"
+    install -m 0644 deploy/camera/centauri3d-camera.service "$staging/usr/lib/systemd/system/centauri3d-camera.service"
     for script in postinst prerm postrm; do
         install -m 0755 "deploy/debian/$script" "$staging/DEBIAN/$script"
     done
@@ -66,7 +67,7 @@ Maintainer: Centauri3D <build@centauri3d.invalid>
 Installed-Size: $size
 Depends: adduser, init-system-helpers (>= 1.54), avahi-utils
 Recommends: xdg-utils
-Suggests: pkexec, kdialog | zenity, bubblewrap
+Suggests: pkexec, kdialog | zenity, bubblewrap, ustreamer
 Description: local network gateway for 3D printers
  Runs the Centauri3D API for Elegoo Centauri Carbon, Moonraker and
  OctoPrint printers. Includes TLS pairing, LAN server discovery and a

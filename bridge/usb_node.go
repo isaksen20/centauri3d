@@ -63,3 +63,16 @@ func usbNodeTransport(pin []byte) *http.Transport {
 	}
 	return transport
 }
+
+func (p *Printer) pinnedUSBTransport() (*http.Transport, error) {
+	p.usbTransportMu.Lock()
+	defer p.usbTransportMu.Unlock()
+	if p.usbTransport == nil {
+		pin, err := usbPin(p.Fingerprint)
+		if err != nil {
+			return nil, err
+		}
+		p.usbTransport = usbNodeTransport(pin)
+	}
+	return p.usbTransport, nil
+}

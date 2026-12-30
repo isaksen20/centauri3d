@@ -306,7 +306,9 @@ func (p *Printer) octoStatus() (Object, error) {
 	}
 	m := p.baseStatus()
 	caps := obj(m["caps"])
-	if p.Kind != "marlin" && p.Camera == "" && p.octoCamera() != "" {
+	if p.Kind == "marlin" {
+		caps["camera"] = p.marlinCameraOnline()
+	} else if p.Camera == "" && p.octoCamera() != "" {
 		caps["camera"] = true
 	}
 	switch strings.ToLower(str(j["state"])) {

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="nb">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Centauri3D · Tillegg</title><link rel="stylesheet" href="/admin/style.css"></head>
+<body>
+<header class="top"><a class="brand" href="/admin"><img class="brand-mark" src="/admin/logo.png" alt="" width="34" height="34"> Centauri3D</a></header>
+<main class="login slicer-page"><div class="stack">
+<article>
+<h1>Tillegg</h1>
+<p>Arkitektur på denne serveren: <strong>{{.Architecture}}</strong>. Kjør installasjoner i Linux-terminalen mens skriverne er ledige.</p>
+<p><a href="/admin/terminal">Linux-terminal og APT</a></p>
+</article>
+<article>
+<h2>PrintSheriff</h2>
+<p>{{if .FailureReady}}Detektoren og modellen er tilgjengelige.{{else}}Installer detektoren for lokal analyse av kamerabilder.{{end}}</p>
+<p><code>sudo /usr/lib/centauri3d/install-failure-detection</code></p>
+<p><a href="/admin#failure-settings">Velg skriver og innstillinger</a> · <a href="https://printsheriff.com/technical" target="_blank" rel="noopener noreferrer">PrintSheriff</a></p>
+</article>
+<article>
+<h2>OrcaSlicer</h2>
+<p>{{if .OrcaPath}}Slicer funnet på <code>{{.OrcaPath}}</code>.{{else}}Sliceren er ikke installert på denne serveren.{{end}}</p>
+<p><a href="/admin/slicer">Installasjon og valg av skrivere</a> · <a href="https://github.com/OrcaSlicer/OrcaSlicer/releases" target="_blank" rel="noopener noreferrer">OrcaSlicer-utgivelser</a></p>
+</article>
+<article id="bubblewrap">
+<h2>Bubblewrap</h2>
+{{if .BwrapVersion}}<p>{{.BwrapVersion}}</p><p><a href="/admin/addons?test=sandbox#bubblewrap">Test sandkassen</a></p>
+{{else}}<p>Installer Bubblewrap fra Debians pakkekilder.</p><p><code>sudo apt install bubblewrap</code></p>{{end}}
+{{if .BwrapTest}}<p role="status">{{.BwrapTest}}</p>{{end}}
+</article>
+<p><a href="/admin#settings">Tilbake til innstillinger</a></p>
+</div></main></body></html>

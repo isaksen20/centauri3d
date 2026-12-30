@@ -172,3 +172,32 @@ func TestUSBPeerNeedsLocalApprovalAndCanBeRevoked(t *testing.T) {
 		t.Fatal("pairing retry restored revoked access")
 	}
 }
+
+func TestUSBVideoUsesOnlyFixedReadOnlyEndpoints(t *testing.T) {
+	a := &app{cameraSlots: make(chan struct{}, 1)}
+	allowed := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/stream" || r.URL.RawQuery != "" ||
+			r.Header.Get("Authorization") != "" || r.Header.Get("Cookie") != "" || r.Header.Get("X-Api-Key") != "" {
+			t.Fatalf("unexpected video request path %q or forwarded credentials", r.URL.String())
+		}
+		w.WriteHeader(http.StatusNoContent)
+	})
+	for _, tc := range []struct {
+		method, action string
+		status         int
+	}{
+		{http.MethodGet, "stream", http.StatusNoContent},
+		{http.MethodGet, "../api/settings", http.StatusNotFound},
+		{http.MethodPost, "stream", http.StatusNotFound},
+	} {
+		req := httptest.NewRequest(tc.method, "https://localhost:8555/node/camera/stream?test=1", nil)
+		req.Header.Set("Authorization", "Bearer node-key")
+		req.Header.Set("Cookie", "token=one")
+		req.Header.Set("X-Api-Key", "test-key")
+		res := httptest.NewRecorder()
+		a.serveUSBVideo(res, req, allowed, tc.action, func() bool { return true })
+		if res.Code != tc.status {
+			t.Fatalf("video request got %d, want %d", res.Code, tc.status)
+		}
+	}
+}

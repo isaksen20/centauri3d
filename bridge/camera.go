@@ -14,6 +14,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"centauri3d/internal/usbvideo"
 )
 
 const maxJPEG = 4 << 20
@@ -143,6 +145,36 @@ func (p *Printer) octoCamera() string {
 	return ""
 }
 
+var usbCameraStatusHTTP = client(2 * time.Second)
+
+func (p *Printer) marlinCameraRequest(ctx context.Context, client *http.Client, action string) (*http.Response, error) {
+	endpoint := usbvideo.Endpoint(action)
+	if endpoint == "" {
+		return nil, errors.New("Ugyldig kameraforespørsel")
+	}
+	if p.Address != usbLocalAddress {
+		return p.requestContext(ctx, client, http.MethodGet, "/camera"+endpoint, "", nil)
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, "http://"+usbvideo.Address+endpoint, nil)
+	if err != nil {
+		return nil, err
+	}
+	res, err := client.Do(req)
+	if err != nil {
+		return nil, errors.New("Fikk ikke kontakt med USB-kameraet")
+	}
+	if res.StatusCode != http.StatusOK {
+		res.Body.Close()
+		return nil, errors.New("USB-kameraet er utilgjengelig")
+	}
+	return res, nil
+}
+
+func (p *Printer) marlinCameraOnline() bool {
+	res, err := p.marlinCameraRequest(context.Background(), usbCameraStatusHTTP, "state")
+	return err == nil && usbvideo.Online(res)
+}
+
 func (h *Hub) OpenCamera(ctx context.Context, id string) (*JPEGStream, error) {
 	p, err := h.get(id)
 	if err != nil {
@@ -152,8 +184,15 @@ func (h *Hub) OpenCamera(ctx context.Context, id string) (*JPEGStream, error) {
 }
 
 func (p *Printer) openCamera(ctx context.Context) (*JPEGStream, error) {
-	if p.Kind == "cc1" {
+	switch p.Kind {
+	case "cc1":
 		return p.openCCCamera(ctx)
+	case "marlin":
+		res, err := p.marlinCameraRequest(ctx, cameraHTTP, "stream")
+		if err != nil {
+			return nil, err
+		}
+		return NewJPEGStream(res), nil
 	}
 	endpoint := p.Camera
 	if endpoint == "" {
@@ -287,7 +326,24 @@ func (h *Hub) Photo(id string) ([]byte, error) {
 }
 
 func (h *Hub) PhotoContext(ctx context.Context, id string) ([]byte, error) {
-	stream, err := h.OpenCamera(ctx, id)
+	p, err := h.get(id)
+	if err != nil {
+		return nil, err
+	}
+	if p.Kind == "marlin" {
+		response, err := p.marlinCameraRequest(ctx, cameraHTTP, "snapshot")
+		if err != nil {
+			return nil, err
+		}
+		if strings.EqualFold(response.Header.Get("X-UStreamer-Online"), "false") {
+			response.Body.Close()
+			return nil, errors.New("USB-kameraet er frakoblet")
+		}
+		stream := NewJPEGStream(response)
+		defer stream.Close()
+		return stream.Next()
+	}
+	stream, err := p.openCamera(ctx)
 	if err != nil {
 		return nil, err
 	}

@@ -33,6 +33,7 @@ type Printer struct {
 	Device
 	sync.Mutex
 	sdcp            *sdcpClient
+	usbTransportMu  sync.Mutex
 	usbTransport    *http.Transport
 	ccCameraMu      sync.Mutex
 	ccCameraAddress string
@@ -236,9 +237,11 @@ func (h *Hub) Remove(id string) error {
 func (p *Printer) close() {
 	p.Lock()
 	defer p.Unlock()
+	p.usbTransportMu.Lock()
 	if p.usbTransport != nil {
 		p.usbTransport.CloseIdleConnections()
 	}
+	p.usbTransportMu.Unlock()
 	if p.sdcp != nil {
 		p.sdcp.close()
 		p.sdcp = nil

@@ -1,0 +1,24 @@
+[Unit]
+Description=Centauri3D USB camera (µStreamer)
+After=local-fs.target
+ConditionPathExists=/etc/centauri3d/camera.conf
+ConditionFileIsExecutable=/usr/bin/ustreamer
+
+[Service]
+Type=simple
+DynamicUser=yes
+SupplementaryGroups=video
+DevicePolicy=closed
+DeviceAllow=char-video4linux rw
+Environment=RESOLUTION=1280x720 FORMAT=JPEG FPS=15
+EnvironmentFile=/etc/centauri3d/camera.conf
+ExecStart=/usr/bin/ustreamer --host=127.0.0.1 --port=8088 --device=${DEVICE} --resolution=${RESOLUTION} --format=${FORMAT} --desired-fps=${FPS}
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

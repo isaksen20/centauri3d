@@ -62,3 +62,11 @@ Centauri3D Web og Android kan velge en tilkoblet Marlin USB-node fra lokalnetts�
 Pi-en ble oppgradert fra `0.3.19~marlin3-1` til `0.3.20-1` via nettleserterminalen. Den installerte versjonen verifiserte signaturen på manifest og ARM64-pakke. APT-simuleringen endret bare `centauri3d`. Den separate systemd-jobben installerte pakken, og Marlin-skriveren forble registrert. En testhovedserver fant den fysiske Pi-en med lokal kringkasting og leste dyse- og platetemperaturen etter godkjenning. Testtilgangen ble opphevet og avvist ved neste forespørsel.
 
 Neste skriveretappe begynner med støtte for en eksisterende Moonraker på `http://127.0.0.1:7125`. Den deler den vanlige Klipper-adapteren. Fysisk Klipper over USB og oppsett av klippy gjenstår.
+
+## Kamera på USB-skrivernoden og første del av tilleggskatalogen
+
+Centauri3D 0.3.21 deler USB-nodens kamerakilde mellom OctoPrint, den lokale Centauri3D-serveren og godkjente klienter. µStreamer lytter på loopback, mens Centauri3D tilbyr autentisert MJPEG og stillbilder. Fjernserveren bruker samme autentisering og sertifikatkontroll som ved utskriftsstyring. Kameraet annonseres bare mens kameratjenesten rapporterer et aktivt bilde.
+
+En Debian 13-test med OctoPrint, simulert seriell Marlin og imitert kamerakilde bekreftet at hovedserveren kunne hente et stillbilde og tre ulike MJPEG-bilder, og at kameraendepunktet avviste en klient uten tilgang. Pi-en til brukeren viste interne kodeker, men ingen kameraenhet ved første inspeksjon. Fysisk kameratest krever en tilgjengelig capture-enhet.
+
+**Tillegg** i adminpanelet samler status og oppsett for PrintSheriff, OrcaSlicer og Bubblewrap. Bubblewrap-testen kjører en avgrenset prosess med samme grunnisolasjon som sliceren. Installerkommandoene kjøres i en separat, administratorgodkjent Linux-terminal. Direkte webinstallasjon og avinstallasjon er fortsatt egne leveranser.
