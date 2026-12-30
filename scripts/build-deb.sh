@@ -35,8 +35,8 @@ for arch in amd64 arm64; do
 
     install -m 0644 deploy/centauri3d.service "$staging/usr/share/centauri3d/legacy.service"
     sed -e 's|/usr/local/bin/centauri3d|/usr/bin/centauri3d|' \
-        -e 's/^Wants=network-online.target$/& avahi-daemon.service/' \
-        -e 's/^After=network-online.target$/& avahi-daemon.service/' deploy/centauri3d.service \
+        -e 's/^Wants=network-online.target$/Wants=avahi-daemon.service/' \
+        -e 's/^After=network-online.target$/After=network.target avahi-daemon.service/' deploy/centauri3d.service \
         > "$staging/usr/lib/systemd/system/centauri3d.service"
     for script in postinst prerm postrm; do
         install -m 0755 "deploy/debian/$script" "$staging/DEBIAN/$script"
