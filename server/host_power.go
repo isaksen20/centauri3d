@@ -138,11 +138,14 @@ func (a *app) hostPower(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *app) maintenancePassword(w http.ResponseWriter, r *http.Request) (string, bool) {
+	return a.checkMaintenancePassword(w, r, r.PostForm.Get("password"))
+}
+
+func (a *app) checkMaintenancePassword(w http.ResponseWriter, r *http.Request, password string) (string, bool) {
 	if !a.allowed(r) {
 		fail(w, http.StatusTooManyRequests, "For mange forsøk. Prøv igjen om ett minutt.")
 		return "", false
 	}
-	password := r.PostForm.Get("password")
 	a.credentialMu.RLock()
 	user := a.credentials.User
 	valid := !a.credentials.Setup && len(password) <= 256 && validCredentials(a.credentials, user, password)

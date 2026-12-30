@@ -51,6 +51,8 @@ type adminData struct {
 	ShowUpdates               bool
 	Version, UpdateError      string
 	Update                    updates.Status
+	UpdatePlatform            updatePlatform
+	UpdateSize                string
 	UpdateStage               updates.StageStatus
 	UpdatePreflight           string
 	UpdatePreflightError      string
@@ -235,6 +237,10 @@ func (a *app) renderAdmin(w http.ResponseWriter, r *http.Request, data adminData
 		sort.Slice(data.Pairings, func(i, j int) bool { return data.Pairings[i].Expiry < data.Pairings[j].Expiry })
 		data.Printers = a.hub.List()
 		if data.ShowUpdates {
+			data.UpdatePlatform = currentUpdatePlatform()
+			if data.Update.Latest.Size > 0 {
+				data.UpdateSize = fmt.Sprintf("%.1f MiB", float64(data.Update.Latest.Size)/(1<<20))
+			}
 			data.NodeUpdates = a.nodeUpdateRows()
 			data.UpdateInstall = installState(updateAgentState)
 			data.UpdateInstallerAvailable = installerAvailable()

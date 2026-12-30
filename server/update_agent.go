@@ -57,7 +57,8 @@ func installState(dir string) installStatus {
 	}
 	busy := updateAgentBusy(dir)
 	if (state.Phase == "installing" || state.Phase == "activating") && !busy {
-		return installStatus{Phase: "recovery", Version: state.Version, Failure: "interrupted"}
+		state.Phase, state.Failure = "recovery", "interrupted"
+		return state
 	}
 	if busy && !state.BlocksWork() {
 		return installStatus{Phase: "installing", Version: state.Version}
@@ -188,9 +189,11 @@ func recoverUpdate() error {
 type updateHost interface {
 	current(context.Context) (string, error)
 	plan(context.Context, string, string, string) error
+	retain(context.Context, string, string, string, string, []byte) error
 	backup(string) error
 	install(context.Context, string) error
 	activate(context.Context, string) error
+	rollback(context.Context, string, string, string) error
 }
 
 func runUpdateAgent(input io.Reader, reply *json.Encoder, dir string, host updateHost) error {
@@ -222,7 +225,7 @@ func runUpdateAgent(input io.Reader, reply *json.Encoder, dir string, host updat
 		if state.Phase != "restart_required" || state.Version != request.Version {
 			return errors.New("Ingen tilsvarende installert oppdatering venter på aktivering")
 		}
-		return agentActivate(ctx, dir, reply, state.Version, host)
+		return agentActivate(ctx, dir, reply, state, host)
 	default:
 		return errors.New("Ukjent oppdateringshandling")
 	}
@@ -265,7 +268,8 @@ func agentInstall(ctx context.Context, dir string, in io.Reader, reply *json.Enc
 	if err != nil || !release.Available || release.Latest.Version != request.Version {
 		return errors.New("Pakken samsvarer ikke med en nyere, signert Centauri3D-utgivelse")
 	}
-	if err := saveInstallState(dir, installStatus{Phase: "installing", Version: request.Version}); err != nil {
+	state := installStatus{Phase: "installing", Version: request.Version, Previous: current}
+	if err := saveInstallState(dir, state); err != nil {
 		return errors.New("Kunne ikke lagre installasjonsstatus")
 	}
 	// The socket client can go away now. The service owns the transaction.
@@ -273,6 +277,11 @@ func agentInstall(ctx context.Context, dir string, in io.Reader, reply *json.Enc
 	if err := host.plan(ctx, path, current, request.Version); err != nil {
 		log.Printf("Oppdateringskontroll: %v", err)
 		return saveInstallState(dir, installStatus{Phase: "failed", Version: request.Version, Failure: "plan"})
+	}
+	if err := host.retain(ctx, dir, current, request.Version, path, request.Manifest); err != nil {
+		log.Printf("Pakke for tilbakeføring: %v", err)
+		state.Phase, state.Failure = "failed", "previous_package"
+		return saveInstallState(dir, state)
 	}
 	if err := host.backup(dir); err != nil {
 		log.Printf("Oppdateringsbackup: %v", err)
@@ -290,23 +299,45 @@ func agentInstall(ctx context.Context, dir string, in io.Reader, reply *json.Enc
 	if installed, err := host.current(ctx); err != nil || installed != request.Version {
 		return saveInstallState(dir, installStatus{Phase: "recovery", Version: request.Version, Failure: "install"})
 	}
-	return saveInstallState(dir, installStatus{Phase: "restart_required", Version: request.Version})
+	state.Phase = "restart_required"
+	return saveInstallState(dir, state)
 }
 
-func agentActivate(ctx context.Context, dir string, reply *json.Encoder, target string, host updateHost) error {
+func agentActivate(ctx context.Context, dir string, reply *json.Encoder, state installStatus, host updateHost) error {
+	target := state.Version
 	current, err := host.current(ctx)
 	if err != nil || current != target {
 		return errors.New("Den installerte pakken samsvarer ikke med oppdateringen")
 	}
-	if err := saveInstallState(dir, installStatus{Phase: "activating", Version: target}); err != nil {
+	state.Phase = "activating"
+	if err := saveInstallState(dir, state); err != nil {
 		return errors.New("Kunne ikke lagre aktiveringsstatus")
 	}
 	_ = reply.Encode(agentReply{OK: true})
-	if err := host.activate(ctx, target); err != nil {
+	activation, cancel := context.WithTimeout(ctx, 75*time.Second)
+	err = host.activate(activation, target)
+	cancel()
+	if err != nil {
 		log.Printf("Oppdateringens oppstartskontroll: %v", err)
-		return saveInstallState(dir, installStatus{Phase: "recovery", Version: target, Failure: "health"})
+		if state.Previous == "" {
+			state.Phase, state.Failure = "recovery", "health"
+			return saveInstallState(dir, state)
+		}
+		// Keep the activation phase so the old binary still respects the lock during a downgrade.
+		state.Failure = "rolling_back"
+		if err := saveInstallState(dir, state); err != nil {
+			return err
+		}
+		if err := host.rollback(ctx, dir, target, state.Previous); err != nil {
+			log.Printf("Automatisk tilbakeføring: %v", err)
+			state.Phase, state.Failure = "recovery", "rollback"
+		} else {
+			state.Phase, state.Failure = "failed", "rolled_back"
+		}
+		return saveInstallState(dir, state)
 	}
-	return saveInstallState(dir, installStatus{Phase: "complete", Version: target})
+	state.Phase = "complete"
+	return saveInstallState(dir, state)
 }
 
 type systemUpdateHost struct{}
@@ -327,9 +358,8 @@ func (systemUpdateHost) plan(ctx context.Context, path, current, target string) 
 	if err != nil || actualErr != nil || packagedErr != nil || actual != packaged {
 		return errors.New("Oppdatereren krever Centauri3Ds pakkede systemd-tjeneste")
 	}
-	info, err := exec.CommandContext(ctx, "/usr/bin/dpkg-deb", "--showformat=${Package} ${Version} ${Architecture}", "--show", path).Output()
-	if err != nil || string(info) != "centauri3d "+target+" "+runtime.GOARCH {
-		return errors.New("Pakkens Debian-metadata samsvarer ikke med utgivelsen")
+	if err := verifyUpdatePackageFields(ctx, path, target); err != nil {
+		return err
 	}
 	if exec.CommandContext(ctx, "/usr/bin/dpkg", "--compare-versions", current, "lt", target).Run() != nil {
 		return errors.New("Den verifiserte pakken er ikke nyere enn den installerte")
@@ -345,7 +375,11 @@ func (systemUpdateHost) plan(ctx context.Context, path, current, target string) 
 
 func (systemUpdateHost) install(ctx context.Context, path string) error {
 	// dpkg installs this one verified package and cannot resolve other packages.
-	cmd := exec.CommandContext(ctx, "/usr/bin/dpkg", "--refuse-downgrade", "--install", path)
+	return installUpdatePackage(ctx, "--refuse-downgrade", path)
+}
+
+func installUpdatePackage(ctx context.Context, downgrade, path string) error {
+	cmd := exec.CommandContext(ctx, "/usr/bin/dpkg", downgrade, "--install", path)
 	cmd.Env = append(os.Environ(), "CENTAURI_IMAGE_DEFER_START=true", "DEBIAN_FRONTEND=noninteractive")
 	cmd.Stdout, cmd.Stderr = os.Stderr, os.Stderr
 	return cmd.Run()

@@ -438,6 +438,7 @@ func (a *app) routes() http.Handler {
 	mux.HandleFunc("GET /v1/camera", a.authed(a.camera))
 	mux.HandleFunc("GET /v1/timelapse", a.authed(a.timelapse))
 	mux.HandleFunc("GET /v1/update", a.authed(a.serverUpdate))
+	mux.HandleFunc("POST /v1/update", a.authed(a.serverUpdateAction))
 	mux.HandleFunc("POST /v1/upload", a.authed(a.guardPrinterMutation(a.upload)))
 	mux.HandleFunc("GET /v1/slicer", a.authed(a.slicerAPI))
 	mux.HandleFunc("POST /v1/slicer", a.authed(a.guardPrinterMutation(a.slicerAPI)))

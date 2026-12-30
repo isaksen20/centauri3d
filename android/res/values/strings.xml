@@ -530,4 +530,21 @@
     <string name="server_stage_progress">Preparing the server package: %1$d%%</string>
     <string name="server_stage_ready">Server package %1$s is ready. Download it from Updates in the server control panel.</string>
     <string name="server_stage_failed">Package preparation failed. Check Updates in the server control panel.</string>
+    <string name="server_available">Server version %1$s is available.</string>
+    <string name="server_running_version">Running server version %1$s</string>
+    <string name="server_release_notes">Release notes</string>
+    <string name="server_stage">Download and prepare</string>
+    <string name="server_install_ready">The server has verified package %1$s.</string>
+    <string name="server_install">Install server update</string>
+    <string name="server_activate">Activate server update</string>
+    <string name="server_admin_password">Server administrator password</string>
+    <string name="server_restart_required">Version %1$s is installed. Activation restarts the Centauri3D service when the printers are idle.</string>
+    <string name="server_installing">The server is installing the signed package…</string>
+    <string name="server_activating">Checking the service after restart…</string>
+    <string name="server_rolling_back">Restoring the previous server version…</string>
+    <string name="server_rolled_back">Version %1$s failed to start. The server restored %2$s.</string>
+    <string name="server_previous_package_missing">The server could not verify a copy of its installed package.</string>
+    <string name="server_install_failed">Server installation failed. See Updates in the server control panel.</string>
+    <string name="server_install_complete">Version %1$s is running and passed the startup check.</string>
+    <string name="server_recovery_required">The update requires recovery on the server. See Updates in the control panel.</string>
 </resources>

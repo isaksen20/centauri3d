@@ -529,4 +529,21 @@
     <string name="server_stage_progress">Klargjør serverpakken (%1$d %%)</string>
     <string name="server_stage_ready">Serverpakke %1$s er klar. Last den ned under Oppdateringer i serverens kontrollpanel.</string>
     <string name="server_stage_failed">Klargjøringen mislyktes. Sjekk Oppdateringer i serverens kontrollpanel.</string>
+    <string name="server_available">Serverversjon %1$s er tilgjengelig.</string>
+    <string name="server_running_version">Kjørende serverversjon %1$s</string>
+    <string name="server_release_notes">Utgivelsesnotater</string>
+    <string name="server_stage">Last ned og klargjør</string>
+    <string name="server_install_ready">Serveren har verifisert pakke %1$s.</string>
+    <string name="server_install">Installer serveroppdatering</string>
+    <string name="server_activate">Aktiver serveroppdatering</string>
+    <string name="server_admin_password">Administratorpassord for serveren</string>
+    <string name="server_restart_required">Versjon %1$s er installert. Aktivering starter Centauri3D-tjenesten på nytt når skriverne er ledige.</string>
+    <string name="server_installing">Serveren installerer den signerte pakken …</string>
+    <string name="server_activating">Kontrollerer tjenesten etter omstart …</string>
+    <string name="server_rolling_back">Gjenoppretter forrige serverversjon …</string>
+    <string name="server_rolled_back">Versjon %1$s startet ikke. Serveren gjenopprettet %2$s.</string>
+    <string name="server_previous_package_missing">Serveren kunne ikke verifisere en kopi av den installerte pakken.</string>
+    <string name="server_install_failed">Serverinstallasjonen mislyktes. Se Oppdateringer i serverens kontrollpanel.</string>
+    <string name="server_install_complete">Versjon %1$s kjører og bestod oppstartskontrollen.</string>
+    <string name="server_recovery_required">Oppdateringen krever lokal gjenoppretting. Se Oppdateringer i serverens kontrollpanel.</string>
 </resources>

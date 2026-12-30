@@ -32,3 +32,4 @@ dl{margin:0 0 12px}dl div{display:flex;justify-content:space-between;border-bott
 #node-updates{margin-top:18px}
 #node-updates h3,#node-updates h4,#node-updates .muted,#node-updates .printer-actions{margin:0}
 #node-updates progress{width:100%;accent-color:var(--green)}
+.release-notes { white-space: pre-wrap; overflow-wrap: anywhere; }

@@ -19,7 +19,7 @@ def digest(path):
 
 
 def main():
-    stage, apksigner = map(Path, sys.argv[1:])
+    stage, apksigner = map(Path, sys.argv[1:3])
     if shutil.which("dpkg-deb"):
         deb_tool = ["dpkg-deb"]
     elif shutil.which("flatpak-spawn"):
@@ -55,6 +55,11 @@ def main():
         sums.append(f"{sha256}  {name}\n")
     manifest = {"schema_version": 1, "repository": REPO, "release_tag": tag,
                 "release_url": f"{base}/tag/{tag}", "components": components}
+    if len(sys.argv) > 3:
+        notes = Path(sys.argv[3]).read_text(encoding="utf-8").strip()
+        if len(notes.encode("utf-8")) > 8000:
+            raise SystemExit("Utgivelsesnotater i oppdateringslisten kan være på høyst 8000 byte.")
+        manifest["notes"] = notes
     (stage / "release.json").write_text(json.dumps(manifest, indent=2) + "\n")
     (stage / "SHA256SUMS").write_text("".join(sums))
     print(tag)

@@ -38,9 +38,12 @@ async function checkInstall() {
             location.reload();
             return;
         }
-        if (response.ok && (await response.json()).install?.phase !== installStatus.dataset.phase) {
-            location.reload();
-            return;
+        if (response.ok) {
+            const install = (await response.json()).install || {};
+            if (install.phase !== installStatus.dataset.phase || (install.failure || "") !== installStatus.dataset.failure) {
+                location.reload();
+                return;
+            }
         }
     } catch {
         // Omstart av tjenesten kan bryte forbindelsen midlertidig.

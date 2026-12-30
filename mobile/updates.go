@@ -1,6 +1,7 @@
 package mobile
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -42,4 +43,13 @@ func DownloadUpdate(installed, file string) error {
 func (r *Remote) ServerUpdate() (string, error) {
 	data, err := r.request("GET", "/v1/update", "", nil, 0)
 	return string(data), err
+}
+
+func (r *Remote) ServerUpdateAction(action, version, password string) error {
+	data, err := json.Marshal(struct{ Action, Version, Password string }{action, version, password})
+	if err != nil {
+		return err
+	}
+	_, err = r.request("POST", "/v1/update", "application/json", bytes.NewReader(data), int64(len(data)))
+	return err
 }

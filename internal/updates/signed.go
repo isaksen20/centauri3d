@@ -9,6 +9,9 @@ import (
 	"encoding/pem"
 	"errors"
 	"io"
+	"net/http"
+	"strings"
+	"time"
 )
 
 //go:embed release-key.pem
@@ -20,6 +23,36 @@ const maxEnvelope = 48 << 10
 type envelope struct {
 	Manifest  []byte `json:"manifest"`
 	Signature []byte `json:"signature"`
+}
+
+// SignedServerRelease reads the manifest published alongside an exact stable server version.
+func SignedServerRelease(ctx context.Context, component, version string) (Asset, []byte, error) {
+	base, _, ok := strings.Cut(version, "-")
+	if !ok || !versionPattern.MatchString(version) {
+		return Asset{}, nil, errors.New("Den installerte versjonen har ikke en publisert stabil pakke")
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, site+"/releases/download/v"+base+"/release-signed.json", nil)
+	if err != nil {
+		return Asset{}, nil, err
+	}
+	res, err := releaseClient(12 * time.Second).Do(req)
+	if err != nil {
+		return Asset{}, nil, err
+	}
+	defer res.Body.Close()
+	if res.StatusCode != http.StatusOK {
+		return Asset{}, nil, errors.New("GitHub har ikke en signert liste for den installerte versjonen")
+	}
+	signed, err := io.ReadAll(io.LimitReader(res.Body, maxEnvelope+1))
+	if err != nil {
+		return Asset{}, nil, err
+	}
+	checker := ServerChecker()
+	release, err := checker.CheckSaved(signed, component, version)
+	if err != nil || release.Latest.Version != version {
+		return Asset{}, nil, errors.New("Den signerte listen samsvarer ikke med den installerte versjonen")
+	}
+	return release.Latest, signed, nil
 }
 
 func ServerChecker() Checker {

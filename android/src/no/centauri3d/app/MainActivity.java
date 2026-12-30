@@ -1012,25 +1012,112 @@ public final class MainActivity extends Activity {
         if (useRemote && remote!=null) {
             LinearLayout server=card(body);
             label(server,getString(R.string.heading_paret_server));
-            if (serverUpdate!=null) paragraph(server,(getString(R.string.installert_versjon)+" ")+serverUpdate.optString("installed"));
-            String serverLatest=availableVersion(serverUpdate);
-            JSONObject stage=checkedServer==remote && serverUpdate!=null?serverUpdate.optJSONObject("stage"):null;
+            JSONObject report=checkedServer==remote?serverUpdate:null;
+            if (report!=null) paragraph(server,getString(R.string.server_running_version,report.optString("installed")));
+            String serverLatest=availableVersion(report);
+            JSONObject stage=report==null?null:report.optJSONObject("stage");
+            JSONObject install=report==null?null:report.optJSONObject("install");
+            String installPhase=install==null?"":install.optString("phase");
+            String installFailure=install==null?"":install.optString("failure");
+            boolean canStage=report!=null && report.optBoolean("can_stage");
+            boolean canInstall=report!=null && report.optBoolean("can_install");
             String phase=stage==null?"":stage.optString("phase");
-            if (phase.equals("checking") || phase.equals("downloading")) {
+            if (installPhase.equals("restart_required")) {
+                String target=install.optString("version");
+                paragraph(server,getString(R.string.server_restart_required,target));
+                if (canInstall) full(server,getString(R.string.server_activate),true,() -> requestServerUpdate("activate",target));
+            } else if (installPhase.equals("installing") || installPhase.equals("activating")) {
+                int text=installFailure.equals("rolling_back")?R.string.server_rolling_back:
+                        installPhase.equals("installing")?R.string.server_installing:R.string.server_activating;
+                paragraph(server,getString(text));
+                timer.postDelayed(serverStagePoll,3000);
+            } else if (installPhase.equals("recovery")) {
+                paragraph(server,getString(R.string.server_recovery_required));
+            } else if (phase.equals("checking") || phase.equals("downloading")) {
                 long bytes=stage.optLong("received");
                 long size=stage.optLong("size");
                 int percent=(int)(100*Math.min(Math.max(bytes,0),Math.max(size,1))/Math.max(size,1));
                 paragraph(server,size>0?getString(R.string.server_stage_progress,percent):getString(R.string.server_stage_checking));
                 timer.postDelayed(serverStagePoll,3000);
             } else if (phase.equals("ready")) {
-                paragraph(server,getString(R.string.server_stage_ready,stage.optString("version")));
+                String target=stage.optString("version");
+                if (canInstall) {
+                    paragraph(server,getString(R.string.server_install_ready,target));
+                    full(server,getString(R.string.server_install),true,() -> requestServerUpdate("install",target));
+                } else paragraph(server,getString(R.string.server_stage_ready,target));
+                if (canStage && !serverLatest.isEmpty() && !target.equals(serverLatest)) {
+                    paragraph(server,getString(R.string.server_available,serverLatest));
+                    full(server,getString(R.string.server_stage),true,() -> requestServerUpdate("stage",""));
+                }
             } else if (phase.equals("failed")) {
                 paragraph(server,getString(R.string.server_stage_failed));
+                if (canStage) full(server,getString(R.string.server_stage),true,() -> requestServerUpdate("stage",""));
             } else if (!serverLatest.isEmpty()) {
-                paragraph(server,(getString(R.string.versjon)+" ")+serverLatest+(" "+getString(R.string.er_tilgjengelig_velg_oppdateringer_last_ned_oppdatering)));
+                if (canStage) {
+                    paragraph(server,getString(R.string.server_available,serverLatest));
+                    full(server,getString(R.string.server_stage),true,() -> requestServerUpdate("stage",""));
+                } else paragraph(server,(getString(R.string.versjon)+" ")+serverLatest+(" "+getString(R.string.er_tilgjengelig_velg_oppdateringer_last_ned_oppdatering)));
             } else paragraph(server,!serverUpdateError.isEmpty()?serverUpdateError:serverUpdate==null?getString(R.string.henter_serverstatus):getString(R.string.serveren_er_oppdatert));
+            if (installFailure.equals("rolled_back"))
+                paragraph(server,getString(R.string.server_rolled_back,install.optString("version"),install.optString("previous")));
+            else if (installPhase.equals("failed")) paragraph(server,getString(installFailure.equals("previous_package")
+                    ?R.string.server_previous_package_missing:R.string.server_install_failed));
+            else if (installPhase.equals("complete")) paragraph(server,getString(R.string.server_install_complete,install.optString("version")));
+            if (report!=null) showServerReleaseInfo(server,report,serverLatest);
         }
         full(body,checkingUpdates?getString(R.string.sjekker):getString(R.string.sjekk_etter_oppdateringer),false,() -> checkUpdates(true));
+    }
+
+    private void showServerReleaseInfo(LinearLayout server, JSONObject report, String latest) {
+        JSONObject platform=report.optJSONObject("platform");
+        if (platform!=null) {
+            String linux=platform.optString("linux"), arch=platform.optString("architecture");
+            if (!arch.isEmpty()) paragraph(server,linux.isEmpty()?arch:linux+" · "+arch);
+        }
+        JSONObject asset=report.optJSONObject("latest");
+        if (latest.isEmpty() || asset==null || asset.optLong("size")<=0) return;
+        paragraph(server,asset.optString("file")+" · "+android.text.format.Formatter.formatFileSize(this,asset.optLong("size")));
+        String notes=report.optString("notes");
+        if (!notes.isEmpty()) full(server,getString(R.string.server_release_notes),false,() ->
+                new AlertDialog.Builder(this).setTitle(R.string.server_release_notes).setMessage(notes).setPositiveButton("OK",null).show());
+    }
+
+    private void requestServerUpdate(String action, String target) {
+        if (busy || !useRemote || remote==null || checkedServer!=remote) return;
+        Remote connection=remote;
+        int title=action.equals("install")?R.string.server_install:
+                action.equals("activate")?R.string.server_activate:R.string.server_stage;
+        LinearLayout form=new LinearLayout(this);
+        form.setOrientation(LinearLayout.VERTICAL);
+        form.setPadding(dp(24),dp(8),dp(24),0);
+        if (action.equals("activate")) paragraph(form,getString(R.string.server_restart_required,target));
+        EditText field=input(form,getString(R.string.server_admin_password),"","",true);
+        field.setSaveEnabled(false);
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(title).setView(form)
+                .setNegativeButton(R.string.avbryt,null).setPositiveButton(R.string.bekreft,null).create();
+        dialog.setOnShowListener(shown -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(button -> {
+            if (field.length()==0 || connection!=remote || !useRemote) return;
+            String password=field.getText().toString();
+            field.getText().clear();
+            dialog.dismiss();
+            timer.removeCallbacks(serverStagePoll);
+            busy=true;
+            showOperation(getString(title));
+            async(() -> {
+                connection.serverUpdateAction(action,target,password);
+                return true;
+            }, done -> finishServerUpdateRequest(connection,""), error -> finishServerUpdateRequest(connection,message(error)));
+        }));
+        dialog.show();
+    }
+
+    private void finishServerUpdateRequest(Remote connection, String error) {
+        busy=false;
+        showOperation("");
+        if (connection!=remote || !useRemote || !screen.equals("updates")) return;
+        if (!error.isEmpty()) showError(error);
+        timer.removeCallbacks(serverStagePoll);
+        timer.postDelayed(serverStagePoll,1200);
     }
 
     private void refreshServerStage() {
@@ -1041,6 +1128,7 @@ public final class MainActivity extends Activity {
             serverUpdate=report;
             serverUpdateError="";
             checkedServer=connection;
+            showServerUpdateAlert();
             showUpdateDetails();
         }, error -> {
             if (screen.equals("updates") && connection==remote)
@@ -1093,11 +1181,18 @@ public final class MainActivity extends Activity {
     }
 
     private void showServerUpdateAlert() {
+        if (serverUpdate==null || !hasNotificationPermission()) return;
         String version=availableVersion(serverUpdate);
-        if (version.isEmpty() || !hasNotificationPermission()) return;
-        String marker=prefs.getString("address","")+"|"+version;
-        if (marker.equals(prefs.getString("notifiedServerUpdate",""))) return;
+        JSONObject install=serverUpdate.optJSONObject("install");
+        boolean rolledBack=install!=null && install.optString("failure").equals("rolled_back");
         NotificationManager manager=getSystemService(NotificationManager.class);
+        if (version.isEmpty() && !rolledBack) {
+            manager.cancel(1286);
+            return;
+        }
+        String identity=prefs.getString("address","")+"|"+prefs.getString("pin","");
+        String marker=identity+"|"+(rolledBack?"rollback|"+install.optString("version"):version);
+        if (marker.equals(prefs.getString("notifiedServerUpdate",""))) return;
         if (!manager.areNotificationsEnabled()) return;
         String channel="server_updates";
         if (Build.VERSION.SDK_INT>=26)
@@ -1106,7 +1201,8 @@ public final class MainActivity extends Activity {
         Intent open=new Intent(this,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP)
                 .putExtra("showUpdates",true);
         manager.notify(1286,notification.setSmallIcon(R.drawable.ic_print_notification).setContentTitle(getString(R.string.centauri3d_serveroppdatering))
-                .setContentText((getString(R.string.versjon)+" ")+version+(" "+getString(R.string.er_tilgjengelig))).setAutoCancel(true)
+                .setContentText(rolledBack?getString(R.string.server_rolled_back,install.optString("version"),install.optString("previous"))
+                        :getString(R.string.server_available,version)).setAutoCancel(true)
                 .setContentIntent(PendingIntent.getActivity(this,1286,open,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT)).build());
         prefs.edit().putString("notifiedServerUpdate",marker).apply();
     }

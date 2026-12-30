@@ -22,7 +22,7 @@ temp=$(mktemp -d)
 trap 'find "$temp" -depth -delete' EXIT
 git_github() { git -c credential.helper= -c 'credential.helper=!gh auth git-credential' "$@"; }
 
-tag=$(python3 scripts/prepare-release.py "$temp/assets" "${ANDROID_BUILD_TOOLS:-$ANDROID_HOME/build-tools/35.0.0}/apksigner")
+tag=$(python3 scripts/prepare-release.py "$temp/assets" "${ANDROID_BUILD_TOOLS:-$ANDROID_HOME/build-tools/35.0.0}/apksigner" "$notes")
 python3 scripts/sign-release.py "$temp/assets/release.json" "$temp/assets/release-signed.json" --key "$CENTAURI_UPDATE_SIGNING_KEY"
 set -- "$temp/assets/"*
 if [ "${CENTAURI_RELEASE_IMAGES:-0}" = 1 ]; then

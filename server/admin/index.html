@@ -205,17 +205,21 @@
 <section id="updates">
 <h2>Oppdateringer</h2>
 <article>
-<p>Installert serverversjon <strong>{{.Version}}</strong></p>
+<p>Kjørende serverversjon <strong>{{.Version}}</strong></p>
 {{if .ShowUpdates}}
+<p>{{.UpdatePlatform.Linux}}{{if .UpdatePlatform.Linux}} · {{end}}{{.UpdatePlatform.Architecture}}</p>
 {{if .UpdateError}}<p class="message error" role="alert">{{.UpdateError}}</p>
 {{else if .Update.Available}}
 <p>Serverversjon <strong>{{.Update.Latest.Version}}</strong> er tilgjengelig.</p>
+<p>{{.Update.Latest.File}} · {{.UpdateSize}} · Aktivering starter Centauri3D-tjenesten på nytt.</p>
+{{if .Update.Notes}}<details><summary>Utgivelsesnotater</summary><p class="release-notes">{{.Update.Notes}}</p></details>{{end}}
+{{if .Update.ReleaseURL}}<p><a href="{{.Update.ReleaseURL}}">Åpne denne utgivelsen på GitHub</a></p>{{end}}
 {{else if .Update.Installed}}<p>Serveren er oppdatert.</p>{{end}}
 {{if .UpdatePreflight}}<p class="message" role="status">{{.UpdatePreflight}}</p>{{end}}
 {{if .UpdatePreflightError}}<p class="message error" role="alert">{{.UpdatePreflightError}}</p>{{end}}
 {{with .UpdateInstall}}
 {{if or (eq .Phase "installing") (eq .Phase "activating")}}
-<p id="update-install-status" role="status" data-phase="{{.Phase}}">{{if eq .Phase "activating"}}Kontrollerer Centauri3D etter omstart …{{else}}Installerer Centauri3D-pakken …{{end}}</p>
+<p id="update-install-status" role="status" data-phase="{{.Phase}}" data-failure="{{.Failure}}">{{if eq .Failure "rolling_back"}}Gjenoppretter forrige versjon …{{else if eq .Phase "activating"}}Kontrollerer Centauri3D etter omstart …{{else}}Installerer Centauri3D-pakken …{{end}}</p>
 {{else if eq .Phase "restart_required"}}
 <p class="message">Versjon <strong>{{.Version}}</strong> er installert. Aktiver den med en omstart av Centauri3D-tjenesten.</p>
 <form method="post" action="/admin/updates/install" class="stack">
@@ -227,7 +231,7 @@
 {{else if eq .Phase "complete"}}
 <p class="message" role="status">Centauri3D {{.Version}} ble aktivert og bestod oppstartskontrollen.</p>
 {{else if eq .Phase "failed"}}
-<p class="message error" role="alert">{{if eq .Failure "recovered"}}Serveren kjører igjen etter lokal gjenoppretting. Oppdateringen ble ikke aktivert.{{else}}Installeringen stoppet under forberedelsen. Se oppdateringsloggen på serveren før du prøver igjen.{{end}}</p>
+<p class="message error" role="alert">{{if eq .Failure "rolled_back"}}Versjon {{.Version}} bestod ikke oppstartskontrollen. Versjon {{.Previous}} ble gjenopprettet og kjører igjen.{{else if eq .Failure "previous_package"}}Serveren kunne ikke sikre en verifisert kopi av den installerte pakken. Vent til GitHub er tilgjengelig før du prøver igjen.{{else if eq .Failure "recovered"}}Serveren kjører igjen etter lokal gjenoppretting. Oppdateringen ble ikke aktivert.{{else}}Installeringen stoppet under forberedelsen. Se oppdateringsloggen på serveren før du prøver igjen.{{end}}</p>
 {{else if eq .Phase "recovery"}}
 <p class="message error" role="alert">Oppdateringen trenger oppfølging. Sjekk <code>journalctl -u 'centauri3d-updater@*'</code>. Når den installerte Centauri3D-tjenesten kjører igjen, kan en lokal administrator oppheve sperren med <code>sudo centauri3d update-recover</code>.</p>
 {{end}}

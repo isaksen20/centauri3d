@@ -37,7 +37,10 @@
             } else {
                 progress.removeAttribute("value");
             }
-            get("server-update-status").textContent = install.phase === "restart_required"
+            get("server-update-status").textContent = install.failure === "rolling_back"
+                ? "Gjenoppretter forrige versjon."
+                : install.failure === "rolled_back" ? "Forrige versjon er gjenopprettet. Se Oppdateringer."
+                : install.phase === "restart_required"
                 ? "Pakken er installert. Aktiver den nye versjonen under Oppdateringer."
                 : install.phase === "installing" ? "Serveren installerer den signerte pakken."
                 : install.phase === "activating" ? "Kontrollerer den nye versjonen etter omstart."

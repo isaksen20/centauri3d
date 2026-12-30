@@ -1,9 +1,10 @@
 package updates
 
 type InstallStatus struct {
-	Phase   string `json:"phase,omitempty"`
-	Version string `json:"version,omitempty"`
-	Failure string `json:"failure,omitempty"`
+	Phase    string `json:"phase,omitempty"`
+	Version  string `json:"version,omitempty"`
+	Previous string `json:"previous,omitempty"`
+	Failure  string `json:"failure,omitempty"`
 }
 
 func (s InstallStatus) BlocksWork() bool {

@@ -45,14 +45,7 @@ func download(ctx context.Context, asset Asset, file *os.File, progress func(int
 	if err != nil {
 		return err
 	}
-	client := http.Client{Timeout: 45 * time.Second, CheckRedirect: func(req *http.Request, via []*http.Request) error {
-		host := req.URL.Hostname()
-		if len(via) > 4 || req.URL.Scheme != "https" ||
-			(host != "github.com" && host != "release-assets.githubusercontent.com" && host != "objects.githubusercontent.com") {
-			return errors.New("GitHub returnerte en ugyldig nedlastingsadresse")
-		}
-		return nil
-	}}
+	client := releaseClient(45 * time.Second)
 	res, err := client.Do(req)
 	if err != nil {
 		return err
@@ -70,6 +63,17 @@ func download(ctx context.Context, asset Asset, file *os.File, progress func(int
 	}
 	_, err = file.Seek(0, io.SeekStart)
 	return err
+}
+
+func releaseClient(timeout time.Duration) *http.Client {
+	return &http.Client{Timeout: timeout, CheckRedirect: func(req *http.Request, via []*http.Request) error {
+		host := req.URL.Hostname()
+		if len(via) > 4 || req.URL.Scheme != "https" ||
+			(host != "github.com" && host != "release-assets.githubusercontent.com" && host != "objects.githubusercontent.com") {
+			return errors.New("GitHub returnerte en ugyldig nedlastingsadresse")
+		}
+		return nil
+	}}
 }
 
 type progressWriter func(int64)
@@ -96,13 +100,16 @@ type Manifest struct {
 	Repository string           `json:"repository"`
 	Tag        string           `json:"release_tag"`
 	ReleaseURL string           `json:"release_url"`
+	Notes      string           `json:"notes,omitempty"`
 	Components map[string]Asset `json:"components"`
 }
 
 type Status struct {
-	Installed string `json:"installed"`
-	Available bool   `json:"available"`
-	Latest    Asset  `json:"latest"`
+	Installed  string `json:"installed"`
+	Available  bool   `json:"available"`
+	Latest     Asset  `json:"latest"`
+	ReleaseURL string `json:"release_url,omitempty"`
+	Notes      string `json:"notes,omitempty"`
 }
 
 func (m Manifest) valid() bool {
@@ -142,6 +149,7 @@ func (m Manifest) Check(component, installed string) (Status, error) {
 		return status, errors.New("Utgivelsen mangler en gyldig oppdateringsfil")
 	}
 	status.Latest = asset
+	status.ReleaseURL, status.Notes = m.ReleaseURL, m.Notes
 	if component == "android" {
 		status.Available = newer(asset.Version, installed)
 		return status, nil

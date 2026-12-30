@@ -2,6 +2,7 @@ package main
 
 import (
 	"crypto/subtle"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"mime"
@@ -9,6 +10,8 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strconv"
+	"strings"
 	"time"
 
 	"centauri3d/internal/updates"
@@ -28,9 +31,60 @@ func (a *app) serverUpdate(w http.ResponseWriter, r *http.Request) {
 	}
 	jsonReply(w, http.StatusOK, struct {
 		updates.Status
-		Stage   updates.StageStatus `json:"stage"`
-		Install installStatus       `json:"install"`
-	}{result, stage, installation})
+		Stage      updates.StageStatus `json:"stage"`
+		Install    installStatus       `json:"install"`
+		CanStage   bool                `json:"can_stage"`
+		CanInstall bool                `json:"can_install"`
+		Platform   updatePlatform      `json:"platform"`
+	}{result, stage, installation, a.updateStage != nil, installerAvailable(), currentUpdatePlatform()})
+}
+
+type updatePlatform struct {
+	Architecture string `json:"architecture"`
+	Linux        string `json:"linux,omitempty"`
+}
+
+func currentUpdatePlatform() updatePlatform {
+	p := updatePlatform{Architecture: runtime.GOARCH}
+	data, err := os.ReadFile("/etc/os-release")
+	if err != nil {
+		return p
+	}
+	for _, line := range strings.Split(string(data), "\n") {
+		if value, ok := strings.CutPrefix(line, "PRETTY_NAME="); ok {
+			if quoted, err := strconv.Unquote(value); err == nil {
+				value = quoted
+			}
+			p.Linux = strings.Trim(value, "'\"")
+			break
+		}
+	}
+	return p
+}
+
+func (a *app) serverUpdateAction(w http.ResponseWriter, r *http.Request) {
+	var action struct{ Action, Version, Password string }
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 2048)).Decode(&action); err != nil {
+		fail(w, http.StatusBadRequest, "Ugyldig oppdateringsforespørsel")
+		return
+	}
+	if action.Action != "stage" && action.Action != "install" && action.Action != "activate" {
+		fail(w, http.StatusBadRequest, "Ukjent oppdateringshandling")
+		return
+	}
+	user, ok := a.checkMaintenancePassword(w, r, action.Password)
+	if !ok {
+		return
+	}
+	if action.Action == "stage" {
+		if !a.beginUpdateStage(w) {
+			return
+		}
+	} else if err := a.performUpdate(r.Context(), action.Action, action.Version, user); err != nil {
+		fail(w, http.StatusConflict, err.Error())
+		return
+	}
+	jsonReply(w, http.StatusAccepted, map[string]string{"action": action.Action})
 }
 
 func (a *app) showUpdates(w http.ResponseWriter, r *http.Request) {
@@ -66,19 +120,25 @@ func (a *app) startUpdateStage(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusForbidden, "Ugyldig skjemaøkt")
 		return
 	}
+	if a.beginUpdateStage(w) {
+		http.Redirect(w, r, "/admin/updates#updates", http.StatusSeeOther)
+	}
+}
+
+func (a *app) beginUpdateStage(w http.ResponseWriter) bool {
 	if a.updateStage == nil {
 		fail(w, http.StatusServiceUnavailable, "Oppdateringslageret er utilgjengelig")
-		return
+		return false
 	}
 	if !a.maintenanceRequest(w) {
-		return
+		return false
 	}
 	defer a.maintenance.leave()
 	if err := a.updateStage.Start(); err != nil && !errors.Is(err, updates.ErrStageBusy) {
 		fail(w, http.StatusInternalServerError, "Kunne ikke klargjøre oppdateringslageret")
-		return
+		return false
 	}
-	http.Redirect(w, r, "/admin/updates#updates", http.StatusSeeOther)
+	return true
 }
 
 func (a *app) showUpdateStage(w http.ResponseWriter, r *http.Request) {

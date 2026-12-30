@@ -45,7 +45,10 @@
             activateButton.disabled = !report.can_install || installation.phase !== "restart_required";
             row.installVersion = job.version;
             row.activateVersion = installation.version;
-            const note = installation.phase === "installing" ? "Installerer den signerte pakken …"
+            const note = installation.failure === "rolling_back" ? "Gjenoppretter forrige versjon …"
+                : installation.failure === "rolled_back" ? "Oppdateringen feilet ved oppstart. Noden har gjenopprettet versjon " + installation.previous + "."
+                : installation.failure === "previous_package" ? "Noden kunne ikke verifisere en kopi av den installerte pakken."
+                : installation.phase === "installing" ? "Installerer den signerte pakken …"
                 : installation.phase === "activating" ? "Kontrollerer noden etter omstart …"
                 : installation.phase === "restart_required" ? "Versjon " + installation.version + " er installert og venter på aktivering."
                 : installation.phase === "recovery" ? "Oppdateringen trenger oppfølging på noden."
