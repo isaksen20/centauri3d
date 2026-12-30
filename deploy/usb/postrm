@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+
+if [ "$1" = purge ]; then
+    deb-systemd-helper purge centauri3d-usb.service
+fi
+if [ "$1" = remove ] || [ "$1" = purge ]; then
+    rm -rf /usr/lib/centauri3d-usb/venv
+fi

@@ -1,0 +1,65 @@
+# Centauri3D · Marlin USB-test
+
+USB-skrivernoden i dette testbildet krever Raspberry Pi 3 eller 4 med Debian 13-bildet. Den installerer OctoPrint 2.0.3 med låste avhengigheter fra kortet. Linux-tjenesten kjører OctoPrint som en egen bruker med tilgang til serielle enheter. Centauri3D styrer printjobben over OctoPrints API. OctoPrint holder selve utskriften i gang på Pi-en dersom nettforbindelsen til hovedserveren brytes.
+
+## Første oppstart
+
+1. Flash testbildet. Fyll inn Wi-Fi og Centauri3D-bruker i `usrwificonfig.txt` på oppstartspartisjonen. Ethernet trenger bare bruker og passord. [Veiledning for kortet](../armbian/README.md#førstegangsoppsett-fra-fil-på-raspberry-pi)
+2. Åpne `https://PI-IP:8554/` og logg inn. Finn Pi-ens IP i ruterens klientliste. Pi-en annonserer også `centauri3d-<åtte første tegn i TLS-fingeravtrykket>.local` for å unngå navnekonflikt med hovedserveren.
+3. Veiviseren spør hvilken rolle Pi-en skal ha. Velg **USB-skrivernode · Marlin**, lagre og åpne **USB-oppsett**. Dette åpner OctoPrint på Pi-ens HTTPS-port 8555. Bruk samme IP eller vertsnavn som du logget inn med i Centauri3D.
+4. Fullfør OctoPrints veiviser. Koble til skriveren med USB, velg den faktiske serielle porten under **Connection**, velg hastigheten skriveren bruker, og trykk **Connect**. Bruk automatisk gjenoppkobling bare etter at riktig port og hastighet er valgt. Opprett en nøkkel under OctoPrints **User Settings → Application Keys** og kopier den. Lagre nøkkelen på **Serverrolle** i Centauri3D på Pi-en. Da vises noden i nettverkssøk mens OctoPrint har en tilkoblet USB-skriver.
+
+## Velg hovedserver
+
+1. Installer `centauri3d_0.3.19~marlin3-1_amd64.deb` på Debian-serveren du vil bruke som hovedserver. For Raspberry Pi som allerede kjører forrige Centauri3D-testbilde kan du installere både ARM64-serverpakken og `centauri3d-usb_0.3.19~marlin3-1_arm64.deb` fra lokal konsoll med APT og restarte Centauri3D-tjenesten. Gjør det mens skriverne er ledige.
+2. Åpne **Skrivere → Søk på lokalnettet** i hovedserverens nettgrensesnitt. Velg **Marlin USB** blant treffene. Lim inn samme OctoPrint API-nøkkel og fingeravtrykket som vises på **Serverrolle** på Pi-en. Du kan også registrere noden manuelt som **Marlin USB** på `https://PI-IP:8555`. Deretter fungerer filopplasting, utskriftsstyring og temperatur fra hovedserveren. Appen bruker den vanlige paringen mot hovedserveren.
+3. Registrer CC1 på hovedserveren med skriverens eksisterende nettverksadresse. Port 8555 for USB og UDP 8556 for lokalt søk brukes innad på lokalnettet. Ved tilgang fra mobilnettet er det hovedserverens vanlige API-port 8553 som eventuelt videresendes.
+
+Denne testen gjelder Marlin. Eksisterende Klipper-skrivere kan fortsatt registreres via Moonraker over nettverket. Lokal USB for Klipper krever en separat, maskinspesifikk klippy-konfigurasjon.
+
+OctoPrint er et eget AGPL-3.0-or-later-prosjekt. Kildearkiver for OctoPrint og medfølgende Python-avhengigheter følger GitHub-testutgivelsen. [OctoPrint](https://github.com/OctoPrint/OctoPrint/tree/2.0.3)
+
+## Åpne Linux-terminalen på Pi-en
+
+1. Hvis du bruker et nytt kort, kan du opprette en egen Linux-konto ved å fylle inn `LINUX_USERNAME` og `LINUX_PASSWORD` i `usrwificonfig.txt` sammen med Centauri3D-brukeren. Linux-navnet kan for eksempel være `vedlikehold`. Bruk et eget passord på minst 12 tegn, uten kolon. Hvis du allerede har en Linux-bruker med sudo-tilgang, kan du bruke den.
+2. Vent til skriverne er ledige. Åpne **Innstillinger → Linux-terminal og APT** i Centauri3D. Bekreft med Centauri3D-passordet og trykk **Åpne Linux-terminal**.
+3. Når Cockpit ber om innlogging, bruk **Linux-brukernavnet og Linux-passordet**. Velg **Terminal** i Cockpit-menyen hvis terminalen ikke åpnes automatisk.
+4. Lim inn én kommando av gangen i terminalen og trykk **Enter**. Når `sudo` ber om Linux-passordet, vises ingen tegn mens du skriver. Trykk Enter når passordet er skrevet.
+
+### Oppdater Debian-pakkene
+
+Oppdater listen over tilgjengelige versjoner. Kommandoen installerer ingenting.
+
+```sh
+sudo apt update
+```
+
+Vis hvilke pakker som kan oppdateres.
+
+```sh
+apt list --upgradable
+```
+
+Installer oppdateringene etter at du har lest listen. APT spør før den gjør endringer.
+
+```sh
+sudo apt upgrade
+```
+
+### Oppdater Centauri3D fra en Debian-pakke
+
+Vanlige Debian-oppdateringer og Centauri3D-utgivelser har hver sin kilde. Når det kommer en Centauri3D-pakke, velger du ARM64 for Pi eller AMD64 for i5-serveren. Du kan kjøre `dpkg --print-architecture` i terminalen for å sjekke. Last ned pakken på maskinen som skal oppdateres. Bruk **Oppdateringer** i Centauri3D for signerte ordinære utgivelser, eller den separate GitHub-testutgivelsen for testpakker.
+
+Stå i mappen der pakken ligger. Skriv `ls` og trykk Enter for å se filnavnet. Bytt ut `filnavn.deb` med navnet du ser.
+
+```sh
+sudo apt install --no-remove ./filnavn.deb
+```
+
+Vent til APT er ferdig og åpne Centauri3D på nytt. Ved oppgradering av Centauri3D kan kontrollpanelet og terminaløkten koble fra mens tjenesten starter. Til slutt kan du gå tilbake til **Linux-terminal og APT** og trykke **Lukk terminaløkten**.
+
+### Slå på terminalintegrasjonen på en ordinær Debian-server
+
+På Pi-testbildet er denne integrasjonen med fra start. På i5-serveren eller en annen Debian 13-vert krever den et eget, lokalt valg fra den som administrerer Linux-maskinen.
+
+Installer Centauri3D-pakken først, vent til eventuelle utskrifter er ferdige, og pakk ut aktiveringspakken på serveren. Åpne en lokal terminal i mappen som inneholder `enable` og kjør `sudo sh enable`. Skriptet setter Cockpit til å lytte bare på selve maskinen, installerer de nødvendige Debian-pakkene og restarter Centauri3D. Etterpå vises **Linux-terminal og APT** under **Innstillinger**. En eksisterende Cockpit-installasjon med egen konfigurasjon krever manuell integrasjon.

@@ -70,7 +70,10 @@ func (p *Printer) request(c *http.Client, method, endpoint, contentType string, 
 	return p.requestContext(context.Background(), c, method, endpoint, contentType, body)
 }
 func (p *Printer) requestContext(ctx context.Context, c *http.Client, method, endpoint, contentType string, body io.Reader) (*http.Response, error) {
-	u, err := printerURL(p.Address)
+	return p.requestSized(ctx, c, method, endpoint, contentType, body, -1)
+}
+func (p *Printer) requestSized(ctx context.Context, c *http.Client, method, endpoint, contentType string, body io.Reader, size int64) (*http.Response, error) {
+	u, err := p.endpoint()
 	if err != nil {
 		return nil, err
 	}
@@ -78,9 +81,28 @@ func (p *Printer) requestContext(ctx context.Context, c *http.Client, method, en
 		u.Host = net.JoinHostPort(u.Hostname(), "3030")
 		u.Scheme = "http"
 	}
+	if p.Kind == "marlin" && u.Scheme == "https" {
+		endpoint = "/node" + endpoint
+	}
 	r, err := newRequest(method, strings.TrimSuffix(u.String(), "/")+endpoint, contentType, p.Key, body)
 	if err != nil {
 		return nil, err
+	}
+	if size >= 0 {
+		r.ContentLength = size
+	}
+	if p.Kind == "marlin" && u.Scheme == "https" {
+		// A Printer is serialized by the Hub during calls and by its owner while probed.
+		if p.usbTransport == nil {
+			pin, err := usbPin(p.Fingerprint)
+			if err != nil {
+				return nil, err
+			}
+			p.usbTransport = usbNodeTransport(pin)
+		}
+		pinned := *c
+		pinned.Transport = p.usbTransport
+		c = &pinned
 	}
 	res, err := c.Do(r.WithContext(ctx))
 	if err != nil {
@@ -249,6 +271,14 @@ func DiscoverOn(addresses []string) []Device {
 		for ip, i := range found {
 			out = append(out, Device{Name: i.Data.Name, Address: ip, Kind: "cc1"})
 		}
+	}()
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		nodes := discoverUSB(broadcasts)
+		lock.Lock()
+		out = append(out, nodes...)
+		lock.Unlock()
 	}()
 	c := client(350 * time.Millisecond)
 	defer c.CloseIdleConnections()

@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"net/http"
 	"net/url"
 	"os"
 	"path"
@@ -20,17 +21,19 @@ const MaxUpload = 256 << 20
 type Object = map[string]any
 
 type Device struct {
-	ID      string `json:"id"`
-	Name    string `json:"name"`
-	Kind    string `json:"kind"`
-	Address string `json:"address"`
-	Key     string `json:"key,omitempty"`
-	Camera  string `json:"camera,omitempty"`
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	Kind        string `json:"kind"`
+	Fingerprint string `json:"fingerprint,omitempty"`
+	Address     string `json:"address"`
+	Key         string `json:"key,omitempty"`
+	Camera      string `json:"camera,omitempty"`
 }
 type Printer struct {
 	Device
 	sync.Mutex
 	sdcp            *sdcpClient
+	usbTransport    *http.Transport
 	ccCameraMu      sync.Mutex
 	ccCameraAddress string
 }
@@ -79,12 +82,21 @@ func printerURL(address string) (*url.URL, error) {
 	return u, nil
 }
 func validate(d Device) error {
-	u, err := printerURL(d.Address)
+	u, err := d.endpoint()
 	if err != nil {
 		return err
 	}
 	switch d.Kind {
 	case "auto", "cc1", "moonraker", "octoprint":
+	case "marlin":
+		if d.Key == "" || d.Camera != "" {
+			return errors.New("Marlin USB krever en OctoPrint API-nøkkel")
+		}
+		if u.Scheme == "https" {
+			if _, err := usbPin(d.Fingerprint); err != nil {
+				return err
+			}
+		}
 	default:
 		return errors.New("Ukjent skrivertype")
 	}
@@ -160,7 +172,7 @@ func (h *Hub) Add(d Device) (Device, error) {
 		d = found
 	}
 	if d.Name == "" {
-		d.Name = map[string]string{"cc1": "Centauri Carbon", "moonraker": "Klipper", "octoprint": "OctoPrint"}[d.Kind]
+		d.Name = map[string]string{"cc1": "Centauri Carbon", "moonraker": "Klipper", "octoprint": "OctoPrint", "marlin": "Marlin USB"}[d.Kind]
 	}
 	if d.Kind == "moonraker" {
 		u, _ := printerURL(d.Address)
@@ -177,8 +189,8 @@ func (h *Hub) Add(d Device) (Device, error) {
 	h.Lock()
 	defer h.Unlock()
 	for _, existing := range h.printers {
-		u, _ := printerURL(existing.Address)
-		v, _ := printerURL(d.Address)
+		u, _ := existing.endpoint()
+		v, _ := d.endpoint()
 		if existing.Kind == d.Kind && (u.Host == v.Host || (d.Kind == "cc1" && u.Hostname() == v.Hostname())) {
 			p.close()
 			return public(existing.Device), nil
@@ -223,6 +235,9 @@ func (h *Hub) Remove(id string) error {
 func (p *Printer) close() {
 	p.Lock()
 	defer p.Unlock()
+	if p.usbTransport != nil {
+		p.usbTransport.CloseIdleConnections()
+	}
 	if p.sdcp != nil {
 		p.sdcp.close()
 		p.sdcp = nil
@@ -349,7 +364,7 @@ func (h *Hub) Update(d Device, clearKey bool) error {
 	}
 
 	replacement := &Printer{Device: d}
-	if d.Kind != current.Kind || d.Address != current.Address || d.Key != current.Key {
+	if d.Kind != current.Kind || d.Address != current.Address || d.Key != current.Key || d.Fingerprint != current.Fingerprint {
 		if _, err = replacement.snapshot(); err != nil {
 			replacement.close()
 			return err

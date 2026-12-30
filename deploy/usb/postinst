@@ -1,0 +1,18 @@
+#!/bin/sh
+set -eu
+
+[ "$1" = configure ] || exit 0
+if ! getent passwd centauri3d-usb >/dev/null; then
+    adduser --system --group --home /var/lib/centauri3d-usb --no-create-home centauri3d-usb
+fi
+engine=/usr/lib/centauri3d-usb
+python3 -m venv "$engine/venv"
+"$engine/venv/bin/python" -m pip install --disable-pip-version-check --no-index --no-cache-dir \
+    --only-binary=:all: --require-hashes --find-links "$engine/wheels" -r "$engine/requirements-arm64.txt"
+
+unit=centauri3d-usb.service
+deb-systemd-helper enable "$unit" >/dev/null
+if [ -d /run/systemd/system ]; then
+    systemctl daemon-reload
+    deb-systemd-invoke start "$unit"
+fi

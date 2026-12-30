@@ -103,7 +103,7 @@ func (p *Printer) applyAction(command string, s, a Object) error {
 	switch p.Kind {
 	case "cc1":
 		return p.ccAction(command, file, s, a)
-	case "moonraker", "octoprint":
+	case "moonraker", "octoprint", "marlin":
 		return p.httpAction(command, file, s, a)
 	}
 	return errors.New("Ukjent handling")

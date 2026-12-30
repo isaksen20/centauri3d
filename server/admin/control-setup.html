@@ -27,6 +27,7 @@
 <input type="hidden" name="name" value="{{.Name}}">
 <input type="hidden" name="address" value="{{.Address}}">
 <span>{{.Name}} · {{.Address}}</span>
+{{template "usb-node-fields" .}}
 <button name="action" value="add">Legg til</button>
 </form>
 {{end}}
@@ -35,7 +36,8 @@
 <form class="stack editor" method="post" action="/admin/action">
 {{template "control-wizard-fields" .}}
 <label>Adresse<input name="address" required maxlength="160" placeholder="192.168.1.110"></label>
-<label>Skrivertype<select name="kind"><option value="auto">Oppdag automatisk</option><option value="cc1">Centauri Carbon 1</option><option value="moonraker">Klipper / Moonraker</option><option value="octoprint">OctoPrint</option></select></label>
+<label>Skrivertype<select name="kind"><option value="auto">Oppdag automatisk</option><option value="cc1">Centauri Carbon 1</option><option value="moonraker">Klipper / Moonraker</option><option value="octoprint">OctoPrint</option><option value="marlin">Marlin USB</option></select></label>
+<label>Fingeravtrykk for USB-node<input name="fingerprint" maxlength="128" placeholder="Ved Marlin USB på en annen server"></label>
 <label>API-nøkkel<input type="password" name="api_key" autocomplete="off" maxlength="512"></label>
 <button name="action" value="add">Legg til skriver</button>
 </form>

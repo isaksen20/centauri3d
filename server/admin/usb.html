@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="nb">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Centauri3D · Serverrolle</title><link rel="stylesheet" href="/admin/style.css"></head>
+<body><main class="login wizard"><article>
+<h1>Velg serverrolle</h1>
+{{if .Notice}}<p>{{.Notice}}</p>{{end}}
+<form class="stack editor" method="post" action="/admin/usb">
+<input type="hidden" name="csrf" value="{{.CSRF}}">
+<label>Rolle<select name="role" required>
+<option value="" {{if not .Role}}selected{{end}} disabled>Velg rolle</option>
+<option value="main" {{if eq .Role "main"}}selected{{end}}>Hovedserver</option>
+<option value="node" {{if eq .Role "node"}}selected{{end}}>USB-skrivernode · Marlin</option>
+</select></label>
+<label>OctoPrint API-nøkkel for oppdagelse<input name="key" type="password" autocomplete="off" maxlength="128" placeholder="Tomt felt beholder lagret nøkkel"></label>
+<button class="primary">Lagre rolle</button>
+</form>
+{{if eq .Role "node"}}
+<p><a href="{{.Address}}">Åpne USB-oppsett</a></p>
+<p>Velg USB-port og hastighet i OctoPrint. Opprett en API-nøkkel og lagre den her. Hovedserveren finner noden når USB-skriveren er tilkoblet.</p>
+<p>{{if .Ready}}Skriveren er tilkoblet og kan oppdages.{{else}}Venter på en tilkoblet USB-skriver og en gyldig API-nøkkel.{{end}}</p>
+<p>Fingeravtrykk til hovedserveren</p><code>{{.Fingerprint}}</code>
+{{end}}
+<p><a href="/admin#printers">Gå til skrivere</a></p>
+</article></main></body></html>
+
+{{define "usb-node-fields"}}{{if eq .Kind "marlin"}}
+<label>OctoPrint API-nøkkel<input name="api_key" type="password" autocomplete="off" maxlength="128" required></label>
+<label>Fingeravtrykk fra nodens serverrolle<input name="fingerprint" maxlength="128" required></label>
+{{end}}{{end}}

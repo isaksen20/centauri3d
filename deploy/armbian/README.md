@@ -84,6 +84,10 @@ cd dist
 sha256sum -c Centauri3D-OS-0.3.17-1-rpi4b.img.xz.sha256
 ```
 
+## Marlin over USB
+
+[Se oppsett for et Pi-testbilde med Marlin USB og valgfri hovedserver](../usb/README.md).
+
 ## Centauri3D Control med berøringsskjerm
 
 Control er et eget testbilde for Raspberry Pi 3 og 4. Velg filen som begynner med `Centauri3D-Control-` i testutgivelsen. Det installerer skjermøkten og Debian-pakkene for grafikk og inndata ved første oppstart. Server og nettleseroppsett fungerer også når kortet kjøres uten skjerm.

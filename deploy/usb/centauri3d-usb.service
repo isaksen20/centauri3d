@@ -1,0 +1,26 @@
+[Unit]
+Description=Centauri3D Marlin USB (OctoPrint)
+After=local-fs.target
+
+[Service]
+Type=simple
+User=centauri3d-usb
+Group=centauri3d-usb
+SupplementaryGroups=dialout
+StateDirectory=centauri3d-usb
+StateDirectoryMode=0700
+WorkingDirectory=/var/lib/centauri3d-usb
+ExecStart=/usr/lib/centauri3d-usb/venv/bin/octoprint serve --host 127.0.0.1 --port 5000 --basedir /var/lib/centauri3d-usb
+Restart=on-failure
+RestartSec=4s
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+RestrictSUIDSGID=yes
+IPAddressDeny=any
+IPAddressAllow=localhost
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

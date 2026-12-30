@@ -1,0 +1,10 @@
+Centauri3D integration © Centauri3D contributors, MIT.
+
+This package includes the unmodified upstream OctoPrint Python distribution.
+OctoPrint © Gina Häußge (foosel) and contributors, AGPL-3.0-or-later.
+Source: https://github.com/OctoPrint/OctoPrint/tree/2.0.3
+Distribution and source archive: https://pypi.org/project/OctoPrint/2.0.3/#files
+
+Each wheel ships its upstream license metadata. Dependencies and versions are
+listed in requirements-arm64.txt. Their source distributions are available
+from https://pypi.org/project/<project>/<version>/#files.

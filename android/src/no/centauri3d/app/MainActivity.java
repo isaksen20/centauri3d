@@ -1124,6 +1124,7 @@ public final class MainActivity extends Activity {
             case "cc1": return "ELEGOO SDCP";
             case "moonraker": return "Klipper";
             case "octoprint": return "OctoPrint";
+            case "marlin": return "Marlin USB";
             default: return kind;
         }
     }

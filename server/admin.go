@@ -44,6 +44,8 @@ type browserSession struct {
 type shownPairing struct{ ID, Label, Expiry string }
 
 type adminData struct {
+	TerminalAvailable         bool
+	USBAvailable              bool
 	ShowUpdates               bool
 	Version, UpdateError      string
 	Update                    updates.Status
@@ -84,7 +86,13 @@ func (a *app) serveAdmin(ctx context.Context, address string) {
 	host, _, _ := net.SplitHostPort(address)
 	bound := net.ParseIP(host)
 	if host == "" || (bound != nil && !bound.IsLoopback()) {
-		go advertiseAdmin(ctx, bound)
+		name := localAdminName
+		if a.usbAvailable {
+			if fingerprint, err := serverFingerprint(a.directory); err == nil && len(fingerprint) >= 8 {
+				name = "centauri3d-" + strings.ToLower(fingerprint[:8]) + ".local"
+			}
+		}
+		go advertiseAdmin(ctx, bound, name)
 	}
 	log.Printf("Centauri3D-kontrollpanelet lytter med HTTPS på %s", socket.Addr())
 	go func() {
@@ -100,6 +108,11 @@ func (a *app) adminRoutes() http.Handler {
 		http.Redirect(w, r, "/admin/control", http.StatusSeeOther)
 	})
 	routes.HandleFunc("GET /admin", a.showAdmin)
+	routes.HandleFunc("GET /admin/terminal", a.terminalSettings)
+	routes.HandleFunc("POST /admin/terminal", a.terminalSettings)
+	routes.HandleFunc("/admin/linux/", a.terminalProxy)
+	routes.HandleFunc("GET /admin/usb", a.usbSetup)
+	routes.HandleFunc("POST /admin/usb", a.usbSetup)
 	a.controlRoutes(routes)
 	routes.HandleFunc("GET /admin/slicer", a.adminSlicer)
 	routes.HandleFunc("POST /admin/slicer/enable", a.adminSlicer)
@@ -163,6 +176,8 @@ func setAdminCookie(w http.ResponseWriter, value string, maxAge int) {
 
 func (a *app) renderAdmin(w http.ResponseWriter, r *http.Request, data adminData, status int) {
 	if !data.Login && !data.Setup {
+		data.USBAvailable = a.usbAvailable
+		data.TerminalAvailable = a.terminal != nil && a.terminal.available
 		a.credentialMu.RLock()
 		data.User = a.credentials.User
 		a.credentialMu.RUnlock()
@@ -350,6 +365,9 @@ func (a *app) startAdminSession(w http.ResponseWriter, r *http.Request, destinat
 	a.browserSessions[digest(secret)] = browserSession{CSRF: token(24), Expires: now.Add(8 * time.Hour)}
 	a.Unlock()
 	setAdminCookie(w, secret, 8*60*60)
+	if a.usbAvailable && a.usbConfig().Role == "" {
+		destination = "/admin/usb"
+	}
 	http.Redirect(w, r, destination, http.StatusSeeOther)
 }
 
@@ -371,6 +389,9 @@ func (a *app) adminAction(w http.ResponseWriter, r *http.Request) {
 	var err error
 	switch value("action") {
 	case "logout":
+		if a.terminal != nil {
+			a.terminal.stop(key)
+		}
 		a.Lock()
 		delete(a.browserSessions, key)
 		a.Unlock()
@@ -389,7 +410,7 @@ func (a *app) adminAction(w http.ResponseWriter, r *http.Request) {
 			data.Notice = fmt.Sprintf("Fant %d skrivere på lokalnettet.", len(data.Found))
 		}
 	case "add", "edit":
-		d := bridge.Device{ID: value("id"), Name: value("name"), Address: value("address"), Kind: value("kind"), Key: value("api_key"), Camera: value("camera")}
+		d := bridge.Device{ID: value("id"), Name: value("name"), Address: value("address"), Kind: value("kind"), Key: value("api_key"), Camera: value("camera"), Fingerprint: value("fingerprint")}
 		if value("action") == "add" {
 			_, err = a.hub.Add(d)
 			data.Notice = "Skriveren er lagt til."

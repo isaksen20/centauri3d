@@ -1,0 +1,283 @@
+package main
+
+import (
+	"context"
+	"crypto/subtle"
+	"crypto/tls"
+	"encoding/json"
+	"io"
+	"log"
+	"net"
+	"net/http"
+	"net/http/httputil"
+	"net/url"
+	"path"
+	"path/filepath"
+	"strings"
+	"time"
+
+	"centauri3d/bridge"
+	"centauri3d/internal/lanpair"
+)
+
+const usbService = "/usr/lib/systemd/system/centauri3d-usb.service"
+const usbCookie = "centauri3d_usb"
+const usbPort = "8555"
+
+type usbRole struct {
+	Role string
+	Key  string
+}
+
+func (a *app) usbConfig() usbRole {
+	a.Lock()
+	defer a.Unlock()
+	return a.usbRole
+}
+
+func (a *app) usbSetup(w http.ResponseWriter, r *http.Request) {
+	key, session := a.adminSession(r)
+	if key == "" {
+		http.Redirect(w, r, "/admin", http.StatusSeeOther)
+		return
+	}
+	if !a.usbAvailable {
+		http.NotFound(w, r)
+		return
+	}
+	config := a.usbConfig()
+	message := ""
+	if r.Method == http.MethodPost {
+		if !adminForm(w, r) {
+			return
+		}
+		if subtle.ConstantTimeCompare([]byte(session.CSRF), []byte(r.PostForm.Get("csrf"))) != 1 {
+			http.Error(w, "Ugyldig skjemaøkt", http.StatusForbidden)
+			return
+		}
+		next := config
+		next.Role = r.PostForm.Get("role")
+		switch next.Role {
+		case "main":
+			next.Key = ""
+		case "node":
+			if value := strings.TrimSpace(r.PostForm.Get("key")); value != "" {
+				next.Key = value
+			}
+		default:
+			http.Error(w, "Velg en serverrolle", http.StatusBadRequest)
+			return
+		}
+		a.Lock()
+		err := writeJSONFile(filepath.Join(a.directory, "usb-node.json"), next)
+		if err == nil {
+			a.usbRole = next
+		}
+		a.Unlock()
+		if err != nil {
+			http.Error(w, "Kunne ikke lagre serverrollen", http.StatusInternalServerError)
+			return
+		}
+		config, message = next, "Serverrollen er lagret."
+	}
+	fingerprint, _ := serverFingerprint(a.directory)
+	host, _, err := net.SplitHostPort(r.Host)
+	if err != nil {
+		host = r.Host
+	}
+	address := (&url.URL{Scheme: "https", Host: net.JoinHostPort(host, usbPort), Path: "/admin/usb/open"}).String()
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	data := struct {
+		CSRF, Role, Address, Fingerprint, Notice string
+		Ready                                    bool
+	}{session.CSRF, config.Role, address, fingerprint, message, a.usbReady.Load()}
+	if err := adminPage.ExecuteTemplate(w, "usb.html", data); err != nil {
+		log.Printf("Kunne ikke vise USB-oppsett: %v", err)
+	}
+}
+
+func usbAPIAllowed(method, endpoint string) bool {
+	if path.Clean(endpoint) != endpoint || strings.Contains(endpoint, "\\") {
+		return false
+	}
+	switch endpoint {
+	case "/api/job":
+		return method == http.MethodGet || method == http.MethodPost
+	case "/api/printer", "/api/connection":
+		return method == http.MethodGet
+	case "/api/printer/printhead", "/api/printer/tool", "/api/printer/bed", "/api/printer/chamber":
+		return method == http.MethodPost
+	case "/api/files/local":
+		return method == http.MethodGet || method == http.MethodPost
+	}
+	return strings.HasPrefix(endpoint, "/api/files/local/") && (method == http.MethodPost || method == http.MethodDelete)
+}
+
+func usbProxy(target *url.URL) *httputil.ReverseProxy {
+	return &httputil.ReverseProxy{
+		Rewrite: func(r *httputil.ProxyRequest) {
+			r.SetURL(target)
+			r.Out.Host = r.In.Host
+			r.Out.Header.Del("Authorization")
+			r.Out.Header.Del("X-Real-IP")
+			r.Out.Header.Del("X-Script-Name")
+			r.Out.Header.Del("X-Scheme")
+			r.Out.Header.Del("Cookie")
+			for _, cookie := range r.In.Cookies() {
+				if cookie.Name != adminCookie && cookie.Name != usbCookie {
+					r.Out.AddCookie(cookie)
+				}
+			}
+			r.SetXForwarded()
+		},
+		Transport: &http.Transport{
+			ResponseHeaderTimeout: 7 * time.Minute, IdleConnTimeout: 30 * time.Second,
+		},
+		ErrorHandler: func(w http.ResponseWriter, r *http.Request, err error) {
+			http.Error(w, "USB-skrivertjenesten er ikke tilgjengelig", http.StatusBadGateway)
+		},
+	}
+}
+
+func (a *app) usbEdge(proxy http.Handler) http.Handler {
+	return http.NewCrossOriginProtection().Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		host, _, _ := net.SplitHostPort(r.RemoteAddr)
+		ip := net.ParseIP(host)
+		config := a.usbConfig()
+		if a.setupPending() || config.Role != "node" ||
+			(!ip.IsLoopback() && !lanpair.FromLocalNetwork(ip, lanpair.Interfaces())) ||
+			r.Header.Get("Forwarded") != "" || r.Header.Get("X-Forwarded-For") != "" || r.Header.Get("X-Real-IP") != "" {
+			http.NotFound(w, r)
+			return
+		}
+		if strings.HasPrefix(r.URL.Path, "/node/") {
+			endpoint := strings.TrimPrefix(r.URL.Path, "/node")
+			provided := r.Header.Get("X-Api-Key")
+			if !usbAPIAllowed(r.Method, endpoint) || config.Key == "" ||
+				subtle.ConstantTimeCompare([]byte(digest(provided)), []byte(digest(config.Key))) != 1 {
+				http.NotFound(w, r)
+				return
+			}
+			r.URL.Path = endpoint
+			r.URL.RawPath = ""
+			r.Header.Del("Cookie")
+			r.Body = http.MaxBytesReader(w, r.Body, bridge.MaxUpload+(2<<20))
+			proxy.ServeHTTP(w, r)
+			return
+		}
+		if r.Method == http.MethodGet && r.URL.Path == "/admin/usb/open" {
+			key, session := a.adminSession(r)
+			if key == "" {
+				http.Error(w, "Logg inn på Centauri3D på samme vertsadresse, og åpne USB-oppsettet derfra.", http.StatusUnauthorized)
+				return
+			}
+			cookie, _ := r.Cookie(adminCookie)
+			http.SetCookie(w, &http.Cookie{Name: usbCookie, Value: cookie.Value, Path: "/", Expires: session.Expires,
+				HttpOnly: true, Secure: true, SameSite: http.SameSiteStrictMode})
+			http.Redirect(w, r, "/", http.StatusSeeOther)
+			return
+		}
+		cookie, err := r.Cookie(usbCookie)
+		if err != nil || len(cookie.Value) != 43 {
+			http.Error(w, "Åpne USB-oppsettet fra Centauri3D-kontrollpanelet.", http.StatusUnauthorized)
+			return
+		}
+		a.Lock()
+		session := a.browserSessions[digest(cookie.Value)]
+		a.Unlock()
+		if !time.Now().Before(session.Expires) {
+			http.Error(w, "USB-oppsettet krever aktiv innlogging i Centauri3D.", http.StatusUnauthorized)
+			return
+		}
+		proxy.ServeHTTP(w, r)
+	}))
+}
+
+func (a *app) serveUSBNode(ctx context.Context, adminListen string) {
+	host, _, err := net.SplitHostPort(adminListen)
+	if err != nil {
+		return
+	}
+	listener, err := net.Listen("tcp", net.JoinHostPort(host, usbPort))
+	if err != nil {
+		log.Printf("USB-noden kan ikke lytte: %v", err)
+		return
+	}
+	target := &url.URL{Scheme: "http", Host: "127.0.0.1:5000"}
+	srv := &http.Server{Handler: a.usbEdge(usbProxy(target)), ReadHeaderTimeout: 5 * time.Second,
+		IdleTimeout: 60 * time.Second, MaxHeaderBytes: 32 << 10,
+		TLSConfig: &tls.Config{MinVersion: tls.VersionTLS13}}
+	go func() {
+		<-ctx.Done()
+		_ = srv.Close()
+	}()
+	go func() {
+		if err := srv.ServeTLS(listener, filepath.Join(a.directory, "tls.crt"), filepath.Join(a.directory, "tls.key")); err != http.ErrServerClosed {
+			log.Printf("USB-noden stoppet: %v", err)
+		}
+	}()
+	go a.refreshUSBStatus(ctx)
+	go func() {
+		if err := bridge.ServeUSBDiscovery(ctx, func() (string, bool) {
+			a.Lock()
+			defer a.Unlock()
+			return a.settings.Name + " · Marlin USB", a.usbRole.Role == "node" && a.usbReady.Load()
+		}); err != nil {
+			log.Printf("USB-oppdagelse utilgjengelig: %v", err)
+		}
+	}()
+}
+
+func isUSBPort(name string) bool {
+	// OctoPrint reports the open port from its own USB-capable service. The
+	// gateway itself deliberately runs with systemd PrivateDevices.
+	if name == "" || filepath.Clean(name) != name {
+		return false
+	}
+	for _, prefix := range []string{"/dev/ttyUSB", "/dev/ttyACM"} {
+		if suffix, found := strings.CutPrefix(name, prefix); found {
+			return suffix != "" && strings.Trim(suffix, "0123456789") == ""
+		}
+	}
+	dir := filepath.Dir(name)
+	return dir == "/dev/serial/by-id" || dir == "/dev/serial/by-path"
+}
+
+func (a *app) refreshUSBStatus(ctx context.Context) {
+	client := &http.Client{Timeout: 3 * time.Second,
+		Transport: &http.Transport{}, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	ticker := time.NewTicker(3 * time.Second)
+	defer ticker.Stop()
+	for {
+		config := a.usbConfig()
+		connected := config.Role == "node" && config.Key != "" && usbConnected(ctx, client, config.Key)
+		a.usbReady.Store(connected)
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+		}
+	}
+}
+
+func usbConnected(ctx context.Context, client *http.Client, key string) bool {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, "http://127.0.0.1:5000/api/connection", nil)
+	if err != nil {
+		return false
+	}
+	req.Header.Set("X-Api-Key", key)
+	res, err := client.Do(req)
+	if err != nil {
+		return false
+	}
+	defer res.Body.Close()
+	var status struct{ Current struct{ Port, State string } }
+	if res.StatusCode != http.StatusOK || json.NewDecoder(io.LimitReader(res.Body, 64<<10)).Decode(&status) != nil {
+		return false
+	}
+	switch strings.ToLower(status.Current.State) {
+	case "operational", "ready", "printing", "paused", "pausing", "resuming", "starting", "cancelling", "finishing":
+		return isUSBPort(status.Current.Port)
+	}
+	return false
+}

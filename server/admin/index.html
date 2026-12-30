@@ -46,7 +46,7 @@
 {{else}}
 <main class="shell">
 <nav aria-label="Kontrollpanel">
-<a href="/admin/control">Utskriftsstyring</a><a href="#overview">Oversikt</a><a href="#printers">Skrivere</a><a href="#pairing">Paring</a><a href="#settings">Innstillinger</a><a href="/admin/slicer">Slicer</a><a href="/admin/updates#updates">Oppdateringer</a><a href="#help">Hjelp</a>
+<a href="/admin/control">Utskriftsstyring</a><a href="#overview">Oversikt</a><a href="#printers">Skrivere</a>{{if .USBAvailable}}<a href="/admin/usb">Serverrolle</a>{{end}}<a href="#pairing">Paring</a><a href="#settings">Innstillinger</a><a href="/admin/slicer">Slicer</a><a href="/admin/updates#updates">Oppdateringer</a><a href="#help">Hjelp</a>
 </nav>
 <div class="main">
 <section id="overview">
@@ -64,7 +64,7 @@
 <div class="stack">
 {{range .Found}}<form class="result" method="post" action="/admin/action">
 {{template "csrf" $}}<input type="hidden" name="kind" value="{{.Kind}}"><input type="hidden" name="name" value="{{.Name}}"><input type="hidden" name="address" value="{{.Address}}">
-<div><strong>{{.Name}}</strong><br><small>{{.Kind}} · {{.Address}}</small></div><button class="primary" name="action" value="add">Legg til</button>
+<div><strong>{{.Name}}</strong><br><small>{{.Kind}} · {{.Address}}</small></div>{{template "usb-node-fields" .}}<button class="primary" name="action" value="add">Legg til</button>
 </form>{{end}}
 </div>{{end}}
 {{if .Printers}}
@@ -80,8 +80,9 @@
 <div class="fields">
 <label>Navn<input name="name" value="{{.Name}}" required maxlength="100"></label>
 <label>Skriveradresse<input name="address" value="{{.Address}}" required maxlength="160"></label>
-<label>Skrivertype<select name="kind"><option value="cc1" {{if eq .Kind "cc1"}}selected{{end}}>Centauri Carbon 1</option><option value="moonraker" {{if eq .Kind "moonraker"}}selected{{end}}>Klipper / Moonraker</option><option value="octoprint" {{if eq .Kind "octoprint"}}selected{{end}}>OctoPrint</option></select></label>
+<label>Skrivertype<select name="kind"><option value="cc1" {{if eq .Kind "cc1"}}selected{{end}}>Centauri Carbon 1</option><option value="moonraker" {{if eq .Kind "moonraker"}}selected{{end}}>Klipper / Moonraker</option><option value="octoprint" {{if eq .Kind "octoprint"}}selected{{end}}>OctoPrint</option><option value="marlin" {{if eq .Kind "marlin"}}selected{{end}}>Marlin USB</option></select></label>
 <label>Kamerasti<input name="camera" value="{{.Camera}}" placeholder="/webcam/?action=stream" maxlength="200"></label>
+<label>Fingeravtrykk for USB-node<input name="fingerprint" value="{{.Fingerprint}}" maxlength="128"></label>
 <label>Ny API-nøkkel<input type="password" name="api_key" autocomplete="off" placeholder="Tomt felt beholder nøkkelen" maxlength="512"></label>
 </div>
 <label class="tick"><input type="checkbox" name="clear_key"> Fjern lagret API-nøkkel</label>
@@ -99,7 +100,8 @@
 <div class="fields">
 <label>Skriveradresse<input name="address" placeholder="192.168.1.110" required maxlength="160"></label>
 <label>Navn<input name="name" placeholder="Valgfritt" maxlength="100"></label>
-<label>Skrivertype<select name="kind"><option value="auto">Oppdag automatisk</option><option value="cc1">Centauri Carbon 1</option><option value="moonraker">Klipper / Moonraker</option><option value="octoprint">OctoPrint</option></select></label>
+<label>Skrivertype<select name="kind"><option value="auto">Oppdag automatisk</option><option value="cc1">Centauri Carbon 1</option><option value="moonraker">Klipper / Moonraker</option><option value="octoprint">OctoPrint</option><option value="marlin">Marlin USB</option></select></label>
+<label>Fingeravtrykk for USB-node<input name="fingerprint" maxlength="128" placeholder="Ved Marlin USB på en annen server"></label>
 <label>API-nøkkel<input type="password" name="api_key" autocomplete="off" maxlength="512"></label>
 <label>Kamerasti<input name="camera" placeholder="/webcam/?action=stream" maxlength="200"></label>
 </div>
@@ -145,6 +147,7 @@
 </article>
 </section>
 <section id="settings">
+{{if .TerminalAvailable}}<p><a href="/admin/terminal">Linux-terminal og APT</a></p>{{end}}
 <h2>Innstillinger</h2>
 <article id="failure-settings" class="sessions">
 <h3>Feiloppdagelse (spagetti)</h3>
@@ -216,7 +219,7 @@
 <p>Installer Debian-pakken for serveren din. Velg <strong>amd64</strong> for Intel/AMD eller <strong>arm64</strong> for et 64-bit Raspberry Pi-system.</p>
 <p>Åpne <strong>Centauri3D</strong> fra startmenyen eller <strong>Launch</strong> i Discover. Fra hjemmenettet kan du bruke <strong>https://centauri3d.local:8554/</strong>. Hvis navnet ikke virker, bruk serverens lokale IP med port 8554. Ved ny installasjon viser veiviseren hvordan du henter engangskoden og velger brukernavn og passord. Du kan kontrollere nettleserens sertifikat mot fingeravtrykket som vises sammen med oppsettskoden.</p>
 <h3>Lokal tilgang</h3>
-<p>Legg til skriveren under <a href="#printers">Skrivere</a>. Bruk søk eller skriv inn skriverens IP. En telefon på hjemmenettet kan bruke den lokale QR-koden. Android-appen kan også koble seg direkte til skriveren i lokalmodus.</p>
+<p>Legg til skriveren under <a href="#printers">Skrivere</a>{{if .USBAvailable}}<a href="/admin/usb">Serverrolle</a>{{end}}. Bruk søk eller skriv inn skriverens IP. En telefon på hjemmenettet kan bruke den lokale QR-koden. Android-appen kan også koble seg direkte til skriveren i lokalmodus.</p>
 <h3>Tilgang fra mobilnett</h3>
 <ol>
 <li>Reserver en fast lokal adresse for Debian-serveren i ruteren.</li>

@@ -1,0 +1,59 @@
+package bridge
+
+import (
+	"crypto/sha256"
+	"crypto/subtle"
+	"crypto/tls"
+	"encoding/hex"
+	"errors"
+	"net/http"
+	"net/url"
+	"strings"
+	"time"
+)
+
+const usbLocalAddress = "http://127.0.0.1:5000"
+
+func (d Device) endpoint() (*url.URL, error) {
+	if d.Kind != "marlin" {
+		return printerURL(d.Address)
+	}
+	if d.Address == usbLocalAddress {
+		return url.Parse(usbLocalAddress)
+	}
+	u, err := printerURL(d.Address)
+	if err != nil || u.Scheme != "https" || u.Port() != "8555" {
+		return nil, errors.New("Bruk http://127.0.0.1:5000 for egen USB-skriver eller https://PI-IP:8555 for en USB-node")
+	}
+	return u, nil
+}
+
+func usbPin(value string) ([]byte, error) {
+	value = strings.NewReplacer(":", "", " ", "").Replace(strings.TrimSpace(value))
+	pin, err := hex.DecodeString(value)
+	if err != nil || len(pin) != sha256.Size {
+		return nil, errors.New("USB-noden krever sertifikatfingeravtrykket fra Pi-en")
+	}
+	return pin, nil
+}
+
+func usbNodeTransport(pin []byte) *http.Transport {
+	transport := lanHTTP.Transport.(*http.Transport).Clone()
+	transport.TLSClientConfig = &tls.Config{
+		MinVersion: tls.VersionTLS13,
+		// The explicitly enrolled certificate is the trust anchor.
+		InsecureSkipVerify: true,
+		VerifyConnection: func(state tls.ConnectionState) error {
+			if len(state.PeerCertificates) != 0 {
+				cert := state.PeerCertificates[0]
+				sum := sha256.Sum256(cert.Raw)
+				now := time.Now()
+				if subtle.ConstantTimeCompare(sum[:], pin) == 1 && !now.Before(cert.NotBefore) && !now.After(cert.NotAfter) {
+					return nil
+				}
+			}
+			return errors.New("USB-nodens sertifikat samsvarer ikke med fingeravtrykket")
+		},
+	}
+	return transport
+}

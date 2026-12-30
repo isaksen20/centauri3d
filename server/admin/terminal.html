@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="nb">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Centauri3D · Linux-terminal</title><link rel="stylesheet" href="/admin/style.css"></head>
+<body><main class="login wizard"><article>
+<h1>Linux-terminal</h1>
+{{if .Error}}<p class="message error" role="alert">{{.Error}}</p>{{end}}
+<p>Terminalen bruker Linux-kontoen på denne maskinen. Bruk den når skriverne er ledige. Økten varer i inntil 20 minutter.</p>
+{{if .Active}}
+<p><a href="/admin/linux/system/terminal">Gå til terminalen</a></p>
+<form method="post" action="/admin/terminal">
+<input type="hidden" name="csrf" value="{{.CSRF}}">
+<button name="action" value="close">Lukk terminaløkten</button>
+</form>
+{{else}}
+<form class="stack editor" method="post" action="/admin/terminal">
+<input type="hidden" name="csrf" value="{{.CSRF}}">
+<label>Bekreft med Centauri3D-passordet<input type="password" name="password" autocomplete="current-password" required maxlength="256"></label>
+<button class="primary" name="action" value="open">Åpne Linux-terminal</button>
+</form>
+{{end}}
+<details>
+<summary>Oppdater med APT</summary>
+<p>Logg inn i terminalen med Linux-brukeren din. Skriv eller lim inn én kommando av gangen og trykk Enter.</p>
+<pre>sudo apt update
+apt list --upgradable
+sudo apt upgrade</pre>
+<p>Bruk Linux-passordet når <code>sudo</code> ber om det. Terminalen viser ingen tegn mens du skriver passordet. Se gjennom pakkelisten før du bekrefter.</p>
+<p>En Centauri3D-pakke du har lastet ned separat, kan installeres fra mappen som inneholder den med <code>sudo apt install --no-remove ./filnavn.deb</code>. Verifiser signaturen før installasjon.</p>
+</details>
+<p><a href="/admin#settings">Tilbake til innstillinger</a></p>
+</article></main></body></html>

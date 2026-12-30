@@ -31,7 +31,7 @@ func (p *Printer) snapshot() (Object, error) {
 		return p.ccStatus()
 	case "moonraker":
 		return p.moonStatus()
-	case "octoprint":
+	case "octoprint", "marlin":
 		return p.octoStatus()
 	}
 	return nil, errors.New("Ukjent skriver")
@@ -306,7 +306,7 @@ func (p *Printer) octoStatus() (Object, error) {
 	}
 	m := p.baseStatus()
 	caps := obj(m["caps"])
-	if p.Camera == "" && p.octoCamera() != "" {
+	if p.Kind != "marlin" && p.Camera == "" && p.octoCamera() != "" {
 		caps["camera"] = true
 	}
 	switch strings.ToLower(str(j["state"])) {
@@ -467,7 +467,7 @@ func (p *Printer) files() ([]Object, error) {
 				out = append(out, Object{"name": name, "size": v["size"]})
 			}
 		}
-	case "octoprint":
+	case "octoprint", "marlin":
 		m, err := p.json("GET", "/api/files/local?recursive=true", nil)
 		if err != nil {
 			return nil, err
@@ -556,7 +556,7 @@ func (p *Printer) upload(ctx context.Context, name string, f *os.File, size int6
 	}
 	endpoint := "/server/files/upload"
 	fields := map[string]string{"root": "gcodes"}
-	if p.Kind == "octoprint" {
+	if p.Kind == "octoprint" || p.Kind == "marlin" {
 		endpoint = "/api/files/local"
 		fields = map[string]string{"print": "false", "select": "false"}
 	}
@@ -599,20 +599,10 @@ func (p *Printer) uploadTarget(name string, reusableSize int64) (bool, error) {
 }
 
 func (p *Printer) uploadHTTP(ctx context.Context, endpoint, t string, prefix []byte, f *os.File, suffix []byte, size int64) error {
-	u, _ := printerURL(p.Address)
 	stream := io.MultiReader(bytes.NewReader(prefix), f, bytes.NewReader(suffix))
-	req, err := newRequest("POST", strings.TrimSuffix(u.String(), "/")+endpoint, t, p.Key, stream)
+	res, err := p.requestSized(ctx, uploadHTTP, "POST", endpoint, t, stream, size+int64(len(prefix)+len(suffix)))
 	if err != nil {
 		return err
 	}
-	req.ContentLength = size + int64(len(prefix)+len(suffix))
-	res, err := uploadHTTP.Do(req.WithContext(ctx))
-	if err != nil {
-		return errors.New("Overføringen til skriveren ble brutt")
-	}
-	defer res.Body.Close()
-	if res.StatusCode < 200 || res.StatusCode >= 300 {
-		return fmt.Errorf("Skriveren avviste opplastingen (HTTP %d)", res.StatusCode)
-	}
-	return nil
+	return res.Body.Close()
 }

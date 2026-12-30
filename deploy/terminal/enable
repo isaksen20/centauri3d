@@ -1,0 +1,39 @@
+#!/bin/sh
+set -eu
+
+if [ "$(id -u)" -ne 0 ]; then
+    echo "Kjør dette oppsettet med sudo på Debian-serveren." >&2
+    exit 1
+fi
+if ! systemctl cat centauri3d.service >/dev/null 2>&1; then
+    echo "Installer Centauri3D-serverpakken først." >&2
+    exit 1
+fi
+if [ -f /etc/centauri3d/linux-terminal ]; then
+    echo "Linux-terminalen er allerede satt opp."
+    exit 0
+fi
+if systemctl is-active --quiet cockpit.service || systemctl is-active --quiet cockpit.socket; then
+    echo "Cockpit er allerede i bruk. Vertens administrator må integrere den eksisterende konfigurasjonen." >&2
+    exit 1
+fi
+config=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+socket_directory=/etc/systemd/system/cockpit.socket.d
+for pair in "/etc/cockpit/cockpit.conf" "$socket_directory/53-centauri3d.conf"; do
+    case "$pair" in
+        */cockpit.conf) source=cockpit.conf ;;
+        *) source=loopback.conf ;;
+    esac
+    if [ -e "$pair" ] && ! cmp -s "$config/$source" "$pair"; then
+        echo "Eksisterende konfigurasjon må vurderes av vertens administrator: $pair" >&2
+        exit 1
+    fi
+done
+install -D -m 0644 "$config/cockpit.conf" /etc/cockpit/cockpit.conf
+install -D -m 0644 "$config/loopback.conf" "$socket_directory/53-centauri3d.conf"
+systemctl daemon-reload
+apt-get install --no-install-recommends cockpit-ws cockpit-system
+systemctl enable --now cockpit.socket
+install -D -m 0644 /dev/null /etc/centauri3d/linux-terminal
+systemctl restart centauri3d.service
+printf '%s\n' 'Linux-terminalen er nå tilgjengelig under Innstillinger i Centauri3D.'

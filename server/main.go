@@ -31,6 +31,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"syscall"
 	"time"
 
@@ -53,6 +54,11 @@ type session struct {
 	Expires time.Time
 }
 type app struct {
+	terminal        *terminalState
+	serverContext   context.Context
+	usbAvailable    bool
+	usbRole         usbRole
+	usbReady        atomic.Bool
 	updates         updates.Checker
 	slicer          *slicerState
 	failure         *failureMonitor
@@ -336,6 +342,15 @@ func serve(dir, listen, adminListen string, imageLocal bool) error {
 		return err
 	}
 	if adminListen != "" {
+		a.serverContext = ctx
+		a.terminal = newTerminal()
+		if _, err := os.Stat(usbService); err == nil && !a.credentials.Setup {
+			a.usbAvailable = true
+			if err := readJSONFile(filepath.Join(dir, "usb-node.json"), &a.usbRole); err != nil && !os.IsNotExist(err) {
+				return err
+			}
+			a.serveUSBNode(ctx, adminListen)
+		}
 		a.serveAdmin(ctx, adminListen)
 	}
 	go func() {
@@ -357,7 +372,7 @@ func serve(dir, listen, adminListen string, imageLocal bool) error {
 					defer a.credentialMu.RUnlock()
 					a.Lock()
 					defer a.Unlock()
-					return lanpair.Offer{Name: a.settings.Name, Port: portNumber}, !a.credentials.Setup && a.settings.Discovery
+					return lanpair.Offer{Name: a.settings.Name, Port: portNumber}, !a.credentials.Setup && a.settings.Discovery && (!a.usbAvailable || a.usbRole.Role == "main")
 				}); err != nil {
 					log.Printf("Lokal oppdagelse er utilgjengelig: %v", err)
 				}

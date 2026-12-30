@@ -31,7 +31,7 @@ func preferredLANAddress(bound net.IP) net.IP {
 	return nil
 }
 
-func advertiseAdmin(ctx context.Context, bound net.IP) {
+func advertiseAdmin(ctx context.Context, bound net.IP, name string) {
 	publisher, err := exec.LookPath("avahi-publish-address")
 	if err != nil {
 		log.Print("Avahi mangler. Bruk serverens IP for administrasjon.")
@@ -42,7 +42,7 @@ func advertiseAdmin(ctx context.Context, bound net.IP) {
 	for ctx.Err() == nil {
 		if address := preferredLANAddress(bound); address != nil {
 			child, cancel := context.WithCancel(ctx)
-			cmd := exec.CommandContext(child, publisher, "--no-reverse", localAdminName, address.String())
+			cmd := exec.CommandContext(child, publisher, "--no-reverse", name, address.String())
 			if err = cmd.Start(); err == nil {
 				done := make(chan error, 1)
 				go func() { done <- cmd.Wait() }()
@@ -55,7 +55,7 @@ func advertiseAdmin(ctx context.Context, bound net.IP) {
 						return
 					case err = <-done:
 						if err != nil {
-							log.Print("Avahi kunne ikke publisere " + localAdminName + ". Bruk serverens IP ved behov.")
+							log.Printf("Avahi kunne ikke publisere %s. Bruk serverens IP ved behov.", name)
 						}
 						break loop
 					case <-ticker.C:

@@ -6,3 +6,7 @@ WIFI_PASSWORD=
 WIFI_COUNTRY=NO
 USERNAME=
 PASSWORD=
+# Valgfri separat Linux-konto med sudo for terminalen i nettleseren.
+# Bruk et annet passord enn for Centauri3D.
+LINUX_USERNAME=
+LINUX_PASSWORD=

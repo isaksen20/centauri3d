@@ -13,6 +13,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"time"
 	"unicode"
@@ -21,8 +22,10 @@ import (
 
 const imageConfigName = "usrwificonfig.txt"
 
+var linuxUserPattern = regexp.MustCompile(`^[a-z][a-z0-9_-]{1,30}$`)
+
 type imageConfig struct {
-	user, password, ssid, wifiPassword, country string
+	user, password, ssid, wifiPassword, country, linuxUser, linuxPassword string
 }
 
 func readImageConfig(reader io.Reader) (imageConfig, error) {
@@ -34,6 +37,7 @@ func readImageConfig(reader io.Reader) (imageConfig, error) {
 	fields := map[string]*string{
 		"USERNAME": &config.user, "PASSWORD": &config.password, "WIFI_SSID": &config.ssid,
 		"WIFI_PASSWORD": &config.wifiPassword, "WIFI_COUNTRY": &config.country,
+		"LINUX_USERNAME": &config.linuxUser, "LINUX_PASSWORD": &config.linuxPassword,
 	}
 	for i, line := range strings.Split(strings.TrimPrefix(string(raw), "\uFEFF"), "\n") {
 		line = strings.TrimSuffix(line, "\r")
@@ -49,12 +53,21 @@ func readImageConfig(reader io.Reader) (imageConfig, error) {
 		*field = value
 		delete(fields, strings.TrimSpace(name))
 	}
-	if config.user == "" && config.password == "" && config.ssid == "" && config.wifiPassword == "" {
+	if config.user == "" && config.password == "" && config.ssid == "" && config.wifiPassword == "" &&
+		config.linuxUser == "" && config.linuxPassword == "" {
 		return imageConfig{}, nil
 	}
 	if config.user != strings.TrimSpace(config.user) || !validNewCredentials(config.user, config.password, config.password) ||
 		strings.TrimSpace(config.password) == "" {
 		return imageConfig{}, errors.New("fyll inn USERNAME og et PASSWORD på minst 12 tegn")
+	}
+	if config.linuxUser != "" || config.linuxPassword != "" {
+		if !linuxUserPattern.MatchString(config.linuxUser) || config.linuxUser == "root" ||
+			strings.Contains(config.linuxPassword, ":") || len(config.linuxPassword) < 12 ||
+			len(config.linuxPassword) > 128 || strings.TrimSpace(config.linuxPassword) == "" ||
+			config.linuxPassword == config.password {
+			return imageConfig{}, errors.New("Linux-kontoen krever et navn med små bokstaver og et eget passord på minst 12 tegn uten kolon")
+		}
 	}
 	if config.country != "" && !imageCountryCode(config.country) {
 		return imageConfig{}, errors.New("WIFI_COUNTRY må være en landskode med to store bokstaver")
@@ -214,6 +227,11 @@ func configureImage(dir, boot, renderer string) error {
 				return err
 			}
 		}
+		if config.linuxUser != "" {
+			if err := createImageLinuxAdmin(config); err != nil {
+				return err
+			}
+		}
 		cmd := exec.Command("runuser", "-u", "centauri3d", "--", "/usr/bin/centauri3d",
 			"image-credentials", "-data", dir, "-user", config.user)
 		cmd.Stdin = strings.NewReader(config.password)
@@ -248,6 +266,33 @@ func configureImage(dir, boot, renderer string) error {
 	}
 	defer bootDir.Close()
 	return bootDir.Sync()
+}
+
+func createImageLinuxAdmin(config imageConfig) error {
+	const receipt = "/var/lib/centauri3d-image/initial-linux-user"
+	reserved, err := os.ReadFile(receipt)
+	if err != nil && !os.IsNotExist(err) {
+		return errors.New("kunne ikke lese status for Linux-kontoen")
+	}
+	exists := exec.Command("getent", "passwd", config.linuxUser).Run() == nil
+	if exists && string(reserved) != config.linuxUser {
+		return errors.New("Linux-brukernavnet er allerede i bruk. Velg et annet navn")
+	}
+	if !exists {
+		if err := os.WriteFile(receipt, []byte(config.linuxUser), 0600); err != nil {
+			return errors.New("kunne ikke lagre status for Linux-kontoen")
+		}
+		if err := exec.Command("useradd", "--create-home", "--shell", "/bin/bash", "--groups", "sudo",
+			"--", config.linuxUser).Run(); err != nil {
+			return errors.New("kunne ikke opprette Linux-kontoen")
+		}
+	}
+	password := exec.Command("chpasswd")
+	password.Stdin = strings.NewReader(config.linuxUser + ":" + config.linuxPassword + "\n")
+	if err := password.Run(); err != nil {
+		return errors.New("kunne ikke lagre Linux-passordet")
+	}
+	return nil
 }
 
 func imageSetupListen(address string) string {

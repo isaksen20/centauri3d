@@ -76,7 +76,7 @@ def debugfs(partition, command):
     return output("debugfs", "-R", command, partition)
 
 
-def packages_for(partition, package, version, work, control):
+def packages_for(partition, package, version, work, control, usb):
     status = work / "status"
     debugfs(partition, f'dump /var/lib/dpkg/status "{status}"')
     if not status.stat().st_size:
@@ -90,7 +90,13 @@ def packages_for(partition, package, version, work, control):
         "--no-install-recommends", "--no-remove",
     )
     extra = (OVERLAY / "control/display-packages").read_text().splitlines() if control else []
-    run(*apt, "-o", f"Dir::Cache::archives={packages}", "--download-only", "-y", "install", staged_package, *extra)
+    local = [staged_package]
+    if usb:
+        staged_usb = packages / usb.name
+        shutil.copyfile(usb, staged_usb)
+        local.append(staged_usb)
+        extra.extend(("cockpit-ws", "cockpit-system", "sudo"))
+    run(*apt, "-o", f"Dir::Cache::archives={packages}", "--download-only", "-y", "install", *local, *extra)
     archives = sorted(packages.glob("*.deb"))
     for archive in archives:
         if output("dpkg-deb", "-f", archive, "Architecture") not in {"arm64", "all"}:
@@ -103,7 +109,7 @@ def packages_for(partition, package, version, work, control):
     return [*archives, sums]
 
 
-def add_overlay(partition, archives, work, console_boot, control, boot_config):
+def add_overlay(partition, archives, work, console_boot, control, boot_config, terminal):
     systemd = "/etc/systemd/system"
     enabled = f"{systemd}/multi-user.target.wants/{UNIT}"
     links = {
@@ -134,6 +140,15 @@ def add_overlay(partition, archives, work, console_boot, control, boot_config):
             raise ValueError("Expected an existing Raspberry Pi FAT mount in fstab")
         fstab.write_text(private + "\n")
         files["/etc/fstab"] = fstab
+    if terminal:
+        socket_dir = f"{systemd}/cockpit.socket.d"
+        directories.extend(("/etc/cockpit", "/etc/centauri3d", socket_dir))
+        terminal_dir = ROOT / "deploy/terminal"
+        files["/etc/cockpit/cockpit.conf"] = terminal_dir / "cockpit.conf"
+        files[f"{socket_dir}/53-centauri3d.conf"] = terminal_dir / "loopback.conf"
+        marker = work / "linux-terminal"
+        marker.write_text("Cockpit enabled for on-demand Centauri3D terminal sessions\n")
+        files["/etc/centauri3d/linux-terminal"] = marker
     if control:
         directories += ["/etc/lightdm", "/etc/lightdm/lightdm.conf.d", "/usr/share/xsessions"]
         control_files = OVERLAY / "control"
@@ -205,7 +220,7 @@ def add_boot_config(raw, work):
         raise ValueError("Raspberry Pi partition table changed")
 
 
-def build(board, metadata, package, version, destination, control):
+def build(board, metadata, package, version, destination, control, usb):
     print(f"Building Centauri3D OS for {board}", flush=True)
     cache = destination / ".armbian-cache"
     cache.mkdir(exist_ok=True)
@@ -227,9 +242,9 @@ def build(board, metadata, package, version, destination, control):
         os_release = debugfs(partition, "cat /etc/os-release").splitlines()
         if f"BOARD={board}" not in release or "ARCH=arm64" not in release or "VERSION_CODENAME=trixie" not in os_release:
             raise ValueError(f"Unexpected board, architecture or Debian version for {board}")
-        archives = packages_for(partition, package, version, work, control)
+        archives = packages_for(partition, package, version, work, control, usb)
         boot_config = metadata.get("boot_config", False)
-        add_overlay(partition, archives, work, metadata.get("console_boot", False), control, boot_config)
+        add_overlay(partition, archives, work, metadata.get("console_boot", False), control, boot_config, usb is not None)
         run("e2fsck", "-fn", partition)
         with raw.open("r+b") as disk, partition.open("rb") as source:
             disk.seek(start)
@@ -256,9 +271,16 @@ def main():
     parser.add_argument("package", type=Path, help="Centauri3D arm64 Debian package")
     parser.add_argument("--output", type=Path, default=ROOT / "dist")
     parser.add_argument("--control", action="store_true", help="Bundle the touch display session for Raspberry Pi 3 and 4")
+    parser.add_argument("--usb-package", type=Path, help="Optional centauri3d-usb Debian 13 ARM64 package")
     args = parser.parse_args()
     if args.control and args.board != "rpi4b":
         parser.error("The Control test image is configured for rpi4b")
+    usb = None
+    if args.usb_package:
+        usb = args.usb_package.resolve(strict=True)
+        if (args.board != "rpi4b" or output("dpkg-deb", "-f", usb, "Package") != "centauri3d-usb"
+                or output("dpkg-deb", "-f", usb, "Architecture") != "arm64"):
+            parser.error("Pass an arm64 centauri3d-usb package for rpi4b")
     package = args.package.resolve(strict=True)
     if (output("dpkg-deb", "-f", package, "Package") != "centauri3d"
             or output("dpkg-deb", "-f", package, "Architecture") != "arm64"):
@@ -271,7 +293,7 @@ def main():
     destination.mkdir(parents=True, exist_ok=True)
     boards = profiles if args.board == "all" else [args.board]
     for board in boards:
-        build(board, profiles[board], package, version, destination, args.control)
+        build(board, profiles[board], package, version, destination, args.control, usb)
 
 
 if __name__ == "__main__":
