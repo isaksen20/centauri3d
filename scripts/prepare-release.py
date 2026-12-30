@@ -20,6 +20,12 @@ def digest(path):
 
 def main():
     stage, apksigner = map(Path, sys.argv[1:])
+    if shutil.which("dpkg-deb"):
+        deb_tool = ["dpkg-deb"]
+    elif shutil.which("flatpak-spawn"):
+        deb_tool = ["flatpak-spawn", "--host", "dpkg-deb"]
+    else:
+        raise SystemExit("Fant ikke dpkg-deb.")
     version = re.search(r'android:versionName="(\d+\.\d+\.\d+)"',
                         (ROOT / "android" / "AndroidManifest.xml").read_text()).group(1)
     tag = f"v{version}"
@@ -40,7 +46,7 @@ def main():
                 raise SystemExit("APK-en må bruke samme Centauri3D-signatur som tidligere versjoner.")
         else:
             for key, value in (("Package", "centauri3d"), ("Version", release), ("Architecture", component.removeprefix("server_"))):
-                if subprocess.check_output(["dpkg-deb", "-f", source, key], text=True).strip() != value:
+                if subprocess.check_output([*deb_tool, "-f", source, key], text=True).strip() != value:
                     raise SystemExit(f"Uventet {key} i {name}")
         shutil.copyfile(source, stage / name)
         sha256 = digest(stage / name)

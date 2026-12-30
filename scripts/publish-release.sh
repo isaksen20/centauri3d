@@ -86,6 +86,14 @@ cmp "$temp/assets/SHA256SUMS" "$temp/verify/SHA256SUMS"
 cmp "$temp/assets/release.json" "$temp/verify/release.json"
 cmp "$temp/assets/release-signed.json" "$temp/verify/release-signed.json"
 gh release edit "$tag" --repo "$repo" --draft=false --latest
+mkdir "$temp/public"
+for file in "$temp/assets/"*.deb "$temp/assets/release-signed.json"; do
+    name=${file##*/}
+    curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+        --retry 5 --retry-all-errors --connect-timeout 10 --max-time 120 \
+        --output "$temp/public/$name" "https://github.com/$repo/releases/download/$tag/$name"
+    cmp -- "$file" "$temp/public/$name"
+done
 cp "$temp/assets/release.json" "$temp/assets/release-signed.json" "$temp/repo/"
 cp "$temp/assets/SHA256SUMS" "$temp/repo/SHA256SUMS"
 git -C "$temp/repo" add release.json release-signed.json SHA256SUMS

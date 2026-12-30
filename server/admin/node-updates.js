@@ -50,7 +50,7 @@
                 : installation.phase === "restart_required" ? "Versjon " + installation.version + " er installert og venter på aktivering."
                 : installation.phase === "recovery" ? "Oppdateringen trenger oppfølging på noden."
                 : installation.phase === "failed" ? "Installasjonen stoppet under forberedelsen."
-                : row.preparing ? "Klargjør oppdateringen …"
+                : row.preparing ? "Noden laster ned og verifiserer pakken fra GitHub …"
                 : ready ? "Pakke " + job.version + " er verifisert og klar på noden." +
                     (report.can_install ? "" : " Aktiver oppdateringsagenten og gi hovedserveren installasjonstilgang på noden.")
                 : job.phase === "failed" ? "Klargjøringen mislyktes. Sjekk Oppdateringer på noden."

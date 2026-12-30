@@ -234,7 +234,7 @@
 {{end}}
 {{with .UpdateStage}}
 {{if or (eq .Phase "checking") (eq .Phase "downloading")}}
-<p id="update-stage-status" role="status">Laster ned og verifiserer pakken på serveren.</p>
+<p id="update-stage-status" role="status">Laster ned fra GitHub og verifiserer pakken på denne enheten.</p>
 <progress id="update-stage-progress" aria-labelledby="update-stage-status" {{if gt .Size 0}}max="{{.Size}}" value="{{.Received}}"{{end}}></progress>
 {{else if eq .Phase "ready"}}
 {{if not $.UpdateInstall.BlocksWork}}
@@ -257,7 +257,7 @@
 {{end}}
 {{if and (not .UpdateInstall.BlocksWork) (ne .UpdateStage.Phase "checking") (ne .UpdateStage.Phase "downloading")}}
 {{if or (and .Update.Available (or (ne .UpdateStage.Version .Update.Latest.Version) (ne .UpdateStage.Phase "ready"))) (eq .UpdateStage.Phase "failed")}}
-<form method="post" action="/admin/updates/stage">{{template "csrf" .}}<button class="primary">{{if eq .UpdateStage.Phase "failed"}}Prøv klargjøring igjen{{else}}Klargjør oppdatering{{end}}</button></form>
+<form method="post" action="/admin/updates/stage">{{template "csrf" .}}<button class="primary">Last ned og klargjør fra GitHub</button></form>
 {{end}}
 {{end}}
 {{end}}
@@ -273,7 +273,7 @@
 <p data-node-status role="status">Henter status …</p>
 <progress data-node-progress aria-label="Nedlastingsfremdrift" hidden></progress>
 <div class="printer-actions">
-<button type="button" data-node-stage disabled>Klargjør oppdatering</button>
+<button type="button" data-node-stage disabled>Last ned og klargjør på noden</button>
 <button type="button" data-node-install disabled>Installer oppdatering</button>
 <button type="button" data-node-activate disabled>Aktiver ny versjon</button>
 <button type="button" data-node-reboot disabled>Start noden på nytt</button>
