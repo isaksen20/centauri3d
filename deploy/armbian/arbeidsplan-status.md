@@ -112,3 +112,34 @@ Oppdateringspanelet viser hvor pakken lastes ned. Hver enhet leser det signerte 
 Publiseringsskriptet kontrollerer at begge Debian-pakkene og det signerte manifestet kan lastes ned fra offentlige GitHub-lenker før det oppdaterer kanalen. `scripts/publish-release.sh --stage-only` kontrollerer Android-signaturen, Debian-pakkenes metadata og filenes sjekksummer før publisering. Testutgivelsen 0.3.26 omfatter den eksisterende Android-signaturen og begge Debian-arkitekturene. Minnekortbilder publiseres som egne utgivelser.
 
 Den offentlige kanalen leverte begge signerte pakkene til to uavhengige klargjøringsjobber. Den fysiske Raspberry Pi-noden ble først oppgradert fra 0.3.23-1 til 0.3.25-1 gjennom nettleserterminalen for å aktivere oppdateringsagenten. Noden lastet deretter selv ned ARM64-pakken 0.3.26-1 fra GitHub og installerte den via **Oppdateringer**. Den gamle tjenesten fortsatte til eksplisitt aktivering. Versjon 0.3.26-1 bestod oppstartskontrollen, Marlin svarte med ledig status, og CSI-kameraet leverte et JPEG-bilde. AMD64-pakken ble klargjort i en egen testprosess. Hovedserveren i drift ble holdt utenfor testen.
+
+## Tilbakeføring av Debian-pakken
+
+Oppdateringsagenten lagrer forrige og ny pakke med de tilhørende signerte manifestene i et lokalt lager som bare root kan lese. Første gang kan den hente den nøyaktige installerte versjonen fra dens GitHub-utgivelse. Agenten stopper før pakkeinstallasjon hvis forrige pakke mangler eller ikke kan verifiseres. Ved oppstartsfeil etter aktivering verifiserer agenten forrige pakke på nytt, ruller tilbake bare Centauri3D og sjekker at tjenesten kjører. Dette kan gjøres uten internett. Tilbakeføring skriver ikke konfigurasjonsbackup tilbake over brukerdata. En avbrutt `dpkg`-transaksjon og mislykket tilbakeføring beholder vedlikeholdssperren for lokal oppfølging.
+
+Isolert Debian 13-test med den ekte pakkebehandleren gjennomførte installasjon av 0.3.28-1, simulerte at den nye tjenesten uteble og slo av testens oppdateringskilde. Agenten installerte 0.3.27-1 igjen. Den forrige tjenesten bestod oppstartskontrollen, og innlogging og TLS-nøkkel var byte-identiske. Ingen oppstartsfeil ble utløst på den fysiske Pi-en.
+
+## Android-vedlikehold og detaljer før installasjon
+
+Android kan klargjøre, installere og aktivere en oppdatering på den parede serveren. Hver forespørsel krever den eksisterende paringen og et nytt administratorpassord. Den samme serverjobben brukes fra app og nett, og status kan leses etter en tjenesteomstart. Android viser klargjøring, installasjon, venting på aktivering og eventuell tilbakeføring. På eldre servere beholdes den eksisterende lesemodusen.
+
+`go test ./...`, `go vet ./internal/updates ./server ./mobile` og `go test -race ./internal/updates ./server ./mobile` bestod. Android 36-emulatoren paret med en testserver og klargjorde en verifisert pakke fra den offentlige GitHub-kanalen. Den samme HTTPS-ruten gjennomførte klargjøring, installasjon og aktivering med ekte `dpkg` i en separat Debian-test. En tredje test uten en signert pakke for forrige versjon stoppet før installasjon, og den gamle tjenesten fortsatte å kjøre. APK og begge Debian-pakkene er kontrollert med `scripts/publish-release.sh --stage-only`.
+
+Oppdateringssidene viser kjørende versjon, Linux-utgave, arkitektur, filnavn og pakkestørrelse. Publiseringsskriptet kan legge utgivelsesnotater i det signerte manifestet. Web og Android viser notatene som tekst. Neste OTA-oppgaver er fysisk akseptansetest på begge arkitekturer og bedre lokal gjenoppretting ved avbrutt pakketransaksjon. De større leveransene som gjenstår er felles skriverveiviser, RepRapFirmware, fysisk Klipper over USB, tilleggshåndtering, OctoPrint-plugins og Orange Pi-testing.
+
+## Anslått framdrift i hele planen
+
+Rundt 60 % er et grovt anslag basert på funksjonene og akseptansetestene i de ti fasene. Det er bredere enn status for OTA alene.
+
+| Fase | Status |
+|---|---|
+| Baseline og arkitektur | Gjennomgått og dokumentert. Den opprinnelige Pi-feilen har ingen bekreftet rotårsak. |
+| Førstegangsoppsett | Oppsettfil og nettverksoppsett finnes på Pi. FAT-oppsett og fysisk test for Orange Pi gjenstår. |
+| Web, kamera og strøm | Opplastingsfremdrift, fullskjerm og strømstyring finnes. Maskinvarematrisen gjenstår. |
+| OTA og migrering | Signert nedlasting, aktivering og tilbakeføring ved oppstartsfeil er testet. Pakkeavbrudd, bred migrering og APT-kanal gjenstår. |
+| Varsler og oppdatering | Web og Android viser status. Android har handlinger mot den parede serveren. Varselmottak ved neste forbindelse fungerer uten en skytjeneste. |
+| Skriverveiviser og USB | Marlin via OctoPrint kjører på fysisk Pi. Felles veiviser og RepRapFirmware gjenstår. |
+| Klipper | Moonraker på nett og lokalt oppdaget. Direkte USB og fysisk Klipper-test gjenstår. |
+| Tillegg | Katalog og status finnes. Webstyrt installasjon og livssyklus gjenstår. |
+| OctoPrint-plugins og terminal | Terminal med egen Linux-pålogging er testet. Pluginintegrasjon gjenstår. |
+| Sluttesting og publisering | 0.3.27 er en lokal testpakke. Fysisk akseptansetest, samlet OS-test og godkjent publisering gjenstår. |

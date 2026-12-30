@@ -64,7 +64,9 @@ På nyere Centauri3D OS-bilder kan administratoren installere og aktivere oppdat
 sudo systemctl enable --now centauri3d-updater.socket
 ```
 
-Velg **Klargjør oppdatering**, deretter **Installer oppdatering**. Serveren kontrollerer signaturen og skriverstatus, tar en lokal kopi av sentrale innstillinger og installerer Centauri3D-pakken. Velg deretter **Aktiver ny versjon** for å starte Centauri3D-tjenesten på nytt. Nye skrive- og skriverhandlinger gjennom Centauri3D sperres under vedlikeholdsvinduet.
+Velg **Last ned og klargjør fra GitHub**, deretter **Installer oppdatering**. Serveren kontrollerer signaturen og skriverstatus, tar en lokal kopi av sentrale innstillinger og installerer Centauri3D-pakken. Velg deretter **Aktiver ny versjon** for å starte Centauri3D-tjenesten på nytt. Nye skrive- og skriverhandlinger gjennom Centauri3D sperres under vedlikeholdsvinduet. På Android ligger de samme valgene under **Oppdateringer** når appen er paret med en server som støtter funksjonen. Hver handling der bekreftes med administratorpassordet til serveren.
+
+Fra 0.3.27 trenger installasjonsagenten en signert kopi av den kjørende versjonens Debian-pakke før den installerer en oppdatering. Første gang kan den hente den eksakte pakken fra den forrige GitHub-utgivelsen. Hvis den nye tjenesten ikke består oppstartskontrollen, installerer agenten forrige Centauri3D-pakke på nytt fra den lokale kopien. Avbrutt `dpkg` eller mislykket tilbakeføring vises under **Oppdateringer** og krever lokal oppfølging.
 
 Hvis oppdateringen blir avbrutt, vises gjenopprettingsstatus. Sjekk `sudo journalctl -u 'centauri3d-updater@*'`. Sikkerhetskopien av sentrale innstillinger ligger i `/var/lib/centauri3d-updater/previous-config`. Når Debian igjen viser Centauri3D som ferdig installert og tjenesten svarer med den installerte versjonen, kan en lokal administrator oppheve sperren med `sudo centauri3d update-recover`. Selve pakke- eller konfigurasjonsreparasjonen gjøres manuelt.
 
