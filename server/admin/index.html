@@ -152,6 +152,7 @@
 {{if .TerminalAvailable}}<p><a href="/admin/terminal">Linux-terminal og APT</a></p>{{end}}
 <h2>Innstillinger</h2>
 <p><a href="/admin/addons">Tillegg</a></p>
+{{if .CameraSettingsAvailable}}<p><a href="/admin/camera">Kamerainnstillinger</a></p>{{end}}
 <article id="failure-settings" class="sessions">
 <h3>Feiloppdagelse (spagetti)</h3>
 <p class="muted">PrintSheriff analyserer kameraet med valgt intervall under utskrift. Ved mistanke analyserer serveren nye bilder fortløpende i 15 sekunder for å bekrefte feilen.</p>
@@ -208,7 +209,9 @@
 {{if .UpdateError}}<p class="message error" role="alert">{{.UpdateError}}</p>
 {{else if .Update.Available}}
 <p>Serverversjon <strong>{{.Update.Latest.Version}}</strong> er tilgjengelig.</p>
-{{else}}<p>Serveren er oppdatert.</p>{{end}}
+{{else if .Update.Installed}}<p>Serveren er oppdatert.</p>{{end}}
+{{if .UpdatePreflight}}<p class="message" role="status">{{.UpdatePreflight}}</p>{{end}}
+{{if .UpdatePreflightError}}<p class="message error" role="alert">{{.UpdatePreflightError}}</p>{{end}}
 {{with .UpdateStage}}
 {{if or (eq .Phase "checking") (eq .Phase "downloading")}}
 <p id="update-stage-status" role="status">Laster ned og verifiserer pakken på serveren.</p>
@@ -216,6 +219,7 @@
 {{else if eq .Phase "ready"}}
 <p>Serverversjon <strong>{{.Version}}</strong> er verifisert og klar til nedlasting.</p>
 <form method="get" action="/admin/updates/staged-package"><button class="primary">Last ned oppdatering</button></form>
+<form method="post" action="/admin/updates/preflight">{{template "csrf" $}}<button>Sjekk APT-installasjonen</button></form>
 <p>Når skriverne er ledige, åpne .deb-filen i Discover på serveren eller kjør <code>sudo apt install ./{{.File}}</code>.</p>
 {{else if eq .Phase "failed"}}
 <p class="message error" role="alert">{{if eq .Failure "interrupted"}}Serveren ble startet på nytt under nedlastingen. Klargjør pakken på nytt.{{else if eq .Failure "no_update"}}Ingen nyere serverpakke er tilgjengelig.{{else if eq .Failure "release"}}Serveren kunne ikke hente en gyldig signert oppdateringsliste.{{else if eq .Failure "storage"}}Serveren kunne ikke lagre oppdateringsjobben.{{else if eq .Failure "verify"}}Den lagrede pakken kunne ikke verifiseres. Klargjør pakken på nytt.{{else}}Nedlastingen eller verifiseringen mislyktes. Prøv igjen.{{end}}</p>

@@ -47,10 +47,13 @@ type shownPairing struct{ ID, Label, Expiry string }
 type adminData struct {
 	TerminalAvailable         bool
 	USBAvailable              bool
+	CameraSettingsAvailable   bool
 	ShowUpdates               bool
 	Version, UpdateError      string
 	Update                    updates.Status
 	UpdateStage               updates.StageStatus
+	UpdatePreflight           string
+	UpdatePreflightError      string
 	Login, Setup              bool
 	ControlLogin              bool
 	ControlView               string
@@ -111,6 +114,14 @@ func (a *app) adminRoutes() http.Handler {
 	})
 	routes.HandleFunc("GET /admin", a.showAdmin)
 	routes.HandleFunc("GET /admin/addons", a.adminAddons)
+	routes.HandleFunc("GET /admin/camera", a.cameraSettings)
+	routes.HandleFunc("POST /admin/camera", a.cameraSettings)
+	routes.HandleFunc("GET /admin/camera/preview", a.cameraSettingsPreview)
+	routes.HandleFunc("GET /admin/camera-settings.js", func(w http.ResponseWriter, r *http.Request) {
+		script, _ := adminFiles.ReadFile("admin/camera-settings.js")
+		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
+		w.Write(script)
+	})
 	routes.HandleFunc("GET /admin/terminal", a.terminalSettings)
 	routes.HandleFunc("POST /admin/terminal", a.terminalSettings)
 	routes.HandleFunc("/admin/linux/", a.terminalProxy)
@@ -134,6 +145,7 @@ func (a *app) adminRoutes() http.Handler {
 	routes.HandleFunc("GET /admin/updates", a.showUpdates)
 	routes.HandleFunc("GET /admin/updates/download", a.downloadUpdate)
 	routes.HandleFunc("POST /admin/updates/stage", a.startUpdateStage)
+	routes.HandleFunc("POST /admin/updates/preflight", a.updatePreflight)
 	routes.HandleFunc("GET /admin/updates/stage", a.showUpdateStage)
 	routes.HandleFunc("GET /admin/updates/staged-package", a.downloadStagedUpdate)
 	routes.HandleFunc("GET /admin/update-stage.js", func(w http.ResponseWriter, r *http.Request) {
@@ -195,6 +207,7 @@ func setAdminCookie(w http.ResponseWriter, value string, maxAge int) {
 func (a *app) renderAdmin(w http.ResponseWriter, r *http.Request, data adminData, status int) {
 	if !data.Login && !data.Setup {
 		data.USBAvailable = a.usbAvailable
+		data.CameraSettingsAvailable = pictureSocketAvailable()
 		data.TerminalAvailable = a.terminal != nil && a.terminal.available
 		a.credentialMu.RLock()
 		data.User = a.credentials.User

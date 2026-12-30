@@ -183,8 +183,15 @@ func (a *app) terminalProxy(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *app) terminalPrintersIdle(ctx context.Context) bool {
+	return a.printersIdle(ctx, true)
+}
+
+func (a *app) printersIdle(ctx context.Context, allowOffline bool) bool {
 	usb := a.usbConfig()
-	if usb.Role == "node" && usb.Key != "" {
+	if usb.Role == "node" {
+		if usb.Key == "" {
+			return allowOffline && a.registeredPrintersIdle(ctx, allowOffline)
+		}
 		req, err := http.NewRequestWithContext(ctx, http.MethodGet, "http://127.0.0.1:5000/api/job", nil)
 		if err != nil {
 			return false
@@ -203,18 +210,26 @@ func (a *app) terminalPrintersIdle(ctx context.Context) bool {
 			return false
 		}
 		switch strings.ToLower(data.State) {
-		case "offline", "closed", "operational", "ready":
+		case "operational", "ready":
+		case "offline", "closed":
+			if !allowOffline {
+				return false
+			}
 		default:
 			return false
 		}
 	}
+	return a.registeredPrintersIdle(ctx, allowOffline)
+}
+
+func (a *app) registeredPrintersIdle(ctx context.Context, allowOffline bool) bool {
 	for _, printer := range a.hub.List() {
 		if ctx.Err() != nil {
 			return false
 		}
 		state, err := a.hub.Call("status", printer.ID, nil)
 		device, ok := state.(bridge.Object)
-		if err != nil || !ok || (device["state"] != "idle" && device["state"] != "offline") {
+		if err != nil || !ok || (device["state"] != "idle" && !(allowOffline && device["state"] == "offline")) {
 			return false
 		}
 	}

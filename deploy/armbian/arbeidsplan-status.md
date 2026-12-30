@@ -84,3 +84,9 @@ Administrator kan starte klargjøring fra oppdateringssiden. Centauri3D bruker d
 `go test -race ./internal/updates ./server` bekreftet samtidighetskontroll, gjenoppretting og avvisning ved endring av pakken. En isolert Debian 13-test klargjorde de signerte amd64-pakkene 0.3.21-1 og 0.3.22-1, målte bytefremdrift i Android-API-et, hentet identiske pakkedata etter omstart med utilgjengelig oppdateringskilde, og avviste en manipulert pakke. APK 0.3.22 ble bygd og verifisert mot samme signeringssertifikat som 0.3.21. Kontrollert installasjon, separat aktivering og gjenoppretting etter mislykket installasjon er neste del av OTA.
 
 `scripts/publish-release.sh --stage-only MAPPE UTGIVELSESNOTATER` bruker samme pakkekrav, utgivernøkkel og sjekksummer som publiseringsflyten. Den versjonerte testmappen kan gjennomgås lokalt før GitHub-utgivelsen.
+
+## APT-forhåndskontroll og bildejustering for OV5647
+
+Forhåndskontrollen verifiserer den klargjorte pakken, krever at registrerte skrivere svarer med ledig status og simulerer en APT-oppgradering. Kontrollen avviser tilleggspakker, fjerning og pakker som er eldre enn eller like nye som Debian-pakken på verten. Debian 13-integrasjonstesten bekreftet den signerte 0.3.23-1-pakken og at simuleringen beholdt installert 0.3.22-1. Den sjekker situasjonen når den kjøres. Neste OTA-etappe er å holde en vedlikeholdslås fra siste sjekk til kontrollert installasjon og aktivering.
+
+På den fysiske Pi 3 B er automatisk eksponering, forsterkning og hvitbalanse på som standard. Administrator kan justere lysstyrke, kontrast, fargemetning og gamma via nettinnstillingene på noden. Justeringen lagres i kameratjenestens tilstandsmappe. Forhåndsvisning og lagring ble testet på OV5647-kameraet med målbar effekt på JPEG-bildet.

@@ -7,10 +7,14 @@ ConditionFileIsExecutable=/usr/bin/gst-launch-1.0
 [Service]
 Type=simple
 DynamicUser=yes
+Group=centauri3d
 SupplementaryGroups=video render
 Environment=XDG_CACHE_HOME=/run/centauri3d-camera-csi
 EnvironmentFile=-/etc/centauri3d/camera-csi.conf
 RuntimeDirectory=centauri3d-camera-csi
+RuntimeDirectoryMode=0750
+StateDirectory=centauri3d-camera-csi
+StateDirectoryMode=0700
 ExecStart=/usr/bin/python3 /usr/lib/centauri3d/csi-stream.py
 Restart=on-failure
 RestartSec=5
