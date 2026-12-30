@@ -59,6 +59,7 @@ func (a *app) showControl(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *app) renderControl(w http.ResponseWriter, data adminData, status int, wizard bool) {
+	data.USBAvailable = a.usbAvailable
 	data.Printers = a.hub.List()
 	sort.Slice(data.Printers, func(i, j int) bool { return data.Printers[i].Name < data.Printers[j].Name })
 	page := "control.html"

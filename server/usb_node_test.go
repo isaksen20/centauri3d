@@ -3,7 +3,9 @@ package main
 import (
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
+	"time"
 )
 
 func TestUSBNodeAllowsOnlyEnrolledKeyAndPrinterAPI(t *testing.T) {
@@ -57,5 +59,37 @@ func TestSerialPortMustBeUSB(t *testing.T) {
 		if isUSBPort(port) {
 			t.Errorf("identified non-USB port %s as USB", port)
 		}
+	}
+}
+
+func TestSelectingUSBNodeOpensSetupOnce(t *testing.T) {
+	const admin = "1234567890123456789012345678901234567890123"
+	a := &app{
+		directory: t.TempDir(), usbAvailable: true,
+		browserSessions: map[string]browserSession{
+			digest(admin): {CSRF: "test-token", Expires: time.Now().Add(time.Hour)},
+		},
+	}
+	for _, tc := range []struct {
+		form string
+		want int
+	}{
+		{"csrf=test-token&role=node", http.StatusSeeOther},
+		{"csrf=test-token&role=node&key=example", http.StatusOK},
+	} {
+		req := httptest.NewRequest(http.MethodPost, "https://192.168.1.148:8554/admin/usb", strings.NewReader(tc.form))
+		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		req.AddCookie(&http.Cookie{Name: adminCookie, Value: admin})
+		res := httptest.NewRecorder()
+		a.usbSetup(res, req)
+		if res.Code != tc.want {
+			t.Fatalf("setup got HTTP %d, want %d", res.Code, tc.want)
+		}
+		if tc.want == http.StatusSeeOther && res.Header().Get("Location") != "https://192.168.1.148:8555/admin/usb/open" {
+			t.Fatalf("unexpected USB setup link %q", res.Header().Get("Location"))
+		}
+	}
+	if a.usbConfig().Key != "example" {
+		t.Fatal("API key was not saved")
 	}
 }

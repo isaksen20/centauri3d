@@ -14,6 +14,7 @@
 <a class="brand" href="/admin/control{{if eq .ControlView "touch"}}?view=touch{{end}}"><img class="brand-mark" src="/admin/logo.png" alt="">Centauri3D Control</a>
 <div class="control-links">
 {{if eq .ControlView "touch"}}<a href="/admin/control">Nettvisning</a>{{else}}<a href="/admin/control?view=touch">Berøringsvisning</a>{{end}}
+{{if .USBAvailable}}<a href="/admin/usb">Serverrolle</a>{{end}}
 <a href="/admin#pairing">Koble til app</a>
 </div>
 </header>

@@ -69,6 +69,7 @@ func (a *app) usbSetup(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		a.Lock()
+		openSetup := a.usbRole.Role != "node" && next.Role == "node"
 		err := writeJSONFile(filepath.Join(a.directory, "usb-node.json"), next)
 		if err == nil {
 			a.usbRole = next
@@ -78,22 +79,29 @@ func (a *app) usbSetup(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "Kunne ikke lagre serverrollen", http.StatusInternalServerError)
 			return
 		}
+		if openSetup {
+			http.Redirect(w, r, usbSetupURL(r.Host), http.StatusSeeOther)
+			return
+		}
 		config, message = next, "Serverrollen er lagret."
 	}
 	fingerprint, _ := serverFingerprint(a.directory)
-	host, _, err := net.SplitHostPort(r.Host)
-	if err != nil {
-		host = r.Host
-	}
-	address := (&url.URL{Scheme: "https", Host: net.JoinHostPort(host, usbPort), Path: "/admin/usb/open"}).String()
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	data := struct {
 		CSRF, Role, Address, Fingerprint, Notice string
 		Ready                                    bool
-	}{session.CSRF, config.Role, address, fingerprint, message, a.usbReady.Load()}
+	}{session.CSRF, config.Role, usbSetupURL(r.Host), fingerprint, message, a.usbReady.Load()}
 	if err := adminPage.ExecuteTemplate(w, "usb.html", data); err != nil {
 		log.Printf("Kunne ikke vise USB-oppsett: %v", err)
 	}
+}
+
+func usbSetupURL(address string) string {
+	host, _, err := net.SplitHostPort(address)
+	if err != nil {
+		host = strings.Trim(address, "[]")
+	}
+	return (&url.URL{Scheme: "https", Host: net.JoinHostPort(host, usbPort), Path: "/admin/usb/open"}).String()
 }
 
 func usbAPIAllowed(method, endpoint string) bool {
