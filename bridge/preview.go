@@ -31,7 +31,7 @@ func (h *Hub) FilePreview(ctx context.Context, id, name string) ([]byte, error) 
 	case "cc1":
 		p.Lock()
 		info, err := p.sdcpCall(260, Object{"Url": "/local/" + name}, "")
-		p.Unlock()
+		p.unlockPrinter()
 		if err != nil {
 			return nil, err
 		}
@@ -84,6 +84,7 @@ func (p *Printer) ccPreview(ctx context.Context, ref string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
+	req.Close = true
 	res, err := mediaHTTP.Do(req)
 	if err != nil {
 		return nil, err

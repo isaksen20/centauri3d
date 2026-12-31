@@ -12,7 +12,6 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
-	"time"
 
 	"github.com/gorilla/websocket"
 )
@@ -89,7 +88,7 @@ func TestCC1ColdCameraActivatesOnFirstFrameFailure(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer socket.Close()
-	printer := &Printer{Device: Device{Address: "192.168.1.110", Kind: "cc1"}, sdcp: &sdcpClient{ws: socket, last: time.Now()}}
+	printer := &Printer{Device: Device{Address: "192.168.1.110", Kind: "cc1"}, sdcp: &sdcpClient{ws: socket}}
 	printer.sdcp.identity.Data.MainboardID = "test"
 	frame := []byte{0xff, 0xd8, 7, 0xff, 0xd9}
 	original := cameraHTTP

@@ -70,11 +70,7 @@ func (h *Hub) Timelapse(ctx context.Context, id, name string) (*http.Response, e
 		return nil, err
 	}
 	device := &Printer{Device: p.Device}
-	defer func() {
-		if device.sdcp != nil {
-			device.sdcp.close()
-		}
-	}()
+	defer device.releaseSDCP()
 	state, err := device.ccStatus()
 	if err != nil {
 		return nil, err
@@ -83,6 +79,7 @@ func (h *Hub) Timelapse(ctx context.Context, id, name string) (*http.Response, e
 		return nil, errors.New("Vent til CC1 er ledig før du laster ned tidsforløpet")
 	}
 	reply, err := device.sdcpCall(323, Object{"Url": []string{source}}, "")
+	device.releaseSDCP()
 	if err == nil {
 		for _, candidate := range arr(reply["Data"]) {
 			file := str(candidate)
@@ -118,6 +115,7 @@ func openCCVideo(ctx context.Context, address string) (*http.Response, error) {
 	if err != nil {
 		return nil, err
 	}
+	req.Close = true
 	res, err := timelapseHTTP.Do(req)
 	if err != nil {
 		return nil, err

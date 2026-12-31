@@ -44,22 +44,23 @@ func (p *Printer) ccStatus() (Object, error) {
 	if err != nil {
 		return nil, err
 	}
-	c := p.sdcp
-	if c.attrs == nil {
-		c.attrs, err = p.sdcpCall(1, nil, "Attributes")
+	firmware := p.sdcp.identity.Data.FirmwareVersion
+	if time.Since(p.ccAttributesAt) > 30*time.Second {
+		attributes, err := p.sdcpCall(1, nil, "Attributes")
 		if err != nil {
 			return nil, err
 		}
+		p.ccAttributes, p.ccAttributesAt = attributes, time.Now()
 	}
 	m := p.baseStatus()
-	m["firmware"] = c.identity.Data.FirmwareVersion
+	m["firmware"] = firmware
 	caps := obj(m["caps"])
-	caps["camera"] = num(c.attrs["CameraStatus"]) == 1
+	caps["camera"] = num(p.ccAttributes["CameraStatus"]) == 1
 	caps["canvas"] = flag(s["AmsConnectStatus"])
 	caps["history"] = true
-	caps["timelapse"] = caps["camera"] == true || has(arr(c.attrs["Capabilities"]), "TIMELAPSE")
-	caps["printControl"] = has(arr(c.attrs["Capabilities"]), "PRINT_CONTROL")
-	caps["files"] = has(arr(c.attrs["Capabilities"]), "FILE_TRANSFER")
+	caps["timelapse"] = caps["camera"] == true || has(arr(p.ccAttributes["Capabilities"]), "TIMELAPSE")
+	caps["printControl"] = has(arr(p.ccAttributes["Capabilities"]), "PRINT_CONTROL")
+	caps["files"] = has(arr(p.ccAttributes["Capabilities"]), "FILE_TRANSFER")
 	caps["upload"] = caps["files"]
 	t := obj(m["temps"])
 	temp(t, "Dyse", s["TempOfNozzle"], s["TempTargetNozzle"])
@@ -131,7 +132,7 @@ func (p *Printer) ccStatus() (Object, error) {
 	caps["speed_enabled"] = m["state"] == "printing"
 	light := obj(s["LightStatus"])
 	caps["light"] = exists(light, "SecondLight")
-	motors := obj(c.attrs["DevicesStatus"])
+	motors := obj(p.ccAttributes["DevicesStatus"])
 	axes := Object{"x": flag(motors["XMotorStatus"]), "y": flag(motors["YMotorStatus"]), "z": flag(motors["ZMotorStatus"])}
 	if len(motors) == 0 && exists(s, "CurrenCoord") {
 		axes = Object{"x": true, "y": true, "z": true}
@@ -513,6 +514,7 @@ func (p *Printer) upload(ctx context.Context, name string, f *os.File, size int6
 		reusableSize = size
 	}
 	saved, err := p.uploadTarget(name, reusableSize)
+	p.releaseSDCP()
 	if err != nil || saved {
 		return err
 	}

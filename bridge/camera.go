@@ -262,14 +262,13 @@ func (p *Printer) openCCCamera(ctx context.Context) (*JPEGStream, error) {
 		return stream, err
 	}
 
-	// A stale SDCP socket can survive a short power cycle. A failing exchange closes it,
-	// so the next attempt discovers the printer and opens a new socket.
+	// Retry a cold start once if the printer restarted since it was discovered.
 	var reply Object
 	var activationErr error
 	for attempt := 0; attempt < 2 && ctx.Err() == nil; attempt++ {
 		p.Lock()
 		reply, activationErr = p.sdcpCall(386, Object{"Enable": 1}, "")
-		p.Unlock()
+		p.unlockPrinter()
 		var refused *sdcpAckError
 		if activationErr == nil || errors.As(activationErr, &refused) {
 			break
@@ -326,6 +325,7 @@ func openCCStream(ctx context.Context, address *url.URL) (*JPEGStream, error) {
 	if err != nil {
 		return nil, err
 	}
+	req.Close = true
 	res, err := cameraHTTP.Do(req)
 	if err != nil {
 		return nil, fmt.Errorf("Fikk ikke kontakt med CC1-kameraet: %w", err)

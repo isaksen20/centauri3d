@@ -77,17 +77,17 @@ func (h *Hub) UpdateProfile(id string, profile *PrinterProfile) (Device, error) 
 	current.Lock()
 	d := current.Device
 	if (d.Profile == nil && profile == nil) || (d.Profile != nil && profile != nil && *d.Profile == *profile) {
-		current.Unlock()
+		current.unlockPrinter()
 		return public(d), nil
 	}
 	status, err := current.snapshot()
 	if err != nil || status["state"] != "idle" {
-		current.Unlock()
+		current.unlockPrinter()
 		return Device{}, errors.New("Skriveren må svare med ledig status før profilen kan endres")
 	}
 	d.Profile = profile
 	err = h.commitReplacement(current, &Printer{Device: d})
-	current.Unlock()
+	current.unlockPrinter()
 	if err != nil {
 		return Device{}, err
 	}

@@ -90,6 +90,10 @@ func (p *Printer) requestSized(ctx context.Context, c *http.Client, method, endp
 	if err != nil {
 		return nil, err
 	}
+	if p.Kind == "cc1" {
+		// The printer has a limited connection pool shared with its own web UI.
+		r.Close = true
+	}
 	if size >= 0 {
 		r.ContentLength = size
 	}
@@ -335,40 +339,54 @@ func (e *sdcpAckError) Error() string {
 type sdcpClient struct {
 	ws       *websocket.Conn
 	identity identity
-	last     time.Time
-	attrs    Object
 }
 
-func (c *sdcpClient) close() { c.ws.Close() }
-func (p *Printer) sdcpCall(command int, args Object, want string) (Object, error) {
-	u, _ := printerURL(p.Address)
-	host := u.Hostname()
-	if p.sdcp != nil && time.Since(p.sdcp.last) > 45*time.Second {
-		p.sdcp.close()
-		p.sdcp = nil
-	}
+func (p *Printer) releaseSDCP() {
 	if p.sdcp == nil {
-		id, ok := udpDiscover([]string{host}, 1100*time.Millisecond)[host]
-		if !ok {
-			return nil, errors.New("CC1 svarte ikke på LAN-oppdagelse")
+		return
+	}
+	ws := p.sdcp.ws
+	p.sdcp = nil
+	_ = ws.WriteControl(websocket.CloseMessage, websocket.FormatCloseMessage(websocket.CloseNormalClosure, ""), time.Now().Add(150*time.Millisecond))
+	_ = ws.Close()
+}
+
+func (p *Printer) unlockPrinter() {
+	p.releaseSDCP()
+	p.Unlock()
+}
+
+func (p *Printer) sdcpCall(command int, args Object, want string) (Object, error) {
+	if p.sdcp == nil {
+		u, err := printerURL(p.Address)
+		if err != nil {
+			return nil, err
+		}
+		host := u.Hostname()
+		if time.Since(p.ccIdentityAt) > time.Minute {
+			id, ok := udpDiscover([]string{host}, 1100*time.Millisecond)[host]
+			if !ok {
+				return nil, errors.New("CC1 svarte ikke på LAN-oppdagelse")
+			}
+			p.ccIdentity, p.ccIdentityAt = id, time.Now()
 		}
 		dial := websocket.Dialer{HandshakeTimeout: 3 * time.Second}
 		ws, res, err := dial.Dial("ws://"+host+":3030/websocket", nil)
 		if err != nil {
 			if res != nil {
 				res.Body.Close()
+				return nil, fmt.Errorf("CC1 avviste WebSocket-tilkoblingen (HTTP %d)", res.StatusCode)
 			}
 			return nil, errors.New("Kunne ikke koble til CC1")
 		}
 		ws.SetReadLimit(8 << 20)
-		p.sdcp = &sdcpClient{ws: ws, identity: id}
+		p.sdcp = &sdcpClient{ws: ws, identity: p.ccIdentity}
 	}
-	c := p.sdcp
-	result, err := c.exchange(command, args, want)
+	result, err := p.sdcp.exchange(command, args, want)
 	var rejected *sdcpAckError
 	if err != nil && !errors.As(err, &rejected) {
-		c.close()
-		p.sdcp = nil
+		p.releaseSDCP()
+		p.ccIdentityAt, p.ccAttributesAt = time.Time{}, time.Time{}
 	}
 	return result, err
 }
@@ -403,7 +421,6 @@ func (c *sdcpClient) exchange(command int, args Object, want string) (Object, er
 			if !numeric(reply["Ack"]) {
 				return nil, errors.New("CC1 svarte uten gyldig statuskode")
 			}
-			c.last = time.Now()
 			if num(reply["Ack"]) != 0 {
 				return nil, &sdcpAckError{code: num(reply["Ack"])}
 			}
@@ -414,7 +431,6 @@ func (c *sdcpClient) exchange(command int, args Object, want string) (Object, er
 		}
 		if want != "" && acked && topic == "sdcp/"+strings.ToLower(want)+"/"+board {
 			if reply := obj(packet[want]); reply != nil {
-				c.last = time.Now()
 				return reply, nil
 			}
 		}

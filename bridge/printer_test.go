@@ -119,8 +119,9 @@ func TestCC1PauseReasonComesFromCurrentTask(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer conn.Close()
-	p := Printer{Device: Device{Kind: "cc1", Address: "192.168.1.2"}, sdcp: &sdcpClient{ws: conn, last: time.Now(), attrs: Object{}}}
+	p := Printer{Device: Device{Kind: "cc1", Address: "192.168.1.2"}, sdcp: &sdcpClient{ws: conn}}
 	p.sdcp.identity.Data.MainboardID = "test"
+	p.ccAttributes, p.ccAttributesAt = Object{}, time.Now()
 	status, err := p.ccStatus()
 	if err != nil {
 		t.Fatal(err)
@@ -155,7 +156,7 @@ func TestCC1SpeedsAndMotionMatchTheWebPanel(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer conn.Close()
-	p := Printer{Device: Device{Kind: "cc1", Address: "192.168.1.2"}, sdcp: &sdcpClient{ws: conn, last: time.Now()}}
+	p := Printer{Device: Device{Kind: "cc1", Address: "192.168.1.2"}, sdcp: &sdcpClient{ws: conn}}
 	p.sdcp.identity.Data.MainboardID = "test"
 	status := Object{"state": "printing", "caps": Object{"speed": true, "fan": true, "light": true}, "motion_axes": Object{"x": true, "y": true, "z": true},
 		"fans": Object{"ModelFan": 50.0, "BoxFan": 68.0, "AuxiliaryFan": 0.0}, "light": Object{"SecondLight": 1.0, "RgbLight": []any{0.0, 0.0, 0.0}}}
@@ -265,8 +266,9 @@ func TestCC1CanvasSlotSelectionAtStart(t *testing.T) {
 	}
 	defer conn.Close()
 	printer := Printer{Device: Device{Kind: "cc1", Address: "192.168.1.2"},
-		sdcp: &sdcpClient{ws: conn, last: time.Now(), attrs: Object{}}}
+		sdcp: &sdcpClient{ws: conn}}
 	printer.sdcp.identity.Data.MainboardID = "test"
+	printer.ccAttributes, printer.ccAttributesAt = Object{}, time.Now()
 	status := Object{"state": "idle", "caps": Object{"canvas": true}, "platform": 0.0}
 	selection := func(tray float64) Object { return Object{"slots": []any{[]any{0.0, tray}}} }
 	if err := printer.ccAction("start", "test.gcode", status, selection(0)); err == nil {

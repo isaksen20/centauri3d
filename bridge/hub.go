@@ -14,6 +14,7 @@ import (
 	"path"
 	"strings"
 	"sync"
+	"time"
 	"unicode"
 	"unicode/utf8"
 )
@@ -36,6 +37,10 @@ type Printer struct {
 	Device
 	sync.Mutex
 	sdcp            *sdcpClient
+	ccIdentity      identity
+	ccIdentityAt    time.Time
+	ccAttributes    Object
+	ccAttributesAt  time.Time
 	usbTransportMu  sync.Mutex
 	usbTransport    *http.Transport
 	ccCameraMu      sync.Mutex
@@ -225,7 +230,9 @@ func (h *Hub) Add(d Device) (Device, error) {
 		return Device{}, err
 	}
 	p := &Printer{Device: d}
-	if _, err := p.snapshot(); err != nil {
+	_, err = p.snapshot()
+	p.releaseSDCP()
+	if err != nil {
 		p.close()
 		return Device{}, err
 	}
@@ -283,10 +290,7 @@ func (p *Printer) close() {
 		p.usbTransport.CloseIdleConnections()
 	}
 	p.usbTransportMu.Unlock()
-	if p.sdcp != nil {
-		p.sdcp.close()
-		p.sdcp = nil
-	}
+	p.releaseSDCP()
 }
 func (h *Hub) Call(op, id string, data []byte) (any, error) {
 	switch op {
@@ -338,7 +342,7 @@ func (h *Hub) Call(op, id string, data []byte) (any, error) {
 		return nil, err
 	}
 	p.Lock()
-	defer p.Unlock()
+	defer p.unlockPrinter()
 	args := Object{}
 	if len(data) > 0 {
 		if err = json.Unmarshal(data, &args); err != nil {
@@ -400,7 +404,7 @@ func (h *Hub) upload(ctx context.Context, id, name string, r io.Reader, requireI
 		return nil, err
 	}
 	p.Lock()
-	defer p.Unlock()
+	defer p.unlockPrinter()
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
@@ -466,7 +470,9 @@ func (h *Hub) replace(current *Printer, d Device) error {
 	replacement := &Printer{Device: d}
 	var err error
 	if d.Kind != current.Kind || d.Address != current.Address || d.Key != current.Key || d.Fingerprint != current.Fingerprint {
-		if _, err = replacement.snapshot(); err != nil {
+		_, err = replacement.snapshot()
+		replacement.releaseSDCP()
+		if err != nil {
 			replacement.close()
 			return err
 		}

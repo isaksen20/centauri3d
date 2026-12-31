@@ -17,7 +17,7 @@ func (h *Hub) PauseForFailure(id string, sampled Object) error {
 		return err
 	}
 	p.Lock()
-	defer p.Unlock()
+	defer p.unlockPrinter()
 	current, err := p.snapshot()
 	if err != nil {
 		return err

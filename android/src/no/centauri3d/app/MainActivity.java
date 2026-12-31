@@ -136,6 +136,7 @@ public final class MainActivity extends Activity {
     private Switch monitorSwitch;
     private String notificationPrinter="";
     private FrameLayout fullscreenCamera;
+    private CameraZoom fullscreenZoom;
     private int cameraWindowFlags, normalCameraPosition;
     private final ArrayList<View> cameraHiddenViews=new ArrayList<>();
     private boolean notificationMode;
@@ -3518,7 +3519,7 @@ public final class MainActivity extends Activity {
     private void openCamera() {
         label(body,getString(R.string.heading_kamera));
         LinearLayout actions=row();
-        tile(actions,getString(R.string.camera_fullscreen),false,this::enterFullscreenCamera);
+        tile(actions,getString(R.string.camera_fullscreen),false,() -> enterFullscreenCamera(printer.optString("name")));
         if (useRemote && !status.optString("camera_settings").isEmpty()) {
             Button gear=button("⚙",false,this::openCameraSettings);
             gear.setContentDescription(getString(R.string.camera_settings_shortcut));
@@ -3615,8 +3616,8 @@ public final class MainActivity extends Activity {
         });
     }
 
-    private void enterFullscreenCamera() {
-        if (fullscreenCamera!=null || image==null || !screen.equals("camera")) return;
+    private void enterFullscreenCamera(String name) {
+        if (fullscreenCamera!=null || image==null) return;
         for (int n=0;n<root.getChildCount();n++) {
             View child=root.getChildAt(n);
             if (child.getVisibility()==View.VISIBLE) {
@@ -3632,7 +3633,7 @@ public final class MainActivity extends Activity {
         image.setAdjustViewBounds(false);
         fullscreenCamera.addView(image,new FrameLayout.LayoutParams(-1,-1));
         FrameLayout.LayoutParams note=new FrameLayout.LayoutParams(-1,-2,Gravity.BOTTOM);
-        note.setMargins(dp(12),0,dp(12),dp(12));
+        note.setMargins(dp(12),0,dp(12),dp(70));
         notice.setPadding(dp(10),dp(8),dp(10),dp(8));
         notice.setBackground(shape(PANEL,EDGE,8));
         fullscreenCamera.addView(notice,note);
@@ -3640,12 +3641,26 @@ public final class MainActivity extends Activity {
         LinearLayout actions=row();
         actions.setPadding(dp(12),dp(8),dp(12),dp(8));
         actions.setBackgroundColor(0xcc0c100d);
-        TextView title=text(printer.optString("name"),16,TEXT,true);
+        TextView title=text(name,16,TEXT,true);
         title.setSingleLine();
         title.setEllipsize(android.text.TextUtils.TruncateAt.END);
         actions.addView(title,new LinearLayout.LayoutParams(0,-2,1));
         actions.addView(button(getString(R.string.camera_exit_fullscreen),false,this::leaveFullscreenCamera));
         fullscreenCamera.addView(actions,new FrameLayout.LayoutParams(-1,-2,Gravity.TOP));
+        LinearLayout zoom=row();
+        Button out=button("−",false,() -> {}), in=button("+",false,() -> {});
+        out.setContentDescription(getString(R.string.motion_zoom_out));
+        in.setContentDescription(getString(R.string.motion_zoom_in));
+        for (Button step:new Button[]{out,in}) {
+            step.setTextSize(20);
+            LinearLayout.LayoutParams size=new LinearLayout.LayoutParams(dp(50),dp(50));
+            size.leftMargin=dp(6);
+            zoom.addView(step,size);
+        }
+        FrameLayout.LayoutParams zoomLayout=new FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.END);
+        zoomLayout.setMargins(dp(12),0,dp(12),dp(12));
+        fullscreenCamera.addView(zoom,zoomLayout);
+        fullscreenZoom=new CameraZoom(image,in,out);
         root.addView(fullscreenCamera,new LinearLayout.LayoutParams(-1,0,1));
 
         View decor=getWindow().getDecorView();
@@ -3662,6 +3677,8 @@ public final class MainActivity extends Activity {
 
     private void leaveFullscreenCamera() {
         if (fullscreenCamera==null) return;
+        fullscreenZoom.detach();
+        fullscreenZoom=null;
         fullscreenCamera.removeView(image);
         fullscreenCamera.removeView(notice);
         root.removeView(fullscreenCamera);
@@ -3817,6 +3834,7 @@ public final class MainActivity extends Activity {
         wallViewerId=tile.id;
         wallViewerRoom=tile.room;
         scaffold("wall-viewer",modeName(),tile.name,() -> showCameraWall(returnToRoom));
+        full(body,getString(R.string.camera_fullscreen),false,() -> enterFullscreenCamera(tile.name));
         cameraImage(body,false);
         startWallViewer();
     }
@@ -3883,6 +3901,7 @@ public final class MainActivity extends Activity {
                         if (frame!=null) {
                             lastCameraFrame=frame;
                             image.setImageBitmap(frame);
+                            if (fullscreenZoom!=null) fullscreenZoom.refreshFrame();
                             if (screen.equals("control")) updateMotionCameraCrop();
                             if (notice!=null) notice.setVisibility(View.GONE);
                         }
