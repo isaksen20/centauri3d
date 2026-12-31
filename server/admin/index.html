@@ -76,6 +76,7 @@
 <details>
 <summary><strong>{{.Name}}</strong><span>{{.Kind}} · {{.Address}}</span></summary>
 <div class="printer-actions">
+<a href="/admin/printer-profile?id={{.ID}}">Skriverprofil</a>
 <form method="post" action="/admin/action">{{template "csrf" $}}<input type="hidden" name="id" value="{{.ID}}"><button name="action" value="test">Test tilkobling</button></form>
 </div>
 <form class="stack editor" method="post" action="/admin/action">

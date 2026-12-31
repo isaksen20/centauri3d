@@ -621,4 +621,25 @@
     <string name="motion_no_camera">No camera</string>
     <string name="motion_zoom_in">Zoom camera in</string>
     <string name="motion_zoom_out">Zoom camera out</string>
+    <string name="printer_profile">Printer profile</string>
+    <string name="profile_hint">Use the printer\'s specified dimensions. The printer applies its own movement and temperature limits.</string>
+    <string name="profile_model">Manufacturer and model</string>
+    <string name="profile_shape">Build plate shape</string>
+    <string name="profile_rectangle">Rectangular</string>
+    <string name="profile_circle">Round</string>
+    <string name="profile_origin">Origin</string>
+    <string name="profile_corner">Corner</string>
+    <string name="profile_center">Center</string>
+    <string name="profile_kinematics">Kinematics</string>
+    <string name="profile_unspecified">Unspecified</string>
+    <string name="profile_cartesian">Cartesian</string>
+    <string name="profile_corexy">CoreXY</string>
+    <string name="profile_delta">Delta</string>
+    <string name="profile_other">Other</string>
+    <string name="profile_extruders">Extruders</string>
+    <string name="profile_nozzle">Nozzle diameter (mm)</string>
+    <string name="profile_heated_bed">Heated build plate</string>
+    <string name="profile_heated_chamber">Heated chamber</string>
+    <string name="profile_remove">Remove profile</string>
+    <string name="profile_remove_confirm">Remove the saved profile for this printer?</string>
 </resources>

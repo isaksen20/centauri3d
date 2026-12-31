@@ -620,4 +620,25 @@
     <string name="motion_no_camera">Ingen kamera</string>
     <string name="motion_zoom_in">Zoom inn på kamera</string>
     <string name="motion_zoom_out">Zoom ut fra kamera</string>
+    <string name="printer_profile">Skriverprofil</string>
+    <string name="profile_hint">Bruk målene fra skriverens spesifikasjoner. Skriveren bruker sine egne grenser for bevegelse og temperatur.</string>
+    <string name="profile_model">Produsent og modell</string>
+    <string name="profile_shape">Plateform</string>
+    <string name="profile_rectangle">Rektangulær</string>
+    <string name="profile_circle">Rund</string>
+    <string name="profile_origin">Nullpunkt</string>
+    <string name="profile_corner">Hjørne</string>
+    <string name="profile_center">Sentrum</string>
+    <string name="profile_kinematics">Kinematikk</string>
+    <string name="profile_unspecified">Uspesifisert</string>
+    <string name="profile_cartesian">Kartesisk</string>
+    <string name="profile_corexy">CoreXY</string>
+    <string name="profile_delta">Delta</string>
+    <string name="profile_other">Annen</string>
+    <string name="profile_extruders">Antall ekstrudere</string>
+    <string name="profile_nozzle">Dysediameter (mm)</string>
+    <string name="profile_heated_bed">Oppvarmet byggeplate</string>
+    <string name="profile_heated_chamber">Oppvarmet kammer</string>
+    <string name="profile_remove">Fjern profil</string>
+    <string name="profile_remove_confirm">Fjerne den lagrede profilen for denne skriveren?</string>
 </resources>

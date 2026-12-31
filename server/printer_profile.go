@@ -1,0 +1,108 @@
+package main
+
+import (
+	"crypto/subtle"
+	"log"
+	"net/http"
+	"net/url"
+	"strconv"
+	"strings"
+
+	"centauri3d/bridge"
+)
+
+func (a *app) printerProfile(w http.ResponseWriter, r *http.Request) {
+	key, session := a.adminSession(r)
+	if key == "" {
+		http.Redirect(w, r, "/admin#printers", http.StatusSeeOther)
+		return
+	}
+	var printer *bridge.Device
+	for _, candidate := range a.hub.List() {
+		if candidate.ID == r.URL.Query().Get("id") {
+			printer = &candidate
+			break
+		}
+	}
+	if printer == nil {
+		http.NotFound(w, r)
+		return
+	}
+	data := struct {
+		Printer     *bridge.Device
+		CSRF, Error string
+		Values      url.Values
+		Saved       bool
+	}{Printer: printer, CSRF: session.CSRF, Values: profileValues(printer.Profile),
+		Saved: r.Method == http.MethodGet && r.URL.Query().Get("saved") == "1"}
+	if r.Method == http.MethodPost {
+		if !adminForm(w, r) {
+			return
+		}
+		if subtle.ConstantTimeCompare([]byte(session.CSRF), []byte(r.PostForm.Get("csrf"))) != 1 {
+			http.Error(w, "Ugyldig skjemaøkt", http.StatusForbidden)
+			return
+		}
+		if !a.maintenanceRequest(w) {
+			return
+		}
+		defer a.maintenance.leave()
+		profile := profileFromForm(r.PostForm)
+		if r.PostForm.Get("action") == "remove" {
+			profile = nil
+		} else {
+			data.Values = r.PostForm
+		}
+		if _, err := a.hub.UpdateProfile(printer.ID, profile); err != nil {
+			data.Error = err.Error()
+		} else {
+			http.Redirect(w, r, "/admin/printer-profile?"+url.Values{"id": {printer.ID}, "saved": {"1"}}.Encode(), http.StatusSeeOther)
+			return
+		}
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	if data.Error != "" {
+		w.WriteHeader(http.StatusUnprocessableEntity)
+	}
+	if err := adminPage.ExecuteTemplate(w, "printer-profile.html", data); err != nil {
+		log.Printf("Kunne ikke vise skriverprofil: %v", err)
+	}
+}
+
+func profileFromForm(values url.Values) *bridge.PrinterProfile {
+	read := func(key string) float64 {
+		value, err := strconv.ParseFloat(strings.ReplaceAll(strings.TrimSpace(values.Get(key)), ",", "."), 64)
+		if err != nil {
+			return 0
+		}
+		return value
+	}
+	extruders, _ := strconv.Atoi(values.Get("extruders"))
+	return &bridge.PrinterProfile{Model: values.Get("model"), X: read("x"), Y: read("y"), Z: read("z"),
+		Shape: values.Get("shape"), Origin: values.Get("origin"), Kinematics: values.Get("kinematics"),
+		Extruders: extruders, Nozzle: read("nozzle"), HeatedBed: values.Get("heated_bed") == "on",
+		Chamber: values.Get("heated_chamber") == "on"}
+}
+
+func profileValues(p *bridge.PrinterProfile) url.Values {
+	v := make(url.Values)
+	if p == nil {
+		return v
+	}
+	for key, value := range map[string]float64{"x": p.X, "y": p.Y, "z": p.Z, "nozzle": p.Nozzle} {
+		v.Set(key, strconv.FormatFloat(value, 'f', -1, 64))
+	}
+	v.Set("extruders", strconv.Itoa(p.Extruders))
+	v.Set("model", p.Model)
+	v.Set("shape", p.Shape)
+	v.Set("origin", p.Origin)
+	v.Set("kinematics", p.Kinematics)
+	if p.HeatedBed {
+		v.Set("heated_bed", "on")
+	}
+	if p.Chamber {
+		v.Set("heated_chamber", "on")
+	}
+	return v
+}

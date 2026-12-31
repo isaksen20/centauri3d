@@ -36,3 +36,11 @@ dl{margin:0 0 12px}dl div{display:flex;justify-content:space-between;border-bott
 .terminal-page{max-width:1240px;margin:auto;padding:clamp(10px,3vw,24px)}
 .terminal-actions{display:flex;flex-wrap:wrap;gap:10px}
 .terminal-frame{display:block;width:100%;height:clamp(340px,68dvh,800px);border:1px solid var(--edge);border-radius:8px;background:#111}
+
+.profile-preview{margin:0;padding:16px 0;text-align:center}
+.profile-plate{position:relative;margin:0 auto 8px;background:var(--bg);border:2px solid var(--green)}
+.profile-plate.round{border-radius:50%}
+.profile-plate span{position:absolute;bottom:0;left:0;width:8px;height:8px;border-radius:50%;background:var(--green);transform:translate(-50%,50%)}
+.profile-plate.center span{bottom:50%;left:50%}
+.profile-page{max-width:790px;margin:auto;padding:24px 16px}
+.profile-page #printer-profile{margin:12px 0}

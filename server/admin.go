@@ -131,6 +131,13 @@ func (a *app) adminRoutes() http.Handler {
 		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
 		w.Write(script)
 	})
+	routes.HandleFunc("GET /admin/printer-profile", a.printerProfile)
+	routes.HandleFunc("POST /admin/printer-profile", a.printerProfile)
+	routes.HandleFunc("GET /admin/printer-profile.js", func(w http.ResponseWriter, r *http.Request) {
+		script, _ := adminFiles.ReadFile("admin/printer-profile.js")
+		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
+		w.Write(script)
+	})
 	routes.HandleFunc("GET /admin/camera", a.cameraSettings)
 	routes.HandleFunc("GET /admin/room-cameras", a.adminRoomCameras)
 	routes.HandleFunc("POST /admin/room-cameras", a.adminRoomCameras)

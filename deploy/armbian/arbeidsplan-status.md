@@ -204,3 +204,11 @@ Android viser alle tilgjengelige skriverkameraer og serverens romkameraer under 
 ## Fast USB-port ved gjentilkobling
 
 Centauri3D bruker porten som er valgt i OctoPrint, eller porten som sist var tilkoblet dersom OctoPrint står på automatisk portvalg. Hvis porten mangler, viser Centauri3D en feilmelding i tilkoblingskortet. Et bevisst bytte av port i OctoPrint overstyrer den gamle porten. Tidligere baudrate prøves bare på samme port. Go-testene dekker manglende port, bytte av port og automatisk baudrate.
+
+## Skriverprofil og byggevolum
+
+Centauri3D kan lagre en valgfri profil per registrerte skriver. Profilen finnes under **Skrivere → Skriverprofil** i nettgrensesnittet og i menyen ved skriveren i Android. Brukeren kan registrere modell, byggevolum, plateform, nullpunkt, kinematikk, ekstrudere og dyse samt oppvarmet plate og kammer. Forhåndsvisningen viser platens proporsjoner, nullpunkt og alle tre mål. Endringer krever en bekreftet ledig skriver. Eksisterende installasjoner kan fortsatt bruke skrivere uten profil. Skriverens fastvare og Orca-profilene styrer fremdeles de tekniske utskriftsinnstillingene.
+
+Den første leveransen av profiler bruker manuelle mål. Forslag fra skriveren, forskyvninger og en egen RepRapFirmware-adapter er videre arbeid. Go-testene dekker eldre registreringer, validering, bevaring ved navnebytte og sperre under en pauset utskrift. Firefox med simulert Moonraker bekreftet forhåndsvisning, lagring, sperre under utskrift og fjerning.
+
+Android-emulatoren bekreftet at et lagret byggevolum åpnes, at forhåndsvisningen oppdateres når Z endres, og at målet lagres gjennom den lokale broen.

@@ -23,13 +23,14 @@ const MaxUpload = 256 << 20
 type Object = map[string]any
 
 type Device struct {
-	ID          string `json:"id"`
-	Name        string `json:"name"`
-	Kind        string `json:"kind"`
-	Fingerprint string `json:"fingerprint,omitempty"`
-	Address     string `json:"address"`
-	Key         string `json:"key,omitempty"`
-	Camera      string `json:"camera,omitempty"`
+	ID          string          `json:"id"`
+	Name        string          `json:"name"`
+	Kind        string          `json:"kind"`
+	Fingerprint string          `json:"fingerprint,omitempty"`
+	Address     string          `json:"address"`
+	Key         string          `json:"key,omitempty"`
+	Camera      string          `json:"camera,omitempty"`
+	Profile     *PrinterProfile `json:"profile,omitempty"`
 }
 type Printer struct {
 	Device
@@ -115,7 +116,14 @@ func validate(d Device) error {
 	}
 	return nil
 }
-func public(d Device) Device { d.Key = ""; return d }
+func public(d Device) Device {
+	d.Key = ""
+	if d.Profile != nil {
+		profile := *d.Profile
+		d.Profile = &profile
+	}
+	return d
+}
 
 func (h *Hub) saveLocked() error {
 	if h.file == "" {
@@ -158,6 +166,7 @@ func (h *Hub) List() []Device {
 }
 func preparePrinter(d Device) (Device, error) {
 	d.Address = strings.TrimSpace(d.Address)
+	d.Profile = nil
 	if d.Kind == "" {
 		d.Kind = "auto"
 	}
@@ -304,6 +313,18 @@ func (h *Hub) Call(op, id string, data []byte) (any, error) {
 		return h.Add(d)
 	case "remove":
 		return Object{}, h.Remove(id)
+	case "printer_profile":
+		var args struct {
+			Profile json.RawMessage `json:"profile"`
+		}
+		if err := json.Unmarshal(data, &args); err != nil || args.Profile == nil {
+			return nil, errors.New("Oppgi en skriverprofil eller be om å fjerne den")
+		}
+		var profile *PrinterProfile
+		if err := json.Unmarshal(args.Profile, &profile); err != nil {
+			return nil, errors.New("Ugyldige verdier i skriverprofilen")
+		}
+		return h.UpdateProfile(id, profile)
 	}
 	if op == "rename" {
 		var args struct{ Name string }
@@ -402,6 +423,7 @@ func (h *Hub) Update(d Device, clearKey bool) error {
 	if err != nil {
 		return err
 	}
+	d.Profile = current.Profile
 	d.Name = strings.TrimSpace(d.Name)
 	d.Address = strings.TrimSpace(d.Address)
 	if d.Name == "" || d.Kind == "auto" {
@@ -449,20 +471,25 @@ func (h *Hub) replace(current *Printer, d Device) error {
 			return err
 		}
 	}
-	h.Lock()
-	if h.printers[d.ID] != current {
-		h.Unlock()
-		replacement.close()
-		return errors.New("Skriveren har blitt endret. Oppdater siden.")
-	}
-	h.printers[d.ID] = replacement
-	if err = h.saveLocked(); err != nil {
-		h.printers[d.ID] = current
-		h.Unlock()
+	if err := h.commitReplacement(current, replacement); err != nil {
 		replacement.close()
 		return err
 	}
-	h.Unlock()
 	current.close()
+	return nil
+}
+
+func (h *Hub) commitReplacement(current, replacement *Printer) error {
+	h.Lock()
+	defer h.Unlock()
+	id := replacement.ID
+	if h.printers[id] != current {
+		return errors.New("Skriveren har blitt endret. Oppdater siden.")
+	}
+	h.printers[id] = replacement
+	if err := h.saveLocked(); err != nil {
+		h.printers[id] = current
+		return err
+	}
 	return nil
 }

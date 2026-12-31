@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skriverprofil · Centauri3D</title>
+<link rel="icon" href="/admin/logo.png" type="image/png">
+<link rel="stylesheet" href="/admin/style.css">
+<script defer src="/admin/printer-profile.js"></script>
+</head>
+<body>
+<header class="top"><a class="brand" href="/admin#printers"><img class="brand-mark" src="/admin/logo.png" alt="">Centauri3D</a><a href="/admin#printers">Tilbake til skrivere</a></header>
+<main class="profile-page">
+<section>
+<h1>Skriverprofil</h1>
+<p>{{.Printer.Name}} · {{.Printer.Kind}}</p>
+<p class="muted">Bruk målene fra skriverens spesifikasjoner. Profilen beskriver byggevolumet i Centauri3D. Skriveren bruker sine egne grenser for bevegelse og temperatur.</p>
+{{if .Saved}}<p class="message" role="status">Skriverprofilen er lagret.</p>{{end}}
+{{if .Error}}<p class="message error" role="alert">{{.Error}}</p>{{end}}
+<form class="stack" method="post" id="printer-profile">
+{{template "csrf" .}}
+<div class="fields">
+<label>Produsent og modell<input name="model" value="{{.Values.Get "model"}}" maxlength="100"></label>
+<label>Bredde X (mm)<input name="x" value="{{.Values.Get "x"}}" type="number" min="1" max="3000" step="any" required></label>
+<label>Dybde Y (mm)<input name="y" value="{{.Values.Get "y"}}" type="number" min="1" max="3000" step="any" required></label>
+<label>Høyde Z (mm)<input name="z" value="{{.Values.Get "z"}}" type="number" min="1" max="3000" step="any" required></label>
+<label>Plateform<select name="shape"><option value="rectangle">Rektangulær</option><option value="circle" {{if eq (.Values.Get "shape") "circle"}}selected{{end}}>Rund</option></select></label>
+<label>Nullpunkt<select name="origin"><option value="corner">Hjørne</option><option value="center" {{if eq (.Values.Get "origin") "center"}}selected{{end}}>Sentrum</option></select></label>
+<label>Kinematikk<select name="kinematics">
+<option value="">Uspesifisert</option>
+<option value="cartesian" {{if eq (.Values.Get "kinematics") "cartesian"}}selected{{end}}>Kartesisk</option>
+<option value="corexy" {{if eq (.Values.Get "kinematics") "corexy"}}selected{{end}}>CoreXY</option>
+<option value="delta" {{if eq (.Values.Get "kinematics") "delta"}}selected{{end}}>Delta</option>
+<option value="other" {{if eq (.Values.Get "kinematics") "other"}}selected{{end}}>Annen</option>
+</select></label>
+<label>Antall ekstrudere<input name="extruders" value="{{.Values.Get "extruders"}}" type="number" min="1" max="16" step="1" required></label>
+<label>Dysediameter (mm)<input name="nozzle" value="{{.Values.Get "nozzle"}}" type="number" min="0.05" max="3" step="any" required></label>
+</div>
+<label class="tick"><input type="checkbox" name="heated_bed" {{if .Values.Get "heated_bed"}}checked{{end}}> Oppvarmet byggeplate</label>
+<label class="tick"><input type="checkbox" name="heated_chamber" {{if .Values.Get "heated_chamber"}}checked{{end}}> Oppvarmet kammer</label>
+<figure class="profile-preview" hidden>
+<div class="profile-plate"><span></span></div>
+<figcaption></figcaption>
+</figure>
+<div><button class="primary" name="action" value="save">Lagre skriverprofil</button></div>
+</form>
+{{if .Printer.Profile}}
+<details><summary>Fjern lagret profil</summary>
+<form method="post">{{template "csrf" .}}<button class="danger" name="action" value="remove">Fjern profil</button></form>
+</details>
+{{end}}
+</section>
+</main>
+</body>
+</html>

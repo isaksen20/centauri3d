@@ -674,7 +674,7 @@ func (a *app) call(w http.ResponseWriter, r *http.Request) {
 			}
 			defer a.maintenance.leave()
 		}
-	case "add", "remove", "rename", "usb_pair_start", "usb_pair_status":
+	case "add", "remove", "rename", "printer_profile", "usb_pair_start", "usb_pair_status":
 		if !a.maintenanceRequest(w) {
 			return
 		}

@@ -287,7 +287,7 @@ public final class MainActivity extends Activity {
         }
         switch (screen) {
             case "welcome": super.onBackPressed(); break;
-            case "overview": case "add": case "discover": showPrinters(); break;
+            case "overview": case "add": case "discover": case "printer-profile": showPrinters(); break;
             case "updates": closeUpdates(); break;
             case "camera-wall": showPrinters(); break;
             case "wall-viewer": showCameraWall(wallRoomOnly); break;
@@ -1578,11 +1578,122 @@ public final class MainActivity extends Activity {
         if (monitorSwitch!=null && screen.equals("overview")) monitorSwitch.setChecked(monitorEnabled());
     }
     private void printerMenu(JSONObject item) {
-        String[] actions={getString(R.string.rename_printer),getString(R.string.fjern)};
+        String[] actions={getString(R.string.printer_profile),getString(R.string.rename_printer),getString(R.string.fjern)};
         new AlertDialog.Builder(this).setTitle(item.optString("name")).setItems(actions,(dialog,index) -> {
-            if (index==0) renamePrinter(item);
+            if (index==0) editPrinterProfile(item);
+            else if (index==1) renamePrinter(item);
             else removePrinter(item);
         }).show();
+    }
+
+    private void editPrinterProfile(JSONObject item) {
+        boolean mode=useRemote;
+        String id=item.optString("id");
+        JSONObject stored=item.optJSONObject("profile");
+        JSONObject profile=stored==null?new JSONObject():stored;
+        scaffold("printer-profile",item.optString("name"),getString(R.string.printer_profile),this::showPrinters);
+        LinearLayout section=card(body);
+        paragraph(section,getString(R.string.profile_hint));
+        EditText model=input(section,getString(R.string.profile_model),"",profile.optString("model"),false);
+        LinearLayout dimensions=row();
+        EditText[] sizes=new EditText[3];
+        String[] axes={"x","y","z"};
+        for (int i=0;i<axes.length;i++) {
+            LinearLayout cell=column();
+            LinearLayout.LayoutParams size=new LinearLayout.LayoutParams(0,-2,1);
+            if (i>0) size.leftMargin=dp(6);
+            dimensions.addView(cell,size);
+            sizes[i]=profileNumber(cell,axes[i].toUpperCase(Locale.ROOT)+" (mm)",profile,axes[i],true);
+        }
+        section.addView(dimensions);
+        String[] shapes={"rectangle","circle"}, origins={"corner","center"};
+        String[] kinematics={"","cartesian","corexy","delta","other"};
+        Spinner shape=profileChoice(section,R.string.profile_shape,shapes,profile.optString("shape"),
+                R.string.profile_rectangle,R.string.profile_circle);
+        Spinner origin=profileChoice(section,R.string.profile_origin,origins,profile.optString("origin"),
+                R.string.profile_corner,R.string.profile_center);
+        Spinner mechanics=profileChoice(section,R.string.profile_kinematics,kinematics,profile.optString("kinematics"),
+                R.string.profile_unspecified,R.string.profile_cartesian,R.string.profile_corexy,R.string.profile_delta,R.string.profile_other);
+        EditText extruders=profileNumber(section,getString(R.string.profile_extruders),profile,"extruders",false);
+        EditText nozzle=profileNumber(section,getString(R.string.profile_nozzle),profile,"nozzle",true);
+        CheckBox bed=new CheckBox(this), chamber=new CheckBox(this);
+        bed.setText(R.string.profile_heated_bed);
+        bed.setTextColor(TEXT);
+        bed.setChecked(profile.optBoolean("heated_bed"));
+        chamber.setText(R.string.profile_heated_chamber);
+        chamber.setTextColor(TEXT);
+        chamber.setChecked(profile.optBoolean("heated_chamber"));
+        section.addView(bed);
+        section.addView(chamber);
+        PrinterPlatePreview plate=new PrinterPlatePreview(this,GREEN);
+        section.addView(plate,new LinearLayout.LayoutParams(-1,dp(144)));
+        TextView volume=text("",13,MUTED,false);
+        volume.setGravity(Gravity.CENTER);
+        section.addView(volume);
+        Runnable preview=() -> {
+            double x=profileDecimal(sizes[0]), y=profileDecimal(sizes[1]), z=profileDecimal(sizes[2]);
+            boolean round=shape.getSelectedItemPosition()==1;
+            boolean valid=x>=1&&x<=3000 && y>=1&&y<=3000 && z>=1&&z<=3000 && (!round||x==y);
+            plate.setVisibility(valid?View.VISIBLE:View.GONE);
+            volume.setVisibility(valid?View.VISIBLE:View.GONE);
+            if (valid) {
+                plate.setPlate(x,y,round,origin.getSelectedItemPosition()==1);
+                java.text.NumberFormat format=java.text.NumberFormat.getNumberInstance(getResources().getConfiguration().getLocales().get(0));
+                format.setMaximumFractionDigits(2);
+                volume.setText(format.format(x)+" × "+format.format(y)+" × "+format.format(z)+" mm (X × Y × Z)");
+            }
+        };
+        for (EditText field:sizes) field.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s,int start,int count,int after) {}
+            @Override public void onTextChanged(CharSequence s,int start,int before,int count) { preview.run(); }
+            @Override public void afterTextChanged(Editable s) {}
+        });
+        AdapterView.OnItemSelectedListener selection=new AdapterView.OnItemSelectedListener() {
+            @Override public void onItemSelected(AdapterView<?> parent,View view,int position,long id) { preview.run(); }
+            @Override public void onNothingSelected(AdapterView<?> parent) {}
+        };
+        shape.setOnItemSelectedListener(selection);
+        origin.setOnItemSelectedListener(selection);
+        preview.run();
+        full(section,getString(R.string.lagre),true,() -> {
+            JSONObject draft=json("model",value(model),"x",profileDecimal(sizes[0]),"y",profileDecimal(sizes[1]),
+                    "z",profileDecimal(sizes[2]),"shape",shapes[shape.getSelectedItemPosition()],
+                    "origin",origins[origin.getSelectedItemPosition()],"kinematics",kinematics[mechanics.getSelectedItemPosition()],
+                    "extruders",(int)profileDecimal(extruders),"nozzle",profileDecimal(nozzle),
+                    "heated_bed",bed.isChecked(),"heated_chamber",chamber.isChecked());
+            operation(getString(R.string.lagre),() -> call(mode,"printer_profile",id,json("profile",draft)),reply -> showPrinters());
+        });
+        if (stored!=null) full(section,getString(R.string.profile_remove),false,() -> confirm(getString(R.string.profile_remove),
+                getString(R.string.profile_remove_confirm),() -> operation(getString(R.string.profile_remove),
+                        () -> call(mode,"printer_profile",id,json("profile",JSONObject.NULL)),reply -> showPrinters())));
+    }
+
+    private EditText profileNumber(LinearLayout form,String label,JSONObject profile,String key,boolean decimal) {
+        EditText field=input(form,label,"",profile.optString(key),false);
+        field.setInputType(InputType.TYPE_CLASS_NUMBER|(decimal?InputType.TYPE_NUMBER_FLAG_DECIMAL:0));
+        return field;
+    }
+
+    private double profileDecimal(EditText field) {
+        try {
+            double number=Double.parseDouble(value(field).replace(',','.'));
+            return Double.isFinite(number)?number:0;
+        } catch (NumberFormatException error) {
+            return 0;
+        }
+    }
+
+    private Spinner profileChoice(LinearLayout parent,int label,String[] values,String current,int... titles) {
+        parent.addView(text(getString(label),13,MUTED,true));
+        Spinner chooser=new Spinner(this);
+        ArrayList<String> labels=new ArrayList<>();
+        for (int title:titles) labels.add(getString(title));
+        ArrayAdapter<String> options=new ArrayAdapter<>(this,android.R.layout.simple_spinner_item,labels);
+        options.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        chooser.setAdapter(options);
+        chooser.setSelection(Math.max(0,Arrays.asList(values).indexOf(current)));
+        parent.addView(chooser,new LinearLayout.LayoutParams(-1,dp(46)));
+        return chooser;
     }
 
     private void renamePrinter(JSONObject item) {
