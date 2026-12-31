@@ -609,4 +609,9 @@
     <string name="printer_power_on">Slå på</string>
     <string name="printer_power_off">Slå av</string>
     <string name="printer_power_sent">Forespørselen er sendt til Home Assistant.</string>
+    <string name="camera_wall">Kameraer</string>
+    <string name="camera_paired_server">Paret server</string>
+    <string name="camera_wall_empty">Ingen tilgjengelige kameraer på denne serveren.</string>
+    <string name="camera_wall_stale">Venter på nytt bilde</string>
+    <string name="room_camera_setup">Legg til ESP32 og andre romkameraer under Innstillinger → Romkameraer på serveren.</string>
 </resources>

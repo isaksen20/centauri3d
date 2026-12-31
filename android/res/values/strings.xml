@@ -610,4 +610,9 @@
     <string name="printer_power_on">Switch on</string>
     <string name="printer_power_off">Switch off</string>
     <string name="printer_power_sent">Request sent to Home Assistant.</string>
+    <string name="camera_wall">Cameras</string>
+    <string name="camera_paired_server">Paired server</string>
+    <string name="camera_wall_empty">No available cameras on this server.</string>
+    <string name="camera_wall_stale">Waiting for a new picture</string>
+    <string name="room_camera_setup">Add ESP32 and other room cameras under Settings → Room cameras on the server.</string>
 </resources>

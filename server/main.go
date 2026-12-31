@@ -62,6 +62,7 @@ type app struct {
 	usbReady         atomic.Bool
 	serial           serialState
 	printerPower     map[string]printerPowerConfig
+	roomCameras      []roomCamera
 	usbPending       map[string]*usbRequest
 	updates          updates.Checker
 	updateStage      *updates.Stager
@@ -356,6 +357,9 @@ func serve(dir, listen, adminListen string, imageLocal bool) error {
 	a.serverContext = ctx
 	a.updateStage = updates.NewStager(ctx, &a.updates, filepath.Join(dir, "update-stage"), "server_"+runtime.GOARCH, version)
 	a.autoUpdate.load(dir)
+	if err := readJSONFile(filepath.Join(dir, "room-cameras.json"), &a.roomCameras); err != nil && !os.IsNotExist(err) {
+		return err
+	}
 	if err := readJSONFile(filepath.Join(dir, "printer-power.json"), &a.printerPower); err != nil && !os.IsNotExist(err) {
 		return err
 	}
@@ -448,6 +452,9 @@ func (a *app) routes() http.Handler {
 	mux.HandleFunc("POST /v1/logout", a.authed(a.logout))
 	mux.HandleFunc("POST /v1/call/{op}", a.authed(a.call))
 	mux.HandleFunc("GET /v1/octoprint", a.authed(a.octoManagementAPI))
+	mux.HandleFunc("GET /v1/room-cameras", a.authed(a.listRoomCameraAPI))
+	mux.HandleFunc("GET /v1/room-camera/photo", a.authed(a.roomCameraSource))
+	mux.HandleFunc("GET /v1/room-camera/stream", a.authed(a.roomCameraSource))
 	mux.HandleFunc("POST /v1/octoprint", a.authed(a.octoManagementAPI))
 	mux.HandleFunc("POST /v1/printer-power", a.authed(a.printerPowerAPI))
 	mux.HandleFunc("GET /v1/update/addons", a.authed(a.addonUpdatesAPI))
@@ -685,7 +692,9 @@ func (a *app) call(w http.ResponseWriter, r *http.Request) {
 	jsonReply(w, 200, v)
 }
 func (a *app) photo(w http.ResponseWriter, r *http.Request) {
-	image, err := a.hub.Photo(r.URL.Query().Get("id"))
+	ctx, cancel := context.WithTimeout(r.Context(), 12*time.Second)
+	defer cancel()
+	image, err := a.hub.PhotoContext(ctx, r.URL.Query().Get("id"))
 	if err != nil {
 		fail(w, 422, err.Error())
 		return
@@ -703,6 +712,12 @@ func (a *app) camera(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *app) streamCamera(w http.ResponseWriter, r *http.Request, authorized func() bool) {
+	a.streamCameraSource(w, r, func(ctx context.Context) (*bridge.JPEGStream, error) {
+		return a.hub.OpenCamera(ctx, r.URL.Query().Get("id"))
+	}, authorized)
+}
+
+func (a *app) streamCameraSource(w http.ResponseWriter, r *http.Request, source func(context.Context) (*bridge.JPEGStream, error), authorized func() bool) {
 	select {
 	case a.cameraSlots <- struct{}{}:
 		defer func() { <-a.cameraSlots }()
@@ -710,7 +725,7 @@ func (a *app) streamCamera(w http.ResponseWriter, r *http.Request, authorized fu
 		fail(w, 429, "For mange samtidige kameravisninger")
 		return
 	}
-	stream, err := a.hub.OpenCamera(r.Context(), r.URL.Query().Get("id"))
+	stream, err := source(r.Context())
 	if err != nil {
 		fail(w, 422, err.Error())
 		return

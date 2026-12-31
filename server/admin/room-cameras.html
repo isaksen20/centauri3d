@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="nb">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Romkameraer · Centauri3D</title><link rel="stylesheet" href="/admin/style.css"></head>
+<body><main class="login">
+<article class="stack">
+<h1>Romkameraer</h1>
+<p>Romkameraene vises under Kameraer og Paret server i Android. Bruk JPEG eller MJPEG fra for eksempel ESP32-CAM. CameraWebServer bruker ofte <code>http://192.168.1.30/capture</code> for enkeltbilder og <code>http://192.168.1.30:81/stream</code> for video.</p>
+{{if .Error}}<p class="message error" role="alert">{{.Error}}</p>{{end}}
+{{range .Cameras}}
+<form class="stack editor" method="post">
+{{template "csrf" $}}
+<input type="hidden" name="id" value="{{.ID}}">
+<label>Navn<input name="name" value="{{.Name}}" maxlength="100" required></label>
+<label>Kameraadresse<input name="url" value="{{.URL}}" type="url" maxlength="512" required></label>
+<div class="printer-actions"><button name="action" value="save">Lagre</button><button class="danger" name="action" value="remove" formnovalidate>Fjern kamera</button></div>
+</form>
+{{end}}
+<form class="stack editor" method="post">
+<h2>Legg til romkamera</h2>
+{{template "csrf" .}}
+<label>Navn<input name="name" placeholder="Plastrullene" maxlength="100" required></label>
+<label>Kameraadresse<input name="url" placeholder="http://192.168.1.30:81/stream" type="url" maxlength="512" required></label>
+<button class="primary" name="action" value="save">Legg til</button>
+</form>
+<p><a href="/admin#settings">Tilbake til innstillinger</a></p>
+</article></main></body>
+</html>

@@ -103,6 +103,14 @@ public final class MainActivity extends Activity {
     private Camera camera;
     private boolean cameraPreview;
     private Bitmap lastCameraFrame;
+    private final Runnable wallRefresh=this::pollCameraWall;
+    private final ArrayList<WallCameraTile> wallCameras=new ArrayList<>();
+    private LinearLayout wallGrid;
+    private TextView wallHint;
+    private int wallRequests, wallNext, waitWallSources;
+    private boolean wallRoomOnly, wallViewerRoom;
+    private String wallViewerId="";
+
     private boolean editingTiles;
     private boolean draggingTile;
     private int movementStep=1;
@@ -224,6 +232,8 @@ public final class MainActivity extends Activity {
         if (screen.equals("node-updates")) refreshNodeStage();
         if (screen.equals("camera")) startCamera(false);
         else if (screen.equals("overview")) updatePreview();
+        else if (screen.equals("camera-wall")) timer.post(wallRefresh);
+        else if (screen.equals("wall-viewer")) startWallViewer();
         if (sliceViewer!=null) sliceViewer.onResume();
         timer.post(clock);
     }
@@ -251,6 +261,7 @@ public final class MainActivity extends Activity {
     @Override protected void onPause() {
         visible = false;
         timer.removeCallbacks(clock);
+        timer.removeCallbacks(wallRefresh);
         timer.removeCallbacks(serverStagePoll);
         timer.removeCallbacks(nodeStagePoll);
         if (sliceViewer!=null) sliceViewer.onPause();
@@ -277,6 +288,8 @@ public final class MainActivity extends Activity {
             case "welcome": super.onBackPressed(); break;
             case "overview": case "add": case "discover": showPrinters(); break;
             case "updates": closeUpdates(); break;
+            case "camera-wall": showPrinters(); break;
+            case "wall-viewer": showCameraWall(wallRoomOnly); break;
             case "settings": closeSettings(); break;
             case "failure-settings": closeFailureSettings.run(); break;
             case "printers": case "pair": case "local-pair": case "find-server": case "diagnostics": welcome(); break;
@@ -351,6 +364,11 @@ public final class MainActivity extends Activity {
     }
 
     private void scaffold(String name, String eyebrow, String title, Runnable back) {
+        timer.removeCallbacks(wallRefresh);
+        wallCameras.clear();
+        wallRequests=wallNext=waitWallSources=0;
+        wallGrid=null;
+        wallHint=null;
         leaveFullscreenCamera();
         stopCamera();
         sliceViewer=null;
@@ -673,6 +691,11 @@ public final class MainActivity extends Activity {
             paragraph(c,model(item.optString("kind")) + "  ·  " + item.optString("address"));
             space(c,6);
             printerSummaries.put(item.optString("id"),new PrinterSummary(c));
+        }
+        if (useRemote && remote!=null) {
+            LinearLayout cameraLinks=card(body);
+            full(cameraLinks,getString(R.string.camera_wall),true,() -> showCameraWall(false));
+            full(cameraLinks,getString(R.string.camera_paired_server),false,() -> showCameraWall(true));
         }
         LinearLayout tools = row();
         tile(tools,getString(R.string.sok_pa_nettverket),true,this::discover);
@@ -3530,6 +3553,147 @@ public final class MainActivity extends Activity {
         }
         root.requestApplyInsets();
     }
+    private static final class WallCameraTile {
+        final String id, name;
+        final boolean room;
+        ImageView picture;
+        TextView status;
+        boolean fetching;
+
+        WallCameraTile(String id,String name,boolean room) {
+            this.id=id;
+            this.name=name;
+            this.room=room;
+        }
+    }
+
+    private void showCameraWall(boolean roomOnly) {
+        Remote connection=remote;
+        if (!useRemote || connection==null) return;
+        wallRoomOnly=roomOnly;
+        scaffold("camera-wall",modeName(),getString(roomOnly?R.string.camera_paired_server:R.string.camera_wall),this::showPrinters);
+        long opened=page;
+        wallHint=text(getString(R.string.henter_kamerabilde),14,MUTED,false);
+        body.addView(wallHint);
+        wallGrid=column();
+        body.addView(wallGrid);
+        if (roomOnly) full(body,getString(R.string.camera_wall),true,() -> showCameraWall(false));
+        full(body,getString(R.string.octo_refresh),false,() -> showCameraWall(roomOnly));
+        if (roomOnly) paragraph(body,getString(R.string.room_camera_setup));
+        waitWallSources=roomOnly?1:1+printers.length();
+        async(() -> new JSONArray(connection.roomCameras()), cameras -> {
+            if (opened!=page || connection!=remote) return;
+            for (int i=0;i<cameras.length();i++) {
+                JSONObject camera=cameras.optJSONObject(i);
+                if (camera!=null && !camera.optString("id").isEmpty()) addWallCamera(camera,true);
+            }
+            completeWallDiscovery();
+        }, error -> {
+            if (opened!=page || connection!=remote) return;
+            completeWallDiscovery();
+            if (wallCameras.isEmpty()) {
+                wallHint.setText(message(error));
+                wallHint.setVisibility(View.VISIBLE);
+            }
+        });
+        if (!roomOnly) for (int i=0;i<printers.length();i++) {
+            JSONObject printer=printers.optJSONObject(i);
+            if (printer==null) { completeWallDiscovery(); continue; }
+            String id=printer.optString("id");
+            async(() -> new JSONObject(connection.call("status",id,"{}")), report -> {
+                if (opened!=page || connection!=remote) return;
+                JSONObject caps=report.optJSONObject("caps");
+                if (caps!=null && caps.optBoolean("camera")) addWallCamera(printer,false);
+                completeWallDiscovery();
+            }, error -> {
+                if (opened==page && connection==remote) completeWallDiscovery();
+            });
+        }
+        timer.post(wallRefresh);
+    }
+
+    private void completeWallDiscovery() {
+        waitWallSources--;
+        if (!wallCameras.isEmpty()) wallHint.setVisibility(View.GONE);
+        else if (waitWallSources==0) wallHint.setText(getString(R.string.camera_wall_empty));
+    }
+
+    private void addWallCamera(JSONObject device, boolean room) {
+        WallCameraTile tile=new WallCameraTile(device.optString("id"),device.optString("name"),room);
+        int columns=getResources().getConfiguration().screenWidthDp>=340?2:1;
+        int index=wallCameras.size();
+        LinearLayout line;
+        if (index%columns==0) {
+            line=row();
+            line.setGravity(Gravity.TOP);
+            wallGrid.addView(line);
+            if (columns>1) line.setWeightSum(columns);
+        } else {
+            line=(LinearLayout)wallGrid.getChildAt(wallGrid.getChildCount()-1);
+        }
+        LinearLayout panel=column();
+        panel.setPadding(dp(7),dp(7),dp(7),dp(7));
+        panel.setBackground(shape(PANEL,EDGE,12));
+        LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(0,-2,1);
+        params.setMargins(dp(3),dp(4),dp(3),dp(4));
+        line.addView(panel,params);
+        label(panel,tile.name);
+        tile.picture=new ImageView(this);
+        tile.picture.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        tile.picture.setBackground(shape(BG,EDGE,8));
+        tile.picture.setContentDescription(tile.name);
+        tile.picture.setOnClickListener(view -> openWallCamera(tile));
+        panel.addView(tile.picture,new LinearLayout.LayoutParams(-1,dp(columns>1?104:166)));
+        tile.status=text(getString(R.string.henter_kamerabilde),12,MUTED,false);
+        panel.addView(tile.status);
+        wallCameras.add(tile);
+    }
+
+    private void pollCameraWall() {
+        Remote connection=remote;
+        if (!visible || !screen.equals("camera-wall") || connection==null) return;
+        long opened=page;
+        for (int count=0;count<wallCameras.size() && wallRequests<3;count++) {
+            WallCameraTile tile=wallCameras.get(wallNext++%wallCameras.size());
+            if (tile.fetching || !tile.picture.getGlobalVisibleRect(new Rect())) continue;
+            tile.fetching=true;
+            wallRequests++;
+            async(() -> {
+                try { return decodeCamera(connection.wallSnapshot(tile.id,tile.room),420); }
+                catch (OutOfMemoryError memory) { return null; }
+            }, bitmap -> {
+                if (opened!=page || connection!=remote) return;
+                tile.fetching=false;
+                wallRequests--;
+                if (!visible || bitmap==null) return;
+                tile.picture.setImageBitmap(bitmap);
+                tile.status.setVisibility(View.GONE);
+            }, error -> {
+                if (opened!=page || connection!=remote) return;
+                tile.fetching=false;
+                wallRequests--;
+                tile.status.setText(getString(R.string.camera_wall_stale));
+                tile.status.setVisibility(View.VISIBLE);
+            });
+        }
+        timer.postDelayed(wallRefresh,2500);
+    }
+
+    private void openWallCamera(WallCameraTile tile) {
+        boolean returnToRoom=wallRoomOnly;
+        wallViewerId=tile.id;
+        wallViewerRoom=tile.room;
+        scaffold("wall-viewer",modeName(),tile.name,() -> showCameraWall(returnToRoom));
+        cameraImage(body,false);
+        startWallViewer();
+    }
+
+    private void startWallViewer() {
+        if (!visible || remote==null || camera!=null || wallViewerId.isEmpty()) return;
+        Camera source=wallViewerRoom?remote.roomCamera(wallViewerId):remote.camera(wallViewerId,false);
+        runCamera(source,false);
+    }
+
     private void cameraImage(LinearLayout container, boolean preview) {
         image=new ImageView(this);
         image.setAdjustViewBounds(!preview);
@@ -3565,6 +3729,10 @@ public final class MainActivity extends Activity {
     private void startCamera(boolean preview) {
         if (!visible||!cap("camera")||camera!=null) return;
         Camera active=useRemote?remote.camera(printerId,preview):local.camera(printerId,preview);
+        runCamera(active,preview);
+    }
+
+    private void runCamera(Camera active, boolean preview) {
         camera=active;
         cameraPreview=preview;
         diagnostics.event(preview?"Kamera: åpner forhåndsvisning":"Kamera: åpner full visning");
@@ -3604,6 +3772,7 @@ public final class MainActivity extends Activity {
                         if (!visible||camera!=null||page!=token) return;
                         if (preview && screen.equals("overview")) updatePreview();
                         else if (!preview && screen.equals("camera")) startCamera(false);
+                        else if (screen.equals("wall-viewer")) startWallViewer();
                     },1500);
                 });
             } finally { active.close(); }

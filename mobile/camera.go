@@ -122,3 +122,49 @@ func (c *Camera) Next() ([]byte, error) {
 		}
 	}
 }
+
+func (r *Remote) RoomCameras() (string, error) {
+	body, err := r.request("GET", "/v1/room-cameras", "", nil, 0)
+	return string(body), err
+}
+
+func (r *Remote) WallSnapshot(id string, room bool) ([]byte, error) {
+	base := "/v1/photo?id="
+	if room {
+		base = "/v1/room-camera/photo?id="
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 9*time.Second)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, "GET", r.address+base+url.QueryEscape(id), nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Authorization", "Bearer "+r.token)
+	res, err := r.http.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	stream, err := cameraResponse(res)
+	if err != nil {
+		return nil, err
+	}
+	defer stream.Close()
+	return stream.Next()
+}
+
+func (r *Remote) RoomCamera(id string) *Camera {
+	return newCamera(false, func(ctx context.Context) (*bridge.JPEGStream, error) {
+		req, err := http.NewRequestWithContext(ctx, "GET", r.address+"/v1/room-camera/stream?id="+url.QueryEscape(id), nil)
+		if err != nil {
+			return nil, err
+		}
+		req.Header.Set("Authorization", "Bearer "+r.token)
+		client := *r.http
+		client.Timeout = 0
+		res, err := client.Do(req)
+		if err != nil {
+			return nil, err
+		}
+		return cameraResponse(res)
+	})
+}

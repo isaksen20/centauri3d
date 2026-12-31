@@ -132,6 +132,8 @@ func (a *app) adminRoutes() http.Handler {
 		w.Write(script)
 	})
 	routes.HandleFunc("GET /admin/camera", a.cameraSettings)
+	routes.HandleFunc("GET /admin/room-cameras", a.adminRoomCameras)
+	routes.HandleFunc("POST /admin/room-cameras", a.adminRoomCameras)
 	routes.HandleFunc("POST /admin/camera", a.cameraSettings)
 	routes.HandleFunc("GET /admin/camera/preview", a.cameraSettingsPreview)
 	routes.HandleFunc("GET /admin/camera-settings.js", func(w http.ResponseWriter, r *http.Request) {

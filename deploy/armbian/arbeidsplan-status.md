@@ -196,3 +196,7 @@ OctoPrint administreres fra egen Plugins-fane på den valgte USB-noden og fra An
 | PrintTimeGenius og andre pakkebaserte tredjepartsplugins | Krever separat testing og en installasjonsmåte for ekstra pakker i den avgrensede OctoPrint-tjenesten. |
 
 Raspberry Pi-utgaven og Control-utgaven med touch inkluderer samme nye Centauri3D-server og OctoPrint USB-pakken. Bildene er testbilder. Fysisk oppstart av de nye bildefilene gjenstår.
+
+## Kameraoversikt for en paret server
+
+Android viser alle tilgjengelige skriverkameraer og serverens romkameraer under **Kameraer**. **Paret server** viser bare romkameraene. Forhåndsvisninger oppdateres for synlige kort med begrenset samtidighet. Åpne et kort for større JPEG- eller MJPEG-visning. Oppsettet på serveren lagrer en privat adresse per ESP32- eller romkamera. Den parede appen får navn og kamerabilder via serveren. Oppsett i nettgrensesnitt, tilgangskontroll, JPEG-forhåndsvisning og MJPEG-strøm ble testet mot en simulert ESP32-tjener.
