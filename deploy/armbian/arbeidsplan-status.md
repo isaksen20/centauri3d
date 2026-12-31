@@ -142,4 +142,18 @@ Rundt 60 % er et grovt anslag basert på funksjonene og akseptansetestene i de 
 | Klipper | Moonraker på nett og lokalt oppdaget. Direkte USB og fysisk Klipper-test gjenstår. |
 | Tillegg | Katalog og status finnes. Webstyrt installasjon og livssyklus gjenstår. |
 | OctoPrint-plugins og terminal | Terminal med egen Linux-pålogging er testet. Pluginintegrasjon gjenstår. |
-| Sluttesting og publisering | 0.3.27 er en lokal testpakke. Fysisk akseptansetest, samlet OS-test og godkjent publisering gjenstår. |
+| Sluttesting og publisering | 0.3.27 er publisert. 0.3.28 er en lokal testpakke. Fysisk akseptansetest og samlet OS-test gjenstår. |
+
+## Vedlikehold av hovedserver og skrivernoder fra Android
+
+Fra 0.3.28 viser Android hovedserveren og de registrerte, parede skrivernodene med egne oppdaterings- og strømvalg. Samme serverjobb vises i appen og nettgrensesnittet, og hovedserveren bruker samme kø for å vedlikeholde én node om gangen. Alle skrivehandlinger i appen krever en gyldig paring og ny bekreftelse med hovedserverens administratorpassord. Tilgang til avslutning gis separat under **Serverrolle** på noden. Det eksisterende omstartsvalget på hovedserverens nettside har fått et eget avslutningsvalg for noden. Tilgjengeligheten til GitHub-manifestet påvirker oppdateringssjekken, mens serveren fortsatt kan vise strømstyring ved bortfall av GitHub.
+
+0.3.27 er publisert og den signerte oppdateringskanalen er verifisert for amd64 og arm64. 0.3.28 er klargjort lokalt med APK og begge Debian-pakkene. Maskinvaretest av strømstyringen og resten av gjenopprettingen ved avbrutt Debian-transaksjon står igjen.
+
+## Automatisk installasjon med separat aktivering
+
+**Last ned og installer oppdateringen** starter én jobb på serveren eller den valgte noden. Jobben lagres på enheten uten administratorpassord. Den laster ned og sjekker den valgte signerte pakken, venter på ledige skrivere og overlever at appen, nettleseren eller tjenesten lukkes. Pakken aktiveres med **Aktiver og start Centauri3D på nytt**. En ny tjeneste som kommer opp etter separat omstart bekrefter den installerte versjonen til agenten.
+
+To isolerte Debian-tester gjennomførte automatisk installasjon med ekte `dpkg`, separat aktivering og sperre ved pauset skriver. Nodetesten bekreftet at en ventende jobb fortsatte etter omstart av den gamle tjenesten. Separate tester av omstart og avslutning verifiserte at kommandoen nådde bare den valgte hovedserveren eller noden via en simulert strømsokkel, også når oppdateringskilden var utilgjengelig. Nodens avslutningskommando ble avvist før tillatelsen ble gitt. Centauri3D OS-provisjoneringen aktiverer oppdaterings- og strømsoklene uten ekstra Linux-oppsett på nyinstallasjonen.
+
+Android 36-emulatoren sendte én startforespørsel for valgt node og en egen aktiveringsforespørsel etter bekreftelse. En Debian-test verifiserte også at agenten kunne bekrefte en separat tjenesteomstart uten en ny installasjonsforespørsel. En test av Armbian-provisjoneringen verifiserte at begge enhetene ble aktivert og at begge soklene bruker `root:centauri3d` og filmodus `0660`. Ny minnekortavbildning og fysisk test av strømstyringen gjenstår.

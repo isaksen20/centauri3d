@@ -64,7 +64,11 @@ På nyere Centauri3D OS-bilder kan administratoren installere og aktivere oppdat
 sudo systemctl enable --now centauri3d-updater.socket
 ```
 
-Velg **Last ned og klargjør fra GitHub**, deretter **Installer oppdatering**. Serveren kontrollerer signaturen og skriverstatus, tar en lokal kopi av sentrale innstillinger og installerer Centauri3D-pakken. Velg deretter **Aktiver ny versjon** for å starte Centauri3D-tjenesten på nytt. Nye skrive- og skriverhandlinger gjennom Centauri3D sperres under vedlikeholdsvinduet. På Android ligger de samme valgene under **Oppdateringer** når appen er paret med en server som støtter funksjonen. Hver handling der bekreftes med administratorpassordet til serveren.
+Velg **Last ned og installer oppdateringen**. Enheten laster ned og verifiserer pakken, venter på ledige skrivere og installerer den automatisk. Oppdateringsjobben ligger på enheten og fortsetter om nettleseren eller appen lukkes. Velg **Aktiver og start Centauri3D på nytt** når pakken er installert. Hvis enheten allerede er startet på nytt separat, bekrefter oppdateringsagenten versjonen når den nye tjenesten melder klar. Nye skriverhandlinger gjennom Centauri3D sperres mens pakken installeres og fram til oppstartskontrollen er fullført. I Android bekreftes handlingene med administratorpassordet til den parede serveren.
+
+Fra 0.3.28 viser Android også **Skrivernoder** under **Oppdateringer**. Velg noden for å oppdatere den, starte hele enheten på nytt eller slå den av. Appen sender forespørselen gjennom den parede hovedserveren. Noden trenger vedlikeholdstilgang for klargjøring og omstart, og egne tillatelser for installasjon og avslutning. Gi tillatelsene til hovedserverens paring under **Serverrolle** på noden. Strømhandlinger krever at strømstyring er aktivert og at skriverne svarer med ledig status.
+
+Centauri3D-bildet for Armbian aktiverer de to lokale systemd-soklene ved førstegangsoppsett. Bare root og Centauri3D-tjenesten har tilgang til soklene. Tillatelsene for installasjon og avslutning på en skrivernode tildeles etter at hovedserveren er paret.
 
 Fra 0.3.27 trenger installasjonsagenten en signert kopi av den kjørende versjonens Debian-pakke før den installerer en oppdatering. Første gang kan den hente den eksakte pakken fra den forrige GitHub-utgivelsen. Hvis den nye tjenesten ikke består oppstartskontrollen, installerer agenten forrige Centauri3D-pakke på nytt fra den lokale kopien. Avbrutt `dpkg` eller mislykket tilbakeføring vises under **Oppdateringer** og krever lokal oppfølging.
 
