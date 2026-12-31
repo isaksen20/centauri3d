@@ -114,7 +114,7 @@ public final class MainActivity extends Activity {
     private boolean editingTiles;
     private boolean draggingTile;
     private int movementStep=1;
-    private float motionCameraZoom=1f;
+    private int motionCameraZoom;
     private final HashMap<String,PrinterSummary> printerSummaries = new HashMap<>();
     private final HashSet<String> pendingSummaries = new HashSet<>();
     private final ArrayList<Runnable> controlRefresh = new ArrayList<>();
@@ -1531,7 +1531,7 @@ public final class MainActivity extends Activity {
         lastCameraFrame=null;
         if (!printerId.equals(item.optString("id"))) {
             canvasSelections.clear();
-            motionCameraZoom=1f;
+            motionCameraZoom=0;
         }
         printer = item;
         printerId = item.optString("id");
@@ -3772,6 +3772,7 @@ public final class MainActivity extends Activity {
                         if (frame!=null) {
                             lastCameraFrame=frame;
                             image.setImageBitmap(frame);
+                            if (screen.equals("control")) updateMotionCameraCrop();
                             if (notice!=null) notice.setVisibility(View.GONE);
                         }
                     });
@@ -3974,10 +3975,8 @@ public final class MainActivity extends Activity {
         boolean available=cap("camera");
         if (available) {
             image=new ImageView(this);
-            image.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            image.setScaleType(ImageView.ScaleType.FIT_CENTER);
             image.setContentDescription(getString(R.string.skriverens_kamera));
-            image.setScaleX(motionCameraZoom);
-            image.setScaleY(motionCameraZoom);
             if (lastCameraFrame!=null) image.setImageBitmap(lastCameraFrame);
             preview.addView(image,new FrameLayout.LayoutParams(-1,-1));
             image.addOnLayoutChangeListener((view,l,t,r,b,ol,ot,or,ob) -> {
@@ -4003,18 +4002,28 @@ public final class MainActivity extends Activity {
             zoom.addView(button,new LinearLayout.LayoutParams(-1,0,1));
         }
         Runnable updateZoom=() -> {
-            if (image!=null) {
-                image.setScaleX(motionCameraZoom);
-                image.setScaleY(motionCameraZoom);
-            }
-            in.setEnabled(available && motionCameraZoom<3f);
-            out.setEnabled(available && motionCameraZoom>1f);
+            updateMotionCameraCrop();
+            in.setEnabled(available && motionCameraZoom<4);
+            out.setEnabled(available && motionCameraZoom>-2);
             in.setAlpha(in.isEnabled()?1f:.45f);
             out.setAlpha(out.isEnabled()?1f:.45f);
         };
-        in.setOnClickListener(view -> { motionCameraZoom=Math.min(3f,motionCameraZoom+.5f); updateZoom.run(); });
-        out.setOnClickListener(view -> { motionCameraZoom=Math.max(1f,motionCameraZoom-.5f); updateZoom.run(); });
+        in.setOnClickListener(view -> { motionCameraZoom=Math.min(4,motionCameraZoom+1); updateZoom.run(); });
+        out.setOnClickListener(view -> { motionCameraZoom=Math.max(-2,motionCameraZoom-1); updateZoom.run(); });
         updateZoom.run();
+    }
+
+    private void updateMotionCameraCrop() {
+        if (image==null || lastCameraFrame==null) return;
+        int width=lastCameraFrame.getWidth(), height=lastCameraFrame.getHeight();
+        float longer=Math.max(width,height);
+        float cover=longer/Math.min(width,height);
+        // Fit the frame's full diagonal inside the circular camera window.
+        float fit=(float)(longer/Math.hypot(width,height));
+        float scale=motionCameraZoom>=0?cover*(1+motionCameraZoom*.5f)
+                : cover+(fit-cover)*(-motionCameraZoom*.5f);
+        image.setScaleX(scale);
+        image.setScaleY(scale);
     }
 
     private void bindMotion(Button button,String caption,String axis,int direction) {

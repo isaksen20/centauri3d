@@ -18,7 +18,7 @@ let pending = false;
 let polling = false;
 let cameraSource = "";
 let jogCameraSource = "";
-let jogZoom = 1;
+let jogZoom = 0;
 let jogStep = 1;
 let modelSource = "";
 let fileVersion = 0;
@@ -99,6 +99,17 @@ function renderCamera() {
     }
 }
 
+function updateJogCameraCrop(camera) {
+    const {naturalWidth: width, naturalHeight: height} = camera;
+    if (!width || !height) return;
+    const longer = Math.max(width, height);
+    const cover = longer / Math.min(width, height);
+    // Fit the frame's full diagonal inside the circular camera window.
+    const fit = longer / Math.hypot(width, height);
+    const scale = jogZoom >= 0 ? cover * (1 + jogZoom * .5) : cover + (fit - cover) * (-jogZoom * .5);
+    camera.style.transform = "scale(" + scale + ")";
+}
+
 function renderJogCamera() {
     if (!printer) return;
     const camera = get("jog-camera");
@@ -106,9 +117,9 @@ function renderJogCamera() {
     const retry = get("jog-camera-retry");
     const next = !touch && tab === "movement" && status.caps?.motion && status.caps.camera
         ? address("data/camera", {preview: "1"}) : "";
-    get("jog-zoom-in").disabled = !next || jogZoom >= 3;
-    get("jog-zoom-out").disabled = !next || jogZoom <= 1;
-    camera.style.transform = "scale(" + jogZoom + ")";
+    get("jog-zoom-in").disabled = !next || jogZoom >= 4;
+    get("jog-zoom-out").disabled = !next || jogZoom <= -2;
+    updateJogCameraCrop(camera);
     if (jogCameraSource === next) return;
     jogCameraSource = next;
     camera.hidden = true;
@@ -121,6 +132,7 @@ function renderJogCamera() {
     }
     camera.onload = () => {
         if (jogCameraSource !== next) return;
+        updateJogCameraCrop(camera);
         camera.hidden = false;
         fallback.hidden = true;
         retry.hidden = true;
@@ -453,8 +465,8 @@ get("jog-camera-retry").onclick = () => {
     jogCameraSource = "";
     renderJogCamera();
 };
-get("jog-zoom-in").onclick = () => { jogZoom = Math.min(3, jogZoom + .5); renderJogCamera(); };
-get("jog-zoom-out").onclick = () => { jogZoom = Math.max(1, jogZoom - .5); renderJogCamera(); };
+get("jog-zoom-in").onclick = () => { jogZoom = Math.min(4, jogZoom + 1); renderJogCamera(); };
+get("jog-zoom-out").onclick = () => { jogZoom = Math.max(-2, jogZoom - 1); renderJogCamera(); };
 for (const button of document.querySelectorAll("[data-command], [data-axis]")) {
     button.onclick = () => {
         const {axis, sign, command: name} = button.dataset;
@@ -550,7 +562,7 @@ get("camera-retry").onclick = () => {
 };
 
 function selectPrinter() {
-    jogZoom = 1;
+    jogZoom = 0;
     get("upload-status").hidden = true;
     selected = "";
     status = {};
