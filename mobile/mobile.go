@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"os"
 	"strings"
+	"time"
 
 	"centauri3d/bridge"
 )
@@ -20,9 +21,27 @@ func Open(file string) (*Local, error) {
 	return &Local{hub}, nil
 }
 func (l *Local) Call(op, id, input string) (string, error) {
+	if op == "connect-serial" {
+		v, err := l.hub.NodeReconnect(context.Background(), id, true)
+		if err != nil {
+			return "", err
+		}
+		data, err := json.Marshal(v)
+		return string(data), err
+	}
 	v, err := l.hub.Call(op, id, []byte(input))
 	if err != nil {
 		return "", err
+	}
+	if status, ok := v.(bridge.Object); op == "status" && ok && l.hub.IsUSB(id) {
+		status["usb_reconnect"] = true
+		if status["state"] == "offline" || status["state"] == "busy" || status["state"] == "error" {
+			ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+			defer cancel()
+			if connection, err := l.hub.NodeReconnect(ctx, id, false); err == nil {
+				status["usb_connection"] = connection
+			}
+		}
 	}
 	data, err := json.Marshal(v)
 	return string(data), err

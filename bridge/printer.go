@@ -320,7 +320,7 @@ func (p *Printer) octoStatus() (Object, error) {
 		m["state"] = "paused"
 	case "cancelled", "cancelling":
 		m["state"], m["job_outcome"] = "busy", "cancelled"
-	case "offline", "closed":
+	case "offline", "closed", "offline after error":
 		m["state"] = "offline"
 	case "error":
 		m["state"], m["job_outcome"] = "error", "error"

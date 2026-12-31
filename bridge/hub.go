@@ -14,6 +14,8 @@ import (
 	"path"
 	"strings"
 	"sync"
+	"unicode"
+	"unicode/utf8"
 )
 
 const MaxUpload = 256 << 20
@@ -270,6 +272,13 @@ func (h *Hub) Call(op, id string, data []byte) (any, error) {
 	case "remove":
 		return Object{}, h.Remove(id)
 	}
+	if op == "rename" {
+		var args struct{ Name string }
+		if err := json.Unmarshal(data, &args); err != nil {
+			return nil, err
+		}
+		return h.Rename(id, args.Name)
+	}
 	p, err := h.get(id)
 	if err != nil {
 		return nil, err
@@ -375,7 +384,32 @@ func (h *Hub) Update(d Device, clearKey bool) error {
 		return err
 	}
 
+	return h.replace(current, d)
+}
+
+func (h *Hub) Rename(id, name string) (Device, error) {
+	name = strings.TrimSpace(name)
+	if name == "" || utf8.RuneCountInString(name) > 100 || strings.ContainsFunc(name, unicode.IsControl) {
+		return Device{}, errors.New("Oppgi et visningsnavn på inntil 100 tegn")
+	}
+	current, err := h.get(id)
+	if err != nil {
+		return Device{}, err
+	}
+	d := current.Device
+	if d.Name == name {
+		return public(d), nil
+	}
+	d.Name = name
+	if err := h.replace(current, d); err != nil {
+		return Device{}, err
+	}
+	return public(d), nil
+}
+
+func (h *Hub) replace(current *Printer, d Device) error {
 	replacement := &Printer{Device: d}
+	var err error
 	if d.Kind != current.Kind || d.Address != current.Address || d.Key != current.Key || d.Fingerprint != current.Fingerprint {
 		if _, err = replacement.snapshot(); err != nil {
 			replacement.close()

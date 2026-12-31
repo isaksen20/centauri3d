@@ -67,6 +67,8 @@
 {{if .Printers}}
 <label>Skriver<select id="printer">{{range .Printers}}<option value="{{.ID}}" data-kind="{{.Kind}}">{{.Name}}</option>{{end}}</select></label>
 <p id="state" role="status">Henter status …</p>
+<button id="connect-serial" class="primary" hidden>Koble til</button>
+<p id="serial-error" role="status" hidden></p>
 {{else}}
 <p>Ingen skrivere er lagt til.</p><a class="control-link" href="/admin#printers">Legg til skriver</a>
 {{end}}

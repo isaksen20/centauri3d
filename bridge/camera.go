@@ -3,6 +3,7 @@ package bridge
 import (
 	"bufio"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -15,6 +16,7 @@ import (
 	"strings"
 	"time"
 
+	"centauri3d/internal/usbpair"
 	"centauri3d/internal/usbvideo"
 )
 
@@ -146,6 +148,29 @@ func (p *Printer) octoCamera() string {
 }
 
 var usbCameraStatusHTTP = client(2 * time.Second)
+
+func (h *Hub) NodeCameraSettings(ctx context.Context, id, method string, body io.Reader) (json.RawMessage, error) {
+	p, err := h.get(id)
+	if err != nil {
+		return nil, err
+	}
+	if p.Kind != "marlin" || p.Address == usbLocalAddress || !usbpair.ValidToken(p.Key) {
+		return nil, errors.New("Kamerainnstillinger krever en paret skrivernode")
+	}
+	if method != http.MethodGet && method != http.MethodPut {
+		return nil, errors.New("Ugyldig kamerahandling")
+	}
+	res, err := p.requestContext(ctx, lanHTTP, method, "/camera/settings", "application/json", body)
+	if err != nil {
+		return nil, err
+	}
+	defer res.Body.Close()
+	var report json.RawMessage
+	if err := json.NewDecoder(io.LimitReader(res.Body, 2048)).Decode(&report); err != nil {
+		return nil, errors.New("Noden returnerte ugyldige kamerainnstillinger")
+	}
+	return report, nil
+}
 
 func (p *Printer) marlinCameraRequest(ctx context.Context, client *http.Client, action string) (*http.Response, error) {
 	endpoint := usbvideo.Endpoint(action)

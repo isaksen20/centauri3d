@@ -157,6 +157,8 @@ func (a *app) adminRoutes() http.Handler {
 	routes.HandleFunc("POST /admin/updates/install", a.adminInstallUpdate)
 	routes.HandleFunc("GET /admin/updates/node", a.manageNodeUpdate)
 	routes.HandleFunc("POST /admin/updates/node", a.manageNodeUpdate)
+	routes.HandleFunc("GET /admin/updates/node-access", a.manageNodeAccessWeb)
+	routes.HandleFunc("POST /admin/updates/node-access", a.manageNodeAccessWeb)
 	routes.HandleFunc("GET /admin/updates/stage", a.showUpdateStage)
 	routes.HandleFunc("GET /admin/updates/staged-package", a.downloadStagedUpdate)
 	routes.HandleFunc("GET /admin/update-stage.js", func(w http.ResponseWriter, r *http.Request) {
@@ -446,7 +448,7 @@ func (a *app) adminAction(w http.ResponseWriter, r *http.Request) {
 	data := adminData{CSRF: s.CSRF}
 	var err error
 	switch value("action") {
-	case "add", "edit", "remove":
+	case "add", "edit", "rename", "remove":
 		if !a.maintenanceRequest(w) {
 			return
 		}
@@ -495,6 +497,13 @@ func (a *app) adminAction(w http.ResponseWriter, r *http.Request) {
 			err = a.hub.Update(d, value("clear_key") == "on")
 			data.Notice = "Skriveren er oppdatert."
 		}
+	case "rename":
+		_, err = a.hub.Rename(value("id"), value("name"))
+		if err == nil && value("updates") == "1" {
+			http.Redirect(w, r, "/admin/updates#node-updates", http.StatusSeeOther)
+			return
+		}
+		data.Notice = "Visningsnavnet er lagret."
 	case "remove":
 		if value("confirm") != "on" {
 			err = errors.New("Bekreft at du vil fjerne skriveren")

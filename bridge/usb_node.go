@@ -76,3 +76,15 @@ func (p *Printer) pinnedUSBTransport() (*http.Transport, error) {
 	}
 	return p.usbTransport, nil
 }
+
+// LocalUSBKey returns only a credential for the node's fixed loopback OctoPrint.
+func (h *Hub) LocalUSBKey() string {
+	h.Lock()
+	defer h.Unlock()
+	for _, printer := range h.printers {
+		if printer.Kind == "marlin" && printer.Address == usbLocalAddress {
+			return printer.Key
+		}
+	}
+	return ""
+}

@@ -1,7 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="camera_settings_shortcut">Camera settings</string>
-    <string name="camera_settings_open_failed">Could not open camera settings in a browser.</string>
+    <string name="picture_brightness">Brightness</string>
+    <string name="picture_contrast">Contrast</string>
+    <string name="picture_saturation">Saturation</string>
+    <string name="picture_gamma">Gamma</string>
+    <string name="picture_auto_exposure">Auto exposure</string>
+    <string name="picture_white_balance">Auto white balance</string>
+    <string name="picture_node_permission">Allow maintenance for this node to save camera settings.</string>
+    <string name="picture_reset">Reset settings</string>
+    <string name="saving_camera_settings">Saving camera settings…</string>
+    <string name="picture_saved">Camera settings saved</string>
+    <string name="node_ssh_terminal">SSH terminal</string>
+    <string name="node_ssh_unavailable">Open an SSH client on the local network and connect to %1$s.</string>
+    <string name="node_access">Node permissions</string>
+    <string name="node_access_maintenance">Allow maintenance and camera settings</string>
+    <string name="node_access_install">Allow updates</string>
+    <string name="node_access_shutdown">Allow shutdown</string>
+    <string name="node_access_password">Node administrator password</string>
     <string name="adresse" formatted="false">"Address"</string>
     <string name="adressen_svarte_ikke_som_moonraker" formatted="false">"The address did not respond as Moonraker"</string>
     <string name="adressen_svarte_ikke_som_octoprint" formatted="false">"The address did not respond as OctoPrint"</string>
@@ -564,4 +580,8 @@
     <string name="host_shutdown_queued">%1$s will shut down in a few seconds.</string>
     <string name="host_power_enable_help">Enable power controls for this server in Centauri3D Control.</string>
     <string name="node_allow_shutdown_help">To shut down this node, allow shutdown for the main server under Server role on the node.</string>
+    <string name="serial_connection_heading">Connection</string>
+    <string name="printer_actions">Actions for %1$s</string>
+    <string name="rename_printer">Change display name</string>
+    <string name="printer_name_required">Enter a display name of up to 100 characters.</string>
 </resources>

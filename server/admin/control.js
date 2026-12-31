@@ -79,7 +79,7 @@ function renderCamera() {
     get("camera-printer").textContent = printer ? "· " + printer.selectedOptions[0].textContent : "";
     const settings = get("camera-settings-shortcut");
     settings.hidden = !status.camera_settings;
-    if (status.camera_settings) settings.href = status.camera_settings;
+    if (status.camera_settings && printer) settings.href = "/admin/camera?" + new URLSearchParams({id: printer.value});
     else settings.removeAttribute("href");
     const next = card.hidden ? "" : address("data/camera", {preview: "1"});
     if (cameraSource === next) return;
@@ -263,7 +263,12 @@ function renderState() {
     const active = ["printing", "paused", "busy"].includes(status.state) && status.filename;
     const filename = active ? status.filename : "";
     const progress = Number.isFinite(status.progress) && active ? Math.max(0, Math.min(100, status.progress)) : null;
-    get("state").textContent = names[status.state] || "Ukjent status";
+    const serial = status.usb_connection;
+    get("state").textContent = serial?.active ? "Kobler til …" : (names[status.state] || "Ukjent status");
+    get("connect-serial").hidden = !status.usb_reconnect || status.state !== "offline" || Boolean(serial?.active);
+    get("connect-serial").disabled = pending;
+    get("serial-error").hidden = status.state !== "offline" || !serial?.error;
+    get("serial-error").textContent = serial?.error || "";
     get("filename").textContent = filename || "Ingen aktiv utskrift";
     get("percent").textContent = progress === null ? "—" : Math.round(progress) + " %";
     get("progress").value = progress ?? 0;
@@ -388,6 +393,7 @@ async function perform(action) {
     }
 }
 
+get("connect-serial").onclick = () => perform(() => request("connect-serial", {}, ""));
 const command = args => request("action", {}, JSON.stringify(args));
 for (const button of tabs) button.onclick = () => showTab(button.dataset.panel);
 for (const button of document.querySelectorAll("[data-command], [data-axis]")) {

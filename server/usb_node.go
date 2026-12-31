@@ -4,8 +4,7 @@ import (
 	"context"
 	"crypto/subtle"
 	"crypto/tls"
-	"encoding/json"
-	"io"
+	"errors"
 	"log"
 	"net"
 	"net/http"
@@ -193,6 +192,14 @@ func (a *app) usbEdge(proxy http.Handler) http.Handler {
 				http.NotFound(w, r)
 				return
 			}
+			if endpoint == "/serial/reconnect" && (r.Method == http.MethodGet || r.Method == http.MethodPost) {
+				a.serialEndpoint(w, r, true)
+				return
+			}
+			if endpoint == "/camera/settings" {
+				a.nodePictureSettings(w, r, config)
+				return
+			}
 			if action, camera := strings.CutPrefix(endpoint, "/camera/"); camera {
 				a.serveUSBVideo(w, r, cameraProxy, action, func() bool { return usbClientAllowed(a.usbConfig(), r) })
 				return
@@ -371,14 +378,18 @@ func isUSBPort(name string) bool {
 }
 
 func (a *app) refreshUSBStatus(ctx context.Context) {
-	client := &http.Client{Timeout: 3 * time.Second,
-		Transport: &http.Transport{}, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	ticker := time.NewTicker(3 * time.Second)
 	defer ticker.Stop()
 	for {
 		config := a.usbConfig()
-		connected := config.Role == "node" && config.Key != "" && usbConnected(ctx, client, config.Key)
-		a.usbReady.Store(connected)
+		var connection serialConnection
+		if config.Role == "node" {
+			connection = a.readNodeSerial(ctx, config, func(ctx context.Context, key string) (serialConnection, error) {
+				return octoSerial(ctx, usbSerialHTTP, octoConnectionURL, key, "", 0)
+			})
+			a.rememberSerial(connection)
+		}
+		a.usbReady.Store(connection.connected())
 		select {
 		case <-ctx.Done():
 			return
@@ -387,24 +398,35 @@ func (a *app) refreshUSBStatus(ctx context.Context) {
 	}
 }
 
-func usbConnected(ctx context.Context, client *http.Client, key string) bool {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, "http://127.0.0.1:5000/api/connection", nil)
+// The OctoPrint credential stays on the node. Reuse its saved loopback
+// credential if OctoPrint rejects the older key in the node configuration.
+func (a *app) readNodeSerial(ctx context.Context, config usbRole, read func(context.Context, string) (serialConnection, error)) serialConnection {
+	if config.Key != "" {
+		connection, err := read(ctx, config.Key)
+		if !errors.Is(err, errOctoUSBAccess) {
+			return connection
+		}
+	}
+	key := a.hub.LocalUSBKey()
+	if key == "" || key == config.Key {
+		return serialConnection{}
+	}
+	connection, err := read(ctx, key)
 	if err != nil {
-		return false
+		return serialConnection{}
 	}
-	req.Header.Set("X-Api-Key", key)
-	res, err := client.Do(req)
-	if err != nil {
-		return false
+	a.Lock()
+	defer a.Unlock()
+	current := a.usbRole
+	if current.Role != "node" || current.Key != config.Key || a.hub.LocalUSBKey() != key {
+		return serialConnection{}
 	}
-	defer res.Body.Close()
-	var status struct{ Current struct{ Port, State string } }
-	if res.StatusCode != http.StatusOK || json.NewDecoder(io.LimitReader(res.Body, 64<<10)).Decode(&status) != nil {
-		return false
+	current.Key = key
+	if err := writeJSONFile(filepath.Join(a.directory, "usb-node.json"), current); err != nil {
+		log.Printf("Kunne ikke lagre fungerende OctoPrint-nøkkel for noden: %v", err)
+		return serialConnection{}
 	}
-	switch strings.ToLower(status.Current.State) {
-	case "operational", "ready", "printing", "paused", "pausing", "resuming", "starting", "cancelling", "finishing":
-		return isUSBPort(status.Current.Port)
-	}
-	return false
+	a.usbRole = current
+	log.Print("USB-noden tok i bruk den gyldige OctoPrint-nøkkelen fra sin lokale skriver")
+	return connection
 }

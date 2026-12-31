@@ -80,7 +80,7 @@
 <form class="stack editor" method="post" action="/admin/action">
 {{template "csrf" $}}<input type="hidden" name="id" value="{{.ID}}">
 <div class="fields">
-<label>Navn<input name="name" value="{{.Name}}" required maxlength="100"></label>
+<label>Visningsnavn<input name="name" value="{{.Name}}" required maxlength="100"></label>
 <label>Skriveradresse<input name="address" value="{{.Address}}" required maxlength="160"></label>
 <label>Skrivertype<select name="kind"><option value="cc1" {{if eq .Kind "cc1"}}selected{{end}}>Centauri Carbon 1</option><option value="moonraker" {{if eq .Kind "moonraker"}}selected{{end}}>Klipper / Moonraker</option><option value="octoprint" {{if eq .Kind "octoprint"}}selected{{end}}>OctoPrint</option><option value="marlin" {{if eq .Kind "marlin"}}selected{{end}}>Marlin USB</option></select></label>
 <label>Kamerasti<input name="camera" value="{{.Camera}}" placeholder="/webcam/?action=stream" maxlength="200"></label>
@@ -282,6 +282,16 @@
 <article class="stack" data-node="{{.ID}}">
 <h4>{{.Name}}</h4>
 <p class="muted">{{.Address}}</p>
+<details>
+<summary>Endre visningsnavn</summary>
+<form class="stack editor" method="post" action="/admin/action">
+{{template "csrf" $}}
+<input type="hidden" name="id" value="{{.ID}}">
+<input type="hidden" name="updates" value="1">
+<label>Visningsnavn<input name="name" value="{{.Name}}" maxlength="100" required></label>
+<button name="action" value="rename">Lagre navn</button>
+</form>
+</details>
 <p data-node-status role="status">Henter status …</p>
 <progress data-node-progress aria-label="Nedlastingsfremdrift" hidden></progress>
 <div class="printer-actions">
@@ -292,6 +302,8 @@
 <button type="button" data-node-reboot disabled>Start noden på nytt</button>
 <button type="button" data-node-shutdown disabled>Slå av noden</button>
 <a href="{{.Admin}}">Åpne nodens oppdateringer</a>
+<button type="button" data-node-access>Nodetilganger</button>
+{{if .SSH}}<a href="{{.SSH}}">SSH-terminal</a>{{end}}
 </div>
 </article>
 {{end}}
@@ -303,6 +315,18 @@
 <button id="node-action-submit" type="submit">Start noden på nytt</button>
 </form>
 <p id="node-reboot-status" role="status"></p>
+</dialog>
+<dialog id="node-access" class="toolbar-dialog" aria-labelledby="node-access-title">
+<form method="dialog" class="section-head"><h2 id="node-access-title">Nodetilganger</h2><button>Lukk</button></form>
+<form id="node-access-form" class="stack" hidden>
+<label class="tick"><input type="checkbox" name="maintenance"> Tillat vedlikehold og kamerainnstillinger</label>
+<label class="tick"><input type="checkbox" name="install"> Tillat oppdateringer</label>
+<label class="tick"><input type="checkbox" name="shutdown"> Tillat avslutning</label>
+<label>Passordet til hovedserveren<input type="password" name="password" maxlength="256" autocomplete="current-password" required></label>
+<label>Passordet til noden<input type="password" name="node_password" maxlength="256" autocomplete="off" required></label>
+<button class="primary">Lagre</button>
+</form>
+<p id="node-access-status" role="status"></p>
 </dialog>
 </div>
 {{end}}

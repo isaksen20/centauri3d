@@ -44,6 +44,11 @@ func (a *app) controlRoutes(routes *http.ServeMux) {
 	}
 	routes.HandleFunc("GET /admin/control/data/{op}", a.controlData)
 	routes.HandleFunc("POST /admin/control/action", a.controlAction)
+	routes.HandleFunc("POST /admin/control/connect-serial", func(w http.ResponseWriter, r *http.Request) {
+		if a.controlMutation(w, r) {
+			a.serialEndpoint(w, r, false)
+		}
+	})
 	routes.HandleFunc("POST /admin/control/upload", a.controlUpload)
 }
 
@@ -118,6 +123,7 @@ func (a *app) controlData(w http.ResponseWriter, r *http.Request) {
 		}
 		if op == "status" {
 			a.addStatusDetails(r.URL.Query().Get("id"), result)
+			a.updateSerialStatus(r.URL.Query().Get("id"), result)
 		}
 		jsonReply(w, http.StatusOK, result)
 	case "failure-image":

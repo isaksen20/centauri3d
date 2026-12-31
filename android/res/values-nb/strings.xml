@@ -1,7 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="camera_settings_shortcut">Kamerainnstillinger</string>
-    <string name="camera_settings_open_failed">Kunne ikke åpne kamerainnstillingene i nettleseren.</string>
+    <string name="picture_brightness">Lysstyrke</string>
+    <string name="picture_contrast">Kontrast</string>
+    <string name="picture_saturation">Fargemetning</string>
+    <string name="picture_gamma">Gamma</string>
+    <string name="picture_auto_exposure">Automatisk eksponering</string>
+    <string name="picture_white_balance">Automatisk hvitbalanse</string>
+    <string name="picture_node_permission">Gi vedlikeholdstilgang til noden for å lagre kamerainnstillingene.</string>
+    <string name="picture_reset">Gjenopprett standard</string>
+    <string name="saving_camera_settings">Lagrer kamerainnstillingene …</string>
+    <string name="picture_saved">Kamerainnstillingene er lagret</string>
+    <string name="node_ssh_terminal">SSH-terminal</string>
+    <string name="node_ssh_unavailable">Åpne en SSH-klient på lokalnettet og koble til %1$s.</string>
+    <string name="node_access">Nodetilganger</string>
+    <string name="node_access_maintenance">Tillat vedlikehold og kamerainnstillinger</string>
+    <string name="node_access_install">Tillat oppdateringer</string>
+    <string name="node_access_shutdown">Tillat avslutning</string>
+    <string name="node_access_password">Administratorpassord for noden</string>
     <string name="adresse" formatted="false">"Adresse"</string>
     <string name="adressen_svarte_ikke_som_moonraker" formatted="false">"Adressen svarte ikke som Moonraker"</string>
     <string name="adressen_svarte_ikke_som_octoprint" formatted="false">"Adressen svarte ikke som OctoPrint"</string>
@@ -563,4 +579,8 @@
     <string name="host_shutdown_queued">%1$s slår seg av om noen sekunder.</string>
     <string name="host_power_enable_help">Aktiver strømstyring for serveren i Centauri3D Control.</string>
     <string name="node_allow_shutdown_help">Tillat avslutning for hovedserveren under Serverrolle på noden for å kunne slå den av.</string>
+    <string name="serial_connection_heading">Tilkobling</string>
+    <string name="printer_actions">Handlinger for %1$s</string>
+    <string name="rename_printer">Endre visningsnavn</string>
+    <string name="printer_name_required">Skriv inn et navn på inntil 100 tegn.</string>
 </resources>

@@ -1,6 +1,7 @@
 package bridge
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -12,6 +13,40 @@ import (
 	"centauri3d/internal/updates"
 	"centauri3d/internal/usbpair"
 )
+
+type NodeAccess struct {
+	Maintenance bool `json:"maintenance"`
+	Install     bool `json:"install"`
+	Shutdown    bool `json:"shutdown"`
+}
+
+func (h *Hub) NodeAccess(ctx context.Context, id, password string, access *NodeAccess) (NodeAccess, error) {
+	p, err := h.get(id)
+	if err != nil {
+		return NodeAccess{}, err
+	}
+	if p.Kind != "marlin" || p.Address == usbLocalAddress || !usbpair.ValidToken(p.Key) {
+		return NodeAccess{}, errors.New("Noden må være paret med hovedserveren")
+	}
+	method := http.MethodGet
+	var body io.Reader
+	if access != nil {
+		method = http.MethodPut
+		data, _ := json.Marshal(struct {
+			NodeAccess
+			Password string `json:"password"`
+		}{*access, password})
+		body = bytes.NewReader(data)
+	}
+	res, err := p.requestContext(ctx, lanHTTP, method, "/maintenance/access", "application/json", body)
+	if err != nil {
+		return NodeAccess{}, err
+	}
+	defer res.Body.Close()
+	var result NodeAccess
+	err = json.NewDecoder(io.LimitReader(res.Body, 2048)).Decode(&result)
+	return result, err
+}
 
 type NodeUpdateStatus struct {
 	Installed     string                    `json:"installed"`

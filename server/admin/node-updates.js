@@ -9,6 +9,73 @@
     const rebootStatus = document.getElementById("node-reboot-status");
     let selected = null;
     let operation = "";
+    const accessDialog = document.getElementById("node-access");
+    const accessForm = document.getElementById("node-access-form");
+    const accessStatus = document.getElementById("node-access-status");
+    let accessRow = null;
+
+    function nodeAccessURL(row) {
+        return "/admin/updates/node-access?" + new URLSearchParams({id: row.dataset.node});
+    }
+
+    function updateAccessOptions() {
+        for (const name of ["install", "shutdown"]) {
+            accessForm.elements[name].disabled = !accessForm.elements.maintenance.checked;
+            if (accessForm.elements[name].disabled) accessForm.elements[name].checked = false;
+        }
+    }
+
+    async function showNodeAccess(row) {
+        accessRow = row;
+        accessForm.reset();
+        accessForm.hidden = true;
+        accessStatus.textContent = "Henter nodens tillatelser …";
+        document.getElementById("node-access-title").textContent = "Nodetilganger · " + row.querySelector("h4").textContent;
+        accessDialog.showModal();
+        try {
+            const response = await fetch(nodeAccessURL(row), {cache: "no-store"});
+            const result = await response.json();
+            if (row !== accessRow) return;
+            if (!response.ok) throw new Error(result.error || "Kunne ikke hente nodetilganger.");
+            for (const name of ["maintenance", "install", "shutdown"]) accessForm.elements[name].checked = !!result[name];
+            updateAccessOptions();
+            accessForm.hidden = false;
+            accessStatus.textContent = "";
+        } catch (err) {
+            if (row === accessRow) accessStatus.textContent = err.message;
+        }
+    }
+
+    accessForm.elements.maintenance.onchange = updateAccessOptions;
+    accessDialog.onclose = () => { accessRow = null; accessForm.reset(); };
+    accessForm.onsubmit = async event => {
+        event.preventDefault();
+        const row = accessRow;
+        if (!row) return;
+        const submit = accessForm.querySelector("button");
+        const payload = Object.fromEntries(["maintenance", "install", "shutdown"].map(name => [name, accessForm.elements[name].checked]));
+        for (const name of ["password", "node_password"]) {
+            payload[name] = accessForm.elements[name].value;
+            accessForm.elements[name].value = "";
+        }
+        submit.disabled = true;
+        try {
+            const response = await fetch(nodeAccessURL(row), {method: "POST", headers: {
+                "Content-Type": "application/json", "X-Centauri3D-CSRF": panel.dataset.csrf,
+            }, body: JSON.stringify(payload)});
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error || "Kunne ikke lagre nodetilganger.");
+            if (row === accessRow) {
+                accessForm.hidden = true;
+                accessStatus.textContent = "Nodetilgangene er lagret.";
+            }
+            refresh(row);
+        } catch (err) {
+            if (row === accessRow) accessStatus.textContent = err.message;
+        } finally {
+            submit.disabled = false;
+        }
+    };
 
     async function nodeRequest(row, action, password = "", version = "") {
         const url = "/admin/updates/node";
@@ -108,6 +175,7 @@
         dialog.showModal();
     }
     for (const row of rows) {
+        row.querySelector("[data-node-access]").onclick = () => showNodeAccess(row);
         row.querySelector("[data-node-stage]").onclick = () => refresh(row, true);
         for (const action of Object.keys(labels)) {
             row.querySelector("[data-node-" + action + "]").onclick = () => ask(row, action);

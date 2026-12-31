@@ -72,6 +72,7 @@ import mobile.Pairing;
 import mobile.Remote;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import org.json.JSONException;
 
 public final class MainActivity extends Activity {
     private static final int BG = 0xff0c100d, PANEL = 0xff161d17, EDGE = 0xff29372b;
@@ -135,7 +136,7 @@ public final class MainActivity extends Activity {
     private final Runnable nodeStagePoll=this::refreshNodeStage;
     private JSONObject appUpdate, serverUpdate;
     private JSONObject nodeUpdate;
-    private String nodeUpdateID="", nodeUpdateName="", nodeUpdateError="";
+    private String nodeUpdateID="", nodeUpdateName="", nodeUpdateAddress="", nodeUpdateError="";
     private boolean maintenancePowerQueued;
     private String appUpdateError="", serverUpdateError="";
     private long nextUpdateCheck;
@@ -662,8 +663,8 @@ public final class MainActivity extends Activity {
             LinearLayout c = card(body);
             LinearLayout actions=row();
             tile(actions,item.optString("name"),false,() -> select(item));
-            Button menu=button("⋯",false,() -> removePrinter(item));
-            menu.setContentDescription((getString(R.string.fjern)+" ")+item.optString("name"));
+            Button menu=button("⋯",false,() -> printerMenu(item));
+            menu.setContentDescription(getString(R.string.printer_actions,item.optString("name")));
             LinearLayout.LayoutParams menuSize=new LinearLayout.LayoutParams(dp(48),-2);
             menuSize.leftMargin=dp(8);
             actions.addView(menu,menuSize);
@@ -1042,14 +1043,15 @@ public final class MainActivity extends Activity {
             String id=node.optString("id"), name=node.optString("name"), address=node.optString("address");
             if (!address.isEmpty()) name+=" · "+address;
             String target=name;
-            full(section,target,false,() -> openNodeMaintenance(id,target));
+            full(section,target,false,() -> openNodeMaintenance(id,target,address));
         }
     }
 
-    private void openNodeMaintenance(String id, String name) {
+    private void openNodeMaintenance(String id, String name, String address) {
         if (!useRemote || remote==null) return;
         nodeUpdateID=id;
         nodeUpdateName=name;
+        nodeUpdateAddress=address;
         nodeUpdate=null;
         nodeUpdateError="";
         maintenancePowerQueued=false;
@@ -1063,7 +1065,70 @@ public final class MainActivity extends Activity {
         body.removeAllViews();
         String problem=nodeUpdate==null?nodeUpdateError:nodeUpdate.optString("problem");
         showHostUpdate(card(body),nodeUpdate,nodeUpdateID,nodeUpdateName,problem,nodeStagePoll);
+        full(body,getString(R.string.node_access),false,this::openNodeAccess);
+        if (!nodeUpdateAddress.isEmpty()) full(body,getString(R.string.node_ssh_terminal),false,this::openNodeSSH);
         full(body,getString(R.string.sjekk_etter_oppdateringer),false,this::refreshNodeStage);
+    }
+
+    private void openNodeSSH() {
+        String host=nodeUpdateAddress;
+        if (!host.matches("[0-9.]+")) return;
+        Uri target=new Uri.Builder().scheme("ssh").authority(host).build();
+        try { startActivity(new Intent(Intent.ACTION_VIEW,target)); }
+        catch (ActivityNotFoundException e) { showError(getString(R.string.node_ssh_unavailable,host)); }
+    }
+
+    private void openNodeAccess() {
+        if (busy || !useRemote || remote==null) return;
+        String id=nodeUpdateID;
+        Remote connection=remote;
+        operation(getString(R.string.node_access),() -> new JSONObject(connection.nodeAccess(id)),
+                access -> showNodeAccess(connection,id,access));
+    }
+
+    private void showNodeAccess(Remote connection, String id, JSONObject access) {
+        LinearLayout form=new LinearLayout(this);
+        form.setOrientation(LinearLayout.VERTICAL);
+        form.setPadding(dp(24),dp(8),dp(24),0);
+        CheckBox maintenance=nodeAccessOption(form,R.string.node_access_maintenance,access.optBoolean("maintenance"));
+        CheckBox install=nodeAccessOption(form,R.string.node_access_install,access.optBoolean("install"));
+        CheckBox shutdown=nodeAccessOption(form,R.string.node_access_shutdown,access.optBoolean("shutdown"));
+        maintenance.setOnCheckedChangeListener((button,checked) -> {
+            install.setEnabled(checked);
+            shutdown.setEnabled(checked);
+            if (!checked) { install.setChecked(false); shutdown.setChecked(false); }
+        });
+        install.setEnabled(maintenance.isChecked());
+        shutdown.setEnabled(maintenance.isChecked());
+        EditText mainPassword=input(form,getString(R.string.server_admin_password),"","",true);
+        EditText nodePassword=input(form,getString(R.string.node_access_password),"","",true);
+        mainPassword.setSaveEnabled(false);
+        nodePassword.setSaveEnabled(false);
+        ScrollView scroll=new ScrollView(this);
+        scroll.addView(form);
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(R.string.node_access).setView(scroll)
+                .setNegativeButton(R.string.avbryt,null).setPositiveButton(R.string.lagre,null).create();
+        dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(button -> {
+            if (busy || connection!=remote || !id.equals(nodeUpdateID) || mainPassword.length()==0 || nodePassword.length()==0) return;
+            String mainKey=mainPassword.getText().toString(), nodeKey=nodePassword.getText().toString();
+            boolean allowMaintenance=maintenance.isChecked(), allowInstall=install.isChecked(), allowShutdown=shutdown.isChecked();
+            mainPassword.getText().clear();
+            nodePassword.getText().clear();
+            dialog.dismiss();
+            operation(getString(R.string.node_access),() -> {
+                connection.setNodeAccess(id,mainKey,nodeKey,allowMaintenance,allowInstall,allowShutdown);
+                return true;
+            }, saved -> refreshNodeStage());
+        }));
+        dialog.show();
+    }
+
+    private CheckBox nodeAccessOption(LinearLayout form, int label, boolean value) {
+        CheckBox field=new CheckBox(this);
+        field.setText(label);
+        field.setChecked(value);
+        form.addView(field);
+        return field;
     }
 
     private void refreshNodeStage() {
@@ -1426,6 +1491,35 @@ public final class MainActivity extends Activity {
         if (hasNotificationPermission()) startPrintMonitor(status);
         if (monitorSwitch!=null && screen.equals("overview")) monitorSwitch.setChecked(monitorEnabled());
     }
+    private void printerMenu(JSONObject item) {
+        String[] actions={getString(R.string.rename_printer),getString(R.string.fjern)};
+        new AlertDialog.Builder(this).setTitle(item.optString("name")).setItems(actions,(dialog,index) -> {
+            if (index==0) renamePrinter(item);
+            else removePrinter(item);
+        }).show();
+    }
+
+    private void renamePrinter(JSONObject item) {
+        boolean mode=useRemote;
+        String id=item.optString("id");
+        EditText input=new EditText(this);
+        input.setSingleLine(true);
+        input.setText(item.optString("name"));
+        input.selectAll();
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(R.string.rename_printer).setView(input)
+                .setNegativeButton(R.string.tilbake,null).setPositiveButton(R.string.lagre,null).create();
+        dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(view -> {
+            String name=input.getText().toString().trim();
+            if (name.isEmpty() || name.codePointCount(0,name.length())>100) {
+                input.setError(getString(R.string.printer_name_required));
+                return;
+            }
+            dialog.dismiss();
+            operation(getString(R.string.lagre),() -> call(mode,"rename",id,json("name",name)), value -> showPrinters());
+        }));
+        dialog.show();
+    }
+
     private void removePrinter(JSONObject item) {
         boolean mode = useRemote;
         confirm((getString(R.string.fjern)+" ") + item.optString("name"), getString(R.string.skriveren_fjernes_fra_listen),() ->
@@ -1613,7 +1707,8 @@ public final class MainActivity extends Activity {
         async(() -> new JSONObject(call(mode,"status",id,null)), next -> {
             refreshing=false;
             if (token!=page) return;
-            String previous = status.optString("state");
+            String previous = serialConnectionDetails();
+            String previousState = status.optString("state");
             JSONObject before = status.optJSONObject("caps");
             status = next;
             startPrintMonitor(next);
@@ -1630,7 +1725,7 @@ public final class MainActivity extends Activity {
                         if (!overviewLayout.equals(overviewStructure())) renderOverview();
                         else for (Runnable update:overviewUpdates) update.run();
                     }
-                } else if (!previous.equals(status.optString("state"))) renderControl();
+                } else if (!previousState.equals(status.optString("state")) || !previous.equals(serialConnectionDetails())) renderControl();
                 else for (Runnable update:controlRefresh) update.run();
             }
         }, e -> {
@@ -1668,7 +1763,7 @@ public final class MainActivity extends Activity {
     private String overviewStructure() {
         JSONObject temps=status.optJSONObject("temps");
         String sensors=keys(temps)>0?String.join(",",orderedTemperatures(temps)):"";
-        return status.optString("state")+"|"+sensors+"|"+hasTelemetry()+"|"+activeModelFile();
+        return status.optString("state")+"|"+sensors+"|"+hasTelemetry()+"|"+activeModelFile()+"|"+serialConnectionDetails();
     }
     private boolean hasTelemetry() {
         return keys(status.optJSONObject("fans"))>0 || keys(status.optJSONObject("sensors"))>0
@@ -1703,6 +1798,32 @@ public final class MainActivity extends Activity {
         if (!android.text.TextUtils.equals(view.getText(),value)) view.setText(value);
         view.setVisibility(value.isEmpty()?View.GONE:View.VISIBLE);
     }
+    private String serialConnectionDetails() {
+        JSONObject connection = status.optJSONObject("usb_connection");
+        return connection == null ? "" : connection.toString();
+    }
+
+    private void addSerialConnectionCard() {
+        if (!status.optBoolean("usb_reconnect")) return;
+        JSONObject connection = status.optJSONObject("usb_connection");
+        boolean connecting = connection != null && connection.optBoolean("active");
+        if (!connecting && !status.optString("state").equals("offline")) return;
+        LinearLayout panel = card(body);
+        label(panel,getString(R.string.serial_connection_heading));
+        if (connecting) {
+            paragraph(panel,getString(R.string.kobler_til_skriver));
+            return;
+        }
+        if (connection != null && !connection.optString("error").isEmpty()) {
+            paragraph(panel,BackendMessages.render(this,connection.optString("error")));
+        }
+        final boolean mode = useRemote;
+        final String id = printerId;
+        full(panel,getString(R.string.koble_til),true,() ->
+                operation(getString(R.string.kobler_til_skriver),
+                        () -> call(mode,"connect-serial",id,null), result -> refresh(false)));
+    }
+
     private void renderOverview() {
         overviewLayout=overviewStructure();
         overviewUpdates.clear();
@@ -1718,6 +1839,7 @@ public final class MainActivity extends Activity {
             full(body,getString(R.string.prov_igjen),true,() -> refresh(true));
             return;
         }
+        addSerialConnectionCard();
         boolean compact = getResources().getConfiguration().screenWidthDp>=340 &&
                 getResources().getConfiguration().screenHeightDp < 1.45*getResources().getConfiguration().screenWidthDp;
         if (editingTiles) {
@@ -3066,12 +3188,8 @@ public final class MainActivity extends Activity {
         label(body,getString(R.string.heading_kamera));
         LinearLayout actions=row();
         tile(actions,getString(R.string.camera_fullscreen),false,this::enterFullscreenCamera);
-        Uri settings=useRemote?cameraSettingsAddress(status.optString("camera_settings")):null;
-        if (settings!=null) {
-            Button gear=button("⚙",false,() -> {
-                try { startActivity(new Intent(Intent.ACTION_VIEW,settings)); }
-                catch (ActivityNotFoundException e) { showError(getString(R.string.camera_settings_open_failed)); }
-            });
+        if (useRemote && !status.optString("camera_settings").isEmpty()) {
+            Button gear=button("⚙",false,this::openCameraSettings);
             gear.setContentDescription(getString(R.string.camera_settings_shortcut));
             LinearLayout.LayoutParams size=new LinearLayout.LayoutParams(dp(48),-2);
             size.leftMargin=dp(6);
@@ -3082,18 +3200,93 @@ public final class MainActivity extends Activity {
         startCamera(false);
     }
 
-    private Uri cameraSettingsAddress(String address) {
-        if (address.equals("/admin/camera")) {
-            String server=prefs.getString("address", "");
-            Uri paired=Uri.parse(server.contains("://")?server:"https://"+server);
-            String host=paired.getHost();
-            if (host==null || host.isEmpty()) return null;
-            if (host.indexOf(':')>=0 && !host.startsWith("[")) host="["+host+"]";
-            return new Uri.Builder().scheme("https").encodedAuthority(host+":8554").path("/admin/camera").build();
+    private void openCameraSettings() {
+        if (!useRemote || remote==null || busy) return;
+        Remote connection=remote;
+        String id=printerId;
+        operation(getString(R.string.camera_settings_shortcut),() -> new JSONObject(connection.cameraSettings(id)),
+                report -> showCameraSettings(connection,id,report));
+    }
+
+    private void showCameraSettings(Remote connection, String id, JSONObject report) throws JSONException {
+        JSONObject current=report.getJSONObject("values");
+        JSONObject edits=new JSONObject(current.toString());
+        LinearLayout form=new LinearLayout(this);
+        form.setOrientation(LinearLayout.VERTICAL);
+        form.setPadding(dp(24),dp(8),dp(24),0);
+        boolean canEdit=report.optBoolean("can_edit");
+        addPictureSlider(form,edits,"brightness",R.string.picture_brightness,-30,30,canEdit);
+        addPictureSlider(form,edits,"contrast",R.string.picture_contrast,50,150,canEdit);
+        addPictureSlider(form,edits,"saturation",R.string.picture_saturation,0,180,canEdit);
+        addPictureSlider(form,edits,"gamma",R.string.picture_gamma,50,250,canEdit);
+        if (report.optBoolean("sensor_controls")) {
+            addPictureToggle(form,edits,"auto_exposure",R.string.picture_auto_exposure,canEdit);
+            addPictureToggle(form,edits,"white_balance",R.string.picture_white_balance,canEdit);
         }
-        Uri node=Uri.parse(address);
-        return "https".equals(node.getScheme()) && node.getHost()!=null && node.getPort()==8554 &&
-                node.getUserInfo()==null && "/admin/camera".equals(node.getPath()) && node.getQuery()==null && node.getFragment()==null?node:null;
+        ScrollView scroll=new ScrollView(this);
+        scroll.addView(form);
+        AlertDialog.Builder builder=new AlertDialog.Builder(this).setTitle(R.string.camera_settings_shortcut).setView(scroll)
+                .setNegativeButton(R.string.avbryt,null);
+        if (!canEdit) {
+            paragraph(form,getString(R.string.picture_node_permission));
+            builder.show();
+            return;
+        }
+        EditText password=input(form,getString(R.string.server_admin_password),"","",true);
+        password.setSaveEnabled(false);
+        AlertDialog dialog=builder.setPositiveButton(R.string.lagre,null).setNeutralButton(R.string.picture_reset,null).create();
+        dialog.setOnShowListener(ignored -> {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(button -> savePicture(dialog,connection,id,edits,password,false));
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(button -> savePicture(dialog,connection,id,edits,password,true));
+        });
+        dialog.show();
+    }
+
+    private void addPictureSlider(LinearLayout form, JSONObject edits, String key, int label, int min, int max, boolean canEdit) {
+        TextView value=text("",14,TEXT,true);
+        form.addView(value);
+        SeekBar slider=new SeekBar(this);
+        slider.setMax(max-min);
+        slider.setProgress(Math.max(0,Math.min(max,edits.optInt(key))-min));
+        slider.setEnabled(canEdit);
+        slider.setContentDescription(getString(label));
+        value.setText(getString(label)+" · "+(min+slider.getProgress())+" %");
+        form.addView(slider,new LinearLayout.LayoutParams(-1,-2));
+        slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar bar,int position,boolean user) {
+                int setting=min+position;
+                value.setText(getString(label)+" · "+setting+" %");
+                try { edits.put(key,setting); } catch (JSONException ignored) {}
+            }
+            @Override public void onStartTrackingTouch(SeekBar bar) {}
+            @Override public void onStopTrackingTouch(SeekBar bar) {}
+        });
+    }
+
+    private void addPictureToggle(LinearLayout form, JSONObject edits, String key, int label, boolean canEdit) {
+        CheckBox option=new CheckBox(this);
+        option.setText(label);
+        option.setChecked(edits.optBoolean(key));
+        option.setEnabled(canEdit);
+        option.setOnCheckedChangeListener((button,checked) -> {
+            try { edits.put(key,checked); } catch (JSONException ignored) {}
+        });
+        form.addView(option);
+    }
+
+    private void savePicture(AlertDialog dialog, Remote connection, String id, JSONObject values, EditText field, boolean reset) {
+        if (busy || connection!=remote || !id.equals(printerId)) return;
+        if (field.length()==0) { field.requestFocus(); return; }
+        String password=field.getText().toString();
+        field.getText().clear();
+        dialog.dismiss();
+        operation(getString(R.string.saving_camera_settings),() -> connection.saveCameraSettings(id,values.toString(),password,reset),saved -> {
+            Toast.makeText(this,R.string.picture_saved,Toast.LENGTH_SHORT).show();
+            if (screen.equals("camera")) {
+                stopCamera();
+                startCamera(false);
+            }
+        });
     }
 
     private void enterFullscreenCamera() {
@@ -3261,6 +3454,7 @@ public final class MainActivity extends Activity {
         int position=scroll.getScrollY();
         body.removeAllViews();
         controlRefresh.clear();
+        addSerialConnectionCard();
         if (cap("motion") && idle()) motionControls();
         if (cap("speed")) {
             LinearLayout speeds=card(body);

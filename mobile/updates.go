@@ -59,6 +59,23 @@ func (r *Remote) NodeUpdateAction(id, action, version, password string) error {
 	return r.maintenanceAction("/v1/update/node?id="+url.QueryEscape(id), action, version, password)
 }
 
+func (r *Remote) NodeAccess(id string) (string, error) {
+	data, err := r.request("GET", "/v1/update/node-access?id="+url.QueryEscape(id), "", nil, 0)
+	return string(data), err
+}
+
+func (r *Remote) SetNodeAccess(id, password, nodePassword string, maintenance, install, shutdown bool) error {
+	data, err := json.Marshal(map[string]any{
+		"password": password, "node_password": nodePassword,
+		"maintenance": maintenance, "install": install, "shutdown": shutdown,
+	})
+	if err != nil {
+		return err
+	}
+	_, err = r.request("POST", "/v1/update/node-access?id="+url.QueryEscape(id), "application/json", bytes.NewReader(data), int64(len(data)))
+	return err
+}
+
 func (r *Remote) maintenanceAction(path, action, version, password string) error {
 	data, err := json.Marshal(struct{ Action, Version, Password string }{action, version, password})
 	if err != nil {

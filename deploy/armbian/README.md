@@ -70,6 +70,14 @@ Fra 0.3.28 viser Android også **Skrivernoder** under **Oppdateringer**. Velg no
 
 Centauri3D-bildet for Armbian aktiverer de to lokale systemd-soklene ved førstegangsoppsett. Bare root og Centauri3D-tjenesten har tilgang til soklene. Tillatelsene for installasjon og avslutning på en skrivernode tildeles etter at hovedserveren er paret.
 
+### Linux-terminal i nettgrensesnittet
+
+Åpne **Innstillinger → Terminal** i Centauri3D Control på lokalnettet. Bekreft Centauri3D-passordet, og logg deretter inn med Linux-kontoen i terminalen på siden. Bruk **Lukk terminaløkten** før du starter en utskrift. Terminalen er separat fra G-kode-styringen og holder nye skriverhandlinger og oppdateringer på vent mens økten er åpen. Velg **Deaktiver terminal** hvis du vil stenge funksjonen og avslutte en eventuell økt.
+
+På en vanlig Debian-installasjon aktiverer vertens administrator terminalen én gang med `sudo /usr/lib/centauri3d/terminal/enable` fra lokal konsoll eller SSH. Installasjonen aktiverer Cockpit på loopback. Centauri3D eksponerer terminalen via sin lokale HTTPS-administrasjon. Dedikerte testbilder som inkluderer USB-oppsettet har Cockpit klargjort. Bruk **Oppdater med APT** på terminalsiden for å se kommandoene og fremgangsmåten.
+
+Tannhjulet ved **Fullskjerm** på kameraet åpner innstillingssiden for CSI-kameraet på serveren eller skrivernoden. På en annen enhet kan du bli bedt om å logge inn. I Android åpnes den samme lokale nettlesersiden fra kameravisningen når appen er paret med serveren.
+
 Fra 0.3.27 trenger installasjonsagenten en signert kopi av den kjørende versjonens Debian-pakke før den installerer en oppdatering. Første gang kan den hente den eksakte pakken fra den forrige GitHub-utgivelsen. Hvis den nye tjenesten ikke består oppstartskontrollen, installerer agenten forrige Centauri3D-pakke på nytt fra den lokale kopien. Avbrutt `dpkg` eller mislykket tilbakeføring vises under **Oppdateringer** og krever lokal oppfølging.
 
 Hvis oppdateringen blir avbrutt, vises gjenopprettingsstatus. Sjekk `sudo journalctl -u 'centauri3d-updater@*'`. Sikkerhetskopien av sentrale innstillinger ligger i `/var/lib/centauri3d-updater/previous-config`. Når Debian igjen viser Centauri3D som ferdig installert og tjenesten svarer med den installerte versjonen, kan en lokal administrator oppheve sperren med `sudo centauri3d update-recover`. Selve pakke- eller konfigurasjonsreparasjonen gjøres manuelt.

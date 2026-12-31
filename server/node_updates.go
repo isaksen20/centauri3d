@@ -1,6 +1,7 @@
 package main
 
 import (
+	"html/template"
 	"log"
 	"net"
 	"net/http"
@@ -9,14 +10,16 @@ import (
 	"strings"
 
 	"centauri3d/bridge"
+	"centauri3d/internal/lanpair"
 	"centauri3d/internal/usbpair"
 )
 
 type nodeUpdateRow struct {
-	ID      string `json:"id"`
-	Name    string `json:"name"`
-	Address string `json:"address"`
-	Admin   string `json:"-"`
+	ID      string       `json:"id"`
+	Name    string       `json:"name"`
+	Address string       `json:"address"`
+	Admin   string       `json:"-"`
+	SSH     template.URL `json:"-"`
 }
 
 func (a *app) nodeUpdateRows() []nodeUpdateRow {
@@ -33,7 +36,11 @@ func (a *app) nodeUpdateRows() []nodeUpdateRow {
 		}
 		seen[fingerprint] = true
 		admin := url.URL{Scheme: "https", Host: net.JoinHostPort(address.Hostname(), defaultAdminPort), Path: "/admin/updates", Fragment: "updates"}
-		rows = append(rows, nodeUpdateRow{printer.ID, printer.Name, address.Hostname(), admin.String()})
+		row := nodeUpdateRow{ID: printer.ID, Name: printer.Name, Address: address.Hostname(), Admin: admin.String()}
+		if lanpair.Private(net.ParseIP(row.Address)) {
+			row.SSH = template.URL("ssh://" + row.Address)
+		}
+		rows = append(rows, row)
 	}
 	return rows
 }
@@ -154,7 +161,15 @@ func (a *app) dispatchNodeMaintenance(w http.ResponseWriter, r *http.Request, id
 func (a *app) nodeMaintenance(w http.ResponseWriter, r *http.Request, config usbRole, endpoint string) {
 	bearer, _ := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
 	peer, exists := config.Peers[digest(bearer)]
-	if !usbpair.ValidToken(bearer) || !exists || !peer.Maintenance {
+	if !usbpair.ValidToken(bearer) || !exists {
+		http.NotFound(w, r)
+		return
+	}
+	if endpoint == "/maintenance/access" {
+		a.nodePeerAccess(w, r, digest(bearer), peer)
+		return
+	}
+	if !peer.Maintenance {
 		http.NotFound(w, r)
 		return
 	}

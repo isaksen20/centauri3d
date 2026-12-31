@@ -60,6 +60,7 @@ type app struct {
 	usbAvailable     bool
 	usbRole          usbRole
 	usbReady         atomic.Bool
+	serial           serialState
 	usbPending       map[string]*usbRequest
 	updates          updates.Checker
 	updateStage      *updates.Stager
@@ -345,6 +346,7 @@ func serve(dir, listen, adminListen string, imageLocal bool) error {
 	srv := &http.Server{Addr: listen, Handler: a.routes(), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 5 * time.Minute, WriteTimeout: 12 * time.Minute, IdleTimeout: 45 * time.Second, MaxHeaderBytes: 16 << 10, TLSConfig: &tls.Config{MinVersion: tls.VersionTLS13}}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	a.serverContext = ctx
 	a.updateStage = updates.NewStager(ctx, &a.updates, filepath.Join(dir, "update-stage"), "server_"+runtime.GOARCH, version)
 	a.autoUpdate.load(dir)
 	a.slicer = newSlicer(ctx, dir)
@@ -358,13 +360,13 @@ func serve(dir, listen, adminListen string, imageLocal bool) error {
 	}
 	adminReady := adminListen == ""
 	if adminListen != "" {
-		a.serverContext = ctx
 		a.terminal = newTerminal()
 		if _, err := os.Stat(usbService); err == nil && !a.credentials.Setup {
 			a.usbAvailable = true
 			if err := readJSONFile(filepath.Join(dir, "usb-node.json"), &a.usbRole); err != nil && !os.IsNotExist(err) {
 				return err
 			}
+			_ = readJSONFile(filepath.Join(dir, "serial-connection.json"), &a.serial.last)
 			a.serveUSBNode(ctx, adminListen)
 		}
 		adminReady = a.serveAdmin(ctx, adminListen)
@@ -441,11 +443,15 @@ func (a *app) routes() http.Handler {
 	mux.HandleFunc("PUT /v1/failure-settings", a.authed(a.failureSettingsAPI))
 	mux.HandleFunc("GET /v1/file-preview", a.authed(a.filePreview))
 	mux.HandleFunc("GET /v1/camera", a.authed(a.camera))
+	mux.HandleFunc("GET /v1/camera-settings", a.authed(a.cameraSettingsAPI))
+	mux.HandleFunc("PUT /v1/camera-settings", a.authed(a.cameraSettingsAPI))
 	mux.HandleFunc("GET /v1/timelapse", a.authed(a.timelapse))
 	mux.HandleFunc("GET /v1/update", a.authed(a.serverUpdate))
 	mux.HandleFunc("POST /v1/update", a.authed(a.serverUpdateAction))
 	mux.HandleFunc("GET /v1/update/node", a.authed(a.nodeUpdateAPI))
 	mux.HandleFunc("POST /v1/update/node", a.authed(a.nodeUpdateAPI))
+	mux.HandleFunc("GET /v1/update/node-access", a.authed(a.manageNodeAccess))
+	mux.HandleFunc("POST /v1/update/node-access", a.authed(a.manageNodeAccess))
 	mux.HandleFunc("POST /v1/upload", a.authed(a.guardPrinterMutation(a.upload)))
 	mux.HandleFunc("GET /v1/slicer", a.authed(a.slicerAPI))
 	mux.HandleFunc("POST /v1/slicer", a.authed(a.guardPrinterMutation(a.slicerAPI)))
@@ -616,6 +622,10 @@ func (a *app) logout(w http.ResponseWriter, r *http.Request) {
 }
 func (a *app) call(w http.ResponseWriter, r *http.Request) {
 	op := r.PathValue("op")
+	if op == "connect-serial" {
+		a.serialEndpoint(w, r, false)
+		return
+	}
 	if op == "discover" {
 		select {
 		case a.discovery <- struct{}{}:
@@ -638,7 +648,7 @@ func (a *app) call(w http.ResponseWriter, r *http.Request) {
 			}
 			defer a.maintenance.leave()
 		}
-	case "add", "remove", "usb_pair_start", "usb_pair_status":
+	case "add", "remove", "rename", "usb_pair_start", "usb_pair_status":
 		if !a.maintenanceRequest(w) {
 			return
 		}
@@ -651,6 +661,7 @@ func (a *app) call(w http.ResponseWriter, r *http.Request) {
 	}
 	if op == "status" {
 		a.addStatusDetails(r.URL.Query().Get("id"), v)
+		a.updateSerialStatus(r.URL.Query().Get("id"), v)
 	}
 	jsonReply(w, 200, v)
 }

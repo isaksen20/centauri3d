@@ -157,3 +157,17 @@ Fra 0.3.28 viser Android hovedserveren og de registrerte, parede skrivernodene m
 To isolerte Debian-tester gjennomførte automatisk installasjon med ekte `dpkg`, separat aktivering og sperre ved pauset skriver. Nodetesten bekreftet at en ventende jobb fortsatte etter omstart av den gamle tjenesten. Separate tester av omstart og avslutning verifiserte at kommandoen nådde bare den valgte hovedserveren eller noden via en simulert strømsokkel, også når oppdateringskilden var utilgjengelig. Nodens avslutningskommando ble avvist før tillatelsen ble gitt. Centauri3D OS-provisjoneringen aktiverer oppdaterings- og strømsoklene uten ekstra Linux-oppsett på nyinstallasjonen.
 
 Android 36-emulatoren sendte én startforespørsel for valgt node og en egen aktiveringsforespørsel etter bekreftelse. En Debian-test verifiserte også at agenten kunne bekrefte en separat tjenesteomstart uten en ny installasjonsforespørsel. En test av Armbian-provisjoneringen verifiserte at begge enhetene ble aktivert og at begge soklene bruker `root:centauri3d` og filmodus `0660`. Ny minnekortavbildning og fysisk test av strømstyringen gjenstår.
+
+## Innebygd Linux-terminal og snarvei til kamerainnstillinger
+
+**Innstillinger → Terminal** viser Cockpit direkte i Centauri3D med eget skjema for å avslutte eller deaktivere. Innlogging skjer med Centauri3D-passord og en eksisterende Linux-konto. En økt er tidsbegrenset, holder skriverhandlinger og oppdateringer på vent og frigis ved avslutning eller frakobling av terminalen. Ordinære Debian-verter aktiverer terminalen eksplisitt med det pakkede `/usr/lib/centauri3d/terminal/enable`. Cockpit-tjenesten lytter på loopback, og det samme lokale HTTPS-kravet som for resten av kontrollpanelet gjelder.
+
+Kameravisningen har et tannhjul ved siden av fullskjermknappen. For en paret USB-skrivernode peker det til noden som kjører kameraet. Lenken vises også i Android for parede servere og åpner innstillingssiden på lokalnettet. En bruker som mangler nettleserøkt, kommer tilbake til kamerainnstillingene etter innlogging.
+
+Firefox viste den ekte Cockpit-innloggingen inne på terminalsiden og verifiserte tannhjulet ved fullskjerm med en testet nodestatus. En isolert Debian-test logget inn i en ekte PTY som vanlig Linux-bruker, kjørte `apt-get --version`, avviste en skriverhandling under økten og verifiserte at deaktivering brøt WebSocket-forbindelsen. Android-APK og begge Debian-pakkene er kontrollert og signert. Fysisk test av det nye kameravalget og nye minnekortbilder gjenstår.
+
+## USB-tilkobling og administrasjon fra hovedserveren
+
+- Centauri3D Control og Android kan koble til en frakoblet Marlin-printer. Noden bruker sist vellykkede baudrate fra OctoPrint før automatisk søk. Godkjent paring brukes til å sende forespørselen. Testen med simulert OctoPrint bekreftet begge forsøkene og at en allerede tilkoblet skriver beholdt forbindelsen.
+- Noden gjenbruker en fungerende nøkkel fra sin lokale OctoPrint-registrering dersom den gjeldende nøkkelen blir avvist. En integrasjonstest med to serverprosesser bekreftet at skriveren ble tilgjengelig fra hovedserveren med samme paring.
+- Brukeren kan endre visningsnavn, redigere CSI-innstillinger og administrere hver nodes vedlikeholdstilgang sentralt. En SSH-snarvei åpner riktig node i en SSH-klient. Dette krever at noden har SSH aktivert.

@@ -8,7 +8,9 @@ for (const slider of document.querySelectorAll("input[data-output]")) {
 
 const preview = document.getElementById("picture-preview");
 const reload = () => {
-    preview.src = "/admin/camera/preview?t=" + Date.now();
+    const url = new URL(preview.src);
+    url.searchParams.set("t", Date.now());
+    preview.src = url;
 };
 const reloadButton = document.getElementById("reload-picture");
 if (reloadButton) reloadButton.onclick = reload;

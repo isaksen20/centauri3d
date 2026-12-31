@@ -16,8 +16,10 @@
 {{if .Saved}}<p class="message" role="status">Innstillingene er lagret. Kamerastrømmen starter opp igjen med de nye verdiene.</p>{{end}}
 <div class="fields">
 <article>
-<form method="post" class="stack" action="/admin/camera">
+<form method="post" class="stack" action="/admin/camera?id={{.ID}}">
 {{template "csrf" .}}
+{{if not .CanEdit}}<p>Gi vedlikeholdstilgang under Nodetilganger for å endre disse verdiene.</p>{{end}}
+<fieldset class="stack" {{if not .CanEdit}}disabled{{end}}>
 {{if .SensorControls}}
 <label class="tick"><input type="checkbox" name="auto_exposure" {{if .Values.Exposure}}checked{{end}}> Automatisk eksponering og forsterkning</label>
 <label class="tick"><input type="checkbox" name="white_balance" {{if .Values.WhiteBalance}}checked{{end}}> Automatisk hvitbalanse</label>
@@ -29,11 +31,12 @@
 {{end}}
 <p class="muted">Skru opp gamma for å få fram detaljer i skygger. Bruk lysstyrke hvis hele bildet er mørkt.</p>
 <div class="printer-actions"><button class="primary" name="action" value="save">Lagre</button><button name="action" value="reset">Bruk standardinnstillinger</button></div>
+</fieldset>
 </form>
 </article>
 <article>
 <h2>Forhåndsvisning</h2>
-<img class="qr" id="picture-preview" src="/admin/camera/preview" width="640" height="480" alt="Stillbilde fra kameraet">
+<img class="qr" id="picture-preview" src="/admin/camera/preview?id={{.ID}}" width="640" height="480" alt="Stillbilde fra kameraet">
 <button type="button" id="reload-picture">Hent nytt bilde</button>
 </article>
 </div>

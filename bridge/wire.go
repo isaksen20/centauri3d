@@ -112,6 +112,9 @@ func (p *Printer) requestSized(ctx context.Context, c *http.Client, method, endp
 	}
 	if res.StatusCode < 200 || res.StatusCode >= 300 {
 		res.Body.Close()
+		if p.Kind == "marlin" && res.StatusCode == http.StatusForbidden && endpoint == "/node/api/job" {
+			return nil, errors.New("OctoPrint på USB-noden avviste statusforespørselen. Sjekk OctoPrint-tilgangen under Serverrolle på noden.")
+		}
 		return nil, fmt.Errorf("Skriveren svarte HTTP %d", res.StatusCode)
 	}
 	return res, nil
