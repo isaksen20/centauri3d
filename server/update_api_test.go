@@ -6,27 +6,37 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"centauri3d/bridge"
 )
 
-func TestServerUpdateActionsRequirePairingAndAdministratorPassword(t *testing.T) {
+func TestUpdateActionsUsePairingAndPowerRequiresPassword(t *testing.T) {
 	const password = "test-updater-password"
 	paired := token(32)
-	a := &app{credentials: newCredentials("admin", password), limit: make(map[string]quota),
+	hub, err := bridge.NewHub("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := &app{hub: hub, credentials: newCredentials("admin", password), limit: make(map[string]quota),
 		sessions: map[string]session{digest(paired): {Expires: time.Now().Add(time.Hour)}}}
 	for _, tc := range []struct {
 		name, path, action, bearer, password string
 		want                                 int
 	}{
 		{"no pairing", "/v1/update", "stage", "", password, http.StatusUnauthorized},
-		{"incorrect password", "/v1/update", "stage", paired, "incorrect", http.StatusForbidden},
-		{"authorized action", "/v1/update", "stage", paired, password, http.StatusServiceUnavailable},
+		{"paired with legacy password field", "/v1/update", "stage", paired, "unused", http.StatusServiceUnavailable},
+		{"paired without password", "/v1/update", "stage", paired, "", http.StatusServiceUnavailable},
 		{"server shutdown with incorrect password", "/v1/update", "shutdown", paired, "incorrect", http.StatusForbidden},
 		{"node reboot without pairing", "/v1/update/node?id=usb-node", "reboot", "", password, http.StatusUnauthorized},
 		{"node shutdown with incorrect password", "/v1/update/node?id=usb-node", "shutdown", paired, "incorrect", http.StatusForbidden},
-		{"node activate with incorrect password", "/v1/update/node?id=usb-node", "activate", paired, "incorrect", http.StatusForbidden},
+		{"node activate without password checks for the node", "/v1/update/node?id=usb-node", "activate", paired, "", http.StatusBadGateway},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			body := strings.NewReader(`{"action":"` + tc.action + `","password":"` + tc.password + `"}`)
+			payload := `{"action":"` + tc.action + `"}`
+			if tc.password != "" {
+				payload = `{"action":"` + tc.action + `","password":"` + tc.password + `"}`
+			}
+			body := strings.NewReader(payload)
 			req := httptest.NewRequest(http.MethodPost, tc.path, body)
 			if tc.bearer != "" {
 				req.Header.Set("Authorization", "Bearer "+tc.bearer)

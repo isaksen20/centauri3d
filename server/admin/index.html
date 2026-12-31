@@ -69,6 +69,7 @@
 <div><strong>{{.Name}}</strong><br><small>{{.Kind}} · {{.Address}}</small></div>{{template "usb-node-fields" .}}<button class="primary" name="action" value="add">Legg til</button>
 </form>{{end}}
 </div>{{end}}
+<p><a href="/admin/control?add=1">Åpne skriverveiviseren</a></p>
 {{if .Printers}}
 <div class="stack">
 {{range .Printers}}
@@ -231,7 +232,6 @@
 <form method="post" action="/admin/updates/install" class="stack">
 {{template "csrf" $}}
 <input type="hidden" name="version" value="{{.Version}}">
-<label>Administratorpassord<input name="password" type="password" maxlength="256" autocomplete="current-password" required></label>
 <button class="primary" name="action" value="activate">Aktiver og start Centauri3D på nytt</button>
 </form>
 {{else if eq .Phase "complete"}}
@@ -263,7 +263,6 @@
 <form method="post" action="/admin/updates/install" class="stack">
 {{template "csrf" .}}
 <input type="hidden" name="version" value="{{if .Update.Available}}{{.Update.Latest.Version}}{{else}}{{.UpdateStage.Version}}{{end}}">
-<label>Administratorpassord<input name="password" type="password" maxlength="256" autocomplete="current-password" required></label>
 <button class="primary" name="action" value="start">Last ned og installer oppdateringen</button>
 </form>
 {{else}}
@@ -312,7 +311,7 @@
 <form method="dialog" class="section-head"><h2 id="node-reboot-title">Start node på nytt</h2><button>Lukk</button></form>
 <form id="node-reboot-form" class="stack">
 <p id="node-action-explanation"></p>
-<label>Passordet til hovedserveren<input type="password" name="password" maxlength="256" autocomplete="current-password" required></label>
+<label id="node-power-password">Passordet til hovedserveren<input type="password" name="password" maxlength="256" autocomplete="current-password"></label>
 <button id="node-action-submit" type="submit">Start noden på nytt</button>
 </form>
 <p id="node-reboot-status" role="status"></p>
@@ -323,7 +322,6 @@
 <label class="tick"><input type="checkbox" name="maintenance"> Tillat vedlikehold og kamerainnstillinger</label>
 <label class="tick"><input type="checkbox" name="install"> Tillat oppdateringer</label>
 <label class="tick"><input type="checkbox" name="shutdown"> Tillat avslutning</label>
-<label>Passordet til hovedserveren<input type="password" name="password" maxlength="256" autocomplete="current-password" required></label>
 <label>Passordet til noden<input type="password" name="node_password" maxlength="256" autocomplete="off" required></label>
 <button class="primary">Lagre</button>
 </form>

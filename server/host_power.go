@@ -141,6 +141,12 @@ func hostPowerAction(action string) bool {
 	return action == "reboot" || action == "shutdown"
 }
 
+func (a *app) administratorName() string {
+	a.credentialMu.RLock()
+	defer a.credentialMu.RUnlock()
+	return a.credentials.User
+}
+
 func (a *app) maintenancePassword(w http.ResponseWriter, r *http.Request) (string, bool) {
 	return a.checkMaintenancePassword(w, r, r.PostForm.Get("password"))
 }

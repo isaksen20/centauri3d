@@ -88,7 +88,6 @@
         alertDialog.showModal();
         poll();
     };
-    alertDialog.onclose = () => { get("server-update-auto").elements.password.value = ""; };
     get("host-power-button").onclick = () => {
         powerStatus.hidden = true;
         powerDialog.showModal();

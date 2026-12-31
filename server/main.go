@@ -634,12 +634,12 @@ func (a *app) call(w http.ResponseWriter, r *http.Request) {
 		a.serialEndpoint(w, r, false)
 		return
 	}
-	if op == "discover" {
+	if op == "discover" || op == "probe" {
 		select {
 		case a.discovery <- struct{}{}:
 			defer func() { <-a.discovery }()
 		default:
-			fail(w, 429, "Et søk pågår allerede")
+			fail(w, 429, "Et søk eller en tilkoblingstest pågår allerede")
 			return
 		}
 	}

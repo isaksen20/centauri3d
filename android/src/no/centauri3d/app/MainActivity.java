@@ -1072,23 +1072,11 @@ public final class MainActivity extends Activity {
     private void confirmAddonUpdate(String name, String version, String node, String addon) {
         Remote connection=remote;
         if (!useRemote || connection==null || busy) return;
-        LinearLayout form=column();
-        form.setPadding(dp(24),dp(6),dp(24),0);
-        EditText field=input(form,getString(R.string.server_admin_password),"","",true);
-        field.setSaveEnabled(false);
-        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(name+" "+version).setView(form)
-                .setNegativeButton(R.string.avbryt,null).setPositiveButton(R.string.addon_update,null).create();
-        dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(view -> {
-            if (connection!=remote || field.length()==0 || busy) return;
-            String password=field.getText().toString();
-            field.getText().clear();
-            dialog.dismiss();
-            operation(getString(R.string.addon_update),() -> {
-                connection.installAddonUpdate(node,addon,password);
-                return true;
-            }, done -> refreshServerStage());
-        }));
-        dialog.show();
+        confirm(name+" "+version,getString(R.string.addon_waiting),() ->
+                operation(getString(R.string.addon_update),() -> {
+                    connection.installAddonUpdate(node,addon);
+                    return true;
+                }, done -> refreshServerStage()));
     }
 
     private void showMaintenanceNodes(JSONArray nodes) {
@@ -1158,23 +1146,20 @@ public final class MainActivity extends Activity {
         });
         install.setEnabled(maintenance.isChecked());
         shutdown.setEnabled(maintenance.isChecked());
-        EditText mainPassword=input(form,getString(R.string.server_admin_password),"","",true);
         EditText nodePassword=input(form,getString(R.string.node_access_password),"","",true);
-        mainPassword.setSaveEnabled(false);
         nodePassword.setSaveEnabled(false);
         ScrollView scroll=new ScrollView(this);
         scroll.addView(form);
         AlertDialog dialog=new AlertDialog.Builder(this).setTitle(R.string.node_access).setView(scroll)
                 .setNegativeButton(R.string.avbryt,null).setPositiveButton(R.string.lagre,null).create();
         dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(button -> {
-            if (busy || connection!=remote || !id.equals(nodeUpdateID) || mainPassword.length()==0 || nodePassword.length()==0) return;
-            String mainKey=mainPassword.getText().toString(), nodeKey=nodePassword.getText().toString();
+            if (busy || connection!=remote || !id.equals(nodeUpdateID) || nodePassword.length()==0) return;
+            String nodeKey=nodePassword.getText().toString();
             boolean allowMaintenance=maintenance.isChecked(), allowInstall=install.isChecked(), allowShutdown=shutdown.isChecked();
-            mainPassword.getText().clear();
             nodePassword.getText().clear();
             dialog.dismiss();
             operation(getString(R.string.node_access),() -> {
-                connection.setNodeAccess(id,mainKey,nodeKey,allowMaintenance,allowInstall,allowShutdown);
+                connection.setNodeAccess(id,nodeKey,allowMaintenance,allowInstall,allowShutdown);
                 return true;
             }, saved -> refreshNodeStage());
         }));
@@ -1328,14 +1313,15 @@ public final class MainActivity extends Activity {
         else if (action.equals("start")) paragraph(form,getString(R.string.server_auto_confirm,target));
         else if (action.equals("reboot")) paragraph(form,getString(R.string.host_confirm_reboot,name));
         else if (action.equals("shutdown")) paragraph(form,getString(R.string.host_confirm_shutdown,name));
-        EditText field=input(form,getString(R.string.server_admin_password),"","",true);
-        field.setSaveEnabled(false);
+        boolean power=action.equals("reboot") || action.equals("shutdown");
+        EditText field=power?input(form,getString(R.string.server_admin_password),"","",true):null;
+        if (field!=null) field.setSaveEnabled(false);
         AlertDialog dialog=new AlertDialog.Builder(this).setTitle(getString(title)+" · "+name).setView(form)
                 .setNegativeButton(R.string.avbryt,null).setPositiveButton(R.string.bekreft,null).create();
         dialog.setOnShowListener(shown -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(button -> {
-            if (field.length()==0 || connection!=remote || !useRemote || opened!=page) return;
-            String password=field.getText().toString();
-            field.getText().clear();
+            if ((field!=null && field.length()==0) || connection!=remote || !useRemote || opened!=page) return;
+            String password=field==null?"":field.getText().toString();
+            if (field!=null) field.getText().clear();
             dialog.dismiss();
             timer.removeCallbacks(poll);
             busy=true;
@@ -1686,6 +1672,16 @@ public final class MainActivity extends Activity {
         EditText key = input(c,getString(R.string.api_nokkel),getString(R.string.hvis_skriveren_krever_det),"",true);
         EditText camera = input(c,getString(R.string.kamerasti),getString(R.string.valgfritt_f_eks_webcam_action_snapshot),"",false);
 
+        TextView testResult=text("",14,MUTED,false);
+        full(c,getString(R.string.wizard_test_connection),false,() -> {
+            JSONObject data=json("kind",values[kind.getSelectedItemPosition()],"address",value(address),
+                    "name",value(name),"key",value(key),"camera",value(camera));
+            boolean mode=useRemote;
+            testResult.setText("");
+            operation(getString(R.string.kobler_til_skriver),() -> new JSONObject(call(mode,"probe","",data)),report ->
+                    testResult.setText(model(report.optString("kind"))+" · "+stateLabel(report.optString("state"))));
+        });
+        c.addView(testResult);
         full(c,getString(R.string.koble_til),true,() -> {
             JSONObject data = json("kind",values[kind.getSelectedItemPosition()],"address",value(address),
                     "name",value(name),"key",value(key),"camera",value(camera));
@@ -3290,12 +3286,10 @@ public final class MainActivity extends Activity {
             builder.show();
             return;
         }
-        EditText password=input(form,getString(R.string.server_admin_password),"","",true);
-        password.setSaveEnabled(false);
         AlertDialog dialog=builder.setPositiveButton(R.string.lagre,null).setNeutralButton(R.string.picture_reset,null).create();
         dialog.setOnShowListener(ignored -> {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(button -> savePicture(dialog,connection,id,edits,password,false));
-            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(button -> savePicture(dialog,connection,id,edits,password,true));
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(button -> savePicture(dialog,connection,id,edits,false));
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(button -> savePicture(dialog,connection,id,edits,true));
         });
         dialog.show();
     }
@@ -3332,13 +3326,10 @@ public final class MainActivity extends Activity {
         form.addView(option);
     }
 
-    private void savePicture(AlertDialog dialog, Remote connection, String id, JSONObject values, EditText field, boolean reset) {
+    private void savePicture(AlertDialog dialog, Remote connection, String id, JSONObject values, boolean reset) {
         if (busy || connection!=remote || !id.equals(printerId)) return;
-        if (field.length()==0) { field.requestFocus(); return; }
-        String password=field.getText().toString();
-        field.getText().clear();
         dialog.dismiss();
-        operation(getString(R.string.saving_camera_settings),() -> connection.saveCameraSettings(id,values.toString(),password,reset),saved -> {
+        operation(getString(R.string.saving_camera_settings),() -> connection.saveCameraSettings(id,values.toString(),reset),saved -> {
             Toast.makeText(this,R.string.picture_saved,Toast.LENGTH_SHORT).show();
             if (screen.equals("camera")) {
                 stopCamera();

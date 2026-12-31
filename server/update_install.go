@@ -155,10 +155,7 @@ func (a *app) adminInstallUpdate(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusBadRequest, "Velg installasjon eller aktivering.")
 		return
 	}
-	user, ok := a.maintenancePassword(w, r)
-	if !ok {
-		return
-	}
+	user := a.administratorName()
 	target := r.PostForm.Get("version")
 	var err error
 	if action == "start" {

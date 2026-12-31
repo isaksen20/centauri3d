@@ -3,15 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Førstegangsoppsett · Centauri3D Control</title>
+<title>Skriveroppsett · Centauri3D Control</title>
 <link rel="stylesheet" href="/admin/style.css">
 <link rel="stylesheet" href="/admin/control.css">
+<script defer src="/admin/printer-wizard.js"></script>
 </head>
 <body class="control">
 <header class="top"><span class="brand"><img class="brand-mark" src="/admin/logo.png" alt="">Centauri3D Control</span></header>
 <main class="login wizard">
 <article>
-<p class="muted">Trinn 2 av 2 · Skriver</p>
+{{if not .AddingPrinter}}<p class="muted">Trinn 2 av 2 · Skriver</p>{{end}}
 <h1>Koble til en skriver</h1>
 {{template "notice" .}}
 {{if .Printers}}
@@ -33,25 +34,32 @@
 {{end}}
 <details>
 <summary>Oppgi adresse manuelt</summary>
-<form class="stack editor" method="post" action="/admin/action">
+<form id="manual-printer" class="stack editor" method="post" action="/admin/action">
 {{template "control-wizard-fields" .}}
 <label>Adresse<input name="address" required maxlength="160" placeholder="192.168.1.110"></label>
+<label>Visningsnavn<input name="name" maxlength="100" placeholder="Valgfritt"></label>
 <label>Skrivertype<select name="kind"><option value="auto">Oppdag automatisk</option><option value="cc1">Centauri Carbon 1</option><option value="moonraker">Klipper / Moonraker</option><option value="octoprint">OctoPrint</option><option value="marlin">Marlin USB</option></select></label>
 <label>Fingeravtrykk for USB-node<input name="fingerprint" maxlength="128" placeholder="Ved Marlin USB på en annen server"></label>
 <label>API-nøkkel<input type="password" name="api_key" autocomplete="off" maxlength="512"></label>
+<label>Kamerasti<input name="camera" maxlength="200" placeholder="Valgfritt"></label>
 <p class="muted">Hvis Moonraker kjører på denne serveren og krever API-nøkkel, bruk <code>http://127.0.0.1:7125</code> som adresse.</p>
-<button name="action" value="add">Legg til skriver</button>
+<div class="printer-actions"><button id="printer-test" type="button">Test tilkobling</button><button class="primary" name="action" value="add">Legg til skriver</button></div>
+<p id="printer-test-result" role="status" hidden></p>
 </form>
 </details>
+{{if .AddingPrinter}}
+<p><a href="/admin#printers">Tilbake til skrivere</a></p>
+{{else}}
 <form method="post" action="/admin/control/setup">
 {{template "csrf" .}}
 <input type="hidden" name="view" value="{{.ControlView}}">
 <button class="primary">{{if .Printers}}Åpne Centauri3D Control{{else}}Koble til skriver senere{{end}}</button>
 </form>
+{{end}}
 </article>
 </main>
 </body>
 </html>
 {{define "control-wizard-fields"}}
-{{template "csrf" .}}<input type="hidden" name="control_setup" value="1"><input type="hidden" name="view" value="{{.ControlView}}">
+{{template "csrf" .}}<input type="hidden" name="control_setup" value="1"><input type="hidden" name="adding_printer" value="{{if .AddingPrinter}}1{{end}}"><input type="hidden" name="view" value="{{.ControlView}}">
 {{end}}

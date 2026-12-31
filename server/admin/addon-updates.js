@@ -51,7 +51,7 @@
                     setMessage("");
                     confirm.textContent = name.textContent + " " + row.available;
                     form.hidden = false;
-                    form.elements.password.focus();
+                    form.querySelector("button").focus();
                 };
                 card.append(button);
             }
@@ -76,16 +76,14 @@
     form.onsubmit = async event => {
         event.preventDefault();
         if (!selected || sending) return;
-        const password = form.elements.password.value;
         const row = selected;
-        form.elements.password.value = "";
         sending = true;
         form.querySelector("button").disabled = true;
         try {
             const response = await fetch("/admin/updates/addons", {
                 method: "POST",
                 headers: {"Content-Type": "application/json", "X-Centauri3D-CSRF": section.dataset.csrf},
-                body: JSON.stringify({addon: row.id, node: row.node || "", password}),
+                body: JSON.stringify({addon: row.id, node: row.node || ""}),
             });
             const result = await response.json();
             if (!response.ok) throw new Error(result.error || "Kunne ikke starte oppdateringen.");

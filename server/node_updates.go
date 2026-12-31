@@ -65,16 +65,14 @@ func (a *app) manageNodeUpdate(w http.ResponseWriter, r *http.Request) {
 			fail(w, http.StatusBadRequest, "Velg en gyldig vedlikeholdshandling.")
 			return
 		}
-		if operation != "stage" {
+		if hostPowerAction(operation) {
 			var ok bool
 			user, ok = a.maintenancePassword(w, r)
 			if !ok {
 				return
 			}
 		} else {
-			a.credentialMu.RLock()
-			user = a.credentials.User
-			a.credentialMu.RUnlock()
+			user = a.administratorName()
 		}
 	}
 	a.dispatchNodeMaintenance(w, r, id, operation, target, user)
@@ -98,10 +96,15 @@ func (a *app) nodeUpdateAPI(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusBadRequest, "Velg en gyldig vedlikeholdshandling.")
 		return
 	}
-	user, ok := a.checkMaintenancePassword(w, r, action.Password)
-	if ok {
-		a.dispatchNodeMaintenance(w, r, id, action.Action, action.Version, user)
+	user := a.administratorName()
+	if hostPowerAction(action.Action) {
+		var ok bool
+		user, ok = a.checkMaintenancePassword(w, r, action.Password)
+		if !ok {
+			return
+		}
 	}
+	a.dispatchNodeMaintenance(w, r, id, action.Action, action.Version, user)
 }
 
 func (a *app) dispatchNodeMaintenance(w http.ResponseWriter, r *http.Request, id, operation, target, user string) {

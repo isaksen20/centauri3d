@@ -64,16 +64,10 @@ func defaultPicture() pictureValues {
 }
 
 func (a *app) cameraSettingsAPI(w http.ResponseWriter, r *http.Request) {
-	var payload struct {
-		pictureChange
-		Password string `json:"password"`
-	}
+	var payload pictureChange
 	if r.Method == http.MethodPut {
 		if json.NewDecoder(http.MaxBytesReader(w, r.Body, 2048)).Decode(&payload) != nil || !payload.valid() {
 			fail(w, http.StatusBadRequest, "Ugyldige kamerainnstillinger")
-			return
-		}
-		if _, ok := a.checkMaintenancePassword(w, r, payload.Password); !ok {
 			return
 		}
 		if !a.maintenanceRequest(w) {
@@ -87,13 +81,13 @@ func (a *app) cameraSettingsAPI(w http.ResponseWriter, r *http.Request) {
 			continue
 		}
 		if cameraSettingsLink(printer, pictureSocketAvailable()) == "/admin/camera" {
-			localPictureSettings(w, r, payload.pictureChange, true)
+			localPictureSettings(w, r, payload, true)
 			return
 		}
 		if cameraSettingsLink(printer, false) != "" {
 			var body io.Reader
 			if r.Method == http.MethodPut {
-				data, _ := json.Marshal(payload.pictureChange)
+				data, _ := json.Marshal(payload)
 				body = bytes.NewReader(data)
 			}
 			result, err := a.hub.NodeCameraSettings(r.Context(), id, r.Method, body)

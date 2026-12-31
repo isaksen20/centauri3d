@@ -28,6 +28,7 @@ func controlLocation(view string) string {
 
 func (a *app) controlRoutes(routes *http.ServeMux) {
 	routes.HandleFunc("GET /admin/control", a.showControl)
+	routes.HandleFunc("POST /admin/control/printer-test", a.testNewPrinter)
 	routes.HandleFunc("GET /admin/control/alerts", a.showControlAlerts)
 	routes.HandleFunc("POST /admin/control/power", a.hostPower)
 	routes.HandleFunc("POST /admin/control/setup", a.finishControlSetup)
@@ -35,6 +36,7 @@ func (a *app) controlRoutes(routes *http.ServeMux) {
 		{"control.css", "text/css; charset=utf-8"},
 		{"control.js", "text/javascript; charset=utf-8"},
 		{"control-toolbar.js", "text/javascript; charset=utf-8"},
+		{"printer-wizard.js", "text/javascript; charset=utf-8"},
 	} {
 		routes.HandleFunc("GET /admin/"+asset.name, func(w http.ResponseWriter, r *http.Request) {
 			data, _ := adminFiles.ReadFile("admin/" + asset.name)
@@ -63,7 +65,30 @@ func (a *app) showControl(w http.ResponseWriter, r *http.Request) {
 	a.credentialMu.RLock()
 	wizard := a.credentials.ControlSetup
 	a.credentialMu.RUnlock()
-	a.renderControl(w, adminData{CSRF: session.CSRF, ControlView: view}, http.StatusOK, wizard)
+	adding := r.URL.Query().Get("add") == "1" && !wizard
+	a.renderControl(w, adminData{CSRF: session.CSRF, ControlView: view, AddingPrinter: adding}, http.StatusOK, wizard || adding)
+}
+
+func (a *app) testNewPrinter(w http.ResponseWriter, r *http.Request) {
+	if !a.controlMutation(w, r) || !adminForm(w, r) {
+		return
+	}
+	select {
+	case a.discovery <- struct{}{}:
+		defer func() { <-a.discovery }()
+	default:
+		fail(w, http.StatusTooManyRequests, "Et søk eller en tilkoblingstest pågår allerede")
+		return
+	}
+	value := r.PostForm.Get
+	d := bridge.Device{Kind: value("kind"), Address: value("address"), Name: value("name"),
+		Key: value("api_key"), Camera: value("camera"), Fingerprint: value("fingerprint")}
+	report, err := a.hub.Probe(d)
+	if err != nil {
+		fail(w, http.StatusUnprocessableEntity, err.Error())
+		return
+	}
+	jsonReply(w, http.StatusOK, report)
 }
 
 func (a *app) renderControl(w http.ResponseWriter, data adminData, status int, wizard bool) {

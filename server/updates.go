@@ -90,14 +90,13 @@ func (a *app) serverUpdateAction(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusBadRequest, "Ukjent oppdateringshandling")
 		return
 	}
-	user, ok := a.checkMaintenancePassword(w, r, action.Password)
-	if !ok {
-		return
-	}
 	if hostPowerAction(action.Action) {
-		a.performHostPower(w, r, action.Action, user)
+		if actor, ok := a.checkMaintenancePassword(w, r, action.Password); ok {
+			a.performHostPower(w, r, action.Action, actor)
+		}
 		return
 	}
+	user := a.administratorName()
 	if action.Action == "start" {
 		if err := a.queueAutoUpdate(action.Version, user); err != nil {
 			fail(w, http.StatusConflict, err.Error())

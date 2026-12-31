@@ -67,9 +67,6 @@ func (a *app) manageNodeAccess(w http.ResponseWriter, r *http.Request) {
 			fail(w, http.StatusBadRequest, "Oppgi nodens administratorpassord")
 			return
 		}
-		if _, ok := a.checkMaintenancePassword(w, r, change.Password); !ok {
-			return
-		}
 		access = &change.NodeAccess
 	}
 	result, err := a.hub.NodeAccess(r.Context(), r.URL.Query().Get("id"), change.NodePassword, access)

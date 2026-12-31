@@ -587,4 +587,5 @@
     <string name="addon_update">Oppdater</string>
     <string name="addon_waiting">Venter på at skriverne skal bli ledige.</string>
     <string name="addon_installing">Installerer oppdateringen.</string>
+    <string name="wizard_test_connection">Test tilkobling</string>
 </resources>

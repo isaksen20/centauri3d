@@ -588,4 +588,5 @@
     <string name="addon_update">Update</string>
     <string name="addon_waiting">Waiting for the printers to become idle.</string>
     <string name="addon_installing">Installing the update.</string>
+    <string name="wizard_test_connection">Test connection</string>
 </resources>

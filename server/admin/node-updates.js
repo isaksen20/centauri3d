@@ -54,10 +54,8 @@
         if (!row) return;
         const submit = accessForm.querySelector("button");
         const payload = Object.fromEntries(["maintenance", "install", "shutdown"].map(name => [name, accessForm.elements[name].checked]));
-        for (const name of ["password", "node_password"]) {
-            payload[name] = accessForm.elements[name].value;
-            accessForm.elements[name].value = "";
-        }
+        payload.node_password = accessForm.elements.node_password.value;
+        accessForm.elements.node_password.value = "";
         submit.disabled = true;
         try {
             const response = await fetch(nodeAccessURL(row), {method: "POST", headers: {
@@ -171,6 +169,11 @@
         document.getElementById("node-action-explanation").textContent = action === "start" ? explanation : explanation + " Skriveren må være ledig.";
         document.getElementById("node-action-submit").textContent = title;
         rebootStatus.textContent = "";
+        const power = action === "reboot" || action === "shutdown";
+        const password = rebootForm.elements.password;
+        document.getElementById("node-power-password").hidden = !power;
+        password.required = power;
+        password.disabled = !power;
         rebootForm.hidden = false;
         dialog.showModal();
     }

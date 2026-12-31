@@ -42,7 +42,6 @@
 </form>
 <form id="server-update-auto" class="stack" method="post" action="/admin/updates/install" hidden>
 {{template "csrf" .}}<input type="hidden" name="version">
-<label>Administratorpassord<input name="password" type="password" maxlength="256" autocomplete="current-password" required></label>
 <button class="primary" name="action" value="start">Last ned og installer oppdateringen</button>
 </form>
 <a href="/admin/updates#updates" class="control-link">Åpne oppdateringer</a>

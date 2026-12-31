@@ -156,7 +156,7 @@ func (h *Hub) List() []Device {
 	}
 	return out
 }
-func (h *Hub) Add(d Device) (Device, error) {
+func preparePrinter(d Device) (Device, error) {
 	d.Address = strings.TrimSpace(d.Address)
 	if d.Kind == "" {
 		d.Kind = "auto"
@@ -184,6 +184,36 @@ func (h *Hub) Add(d Device) (Device, error) {
 			u.Host = net.JoinHostPort(u.Hostname(), "7125")
 			d.Address = u.String()
 		}
+	}
+	return d, nil
+}
+
+// Probe uses the same address and driver validation as Add without saving a printer.
+func (h *Hub) Probe(d Device) (Object, error) {
+	if d.Kind == "marlin" && strings.TrimSpace(d.Key) == "" {
+		address, err := usbPairAddress(d.Address)
+		if err != nil {
+			return nil, err
+		}
+		return Object{"kind": d.Kind, "address": address, "pairing_required": true}, nil
+	}
+	d, err := preparePrinter(d)
+	if err != nil {
+		return nil, err
+	}
+	printer := &Printer{Device: d}
+	defer printer.close()
+	status, err := printer.snapshot()
+	if err != nil {
+		return nil, err
+	}
+	return Object{"kind": d.Kind, "name": d.Name, "address": d.Address, "state": status["state"]}, nil
+}
+
+func (h *Hub) Add(d Device) (Device, error) {
+	d, err := preparePrinter(d)
+	if err != nil {
+		return Device{}, err
 	}
 	p := &Printer{Device: d}
 	if _, err := p.snapshot(); err != nil {
@@ -263,10 +293,13 @@ func (h *Hub) Call(op, id string, data []byte) (any, error) {
 		return h.StartUSBPair(context.Background(), args.Address, args.Name, args.Label)
 	case "usb_pair_status":
 		return h.CheckUSBPair(context.Background(), id)
-	case "add":
+	case "add", "probe":
 		var d Device
 		if err := json.Unmarshal(data, &d); err != nil {
 			return nil, err
+		}
+		if op == "probe" {
+			return h.Probe(d)
 		}
 		return h.Add(d)
 	case "remove":

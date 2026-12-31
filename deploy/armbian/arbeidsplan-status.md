@@ -129,20 +129,20 @@ Oppdateringssidene viser kjørende versjon, Linux-utgave, arkitektur, filnavn og
 
 ## Anslått framdrift i hele planen
 
-Rundt 60 % er et grovt anslag basert på funksjonene og akseptansetestene i de ti fasene. Det er bredere enn status for OTA alene.
+Rundt 70 % er et grovt anslag basert på leveransene og akseptansetestene i de ti fasene.
 
 | Fase | Status |
 |---|---|
-| Baseline og arkitektur | Gjennomgått og dokumentert. Den opprinnelige Pi-feilen har ingen bekreftet rotårsak. |
-| Førstegangsoppsett | Oppsettfil og nettverksoppsett finnes på Pi. FAT-oppsett og fysisk test for Orange Pi gjenstår. |
-| Web, kamera og strøm | Opplastingsfremdrift, fullskjerm og strømstyring finnes. Maskinvarematrisen gjenstår. |
-| OTA og migrering | Signert nedlasting, aktivering og tilbakeføring ved oppstartsfeil er testet. Pakkeavbrudd, bred migrering og APT-kanal gjenstår. |
-| Varsler og oppdatering | Web og Android viser status. Android har handlinger mot den parede serveren. Varselmottak ved neste forbindelse fungerer uten en skytjeneste. |
-| Skriverveiviser og USB | Marlin via OctoPrint kjører på fysisk Pi. Felles veiviser og RepRapFirmware gjenstår. |
-| Klipper | Moonraker på nett og lokalt oppdaget. Direkte USB og fysisk Klipper-test gjenstår. |
-| Tillegg | Katalog og status finnes. Webstyrt installasjon og livssyklus gjenstår. |
-| OctoPrint-plugins og terminal | Terminal med egen Linux-pålogging er testet. Pluginintegrasjon gjenstår. |
-| Sluttesting og publisering | 0.3.27 er publisert. 0.3.28 er en lokal testpakke. Fysisk akseptansetest og samlet OS-test gjenstår. |
+| Baseline og arkitektur | Gjennomgått og dokumentert. |
+| Førstegangsoppsett | Oppsettfil, Wi-Fi og fysisk Pi-test. Orange Pi-oppsett og maskinvaretester gjenstår. |
+| Web, kamera og strøm | Opplastingsfremdrift, fullskjerm, sentral kamerajustering og strømstyring finnes. |
+| OTA og migrering | Signerte pakker, kø, aktivering og tilbakeføring er implementert. Pi-oppdatering 0.3.31 er testet fysisk. Bred migrasjons- og avbruddstest samt APT-kanal gjenstår. |
+| Varsler og oppdatering | Web og Android kan starte oppdatering på hovedserver og godkjente noder. Bjellen viser også tilleggsoppdateringer. |
+| Skriverveiviser og USB | Veiviser og statusprobe i web og Android. Marlin via OctoPrint er testet på fysisk Pi. RepRapFirmware og full skriverprofil gjenstår. |
+| Klipper | Støtte for nettverk og lokal Moonraker. Fysisk Klipper over USB gjenstår. |
+| Tillegg | Katalog, installasjonsveiledning og styrte oppdateringer fra GUI og Android. Samlet installasjon og avinstallering gjenstår. |
+| OctoPrint-plugins og terminal | Terminal med separat Linux-pålogging og SSH-snarvei. Pluginmatrise og bredere integrasjon gjenstår. |
+| Sluttesting og publisering | Signerte APK- og Debian-utgivelser. Fysisk akseptansetest av flere kort og samlet OS-test gjenstår. |
 
 ## Vedlikehold av hovedserver og skrivernoder fra Android
 
@@ -175,3 +175,10 @@ Firefox viste den ekte Cockpit-innloggingen inne på terminalsiden og verifisert
 ## Oppdateringer for tillegg
 
 Bjellen og Oppdateringer i nett og Android viser kvalifiserte pakker på hovedserveren og på noder med vedlikeholdstilgang. Installasjon krever administratorbekreftelse, og for en node også delegert installasjonstilgang. Oppdateringsagenten tillater bare Bubblewrap, µStreamer, OctoPrint og OrcaSlicer. Bubblewrap og µStreamer bruker lokale Debian-kilder. OctoPrint bruker en nyere Centauri3D USB-pakke fra konfigurert APT-kilde eller den signerte utgivelseslisten. En slik signert ARM64-pakke kan legges ved utgivelsen med `CENTAURI_USB_RELEASE_DEB`. OrcaSlicer bruker Debian-kilden eller den godkjente AppImage-utgaven med arkitekturspesifikk sjekksum. Integrasjonstesten simulerte en pågående utskrift på en node, bekreftet venting og kontrollerte at varselet forsvant etter installasjon på noden.
+
+
+## Aktiv økt for oppdateringer og ordinære innstillinger
+
+Web bruker den innloggede økten og CSRF-kontrollen. Android bruker eksisterende paring. Oppdateringer og lagring av kamerainnstillinger bruker disse øktene uten å etterspørre hovedserverens passord på nytt. Godkjenning av endrede nodetilganger krever fortsatt nodens legitimasjon. Vedlikeholdslås og verifisering av pakker brukes som før.
+
+Skriverveiviseren kan åpnes etter førstegangsoppsettet. Web og Android deler en tilkoblingstest som bruker den samme adresse- og drivervalideringen som registrering av en ny skriver. Testen lagrer ingen skriver. En USB-node godkjennes fortsatt med den eksisterende paringen.

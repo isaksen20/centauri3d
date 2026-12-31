@@ -64,10 +64,10 @@ func (r *Remote) NodeAccess(id string) (string, error) {
 	return string(data), err
 }
 
-func (r *Remote) SetNodeAccess(id, password, nodePassword string, maintenance, install, shutdown bool) error {
+func (r *Remote) SetNodeAccess(id, nodePassword string, maintenance, install, shutdown bool) error {
 	data, err := json.Marshal(map[string]any{
-		"password": password, "node_password": nodePassword,
-		"maintenance": maintenance, "install": install, "shutdown": shutdown,
+		"node_password": nodePassword,
+		"maintenance":   maintenance, "install": install, "shutdown": shutdown,
 	})
 	if err != nil {
 		return err
@@ -77,7 +77,11 @@ func (r *Remote) SetNodeAccess(id, password, nodePassword string, maintenance, i
 }
 
 func (r *Remote) maintenanceAction(path, action, version, password string) error {
-	data, err := json.Marshal(struct{ Action, Version, Password string }{action, version, password})
+	data, err := json.Marshal(struct {
+		Action   string `json:"action"`
+		Version  string `json:"version"`
+		Password string `json:"password,omitempty"`
+	}{action, version, password})
 	if err != nil {
 		return err
 	}
@@ -85,8 +89,8 @@ func (r *Remote) maintenanceAction(path, action, version, password string) error
 	return err
 }
 
-func (r *Remote) InstallAddonUpdate(node, addon, password string) error {
-	data, err := json.Marshal(map[string]string{"node": node, "addon": addon, "password": password})
+func (r *Remote) InstallAddonUpdate(node, addon string) error {
+	data, err := json.Marshal(map[string]string{"node": node, "addon": addon})
 	if err != nil {
 		return err
 	}

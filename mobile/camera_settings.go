@@ -11,12 +11,11 @@ func (r *Remote) CameraSettings(id string) (string, error) {
 	return string(data), err
 }
 
-func (r *Remote) SaveCameraSettings(id, values, password string, reset bool) (string, error) {
+func (r *Remote) SaveCameraSettings(id, values string, reset bool) (string, error) {
 	payload := struct {
-		Values   json.RawMessage `json:"values,omitempty"`
-		Password string          `json:"password"`
-		Reset    bool            `json:"reset,omitempty"`
-	}{Password: password, Reset: reset}
+		Values json.RawMessage `json:"values,omitempty"`
+		Reset  bool            `json:"reset,omitempty"`
+	}{Reset: reset}
 	if !reset {
 		payload.Values = json.RawMessage(values)
 	}

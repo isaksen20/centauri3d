@@ -64,6 +64,7 @@ type adminData struct {
 	ControlLogin              bool
 	CameraLogin               bool
 	ControlView               string
+	AddingPrinter             bool
 	User, CSRF, Notice, Error string
 	Address, API, Fingerprint string
 	RemoteAddress             string
@@ -610,6 +611,7 @@ func (a *app) adminAction(w http.ResponseWriter, r *http.Request) {
 	}
 	if value("control_setup") == "1" && (value("action") == "add" || value("action") == "discover") {
 		data.ControlView = controlView(value("view"))
+		data.AddingPrinter = value("adding_printer") == "1"
 		a.renderControl(w, data, code, true)
 		return
 	}

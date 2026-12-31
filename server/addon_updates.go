@@ -262,16 +262,13 @@ func (a *app) addonUpdatesAPI(w http.ResponseWriter, r *http.Request) {
 		jsonReply(w, http.StatusOK, a.allAddonUpdates(r.Context()))
 		return
 	}
-	var payload struct{ Addon, Node, Password string }
+	var payload struct{ Addon, Node string }
 	if json.NewDecoder(http.MaxBytesReader(w, r.Body, 2048)).Decode(&payload) != nil {
 		fail(w, http.StatusBadRequest, "Ugyldig oppdateringsforespørsel")
 		return
 	}
 	if _, ok := managedAddon(payload.Addon); !ok {
 		fail(w, http.StatusBadRequest, "Ukjent tillegg")
-		return
-	}
-	if _, ok := a.checkMaintenancePassword(w, r, payload.Password); !ok {
 		return
 	}
 	if err := a.requestAddonUpdate(payload.Addon, payload.Node, r); err != nil {
