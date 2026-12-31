@@ -641,4 +641,10 @@
     <string name="profile_heated_chamber">Oppvarmet kammer</string>
     <string name="profile_remove">Fjern profil</string>
     <string name="profile_remove_confirm">Fjerne den lagrede profilen for denne skriveren?</string>
+    <string name="profile_fetch">Hent forslag</string>
+    <string name="profile_use">Bruk forslag</string>
+    <string name="profile_review">Bruk de oppgitte verdiene i skjemaet og kontroller dem før du lagrer.</string>
+    <string name="profile_source_moonraker">Moonraker (aksevandring)</string>
+    <string name="profile_source_octoprint">Aktiv OctoPrint-profil</string>
+    <string name="profile_source_elegoo">ELEGOO (modellspesifikasjon)</string>
 </resources>

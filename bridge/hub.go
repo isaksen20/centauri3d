@@ -352,6 +352,8 @@ func (h *Hub) Call(op, id string, data []byte) (any, error) {
 	switch op {
 	case "status":
 		return p.snapshot()
+	case "printer_profile_suggest":
+		return p.suggestProfile()
 	case "files":
 		return p.files()
 	case "canvas":

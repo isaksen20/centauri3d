@@ -53,10 +53,14 @@ func validateProfile(profile PrinterProfile) error {
 	default:
 		return errors.New("Velg en gyldig kinematikk")
 	}
-	if utf8.RuneCountInString(profile.Model) > 100 || strings.ContainsFunc(profile.Model, unicode.IsControl) {
+	if !validProfileModel(profile.Model) {
 		return errors.New("Modellnavnet kan ha inntil 100 tegn")
 	}
 	return nil
+}
+
+func validProfileModel(model string) bool {
+	return utf8.RuneCountInString(model) <= 100 && !strings.ContainsFunc(model, unicode.IsControl)
 }
 
 // UpdateProfile checks the live print state under the same lock as printer

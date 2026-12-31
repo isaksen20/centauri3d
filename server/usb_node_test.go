@@ -54,6 +54,17 @@ func TestUSBNodeAllowsOnlyEnrolledKeyAndPrinterAPI(t *testing.T) {
 	}
 }
 
+func TestUSBProfileRelayIsReadOnly(t *testing.T) {
+	if !usbAPIAllowed(http.MethodGet, "/api/printerprofiles") {
+		t.Fatal("reading OctoPrint printer profiles should be supported")
+	}
+	for _, method := range []string{http.MethodPost, http.MethodPatch, http.MethodDelete} {
+		if usbAPIAllowed(method, "/api/printerprofiles") || usbAPIAllowed(method, "/api/printerprofiles/test") {
+			t.Fatalf("relay exposed %s for OctoPrint profiles", method)
+		}
+	}
+}
+
 func TestSerialPortMustBeUSB(t *testing.T) {
 	for _, port := range []string{"/dev/ttyACM0", "/dev/ttyUSB12", "/dev/serial/by-id/test", "/dev/serial/by-path/test"} {
 		if !isUSBPort(port) {

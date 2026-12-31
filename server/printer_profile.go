@@ -70,6 +70,18 @@ func (a *app) printerProfile(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+func (a *app) suggestPrinterProfile(w http.ResponseWriter, r *http.Request) {
+	if !a.controlMutation(w, r) {
+		return
+	}
+	result, err := a.hub.Call("printer_profile_suggest", r.URL.Query().Get("id"), nil)
+	if err != nil {
+		fail(w, http.StatusUnprocessableEntity, err.Error())
+		return
+	}
+	jsonReply(w, http.StatusOK, result)
+}
+
 func profileFromForm(values url.Values) *bridge.PrinterProfile {
 	read := func(key string) float64 {
 		value, err := strconv.ParseFloat(strings.ReplaceAll(strings.TrimSpace(values.Get(key)), ",", "."), 64)

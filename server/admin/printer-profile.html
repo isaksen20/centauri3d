@@ -17,8 +17,13 @@
 <p class="muted">Bruk målene fra skriverens spesifikasjoner. Profilen beskriver byggevolumet i Centauri3D. Skriveren bruker sine egne grenser for bevegelse og temperatur.</p>
 {{if .Saved}}<p class="message" role="status">Skriverprofilen er lagret.</p>{{end}}
 {{if .Error}}<p class="message error" role="alert">{{.Error}}</p>{{end}}
-<form class="stack" method="post" id="printer-profile">
+<form class="stack" method="post" id="printer-profile" data-suggest="/admin/printer-profile/suggest?id={{.Printer.ID}}">
 {{template "csrf" .}}
+<div>
+<button type="button" id="profile-fetch">Hent forslag</button>
+<button type="button" id="profile-use" hidden>Bruk forslag</button>
+</div>
+<p id="profile-source" class="muted" role="status" hidden></p>
 <div class="fields">
 <label>Produsent og modell<input name="model" value="{{.Values.Get "model"}}" maxlength="100"></label>
 <label>Bredde X (mm)<input name="x" value="{{.Values.Get "x"}}" type="number" min="1" max="3000" step="any" required></label>

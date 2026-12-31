@@ -1595,6 +1595,10 @@ public final class MainActivity extends Activity {
         scaffold("printer-profile",item.optString("name"),getString(R.string.printer_profile),this::showPrinters);
         LinearLayout section=card(body);
         paragraph(section,getString(R.string.profile_hint));
+        Button fetchSuggestion=full(section,getString(R.string.profile_fetch),false,() -> {});
+        TextView sourceLabel=text("",13,MUTED,false);
+        sourceLabel.setVisibility(View.GONE);
+        section.addView(sourceLabel);
         EditText model=input(section,getString(R.string.profile_model),"",profile.optString("model"),false);
         LinearLayout dimensions=row();
         EditText[] sizes=new EditText[3];
@@ -1656,6 +1660,37 @@ public final class MainActivity extends Activity {
         shape.setOnItemSelectedListener(selection);
         origin.setOnItemSelectedListener(selection);
         preview.run();
+        fetchSuggestion.setOnClickListener(view -> {
+            long openPage=page;
+            operation(getString(R.string.profile_fetch),
+                    () -> new JSONObject(call(mode,"printer_profile_suggest",id,null)), report -> {
+                        if (page!=openPage) return;
+                        JSONObject fields=report.getJSONObject("fields");
+                        String source=profileSource(report.optString("source"));
+                        String suggested=fields.has("x")? source+" · "+fields.optString("x")+" × "+fields.optString("y")
+                                +" × "+fields.optString("z")+" mm":source;
+                        new AlertDialog.Builder(this).setTitle(R.string.profile_fetch)
+                                .setMessage(suggested+"\n\n"+getString(R.string.profile_review))
+                                .setNegativeButton(R.string.avbryt,null)
+                                .setPositiveButton(R.string.profile_use,(dialog,which) -> {
+                                    if (fields.has("model")) model.setText(fields.optString("model"));
+                                    for (int i=0;i<axes.length;i++) {
+                                        if (fields.has(axes[i])) sizes[i].setText(fields.optString(axes[i]));
+                                    }
+                                    selectProfileSuggestion(shape,shapes,fields.optString("shape"));
+                                    selectProfileSuggestion(origin,origins,fields.optString("origin"));
+                                    if (fields.has("kinematics"))
+                                        selectProfileSuggestion(mechanics,kinematics,fields.optString("kinematics"));
+                                    if (fields.has("extruders")) extruders.setText(fields.optString("extruders"));
+                                    if (fields.has("nozzle")) nozzle.setText(fields.optString("nozzle"));
+                                    if (fields.has("heated_bed")) bed.setChecked(fields.optBoolean("heated_bed"));
+                                    if (fields.has("heated_chamber")) chamber.setChecked(fields.optBoolean("heated_chamber"));
+                                    sourceLabel.setText(suggested);
+                                    sourceLabel.setVisibility(View.VISIBLE);
+                                    preview.run();
+                                }).show();
+                    });
+        });
         full(section,getString(R.string.lagre),true,() -> {
             JSONObject draft=json("model",value(model),"x",profileDecimal(sizes[0]),"y",profileDecimal(sizes[1]),
                     "z",profileDecimal(sizes[2]),"shape",shapes[shape.getSelectedItemPosition()],
@@ -1667,6 +1702,21 @@ public final class MainActivity extends Activity {
         if (stored!=null) full(section,getString(R.string.profile_remove),false,() -> confirm(getString(R.string.profile_remove),
                 getString(R.string.profile_remove_confirm),() -> operation(getString(R.string.profile_remove),
                         () -> call(mode,"printer_profile",id,json("profile",JSONObject.NULL)),reply -> showPrinters())));
+    }
+
+    private String profileSource(String source) {
+        switch (source) {
+            case "cc1": return "CC1";
+            case "elegoo_cc1_specs": return getString(R.string.profile_source_elegoo);
+            case "moonraker": return getString(R.string.profile_source_moonraker);
+            case "octoprint": return getString(R.string.profile_source_octoprint);
+            default: return getString(R.string.skriver);
+        }
+    }
+
+    private void selectProfileSuggestion(Spinner spinner,String[] choices,String value) {
+        int position=Arrays.asList(choices).indexOf(value);
+        if (position>=0) spinner.setSelection(position);
     }
 
     private EditText profileNumber(LinearLayout form,String label,JSONObject profile,String key,boolean decimal) {

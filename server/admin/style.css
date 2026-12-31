@@ -44,3 +44,5 @@ dl{margin:0 0 12px}dl div{display:flex;justify-content:space-between;border-bott
 .profile-plate.center span{bottom:50%;left:50%}
 .profile-page{max-width:790px;margin:auto;padding:24px 16px}
 .profile-page #printer-profile{margin:12px 0}
+
+.profile-page [hidden]{display:none}

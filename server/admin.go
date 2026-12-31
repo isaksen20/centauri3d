@@ -133,6 +133,7 @@ func (a *app) adminRoutes() http.Handler {
 	})
 	routes.HandleFunc("GET /admin/printer-profile", a.printerProfile)
 	routes.HandleFunc("POST /admin/printer-profile", a.printerProfile)
+	routes.HandleFunc("POST /admin/printer-profile/suggest", a.suggestPrinterProfile)
 	routes.HandleFunc("GET /admin/printer-profile.js", func(w http.ResponseWriter, r *http.Request) {
 		script, _ := adminFiles.ReadFile("admin/printer-profile.js")
 		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")

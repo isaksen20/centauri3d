@@ -212,3 +212,13 @@ Centauri3D kan lagre en valgfri profil per registrerte skriver. Profilen finnes 
 Den første leveransen av profiler bruker manuelle mål. Forslag fra skriveren, forskyvninger og en egen RepRapFirmware-adapter er videre arbeid. Go-testene dekker eldre registreringer, validering, bevaring ved navnebytte og sperre under en pauset utskrift. Firefox med simulert Moonraker bekreftet forhåndsvisning, lagring, sperre under utskrift og fjerning.
 
 Android-emulatoren bekreftet at et lagret byggevolum åpnes, at forhåndsvisningen oppdateres når Z endres, og at målet lagres gjennom den lokale broen.
+
+## Forslag til skriverprofil
+
+**Hent forslag** og **Bruk forslag** er tilgjengelig på skriverprofilen i Centauri3D Control og Android. Hentingen leser en fast kilde for den valgte skriveren. Bruk av forslaget fyller inn de oppgitte feltene i skjemaet. Lagring krever fortsatt at brukeren velger **Lagre** og at skriveren er ledig.
+
+- Den fysiske CC1-en oppga et avvikende `XYZsize`. Centauri3D identifiserer modellen via skriveren og viser ELEGOOs spesifikasjon på 256 × 256 × 256 mm for Centauri Carbon. [ELEGOO](https://www.elegoo.com/products/centauri-carbon)
+- Moonraker oppgir aksevandring og støttede konfigurasjonsfelt. Skjemaet merker målene som aksevandring, siden faktisk utskriftsområde må kontrolleres. [Moonraker](https://moonraker.readthedocs.io/en/stable/printer_objects/)
+- OctoPrint bruker aktiv skriveprofil, med unntak av den generiske fabrikkprofilen. Nyere USB-noder kan hente profilen via godkjent paring. Reléet tillater kun lesing av profillisten. [OctoPrint](https://docs.octoprint.org/en/main/api/printerprofiles.html)
+
+Go-testene kontrollerer ufullstendige svar, OctoPrints aktive profil og lesetilgangen på USB-noden. Firefox og Android-emulatoren bekreftet at forslaget må godkjennes før feltene fylles ut og at godkjenning alene ikke lagrer profilen.

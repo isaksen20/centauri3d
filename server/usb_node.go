@@ -133,7 +133,7 @@ func usbAPIAllowed(method, endpoint string) bool {
 	switch endpoint {
 	case "/api/job":
 		return method == http.MethodGet || method == http.MethodPost
-	case "/api/printer", "/api/connection":
+	case "/api/printer", "/api/connection", "/api/printerprofiles":
 		return method == http.MethodGet
 	case "/api/printer/printhead", "/api/printer/tool", "/api/printer/bed", "/api/printer/chamber":
 		return method == http.MethodPost
