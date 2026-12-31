@@ -41,6 +41,11 @@ func publicPairAddress(ctx context.Context, port string) (string, error) {
 
 func newInvitation(dir, address string) (lanpair.Invitation, error) {
 	if address == "" {
+		port := defaultPort
+		var settings adminSettings
+		if err := readJSONFile(filepath.Join(dir, "server-settings.json"), &settings); err == nil && settings.APIPort != "" {
+			port = settings.APIPort
+		}
 		nets := lanpair.Interfaces()
 		if len(nets) == 0 {
 			return lanpair.Invitation{}, errors.New("Fant ingen lokal IPv4-adresse. Oppgi -address IP:port")
@@ -48,11 +53,11 @@ func newInvitation(dir, address string) (lanpair.Invitation, error) {
 		if len(nets) > 1 {
 			var choices []string
 			for _, n := range nets {
-				choices = append(choices, net.JoinHostPort(n.IP.String(), defaultPort))
+				choices = append(choices, net.JoinHostPort(n.IP.String(), port))
 			}
 			return lanpair.Invitation{}, fmt.Errorf("Serveren har flere lokaladresser. Velg -address: %s", strings.Join(choices, ", "))
 		}
-		address = net.JoinHostPort(nets[0].IP.String(), defaultPort)
+		address = net.JoinHostPort(nets[0].IP.String(), port)
 	}
 	if !lanpair.ValidAddress(address) {
 		return lanpair.Invitation{}, errors.New("Oppgi en privat IPv4-adresse med port")

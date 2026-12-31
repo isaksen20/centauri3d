@@ -25,6 +25,7 @@ for arch in amd64 arm64; do
     install -d "$staging/DEBIAN" "$staging/usr/bin" "$staging/usr/lib/systemd/system" \
         "$staging/usr/share/centauri3d" "$staging/usr/share/lintian/overrides" "$doc" "$staging/usr/share/man/man1"
     install -m 0755 "dist/centauri3d-linux-$arch" "$staging/usr/bin/centauri3d"
+    install -m 0644 deploy/armbian/usrwificonfig.txt "$doc/usrwificonfig.txt"
     install -m 0755 deploy/desktop/centauri3d-panel "$staging/usr/bin/centauri3d-panel"
     install -D -m 0755 deploy/failure/install "$staging/usr/lib/centauri3d/install-failure-detection"
     install -D -m 0755 deploy/terminal/enable "$staging/usr/lib/centauri3d/terminal/enable"

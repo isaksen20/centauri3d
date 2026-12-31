@@ -208,6 +208,15 @@
 <label class="tick"><input type="checkbox" name="discovery" {{if .Settings.Discovery}}checked{{end}}> Vis serveren i appens LAN-søk</label>
 <button class="primary" name="action" value="settings">Lagre innstillinger</button>
 </form>
+<h4>Nettverk</h4>
+<p>Aktiv app-port {{.API}} · <a href="{{.PanelURL}}">{{.PanelURL}}</a></p>
+{{if .NetworkNotice}}<p class="message error" role="alert">{{.NetworkNotice}}</p>{{else if .NetworkPending}}<p class="muted">En endring venter på omstart av Centauri3D.</p>{{end}}
+<form class="stack" method="post" action="/admin/action">{{template "csrf" .}}
+<label>App-port (TCP)<input type="number" name="api_port" min="1024" max="65535" step="1" value="{{if .Settings.APIPort}}{{.Settings.APIPort}}{{else}}{{.API}}{{end}}" {{if .APIPortFixed}}readonly{{end}} required><small>{{if .APIPortFixed}}Porten styres av oppstartsvalget -listen.{{else}}Standard er 8553. Bruk den valgte porten ved paring og videresending i ruteren.{{end}}</small></label>
+<label>Lokal HTTPS-adresse<input name="https_address" value="{{with .Settings.PanelHost}}https://{{.}}:8554/{{end}}" placeholder="https://verksted.local:8554/" maxlength="100"><small>Gi hver enhet sitt eget .local-navn. Tomt felt bruker Centauri3Ds vanlige navn. Kontrollpanelet bruker port 8554 som standard.</small></label>
+<button class="primary" name="action" value="network-settings">Lagre nettverk</button>
+</form>
+{{if .PanelFingerprint}}<details><summary>Sertifikat for lokal HTTPS-adresse</summary><p>SHA-256 <code>{{.PanelFingerprint}}</code></p></details>{{end}}
 </article>
 <article>
 <h3>Brukernavn og passord</h3>
@@ -353,7 +362,7 @@
 <article>
 <h3>Første oppstart</h3>
 <p>Installer Debian-pakken for serveren din. Velg <strong>amd64</strong> for Intel/AMD eller <strong>arm64</strong> for et 64-bit Raspberry Pi-system.</p>
-<p>Åpne <strong>Centauri3D</strong> fra startmenyen eller <strong>Launch</strong> i Discover. Fra hjemmenettet kan du bruke <strong>https://centauri3d.local:8554/</strong>. Hvis navnet ikke virker, bruk serverens lokale IP med port 8554. Ved ny installasjon viser veiviseren hvordan du henter engangskoden og velger brukernavn og passord. Du kan kontrollere nettleserens sertifikat mot fingeravtrykket som vises sammen med oppsettskoden.</p>
+<p>Åpne <strong>Centauri3D</strong> fra startmenyen eller <strong>Launch</strong> i Discover. Kontrollpanelet er tilgjengelig på hjemmenettet via <a href="{{.PanelURL}}">{{.PanelURL}}</a> eller serverens lokale IP med port 8554. Nettverksinnstillingene viser fingeravtrykket til et egendefinert HTTPS-navn. Ved ny installasjon viser veiviseren hvordan du henter engangskoden og velger brukernavn og passord.</p>
 <h3>Lokal tilgang</h3>
 <p>Legg til skriveren under <a href="#printers">Skrivere</a>{{if .USBAvailable}}<a href="/admin/usb">Serverrolle</a>{{end}}. Bruk søk eller skriv inn skriverens IP. En telefon på hjemmenettet kan bruke den lokale QR-koden. Android-appen kan også koble seg direkte til skriveren i lokalmodus.</p>
 <h3>Tilgang fra mobilnett</h3>

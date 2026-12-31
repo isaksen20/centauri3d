@@ -35,11 +35,14 @@ WIFI_PASSWORD=
 WIFI_COUNTRY=NO
 USERNAME=
 PASSWORD=
+API_PORT=8553
+HTTPS_ADDRESS=
 ```
 
 - Skriv nettverksnavnet og Wi-Fi-passordet rett etter `=` ved bruk av WPA2-Personal. Tegn som `#`, `=` og anførselstegn inne i feltet er en del av verdien. Bruk riktig landkode. Ved Ethernet lar du navn og Wi-Fi-passord stå tomme.
 - Velg Centauri3D-brukernavn og passord på minst 12 tegn. Disse gjelder Centauri3D. Eventuell Linux-bruker opprettes via Armbians lokale konsoll.
-- Sett inn kortet og start Pi-en. Etter oppstart åpner du **https://centauri3d.local:8554/** fra en annen enhet på lokalnettet og logger inn med brukeren fra filen. Hvis lokalnavnet ikke virker, bruk IP-adressen fra ruterens klientliste. Serveren bruker et eget sertifikat som kan bekreftes med `sudo centauri3d fingerprint -data /var/lib/centauri3d` på Pi-en.
+- Sett `API_PORT` til porten appen skal bruke. Standard er 8553. Når flere servere skal nås utenfra, videresender du en egen TCP-port til hver server i ruteren. For eksempel kan du bruke 8553 til hovedserveren og 8653 til en annen server.
+- Sett `HTTPS_ADDRESS=https://verksted.local:8554/` for å gi enheten en egen nettleseradresse. Feltet kan stå tomt for automatisk navn. Åpne adressen eller serverens lokale IP med port 8554 og logg inn. Under **Innstillinger → Server → Nettverk** kan du endre begge verdiene og sjekke fingeravtrykket for et egendefinert HTTPS-navn. Aktiver endringene med `sudo systemctl restart centauri3d` eller ved å starte enheten på nytt.
 - Hvis Wi-Fi ikke får adresse, kan du slå av enheten og rette filen på PC-en, eller bruke Ethernet med tomme Wi-Fi-felt. Sjekk eventuelt `sudo journalctl -b -u centauri3d-image-setup` på konsollen. Mens administratoroppsettet venter, er Centauri3D bare tilgjengelig fra selve enheten.
 - Etter vellykket import erstattes filen med en tom mal. Flash-lagring kan fortsatt inneholde rester av tidligere innhold. Oppbevar minnekortet forsvarlig.
 

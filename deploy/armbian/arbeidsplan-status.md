@@ -226,3 +226,7 @@ Go-testene kontrollerer ufullstendige svar, OctoPrints aktive profil og lesetilg
 ## Forskyvning av nullpunkt
 
 Skriverprofilen kan lagre X- og Y-forskyvning fra hjørnet foran til venstre eller fra platens sentrum. Positive verdier går mot høyre og bakover. Prikken i forhåndsvisningen markerer nullpunktet, også når det ligger utenfor byggeplaten. **Nullstill forskyvning** tømmer feltene før lagring. Eldre profiler og tomme felt bruker 0 mm. Forskyvningen beskriver byggeplaten i Centauri3D. Fastvaren og Orca-profilene bruker sine egne koordinater.
+
+## Port og lokalt HTTPS-navn
+
+Førstegangsoppsettet fra minnekort leser `API_PORT` og `HTTPS_ADDRESS`. De samme valgene finnes under **Innstillinger → Server → Nettverk** og aktiveres ved omstart. Lokal oppdagelse og QR-kodene bruker den aktive app-porten. Avahi annonserer det valgte .local-navnet. Nettleserpanelet bruker et eget sertifikat for dette navnet og beholder det opprinnelige sertifikatet på localhost. Appen og nodeparingene fortsetter med sitt eksisterende sertifikat.

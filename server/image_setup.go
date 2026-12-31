@@ -26,6 +26,7 @@ var linuxUserPattern = regexp.MustCompile(`^[a-z][a-z0-9_-]{1,30}$`)
 
 type imageConfig struct {
 	user, password, ssid, wifiPassword, country, linuxUser, linuxPassword string
+	apiPort, httpsAddress                                                 string
 }
 
 func readImageConfig(reader io.Reader) (imageConfig, error) {
@@ -38,6 +39,7 @@ func readImageConfig(reader io.Reader) (imageConfig, error) {
 		"USERNAME": &config.user, "PASSWORD": &config.password, "WIFI_SSID": &config.ssid,
 		"WIFI_PASSWORD": &config.wifiPassword, "WIFI_COUNTRY": &config.country,
 		"LINUX_USERNAME": &config.linuxUser, "LINUX_PASSWORD": &config.linuxPassword,
+		"API_PORT": &config.apiPort, "HTTPS_ADDRESS": &config.httpsAddress,
 	}
 	for i, line := range strings.Split(strings.TrimPrefix(string(raw), "\uFEFF"), "\n") {
 		line = strings.TrimSuffix(line, "\r")
@@ -53,6 +55,11 @@ func readImageConfig(reader io.Reader) (imageConfig, error) {
 		*field = value
 		delete(fields, strings.TrimSpace(name))
 	}
+	port, host, err := parseServerNetwork(config.apiPort, config.httpsAddress)
+	if err != nil {
+		return imageConfig{}, fmt.Errorf("%s: %w", imageConfigName, err)
+	}
+	config.apiPort, config.httpsAddress = port, host
 	if config.user == "" && config.password == "" && config.ssid == "" && config.wifiPassword == "" &&
 		config.linuxUser == "" && config.linuxPassword == "" {
 		return imageConfig{}, nil
@@ -94,7 +101,7 @@ func imageCountryCode(code string) bool {
 	return strings.Contains(string(database), "\n"+code+"\t")
 }
 
-func importImageCredentials(dir, user string, input io.Reader) error {
+func importImageCredentials(dir, user string, input io.Reader, port, address string) error {
 	password, err := io.ReadAll(io.LimitReader(input, 257))
 	if err != nil || !utf8.Valid(password) || !validNewCredentials(user, string(password), string(password)) {
 		return errors.New("ugyldig administratoroppsett")
@@ -106,6 +113,19 @@ func importImageCredentials(dir, user string, input io.Reader) error {
 	}
 	if !current.Setup {
 		return errors.New("administrator finnes allerede")
+	}
+	port, host, err := parseServerNetwork(port, address)
+	if err != nil {
+		return err
+	}
+	settingsPath := filepath.Join(dir, "server-settings.json")
+	settings := adminSettings{Name: "Centauri3D", Discovery: true}
+	if err := readJSONFile(settingsPath, &settings); err != nil && !os.IsNotExist(err) {
+		return err
+	}
+	settings.APIPort, settings.PanelHost = port, host
+	if err := writeJSONFile(settingsPath, settings); err != nil {
+		return err
 	}
 	next := newCredentials(user, string(password))
 	next.ControlSetup = true
@@ -194,7 +214,6 @@ func waitImageWiFi(name string) bool {
 }
 
 func configureImage(dir, boot, renderer string) error {
-	const templatePath = "/usr/local/share/centauri3d-image/usrwificonfig.txt"
 	configPath := filepath.Join(boot, imageConfigName)
 	// Refuse to process a copy under an unmounted FAT mount point.
 	if err := exec.Command("mountpoint", "-q", boot).Run(); err != nil {
@@ -217,7 +236,10 @@ func configureImage(dir, boot, renderer string) error {
 	if err := readJSONFile(filepath.Join(dir, "credentials.json"), &current); err != nil {
 		return err
 	}
-	template, err := os.ReadFile(templatePath)
+	template, err := os.ReadFile("/usr/share/doc/centauri3d/usrwificonfig.txt")
+	if os.IsNotExist(err) {
+		template, err = os.ReadFile("/usr/local/share/centauri3d-image/usrwificonfig.txt")
+	}
 	if err != nil {
 		return err
 	}
@@ -233,7 +255,7 @@ func configureImage(dir, boot, renderer string) error {
 			}
 		}
 		cmd := exec.Command("runuser", "-u", "centauri3d", "--", "/usr/bin/centauri3d",
-			"image-credentials", "-data", dir, "-user", config.user)
+			"image-credentials", "-data", dir, "-user", config.user, "-api-port", config.apiPort, "-https-address", config.httpsAddress)
 		cmd.Stdin = strings.NewReader(config.password)
 		if err := cmd.Run(); err != nil {
 			return errors.New("kunne ikke lagre første administrator")

@@ -84,6 +84,14 @@ type app struct {
 	browserSessions     map[string]browserSession
 	started             time.Time
 	apiPort             string
+	apiPortFixed        bool
+	apiBindHost         string
+	apiPortNotice       string
+	configuredPanelHost string
+	activePanelHost     string
+	panelPort           string
+	panelNotice         string
+	panelFingerprint    string
 	pairingMu           sync.Mutex
 	sync.Mutex
 	sessions    map[string]session
@@ -161,6 +169,8 @@ func main() {
 	renderer := f.String("renderer", "", "Netplan-backend i minnekortbildet")
 	manifest := f.String("manifest", "", "Signert oppdateringsliste")
 	address := f.String("address", "", "Lokal IP:port for en engangskode")
+	apiPort := f.String("api-port", "", "App-port for minnekortoppsett")
+	httpsAddress := f.String("https-address", "", "Lokal HTTPS-adresse for minnekortoppsett")
 	f.Parse(os.Args[2:])
 	var err error
 	switch mode {
@@ -182,11 +192,13 @@ func main() {
 			err = initServer(*data, *user)
 		}
 	case "serve":
-		err = serve(*data, *listen, *adminListen, *imageLocal)
+		fixedPort := false
+		f.Visit(func(option *flag.Flag) { fixedPort = fixedPort || option.Name == "listen" })
+		err = serve(*data, *listen, *adminListen, *imageLocal, fixedPort)
 	case "image-setup":
 		err = configureImage(*data, *imageBoot, *renderer)
 	case "image-credentials":
-		err = importImageCredentials(*data, *user, os.Stdin)
+		err = importImageCredentials(*data, *user, os.Stdin, *apiPort, *httpsAddress)
 	case "pair-code":
 		err = printInvitation(*data, *address)
 	case "fingerprint":
@@ -317,7 +329,7 @@ func serverFingerprint(dir string) (string, error) {
 	h := sha256.Sum256(cert.Bytes)
 	return strings.ToUpper(hex.EncodeToString(h[:])), nil
 }
-func serve(dir, listen, adminListen string, imageLocal bool) error {
+func serve(dir, listen, adminListen string, imageLocal, fixedPort bool) error {
 	a := &app{updates: updates.ServerChecker(), directory: dir, sessions: make(map[string]session), limit: make(map[string]quota), pairSlots: make(chan struct{}, 2), uploads: make(chan struct{}, 2), discovery: make(chan struct{}, 1), cameraSlots: make(chan struct{}, 6)}
 	a.started = time.Now()
 	a.settings = adminSettings{Name: "Centauri3D", Discovery: true}
@@ -325,7 +337,16 @@ func serve(dir, listen, adminListen string, imageLocal bool) error {
 		return err
 	}
 	a.browserSessions = make(map[string]browserSession)
-	_, a.apiPort, _ = net.SplitHostPort(listen)
+	a.apiPortFixed = fixedPort
+	a.apiBindHost, _, _ = net.SplitHostPort(listen)
+	selectedPort, panelHost, err := parseServerNetwork(a.settings.APIPort, a.settings.PanelHost)
+	if err != nil {
+		return err
+	}
+	a.configuredPanelHost, a.settings.PanelHost = panelHost, panelHost
+	if fixedPort {
+		selectedPort = ""
+	}
 	if err := readJSONFile(filepath.Join(dir, "credentials.json"), &a.credentials); err != nil {
 		return err
 	}
@@ -343,7 +364,12 @@ func serve(dir, listen, adminListen string, imageLocal bool) error {
 	if a.sessions == nil {
 		a.sessions = make(map[string]session)
 	}
-	var err error
+	listener, port, notice, err := openAPIListener(listen, selectedPort)
+	if err != nil {
+		return err
+	}
+	defer listener.Close()
+	a.apiPort, a.apiPortNotice = port, notice
 	a.hub, err = bridge.NewHub(filepath.Join(dir, "printers.json"))
 	if err != nil {
 		return err
@@ -393,8 +419,8 @@ func serve(dir, listen, adminListen string, imageLocal bool) error {
 		defer cancel()
 		srv.Shutdown(shutdown)
 	}()
-	host, port, splitErr := net.SplitHostPort(listen)
-	if portNumber, parseErr := strconv.Atoi(port); splitErr == nil && parseErr == nil && portNumber >= 1 && portNumber <= 65535 {
+	host, _, splitErr := net.SplitHostPort(listen)
+	if portNumber, parseErr := strconv.Atoi(a.apiPort); splitErr == nil && parseErr == nil {
 		ip := net.ParseIP(host)
 		if host == "" || host == "0.0.0.0" || host == "::" || lanpair.Private(ip) {
 			if host == "::" {
@@ -418,11 +444,6 @@ func serve(dir, listen, adminListen string, imageLocal bool) error {
 		return err
 	}
 	srv.TLSConfig.Certificates = []tls.Certificate{pair}
-	listener, err := net.Listen("tcp", listen)
-	if err != nil {
-		return err
-	}
-	defer listener.Close()
 	go a.runAutoUpdate(ctx)
 	if os.Getenv("RUNTIME_DIRECTORY") == filepath.Dir(serverReadyFile) && adminReady {
 		if err := writeJSONFile(serverReadyFile, serverReady{Version: version, PID: os.Getpid()}); err != nil {
@@ -431,7 +452,7 @@ func serve(dir, listen, adminListen string, imageLocal bool) error {
 			go confirmPendingVersion(ctx)
 		}
 	}
-	log.Printf("Centauri3D lytter med HTTPS på %s", listen)
+	log.Printf("Centauri3D lytter med HTTPS på %s", listener.Addr())
 	err = srv.ServeTLS(listener, "", "")
 	if errors.Is(err, http.ErrServerClosed) {
 		return nil

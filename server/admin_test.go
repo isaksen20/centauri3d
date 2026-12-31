@@ -2,6 +2,7 @@ package main
 
 import (
 	"io"
+	"net"
 	"net/http"
 	"net/http/cookiejar"
 	"net/http/httptest"
@@ -120,7 +121,7 @@ func TestAdminLoginPairingAndSettings(t *testing.T) {
 		t.Fatal(err)
 	}
 	a := &app{hub: hub, directory: dir, credentials: credentials{User: "admin", Salt: salt, Hash: passwordHash("test-admin-password", salt)},
-		settings: adminSettings{Name: "Centauri3D", Discovery: true}, started: time.Now(), apiPort: "8553",
+		settings: adminSettings{Name: "Centauri3D", Discovery: true}, started: time.Now(), apiPort: "8553", apiBindHost: "127.0.0.1",
 		sessions:        map[string]session{"a0112233445566778899": {Expires: time.Now().Add(time.Hour)}},
 		browserSessions: make(map[string]browserSession), limit: make(map[string]quota), pairSlots: make(chan struct{}, 2)}
 	server := httptest.NewTLSServer(a.adminRoutes())
@@ -171,11 +172,26 @@ func TestAdminLoginPairingAndSettings(t *testing.T) {
 	if status, body := page("POST", "/admin/action", url.Values{"csrf": {csrf}, "action": {"invite"}, "address": {"192.168.1.30:8553"}}, server.URL); status != 200 || !strings.Contains(body, "data:image/png;base64,") || !strings.Contains(body, "centauri3d://pair?") {
 		t.Fatalf("missing pairing QR: %d", status)
 	}
+	probe, err := net.Listen("tcp4", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, port, _ := net.SplitHostPort(probe.Addr().String())
+	probe.Close()
+	network := url.Values{"action": {"network-settings"}, "api_port": {port}, "https_address": {"https://verksted.local:8554/"}}
+	if status, _ := page("POST", "/admin/action", network, server.URL); status != 403 {
+		t.Fatalf("network settings accepted missing CSRF: %d", status)
+	}
+	network.Set("csrf", csrf)
+	if status, body := page("POST", "/admin/action", network, server.URL); status != 200 || !strings.Contains(body, "venter på omstart") {
+		t.Fatalf("missing network restart notice: %d", status)
+	}
 	if status, _ := page("POST", "/admin/action", url.Values{"csrf": {csrf}, "action": {"settings"}, "name": {"Verksted"}}, server.URL); status != 200 {
 		t.Fatal(status)
 	}
 	var settings adminSettings
-	if err := readJSONFile(filepath.Join(dir, "server-settings.json"), &settings); err != nil || settings.Name != "Verksted" || settings.Discovery {
+	if err := readJSONFile(filepath.Join(dir, "server-settings.json"), &settings); err != nil || settings.Name != "Verksted" || settings.Discovery ||
+		settings.APIPort != port || settings.PanelHost != "verksted.local" {
 		t.Fatalf("settings not persisted: %#v %v", settings, err)
 	}
 	if status, _ := page("POST", "/admin/action", url.Values{"csrf": {csrf}, "action": {"revoke"}, "confirm": {"on"}, "id": {"a0112233445566778899"}}, server.URL); status != 200 || len(a.sessions) != 0 {

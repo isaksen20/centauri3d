@@ -2,10 +2,12 @@ package main
 
 import (
 	"context"
+	"crypto/sha256"
 	"crypto/subtle"
 	"crypto/tls"
 	"embed"
 	"encoding/base64"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"html/template"
@@ -35,7 +37,9 @@ const adminCookie = "centauri3d_admin"
 type adminSettings struct {
 	Name             string
 	Discovery        bool
-	TerminalDisabled bool `json:",omitempty"`
+	TerminalDisabled bool   `json:",omitempty"`
+	APIPort          string `json:",omitempty"`
+	PanelHost        string `json:",omitempty"`
 }
 
 type browserSession struct {
@@ -46,38 +50,40 @@ type browserSession struct {
 type shownPairing struct{ ID, Label, Expiry string }
 
 type adminData struct {
-	USBAvailable              bool
-	PowerTargets              map[string]string
-	CameraSettingsAvailable   bool
-	ShowUpdates               bool
-	Version, UpdateError      string
-	Update                    updates.Status
-	UpdatePlatform            updatePlatform
-	UpdateSize                string
-	UpdateStage               updates.StageStatus
-	UpdatePreflight           string
-	UpdatePreflightError      string
-	UpdateInstall             installStatus
-	UpdateAuto                updates.AutoInstallStatus
-	UpdateInstallerAvailable  bool
-	NodeUpdates               []nodeUpdateRow
-	Login, Setup              bool
-	ControlLogin              bool
-	CameraLogin               bool
-	ControlView               string
-	AddingPrinter             bool
-	User, CSRF, Notice, Error string
-	Address, API, Fingerprint string
-	RemoteAddress             string
-	Uptime, QRText            string
-	QR                        template.URL
-	Settings                  adminSettings
-	Printers, Found           []bridge.Device
-	Pairings                  []shownPairing
-	FailureReady              bool
-	FailurePrinterID          string
-	FailureSettings           map[string]failureSetting
-	FailureErrors             map[string]string
+	USBAvailable                              bool
+	PowerTargets                              map[string]string
+	CameraSettingsAvailable                   bool
+	ShowUpdates                               bool
+	Version, UpdateError                      string
+	Update                                    updates.Status
+	UpdatePlatform                            updatePlatform
+	UpdateSize                                string
+	UpdateStage                               updates.StageStatus
+	UpdatePreflight                           string
+	UpdatePreflightError                      string
+	UpdateInstall                             installStatus
+	UpdateAuto                                updates.AutoInstallStatus
+	UpdateInstallerAvailable                  bool
+	NodeUpdates                               []nodeUpdateRow
+	Login, Setup                              bool
+	ControlLogin                              bool
+	CameraLogin                               bool
+	ControlView                               string
+	AddingPrinter                             bool
+	User, CSRF, Notice, Error                 string
+	Address, API, Fingerprint                 string
+	RemoteAddress                             string
+	PanelURL, PanelFingerprint, NetworkNotice string
+	NetworkPending, APIPortFixed              bool
+	Uptime, QRText                            string
+	QR                                        template.URL
+	Settings                                  adminSettings
+	Printers, Found                           []bridge.Device
+	Pairings                                  []shownPairing
+	FailureReady                              bool
+	FailurePrinterID                          string
+	FailureSettings                           map[string]failureSetting
+	FailureErrors                             map[string]string
 }
 
 func (a *app) serveAdmin(ctx context.Context, address string) bool {
@@ -91,6 +97,28 @@ func (a *app) serveAdmin(ctx context.Context, address string) bool {
 		WriteTimeout: 60 * time.Second, IdleTimeout: 45 * time.Second, MaxHeaderBytes: 16 << 10,
 		TLSConfig: &tls.Config{MinVersion: tls.VersionTLS13},
 	}
+	if a.configuredPanelHost != "" {
+		base, err := tls.LoadX509KeyPair(filepath.Join(a.directory, "tls.crt"), filepath.Join(a.directory, "tls.key"))
+		if err == nil {
+			var cert *tls.Certificate
+			cert, err = panelCertificate(a.directory, a.configuredPanelHost, base)
+			if err == nil {
+				srv.TLSConfig.Certificates = []tls.Certificate{base}
+				srv.TLSConfig.GetCertificate = func(hello *tls.ClientHelloInfo) (*tls.Certificate, error) {
+					if strings.EqualFold(hello.ServerName, a.configuredPanelHost) {
+						return cert, nil
+					}
+					return nil, nil
+				}
+				sum := sha256.Sum256(cert.Certificate[0])
+				a.panelFingerprint = strings.ToUpper(hex.EncodeToString(sum[:]))
+			}
+		}
+		if err != nil {
+			log.Printf("Kunne ikke klargjøre HTTPS for %s: %v", a.configuredPanelHost, err)
+			a.panelNotice = "Den valgte HTTPS-adressen kunne ikke aktiveres. Åpne kontrollpanelet via lokal IP."
+		}
+	}
 	go func() {
 		<-ctx.Done()
 		shutdown, cancel := context.WithTimeout(context.Background(), 5*time.Second)
@@ -99,14 +127,18 @@ func (a *app) serveAdmin(ctx context.Context, address string) bool {
 	}()
 	host, _, _ := net.SplitHostPort(address)
 	bound := net.ParseIP(host)
-	if host == "" || (bound != nil && !bound.IsLoopback()) {
-		name := localAdminName
-		if a.usbAvailable {
-			if fingerprint, err := serverFingerprint(a.directory); err == nil && len(fingerprint) >= 8 {
-				name = "centauri3d-" + strings.ToLower(fingerprint[:8]) + ".local"
-			}
+	a.activePanelHost = localAdminName
+	if a.usbAvailable {
+		if fingerprint, err := serverFingerprint(a.directory); err == nil && len(fingerprint) >= 8 {
+			a.activePanelHost = "centauri3d-" + strings.ToLower(fingerprint[:8]) + ".local"
 		}
-		go advertiseAdmin(ctx, bound, name)
+	}
+	if a.panelFingerprint != "" {
+		a.activePanelHost = a.configuredPanelHost
+	}
+	a.panelPort = strconv.Itoa(socket.Addr().(*net.TCPAddr).Port)
+	if host == "" || (bound != nil && !bound.IsLoopback()) {
+		go advertiseAdmin(ctx, bound, a.activePanelHost)
 	}
 	log.Printf("Centauri3D-kontrollpanelet lytter med HTTPS på %s", socket.Addr())
 	go func() {
@@ -263,6 +295,11 @@ func (a *app) renderAdmin(w http.ResponseWriter, r *http.Request, data adminData
 			}
 		}
 		a.Unlock()
+		data.NetworkPending = a.networkPending(data.Settings)
+		data.APIPortFixed = a.apiPortFixed
+		data.PanelURL = panelURL(a.activePanelHost, a.panelPort)
+		data.PanelFingerprint = a.panelFingerprint
+		data.NetworkNotice = strings.TrimSpace(a.apiPortNotice + " " + a.panelNotice)
 		sort.Slice(data.Pairings, func(i, j int) bool { return data.Pairings[i].Expiry < data.Pairings[j].Expiry })
 		data.Printers = a.hub.List()
 		data.PowerTargets = make(map[string]string)
@@ -617,12 +654,20 @@ func (a *app) adminAction(w http.ResponseWriter, r *http.Request) {
 		}
 		a.Lock()
 		settings.TerminalDisabled = a.settings.TerminalDisabled
+		settings.APIPort, settings.PanelHost = a.settings.APIPort, a.settings.PanelHost
 		err = writeJSONFile(filepath.Join(a.directory, "server-settings.json"), settings)
 		if err == nil {
 			a.settings = settings
 		}
 		a.Unlock()
 		data.Notice = "Serverinnstillingene er lagret."
+	case "network-settings":
+		var pending bool
+		pending, err = a.saveServerNetwork(value("api_port"), value("https_address"))
+		data.Notice = "Nettverksinnstillingene er lagret."
+		if pending {
+			data.Notice = "Nettverksinnstillingene er lagret. Start Centauri3D på nytt for å bruke dem."
+		}
 	case "password":
 		err = a.updateAdminCredentials(value("user"), value("current"), value("password"), value("repeat"))
 		if err == nil {

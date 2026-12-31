@@ -19,9 +19,11 @@ to print a one-time code for creating the account in the administration panel.
 .B serve
 Run the HTTPS server. The default listen address is
 .BR :8553 .
+Change the application TCP port and the local HTTPS name under Server settings.
+The changes take effect after restarting Centauri3D.
 Use
 .B \-listen
-to select another listen address. The local administration panel is available
+to override the saved application port. The local administration panel is available
 at https://centauri3d.local:8554/ when Avahi is available. Use
 .B \-admin-listen
 to change the administration listener.

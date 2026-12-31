@@ -6,6 +6,10 @@ WIFI_PASSWORD=
 WIFI_COUNTRY=NO
 USERNAME=
 PASSWORD=
+# TCP-port for appen, også porten du videresender ved tilgang fra mobilnett.
+API_PORT=8553
+# Valgfri lokal nettleseradresse for denne enheten, f.eks. https://verksted.local:8554/
+HTTPS_ADDRESS=
 # Valgfri separat Linux-konto med sudo for terminalen i nettleseren.
 # Bruk et annet passord enn for Centauri3D.
 LINUX_USERNAME=
