@@ -8,10 +8,14 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"strconv"
 	"time"
 
+	"centauri3d/bridge"
+	"centauri3d/internal/lanpair"
+	"centauri3d/internal/usbpair"
 	"centauri3d/internal/usbvideo"
 )
 
@@ -35,6 +39,40 @@ type pictureStatus struct {
 func pictureSocketAvailable() bool {
 	info, err := os.Stat(cameraControlSocket)
 	return err == nil && info.Mode()&os.ModeSocket != 0
+}
+
+func cameraSettingsLink(printer bridge.Device, local bool) string {
+	if printer.Kind != "marlin" {
+		return ""
+	}
+	if printer.Address == "http://127.0.0.1:5000" {
+		if local {
+			return "/admin/camera"
+		}
+		return ""
+	}
+	address, err := url.Parse(printer.Address)
+	if err != nil || address.Scheme != "https" || address.Port() != usbpair.Port || !lanpair.Private(net.ParseIP(address.Hostname())) {
+		return ""
+	}
+	settings := url.URL{Scheme: "https", Host: net.JoinHostPort(address.Hostname(), defaultAdminPort), Path: "/admin/camera"}
+	return settings.String()
+}
+
+func (a *app) addStatusDetails(id string, result any) {
+	a.addFailureStatus(id, result)
+	status, ok := result.(bridge.Object)
+	if !ok {
+		return
+	}
+	for _, printer := range a.hub.List() {
+		if printer.ID == id {
+			if address := cameraSettingsLink(printer, pictureSocketAvailable()); address != "" {
+				status["camera_settings"] = address
+			}
+			return
+		}
+	}
 }
 
 func requestPicture(ctx context.Context, action string, values pictureValues) (pictureStatus, error) {
@@ -77,7 +115,8 @@ func pictureSliders(values *pictureValues) []pictureSlider {
 func (a *app) cameraSettings(w http.ResponseWriter, r *http.Request) {
 	key, session := a.adminSession(r)
 	if key == "" {
-		http.Redirect(w, r, "/admin", http.StatusSeeOther)
+		pending := a.setupPending()
+		a.renderAdmin(w, r, adminData{Login: !pending, Setup: pending, CameraLogin: true}, http.StatusOK)
 		return
 	}
 	if r.Method == http.MethodPost {
@@ -91,7 +130,9 @@ func (a *app) cameraSettings(w http.ResponseWriter, r *http.Request) {
 	}
 	status, err := requestPicture(r.Context(), "get", pictureValues{})
 	if err != nil {
-		http.Error(w, "Kamerainnstillingene er tilgjengelige på serveren som kjører CSI-kameraet.", http.StatusServiceUnavailable)
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.WriteHeader(http.StatusServiceUnavailable)
+		_ = adminPage.ExecuteTemplate(w, "camera-settings.html", cameraSettingsPage{Error: "Kamerainnstillingene er tilgjengelige på enheten som kjører et støttet CSI-kamera."})
 		return
 	}
 	if r.Method == http.MethodPost {
@@ -119,17 +160,19 @@ func (a *app) cameraSettings(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/admin/camera?saved=1", http.StatusSeeOther)
 		return
 	}
-	data := struct {
-		CSRF                  string
-		Saved, SensorControls bool
-		Values                pictureValues
-		Sliders               []pictureSlider
-	}{CSRF: session.CSRF, Saved: r.URL.Query().Get("saved") == "1",
+	data := cameraSettingsPage{CSRF: session.CSRF, Saved: r.URL.Query().Get("saved") == "1",
 		SensorControls: status.SensorControls, Values: status.Values, Sliders: pictureSliders(&status.Values)}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	if err := adminPage.ExecuteTemplate(w, "camera-settings.html", data); err != nil {
 		http.Error(w, "Kunne ikke vise kamerainnstillingene.", http.StatusInternalServerError)
 	}
+}
+
+type cameraSettingsPage struct {
+	CSRF, Error           string
+	Saved, SensorControls bool
+	Values                pictureValues
+	Sliders               []pictureSlider
 }
 
 func (a *app) cameraSettingsPreview(w http.ResponseWriter, r *http.Request) {

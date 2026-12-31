@@ -12,6 +12,7 @@
 <main>
 <section>
 <h1>Kamerainnstillinger</h1>
+{{if .Error}}<p class="message error" role="alert">{{.Error}}</p>{{else}}
 {{if .Saved}}<p class="message" role="status">Innstillingene er lagret. Kamerastrømmen starter opp igjen med de nye verdiene.</p>{{end}}
 <div class="fields">
 <article>
@@ -36,6 +37,7 @@
 <button type="button" id="reload-picture">Hent nytt bilde</button>
 </article>
 </div>
+{{end}}
 </section>
 </main>
 </body>

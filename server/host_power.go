@@ -58,7 +58,7 @@ func (g *maintenanceGate) disarm() {
 
 func (a *app) maintenanceRequest(w http.ResponseWriter) bool {
 	if !a.maintenance.enter() {
-		fail(w, http.StatusConflict, "Serveren er i ferd med å starte på nytt eller slå seg av.")
+		fail(w, http.StatusConflict, "Serveren er i vedlikehold. Vent til handlingen eller terminaløkten er avsluttet.")
 		return false
 	}
 	if installState(updateAgentState).BlocksWork() {

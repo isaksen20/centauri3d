@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="camera_settings_shortcut">Kamerainnstillinger</string>
+    <string name="camera_settings_open_failed">Kunne ikke åpne kamerainnstillingene i nettleseren.</string>
     <string name="adresse" formatted="false">"Adresse"</string>
     <string name="adressen_svarte_ikke_som_moonraker" formatted="false">"Adressen svarte ikke som Moonraker"</string>
     <string name="adressen_svarte_ikke_som_octoprint" formatted="false">"Adressen svarte ikke som OctoPrint"</string>

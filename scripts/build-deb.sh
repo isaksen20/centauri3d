@@ -27,6 +27,8 @@ for arch in amd64 arm64; do
     install -m 0755 "dist/centauri3d-linux-$arch" "$staging/usr/bin/centauri3d"
     install -m 0755 deploy/desktop/centauri3d-panel "$staging/usr/bin/centauri3d-panel"
     install -D -m 0755 deploy/failure/install "$staging/usr/lib/centauri3d/install-failure-detection"
+    install -D -m 0755 deploy/terminal/enable "$staging/usr/lib/centauri3d/terminal/enable"
+    install -m 0644 deploy/terminal/cockpit.conf deploy/terminal/loopback.conf "$staging/usr/lib/centauri3d/terminal/"
     install -D -m 0644 deploy/failure/score.py "$staging/usr/lib/centauri3d/score-failure.py"
     install -D -m 0755 deploy/desktop/show-setup-code "$staging/usr/lib/centauri3d/show-setup-code"
     install -D -m 0644 deploy/desktop/no.centauri3d.Panel.desktop "$staging/usr/share/applications/no.centauri3d.Panel.desktop"

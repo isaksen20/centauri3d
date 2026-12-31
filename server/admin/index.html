@@ -38,6 +38,7 @@
 {{template "notice" .}}
 <form class="stack" method="post" action="/admin/login">
 {{if .ControlLogin}}<input type="hidden" name="control" value="1"><input type="hidden" name="view" value="{{.ControlView}}">{{end}}
+{{if .CameraLogin}}<input type="hidden" name="camera" value="1">{{end}}
 <label>Brukernavn<input name="user" maxlength="96" autocomplete="username" required autofocus></label>
 <label>Passord<input type="password" name="password" maxlength="256" autocomplete="current-password" required></label>
 <button class="primary">Logg inn</button>
@@ -149,8 +150,8 @@
 </article>
 </section>
 <section id="settings">
-{{if .TerminalAvailable}}<p><a href="/admin/terminal">Linux-terminal og APT</a></p>{{end}}
 <h2>Innstillinger</h2>
+<p><a href="/admin/terminal">Terminal</a></p>
 <p><a href="/admin/addons">Tillegg</a></p>
 <p><a href="/admin/updates#updates">Oppdateringer for server og skrivernoder</a></p>
 {{if .CameraSettingsAvailable}}<p><a href="/admin/camera">Kamerainnstillinger</a></p>{{end}}

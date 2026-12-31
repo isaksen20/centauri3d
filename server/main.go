@@ -650,7 +650,7 @@ func (a *app) call(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if op == "status" {
-		a.addFailureStatus(r.URL.Query().Get("id"), v)
+		a.addStatusDetails(r.URL.Query().Get("id"), v)
 	}
 	jsonReply(w, 200, v)
 }

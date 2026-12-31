@@ -33,8 +33,9 @@ var adminPage = template.Must(template.ParseFS(adminFiles, "admin/*.html"))
 const adminCookie = "centauri3d_admin"
 
 type adminSettings struct {
-	Name      string
-	Discovery bool
+	Name             string
+	Discovery        bool
+	TerminalDisabled bool `json:",omitempty"`
 }
 
 type browserSession struct {
@@ -45,7 +46,6 @@ type browserSession struct {
 type shownPairing struct{ ID, Label, Expiry string }
 
 type adminData struct {
-	TerminalAvailable         bool
 	USBAvailable              bool
 	CameraSettingsAvailable   bool
 	ShowUpdates               bool
@@ -62,6 +62,7 @@ type adminData struct {
 	NodeUpdates               []nodeUpdateRow
 	Login, Setup              bool
 	ControlLogin              bool
+	CameraLogin               bool
 	ControlView               string
 	User, CSRF, Notice, Error string
 	Address, API, Fingerprint string
@@ -223,7 +224,6 @@ func (a *app) renderAdmin(w http.ResponseWriter, r *http.Request, data adminData
 	if !data.Login && !data.Setup {
 		data.USBAvailable = a.usbAvailable
 		data.CameraSettingsAvailable = pictureSocketAvailable()
-		data.TerminalAvailable = a.terminal != nil && a.terminal.available
 		a.credentialMu.RLock()
 		data.User = a.credentials.User
 		a.credentialMu.RUnlock()
@@ -370,7 +370,7 @@ func (a *app) loginAdmin(w http.ResponseWriter, r *http.Request) {
 	if !adminForm(w, r) {
 		return
 	}
-	data := adminData{Login: true, ControlLogin: r.PostForm.Get("control") == "1", ControlView: controlView(r.PostForm.Get("view"))}
+	data := adminData{Login: true, CameraLogin: r.PostForm.Get("camera") == "1", ControlLogin: r.PostForm.Get("control") == "1", ControlView: controlView(r.PostForm.Get("view"))}
 	reject := func(status int, message string) {
 		data.Error = message
 		a.renderAdmin(w, r, data, status)
@@ -400,6 +400,8 @@ func (a *app) loginAdmin(w http.ResponseWriter, r *http.Request) {
 	destination := "/admin"
 	if data.ControlLogin {
 		destination = controlLocation(data.ControlView)
+	} else if data.CameraLogin {
+		destination = "/admin/camera"
 	}
 	a.startAdminSession(w, r, destination)
 }
@@ -567,6 +569,7 @@ func (a *app) adminAction(w http.ResponseWriter, r *http.Request) {
 			break
 		}
 		a.Lock()
+		settings.TerminalDisabled = a.settings.TerminalDisabled
 		err = writeJSONFile(filepath.Join(a.directory, "server-settings.json"), settings)
 		if err == nil {
 			a.settings = settings
@@ -651,6 +654,9 @@ func (a *app) updateAdminCredentials(user, current, password, repeat string) err
 	a.Lock()
 	clear(a.browserSessions)
 	a.Unlock()
+	if a.terminal != nil {
+		a.terminal.stop("")
+	}
 	return nil
 }
 

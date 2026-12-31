@@ -16,11 +16,11 @@ func TestTerminalGrantRequiresSessionAndSameOrigin(t *testing.T) {
 		key: {Expires: time.Now().Add(time.Hour)}, digest(other): {Expires: time.Now().Add(time.Hour)},
 	}}
 	called := 0
-	a.terminal = &terminalState{available: true, proxy: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	a.terminal = &terminalState{optedIn: func() bool { return true }, proxy: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		called++
 		w.WriteHeader(http.StatusNoContent)
 	})}
-	if err := a.terminal.grant(context.Background(), key); err != nil {
+	if err := a.terminal.grant(context.Background(), key, func() {}); err != nil {
 		t.Fatal(err)
 	}
 	defer a.terminal.stop(key)
@@ -48,4 +48,25 @@ func TestTerminalGrantRequiresSessionAndSameOrigin(t *testing.T) {
 	if called != 1 || grant.Err() == nil || a.terminal.get(key) != nil {
 		t.Fatal("the terminal session did not terminate")
 	}
+}
+
+func TestTerminalDisableRevokesGrantAndReleasesMaintenance(t *testing.T) {
+	a := &app{directory: t.TempDir(), terminal: &terminalState{optedIn: func() bool { return true }}}
+	if !a.maintenance.arm() {
+		t.Fatal("unable to reserve maintenance")
+	}
+	if err := a.terminal.grant(context.Background(), "admin", a.maintenance.disarm); err != nil {
+		t.Fatal(err)
+	}
+	if a.maintenance.enter() {
+		t.Fatal("printer work began during terminal maintenance")
+	}
+	session := a.terminal.get("admin")
+	if err := a.setTerminalDisabled(true); err != nil {
+		t.Fatal(err)
+	}
+	if !a.terminalDisabled() || session.Err() == nil || !a.maintenance.enter() {
+		t.Fatal("disabling the terminal did not revoke the session and release maintenance")
+	}
+	a.maintenance.leave()
 }

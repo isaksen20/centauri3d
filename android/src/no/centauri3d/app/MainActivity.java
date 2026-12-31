@@ -6,6 +6,7 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -3063,9 +3064,36 @@ public final class MainActivity extends Activity {
     }
     private void openCamera() {
         label(body,getString(R.string.heading_kamera));
-        full(body,getString(R.string.camera_fullscreen),false,this::enterFullscreenCamera);
+        LinearLayout actions=row();
+        tile(actions,getString(R.string.camera_fullscreen),false,this::enterFullscreenCamera);
+        Uri settings=useRemote?cameraSettingsAddress(status.optString("camera_settings")):null;
+        if (settings!=null) {
+            Button gear=button("⚙",false,() -> {
+                try { startActivity(new Intent(Intent.ACTION_VIEW,settings)); }
+                catch (ActivityNotFoundException e) { showError(getString(R.string.camera_settings_open_failed)); }
+            });
+            gear.setContentDescription(getString(R.string.camera_settings_shortcut));
+            LinearLayout.LayoutParams size=new LinearLayout.LayoutParams(dp(48),-2);
+            size.leftMargin=dp(6);
+            actions.addView(gear,size);
+        }
+        body.addView(actions);
         cameraImage(body,false);
         startCamera(false);
+    }
+
+    private Uri cameraSettingsAddress(String address) {
+        if (address.equals("/admin/camera")) {
+            String server=prefs.getString("address", "");
+            Uri paired=Uri.parse(server.contains("://")?server:"https://"+server);
+            String host=paired.getHost();
+            if (host==null || host.isEmpty()) return null;
+            if (host.indexOf(':')>=0 && !host.startsWith("[")) host="["+host+"]";
+            return new Uri.Builder().scheme("https").encodedAuthority(host+":8554").path("/admin/camera").build();
+        }
+        Uri node=Uri.parse(address);
+        return "https".equals(node.getScheme()) && node.getHost()!=null && node.getPort()==8554 &&
+                node.getUserInfo()==null && "/admin/camera".equals(node.getPath()) && node.getQuery()==null && node.getFragment()==null?node:null;
     }
 
     private void enterFullscreenCamera() {

@@ -1,16 +1,28 @@
 <!doctype html>
 <html lang="nb">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Centauri3D · Linux-terminal</title><link rel="stylesheet" href="/admin/style.css"></head>
-<body><main class="login wizard"><article>
+<body><main class="terminal-page"><article class="stack">
 <h1>Linux-terminal</h1>
 {{if .Error}}<p class="message error" role="alert">{{.Error}}</p>{{end}}
-<p>Terminalen bruker Linux-kontoen på denne maskinen. Bruk den når skriverne er ledige. Økten varer i inntil 20 minutter.</p>
+{{if not .Available}}
+<p>En Linux-administrator må aktivere terminalen på verten. Kjør denne kommandoen én gang fra lokal konsoll eller SSH.</p>
+<pre>sudo /usr/lib/centauri3d/terminal/enable</pre>
+{{else if .Disabled}}
+<p>Linux-terminalen er deaktivert.</p>
+<form class="stack editor" method="post" action="/admin/terminal">
+<input type="hidden" name="csrf" value="{{.CSRF}}">
+<label>Centauri3D-passord<input type="password" name="password" autocomplete="current-password" required maxlength="256"></label>
+<button class="primary" name="action" value="enable">Aktiver terminal</button>
+</form>
+{{else}}
+<p>Dette er Linux-terminalen for serveren. Logg inn med Linux-kontoen din. Centauri3D setter skriverstyring og oppdateringer på vent mens økten er åpen. Økten varer i inntil 20 minutter.</p>
 {{if .Active}}
-<p><a href="/admin/linux/system/terminal">Gå til terminalen</a></p>
 <form method="post" action="/admin/terminal">
 <input type="hidden" name="csrf" value="{{.CSRF}}">
-<button name="action" value="close">Lukk terminaløkten</button>
+<input type="hidden" name="action" value="close">
+<div class="terminal-actions"><button type="submit">Lukk terminaløkten</button><button name="return" value="settings">Tilbake til innstillinger</button></div>
 </form>
+<iframe class="terminal-frame" title="Linux-terminal" src="/admin/linux/system/terminal" allow="clipboard-read; clipboard-write"></iframe>
 {{else}}
 <form class="stack editor" method="post" action="/admin/terminal">
 <input type="hidden" name="csrf" value="{{.CSRF}}">
@@ -18,6 +30,15 @@
 <button class="primary" name="action" value="open">Åpne Linux-terminal</button>
 </form>
 {{end}}
+<details>
+<summary>Deaktiver terminal</summary>
+<p>Dette avslutter en eventuell aktiv økt og stenger terminalen for alle nettlesere.</p>
+<form class="stack editor" method="post" action="/admin/terminal">
+<input type="hidden" name="csrf" value="{{.CSRF}}">
+<label>Centauri3D-passord<input type="password" name="password" autocomplete="current-password" required maxlength="256"></label>
+<button class="danger" name="action" value="disable">Deaktiver terminal</button>
+</form>
+</details>
 <details>
 <summary>Oppdater med APT</summary>
 <p>Logg inn i terminalen med Linux-brukeren din. Skriv eller lim inn én kommando av gangen og trykk Enter.</p>
@@ -27,5 +48,8 @@ sudo apt upgrade</pre>
 <p>Bruk Linux-passordet når <code>sudo</code> ber om det. Terminalen viser ingen tegn mens du skriver passordet. Se gjennom pakkelisten før du bekrefter.</p>
 <p>En Centauri3D-pakke du har lastet ned separat, kan installeres fra mappen som inneholder den med <code>sudo apt install --no-remove ./filnavn.deb</code>. Verifiser signaturen før installasjon.</p>
 </details>
+{{end}}
+{{if not .Active}}
 <p><a href="/admin#settings">Tilbake til innstillinger</a></p>
+{{end}}
 </article></main></body></html>

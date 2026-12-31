@@ -77,6 +77,10 @@ function renderCamera() {
     card.hidden = touch || tab !== "temperature" || !status.caps?.camera;
     if (card.hidden && card.classList.contains("camera-expanded")) closeCameraFullscreen();
     get("camera-printer").textContent = printer ? "· " + printer.selectedOptions[0].textContent : "";
+    const settings = get("camera-settings-shortcut");
+    settings.hidden = !status.camera_settings;
+    if (status.camera_settings) settings.href = status.camera_settings;
+    else settings.removeAttribute("href");
     const next = card.hidden ? "" : address("data/camera", {preview: "1"});
     if (cameraSource === next) return;
     cameraSource = next;

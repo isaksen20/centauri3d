@@ -9,16 +9,14 @@ if ! systemctl cat centauri3d.service >/dev/null 2>&1; then
     echo "Installer Centauri3D-serverpakken først." >&2
     exit 1
 fi
-if [ -f /etc/centauri3d/linux-terminal ]; then
-    echo "Linux-terminalen er allerede satt opp."
-    exit 0
-fi
-if systemctl is-active --quiet cockpit.service || systemctl is-active --quiet cockpit.socket; then
-    echo "Cockpit er allerede i bruk. Vertens administrator må integrere den eksisterende konfigurasjonen." >&2
-    exit 1
-fi
 config=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 socket_directory=/etc/systemd/system/cockpit.socket.d
+if ! cmp -s "$config/cockpit.conf" /etc/cockpit/cockpit.conf || ! cmp -s "$config/loopback.conf" "$socket_directory/53-centauri3d.conf"; then
+    if systemctl is-active --quiet cockpit.service || systemctl is-active --quiet cockpit.socket; then
+        echo "Cockpit er allerede i bruk. Vertens administrator må integrere den eksisterende konfigurasjonen." >&2
+        exit 1
+    fi
+fi
 for pair in "/etc/cockpit/cockpit.conf" "$socket_directory/53-centauri3d.conf"; do
     case "$pair" in
         */cockpit.conf) source=cockpit.conf ;;
@@ -35,5 +33,4 @@ systemctl daemon-reload
 apt-get install --no-install-recommends cockpit-ws cockpit-system
 systemctl enable --now cockpit.socket
 install -D -m 0644 /dev/null /etc/centauri3d/linux-terminal
-systemctl restart centauri3d.service
-printf '%s\n' 'Linux-terminalen er nå tilgjengelig under Innstillinger i Centauri3D.'
+printf '%s\n' 'Linux-terminalen er nå tilgjengelig under Innstillinger → Terminal i Centauri3D.'

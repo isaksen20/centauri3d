@@ -10,7 +10,8 @@ const preview = document.getElementById("picture-preview");
 const reload = () => {
     preview.src = "/admin/camera/preview?t=" + Date.now();
 };
-document.getElementById("reload-picture").onclick = reload;
-if (new URLSearchParams(location.search).has("saved")) {
+const reloadButton = document.getElementById("reload-picture");
+if (reloadButton) reloadButton.onclick = reload;
+if (preview && new URLSearchParams(location.search).has("saved")) {
     setTimeout(reload, 1800);
 }

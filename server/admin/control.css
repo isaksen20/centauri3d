@@ -73,6 +73,8 @@ progress{width:100%;accent-color:var(--green)}
 
 .camera-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
 .camera-header h2{margin:0}
+.camera-actions{display:flex;align-items:center;gap:8px}
+.camera-actions a{min-width:42px;min-height:42px;display:grid;place-items:center;font-size:1.25rem}
 #camera-card.camera-expanded{position:fixed;inset:0;z-index:100;display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;margin:0;border:0;border-radius:0;background:#000}
 #camera-card.camera-expanded .camera-frame{display:grid;place-items:center;min-height:0}
 #camera-card.camera-expanded #camera{height:100%;max-height:none;aspect-ratio:auto;background:#000}

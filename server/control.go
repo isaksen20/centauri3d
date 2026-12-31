@@ -117,7 +117,7 @@ func (a *app) controlData(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if op == "status" {
-			a.addFailureStatus(r.URL.Query().Get("id"), result)
+			a.addStatusDetails(r.URL.Query().Get("id"), result)
 		}
 		jsonReply(w, http.StatusOK, result)
 	case "failure-image":
