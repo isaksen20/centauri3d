@@ -47,12 +47,33 @@ func sendAgentRequest(ctx context.Context, socket string, request agentRequest, 
 	return nil
 }
 
+func confirmPendingVersion(ctx context.Context) {
+	state := installState(updateAgentState)
+	if state.Phase != "restart_required" || state.Version != version || !installerAvailable() {
+		return
+	}
+	if err := sendAgentRequest(ctx, updateAgentSocket, agentRequest{Action: "confirm-running", Version: version}, nil); err != nil {
+		log.Printf("Oppstartskontroll etter separat omstart: %v", err)
+	}
+}
+
+type updateWaiting string
+
+func (e updateWaiting) Error() string { return string(e) }
+
 func (a *app) performUpdate(ctx context.Context, action, target, actor string) error {
+	if action == "install" && a.autoUpdate.status().Active() {
+		return errors.New("Serveren har allerede en automatisk installasjon i kø")
+	}
+	return a.performUpdateOnHost(ctx, action, target, actor, nil)
+}
+
+func (a *app) performUpdateOnHost(ctx context.Context, action, target, actor string, beforeSend func() error) error {
 	if !installerAvailable() {
 		return errors.New("Oppdateringsagenten er ikke aktivert på serveren")
 	}
 	if !a.maintenance.arm() {
-		return errors.New("Vent til skriverhandlinger og overføringer er ferdige")
+		return updateWaiting("Vent til skriverhandlinger og overføringer er ferdige")
 	}
 	defer a.maintenance.disarm()
 
@@ -68,13 +89,13 @@ func (a *app) performUpdate(ctx context.Context, action, target, actor string) e
 		busy := a.slicer.runningPrinter != ""
 		a.slicer.mu.Unlock()
 		if busy {
-			return errors.New("Vent til sliceren er ferdig")
+			return updateWaiting("Vent til sliceren er ferdig")
 		}
 	}
 	ctx, cancel := context.WithTimeout(ctx, 25*time.Second)
 	defer cancel()
 	if !a.printersIdle(ctx, false) {
-		return errors.New("Alle skrivere må svare med ledig status")
+		return updateWaiting("Alle skrivere må svare med ledig status")
 	}
 	request := agentRequest{Action: action, Version: target}
 	var pkg *os.File
@@ -98,6 +119,11 @@ func (a *app) performUpdate(ctx context.Context, action, target, actor string) e
 	if pkg != nil {
 		content = pkg
 	}
+	if beforeSend != nil {
+		if err := beforeSend(); err != nil {
+			return err
+		}
+	}
 	if err := sendAgentRequest(ctx, updateAgentSocket, request, content); err != nil {
 		return err
 	}
@@ -119,7 +145,7 @@ func (a *app) adminInstallUpdate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	action := r.PostForm.Get("action")
-	if action != "install" && action != "activate" {
+	if action != "start" && action != "install" && action != "activate" {
 		fail(w, http.StatusBadRequest, "Velg installasjon eller aktivering.")
 		return
 	}
@@ -127,7 +153,14 @@ func (a *app) adminInstallUpdate(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	if err := a.performUpdate(r.Context(), action, r.PostForm.Get("version"), user); err != nil {
+	target := r.PostForm.Get("version")
+	var err error
+	if action == "start" {
+		err = a.queueAutoUpdate(target, user)
+	} else {
+		err = a.performUpdate(r.Context(), action, target, user)
+	}
+	if err != nil {
 		data := adminData{CSRF: session.CSRF, ShowUpdates: true, UpdatePreflightError: err.Error(), UpdateStage: a.stageStatus()}
 		a.renderAdmin(w, r, data, http.StatusConflict)
 		return

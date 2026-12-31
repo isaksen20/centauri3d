@@ -57,6 +57,7 @@ type adminData struct {
 	UpdatePreflight           string
 	UpdatePreflightError      string
 	UpdateInstall             installStatus
+	UpdateAuto                updates.AutoInstallStatus
 	UpdateInstallerAvailable  bool
 	NodeUpdates               []nodeUpdateRow
 	Login, Setup              bool
@@ -243,6 +244,7 @@ func (a *app) renderAdmin(w http.ResponseWriter, r *http.Request, data adminData
 			}
 			data.NodeUpdates = a.nodeUpdateRows()
 			data.UpdateInstall = installState(updateAgentState)
+			data.UpdateAuto = a.autoUpdate.status()
 			data.UpdateInstallerAvailable = installerAvailable()
 		}
 		if a.failure != nil {

@@ -3,6 +3,7 @@
 const progress = document.getElementById("update-stage-progress");
 const status = document.getElementById("update-stage-status");
 const installStatus = document.getElementById("update-install-status");
+const autoStatus = document.getElementById("update-auto-status");
 
 async function checkStage() {
     try {
@@ -52,3 +53,18 @@ async function checkInstall() {
 }
 
 if (installStatus) checkInstall();
+
+async function checkAutomatic() {
+    try {
+        const response = await fetch("/admin/updates/stage", {cache: "no-store"});
+        if (response.status === 401 || (response.ok && (await response.json()).auto?.phase !== autoStatus.dataset.phase)) {
+            location.reload();
+            return;
+        }
+    } catch {
+        // The active job stays on the server during a connection interruption.
+    }
+    setTimeout(checkAutomatic, 2000);
+}
+
+if (autoStatus && !progress) checkAutomatic();

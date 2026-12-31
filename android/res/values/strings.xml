@@ -537,6 +537,11 @@
     <string name="server_install_ready">The server has verified package %1$s.</string>
     <string name="server_install">Install server update</string>
     <string name="server_activate">Activate server update</string>
+    <string name="server_activate_restart">Activate and restart Centauri3D</string>
+    <string name="server_auto_start">Download and install update</string>
+    <string name="server_auto_confirm">Install version %1$s when its printers are idle. Activation is a separate step.</string>
+    <string name="server_auto_waiting">Waiting for idle printers before automatic installation.</string>
+    <string name="server_auto_preparing">Preparing the package for automatic installation…</string>
     <string name="server_admin_password">Server administrator password</string>
     <string name="server_restart_required">Version %1$s is installed. Activation restarts the Centauri3D service when the printers are idle.</string>
     <string name="server_installing">The server is installing the signed package…</string>
@@ -547,4 +552,14 @@
     <string name="server_install_failed">Server installation failed. See Updates in the server control panel.</string>
     <string name="server_install_complete">Version %1$s is running and passed the startup check.</string>
     <string name="server_recovery_required">The update requires recovery on the server. See Updates in the control panel.</string>
+    <string name="paired_server_target">Paired server</string>
+    <string name="maintenance_nodes">PRINTER NODES</string>
+    <string name="host_reboot">Restart device</string>
+    <string name="host_shutdown">Shut down device</string>
+    <string name="host_confirm_reboot">Restart the entire Linux device %1$s? Its printers must be idle.</string>
+    <string name="host_confirm_shutdown">Shut down %1$s? You will need to turn it back on at the device. Its printers must be idle.</string>
+    <string name="host_reboot_queued">%1$s will restart in a few seconds.</string>
+    <string name="host_shutdown_queued">%1$s will shut down in a few seconds.</string>
+    <string name="host_power_enable_help">Enable power controls for this server in Centauri3D Control.</string>
+    <string name="node_allow_shutdown_help">To shut down this node, allow shutdown for the main server under Server role on the node.</string>
 </resources>

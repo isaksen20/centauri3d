@@ -26,7 +26,9 @@
         if (row.loading) return;
         row.loading = true;
         const stageButton = row.querySelector("[data-node-stage]");
+        const startButton = row.querySelector("[data-node-start]");
         const rebootButton = row.querySelector("[data-node-reboot]");
+        const shutdownButton = row.querySelector("[data-node-shutdown]");
         const installButton = row.querySelector("[data-node-install]");
         const activateButton = row.querySelector("[data-node-activate]");
         const status = row.querySelector("[data-node-status]");
@@ -36,11 +38,18 @@
             const report = await nodeRequest(row, stage ? "stage" : null);
             const job = report.stage || {};
             const installation = report.install || {};
+            const automatic = report.auto || {};
+            const autoBusy = ["queued", "preparing", "waiting", "submitting"].includes(automatic.phase);
             row.preparing = ["checking", "downloading"].includes(job.phase) || ["installing", "activating"].includes(installation.phase);
             const ready = job.phase === "ready";
             const blocked = ["restart_required", "recovery", "installing", "activating"].includes(installation.phase);
             stageButton.disabled = row.preparing || blocked || (!report.update && !stage) || (ready && report.update === job.version);
+            startButton.hidden = !report.can_start;
+            row.startVersion = report.update || (ready ? job.version : "");
+            startButton.disabled = !row.startVersion || autoBusy || row.preparing || blocked;
+            stageButton.hidden = installButton.hidden = !!report.can_start || autoBusy;
             rebootButton.disabled = !report.reboot || row.preparing || blocked;
+            shutdownButton.disabled = !report.shutdown || row.preparing || blocked;
             installButton.disabled = !(report.can_install && ready) || blocked || row.preparing;
             activateButton.disabled = !report.can_install || installation.phase !== "restart_required";
             row.installVersion = job.version;
@@ -53,6 +62,9 @@
                 : installation.phase === "restart_required" ? "Versjon " + installation.version + " er installert og venter på aktivering."
                 : installation.phase === "recovery" ? "Oppdateringen trenger oppfølging på noden."
                 : installation.phase === "failed" ? "Installasjonen stoppet under forberedelsen."
+                : automatic.phase === "waiting" ? "Venter på ledige skrivere før automatisk installasjon."
+                : automatic.phase === "failed" ? automatic.problem || "Den automatiske installasjonen mislyktes."
+                : autoBusy ? "Klargjør for automatisk installasjon på noden …"
                 : row.preparing ? "Noden laster ned og verifiserer pakken fra GitHub …"
                 : ready ? "Pakke " + job.version + " er verifisert og klar på noden." +
                     (report.can_install ? "" : " Aktiver oppdateringsagenten og gi hovedserveren installasjonstilgang på noden.")
@@ -68,9 +80,10 @@
             }
         } catch (err) {
             status.textContent = err.message;
-            if (!stage) rebootButton.disabled = true;
+            shutdownButton.disabled = rebootButton.disabled = true;
             installButton.disabled = activateButton.disabled = true;
             progress.hidden = true;
+            startButton.disabled = true;
         } finally {
             row.loading = false;
         }
@@ -78,6 +91,8 @@
 
     const labels = {
         reboot: ["Start noden på nytt", "Hele Linux-noden starter på nytt."],
+        shutdown: ["Slå av noden", "Hele Linux-noden slås av. Du må starte den igjen ved noden."],
+        start: ["Last ned og installer", "Noden klargjør og installerer oppdateringen når skriverne er ledige. Aktivering gjøres etterpå."],
         install: ["Installer oppdateringen", "Den signerte pakken installeres på denne noden."],
         activate: ["Aktiver ny versjon", "Centauri3D-tjenesten på noden starter på nytt."],
     };
@@ -86,7 +101,7 @@
         operation = action;
         const [title, explanation] = labels[action];
         document.getElementById("node-reboot-title").textContent = title + " · " + row.querySelector("h4").textContent;
-        document.getElementById("node-action-explanation").textContent = explanation + " Skriveren må være ledig.";
+        document.getElementById("node-action-explanation").textContent = action === "start" ? explanation : explanation + " Skriveren må være ledig.";
         document.getElementById("node-action-submit").textContent = title;
         rebootStatus.textContent = "";
         rebootForm.hidden = false;
@@ -108,12 +123,13 @@
         try {
             const password = rebootForm.elements.password.value;
             rebootForm.elements.password.value = "";
-            const target = action === "install" ? row.installVersion : row.activateVersion;
+            const target = action === "start" ? row.startVersion : action === "install" ? row.installVersion : action === "activate" ? row.activateVersion : "";
             await nodeRequest(row, action, password, target);
-            rebootStatus.textContent = action === "reboot" ? "Noden starter på nytt om noen sekunder." : "Noden har startet handlingen.";
+            rebootStatus.textContent = action === "reboot" ? "Noden starter på nytt om noen sekunder."
+                : action === "shutdown" ? "Noden slår seg av om noen sekunder." : "Noden har startet handlingen.";
             rebootForm.hidden = true;
             row.querySelector("[data-node-status]").textContent = rebootStatus.textContent;
-            if (action !== "reboot") refresh(row);
+            if (action !== "reboot" && action !== "shutdown") refresh(row);
         } catch (err) {
             rebootStatus.textContent = err.message;
         } finally {

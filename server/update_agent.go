@@ -76,16 +76,23 @@ func updateAgentBusy(dir string) bool {
 }
 
 func saveInstallState(dir string, state installStatus) error {
+	return writeUpdateJSON(dir, "job.json", state, 0640, true)
+}
+
+func writeUpdateJSON(dir, name string, state any, mode os.FileMode, group bool) error {
 	file, err := os.CreateTemp(dir, ".job-*")
 	if err != nil {
 		return err
 	}
 	defer os.Remove(file.Name())
-	if err = setUpdateFileGroup(file, dir); err == nil {
+	if group {
+		err = setUpdateFileGroup(file, dir)
+	}
+	if err == nil {
 		err = json.NewEncoder(file).Encode(state)
 	}
 	if err == nil {
-		err = file.Chmod(0640)
+		err = file.Chmod(mode)
 	}
 	if err == nil {
 		err = file.Sync()
@@ -96,7 +103,7 @@ func saveInstallState(dir string, state installStatus) error {
 	if err != nil {
 		return err
 	}
-	if err = os.Rename(file.Name(), filepath.Join(dir, "job.json")); err != nil {
+	if err = os.Rename(file.Name(), filepath.Join(dir, name)); err != nil {
 		return err
 	}
 	return syncUpdateDirectory(dir)
@@ -193,6 +200,7 @@ type updateHost interface {
 	backup(string) error
 	install(context.Context, string) error
 	activate(context.Context, string) error
+	ready(context.Context, string) error
 	rollback(context.Context, string, string, string) error
 }
 
@@ -226,9 +234,28 @@ func runUpdateAgent(input io.Reader, reply *json.Encoder, dir string, host updat
 			return errors.New("Ingen tilsvarende installert oppdatering venter på aktivering")
 		}
 		return agentActivate(ctx, dir, reply, state, host)
+	case "confirm-running":
+		if state.Phase != "restart_required" || state.Version != request.Version {
+			return errors.New("Ingen installasjon venter på oppstartskontroll")
+		}
+		return confirmRunningUpdate(ctx, dir, reply, state, host)
 	default:
 		return errors.New("Ukjent oppdateringshandling")
 	}
+}
+
+func confirmRunningUpdate(ctx context.Context, dir string, reply *json.Encoder, state installStatus, host updateHost) error {
+	if current, err := host.current(ctx); err != nil || current != state.Version {
+		return errors.New("Debian bekreftet ikke den nye versjonen")
+	}
+	if err := host.ready(ctx, state.Version); err != nil {
+		return err
+	}
+	state.Phase = "complete"
+	if err := saveInstallState(dir, state); err != nil {
+		return err
+	}
+	return reply.Encode(agentReply{OK: true})
 }
 
 func installStateLocked(dir string) installStatus {
@@ -460,6 +487,10 @@ func (systemUpdateHost) activate(ctx context.Context, target string) error {
 			return fmt.Errorf("systemctl: %w: %s", err, out)
 		}
 	}
+	return waitUpdateReady(ctx, target)
+}
+
+func (systemUpdateHost) ready(ctx context.Context, target string) error {
 	return waitUpdateReady(ctx, target)
 }
 

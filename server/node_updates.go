@@ -13,7 +13,10 @@ import (
 )
 
 type nodeUpdateRow struct {
-	ID, Name, Address, Admin string
+	ID      string `json:"id"`
+	Name    string `json:"name"`
+	Address string `json:"address"`
+	Admin   string `json:"-"`
 }
 
 func (a *app) nodeUpdateRows() []nodeUpdateRow {
@@ -51,7 +54,7 @@ func (a *app) manageNodeUpdate(w http.ResponseWriter, r *http.Request) {
 		id = r.PostForm.Get("id")
 		operation = r.PostForm.Get("action")
 		target = r.PostForm.Get("version")
-		if operation != "stage" && operation != "reboot" && operation != "install" && operation != "activate" {
+		if !validMaintenanceAction(operation) {
 			fail(w, http.StatusBadRequest, "Velg en gyldig vedlikeholdshandling.")
 			return
 		}
@@ -66,6 +69,40 @@ func (a *app) manageNodeUpdate(w http.ResponseWriter, r *http.Request) {
 			user = a.credentials.User
 			a.credentialMu.RUnlock()
 		}
+	}
+	a.dispatchNodeMaintenance(w, r, id, operation, target, user)
+}
+
+func validMaintenanceAction(action string) bool {
+	return action == "start" || action == "stage" || action == "install" || action == "activate" || hostPowerAction(action)
+}
+
+func (a *app) nodeUpdateAPI(w http.ResponseWriter, r *http.Request) {
+	id := r.URL.Query().Get("id")
+	if r.Method == http.MethodGet {
+		a.dispatchNodeMaintenance(w, r, id, "status", "", "")
+		return
+	}
+	var action updateActionRequest
+	if !readUpdateAction(w, r, &action) {
+		return
+	}
+	if !validMaintenanceAction(action.Action) {
+		fail(w, http.StatusBadRequest, "Velg en gyldig vedlikeholdshandling.")
+		return
+	}
+	user, ok := a.checkMaintenancePassword(w, r, action.Password)
+	if ok {
+		a.dispatchNodeMaintenance(w, r, id, action.Action, action.Version, user)
+	}
+}
+
+func (a *app) dispatchNodeMaintenance(w http.ResponseWriter, r *http.Request, id, operation, target, user string) {
+	if id == "" {
+		fail(w, http.StatusBadRequest, "Velg en skrivernode.")
+		return
+	}
+	if operation != "status" {
 		if !a.maintenanceRequest(w) {
 			return
 		}
@@ -76,7 +113,7 @@ func (a *app) manageNodeUpdate(w http.ResponseWriter, r *http.Request) {
 		}
 		defer a.nodeActionMu.Unlock()
 
-		if operation != "reboot" && a.nodeUpdateTarget != "" && a.nodeUpdateTarget != id {
+		if !hostPowerAction(operation) && a.nodeUpdateTarget != "" && a.nodeUpdateTarget != id {
 			for _, linked := range a.hub.List() {
 				if linked.ID != a.nodeUpdateTarget || linked.Kind != "marlin" {
 					continue
@@ -86,7 +123,7 @@ func (a *app) manageNodeUpdate(w http.ResponseWriter, r *http.Request) {
 					fail(w, http.StatusConflict, "Sjekk "+linked.Name+" før du starter en ny nodeoppdatering.")
 					return
 				}
-				if last.Stage.Phase == "checking" || last.Stage.Phase == "downloading" || last.Install.BlocksWork() {
+				if last.Auto.Active() || last.Stage.Phase == "checking" || last.Stage.Phase == "downloading" || last.Install.BlocksWork() {
 					fail(w, http.StatusConflict, "Fullfør oppdateringen på "+linked.Name+" først.")
 					return
 				}
@@ -99,9 +136,9 @@ func (a *app) manageNodeUpdate(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusBadGateway, err.Error())
 		return
 	}
-	if operation == "reboot" {
-		log.Printf("Administrator %q ba om omstart av skriver-node %s", user, id)
-		jsonReply(w, http.StatusAccepted, map[string]string{"action": "reboot"})
+	if hostPowerAction(operation) {
+		log.Printf("Administrator %q ba om strømhandling %s på skrivernode %s", user, operation, id)
+		jsonReply(w, http.StatusAccepted, map[string]string{"action": operation})
 		return
 	}
 	if operation != "status" {
@@ -122,20 +159,36 @@ func (a *app) nodeMaintenance(w http.ResponseWriter, r *http.Request, config usb
 		return
 	}
 	switch {
-	case endpoint == "/maintenance/reboot" && r.Method == http.MethodPost:
-		a.performHostPower(w, r, "reboot", peer.Label)
+	case (endpoint == "/maintenance/reboot" || endpoint == "/maintenance/shutdown") && r.Method == http.MethodPost:
+		action := strings.TrimPrefix(endpoint, "/maintenance/")
+		if action == "shutdown" && !peer.Shutdown {
+			fail(w, http.StatusForbidden, "Tillat avslutning for hovedserverens paring under Serverrolle på noden.")
+			return
+		}
+		a.performHostPower(w, r, action, peer.Label)
 		return
-	case (endpoint == "/maintenance/install" || endpoint == "/maintenance/activate") && r.Method == http.MethodPost:
+	case (endpoint == "/maintenance/start" || endpoint == "/maintenance/install" || endpoint == "/maintenance/activate") && r.Method == http.MethodPost:
 		if !peer.InstallUpdates {
 			fail(w, http.StatusForbidden, "Gi hovedserveren installasjonstilgang på noden under Serverrolle.")
 			return
 		}
-		if err := a.performUpdate(r.Context(), strings.TrimPrefix(endpoint, "/maintenance/"), r.URL.Query().Get("version"), peer.Label); err != nil {
+		action, target := strings.TrimPrefix(endpoint, "/maintenance/"), r.URL.Query().Get("version")
+		var err error
+		if action == "start" {
+			err = a.queueAutoUpdate(target, peer.Label)
+		} else {
+			err = a.performUpdate(r.Context(), action, target, peer.Label)
+		}
+		if err != nil {
 			fail(w, http.StatusConflict, err.Error())
 			return
 		}
-		jsonReply(w, http.StatusAccepted, bridge.NodeUpdateStatus{Installed: version, Stage: a.stageStatus(), Install: installState(updateAgentState), CanInstall: true})
+		jsonReply(w, http.StatusAccepted, bridge.NodeUpdateStatus{Installed: version, Stage: a.stageStatus(), Install: installState(updateAgentState), Auto: a.autoUpdate.status(), CanInstall: true, CanStart: true})
 	case endpoint == "/maintenance/update" && r.Method == http.MethodPost:
+		if a.autoUpdate.status().Active() {
+			fail(w, http.StatusConflict, "Noden har allerede en automatisk installasjon i kø")
+			return
+		}
 		if a.updateStage == nil {
 			fail(w, http.StatusServiceUnavailable, "Oppdateringslageret er utilgjengelig")
 			return
@@ -152,11 +205,15 @@ func (a *app) nodeMaintenance(w http.ResponseWriter, r *http.Request, config usb
 		jsonReply(w, http.StatusAccepted, bridge.NodeUpdateStatus{Installed: version, Stage: a.stageStatus(), Reboot: powerAvailable()})
 	case endpoint == "/maintenance/update" && r.Method == http.MethodGet:
 		report := bridge.NodeUpdateStatus{Installed: version, Reboot: powerAvailable()}
+		report.AllowShutdown = peer.Shutdown
+		report.Shutdown = report.Reboot && peer.Shutdown
 		var err error
 		report.Update, err = a.updateNotice(r.Context())
 		report.Stage = a.stageStatus()
 		report.Install = installState(updateAgentState)
 		report.CanInstall = peer.InstallUpdates && installerAvailable()
+		report.CanStart = report.CanInstall
+		report.Auto = a.autoUpdate.status()
 		if err != nil {
 			report.Problem = "Noden kunne ikke sjekke oppdateringer."
 		}

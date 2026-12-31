@@ -126,7 +126,7 @@ func (a *app) hostPower(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	action := r.PostForm.Get("action")
-	if action != "reboot" && action != "shutdown" {
+	if !hostPowerAction(action) {
 		fail(w, http.StatusBadRequest, "Velg omstart eller avslutning.")
 		return
 	}
@@ -135,6 +135,10 @@ func (a *app) hostPower(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	a.performHostPower(w, r, action, user)
+}
+
+func hostPowerAction(action string) bool {
+	return action == "reboot" || action == "shutdown"
 }
 
 func (a *app) maintenancePassword(w http.ResponseWriter, r *http.Request) (string, bool) {

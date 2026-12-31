@@ -13,7 +13,7 @@
     let pending = false;
     let timer = null;
 
-    function showAlerts({update, stage = {}, install = {}, problems = [], power, offline = false}) {
+    function showAlerts({update, stage = {}, install = {}, auto = {}, can_start: canStart, problems = [], power, offline = false}) {
         const count = Number(Boolean(update)) + problems.length;
         bell.setAttribute("aria-label", count ? "Servervarsler: " + count + " aktive" : "Servervarsler");
         counter.hidden = !count;
@@ -28,6 +28,7 @@
             get("server-update-title").textContent = "Serveroppdatering " + update + " er tilgjengelig";
             const busy = stage.phase === "checking" || stage.phase === "downloading";
             const ready = stage.phase === "ready" && stage.version === update;
+            const autoBusy = ["queued", "preparing", "waiting", "submitting"].includes(auto.phase);
             const installing = ["installing", "activating", "restart_required", "recovery"].includes(install.phase);
             const progress = get("server-update-progress");
             progress.hidden = !busy;
@@ -45,10 +46,15 @@
                 : install.phase === "installing" ? "Serveren installerer den signerte pakken."
                 : install.phase === "activating" ? "Kontrollerer den nye versjonen etter omstart."
                 : install.phase === "recovery" ? "Se Oppdateringer for gjenopprettingsstatus."
+                : auto.phase === "waiting" ? "Venter på ledige skrivere før automatisk installasjon."
+                : autoBusy ? "Klargjør for automatisk installasjon."
                 : ready ? "Pakken er verifisert. Fortsett under Oppdateringer."
                 : busy ? "Serveren laster ned og verifiserer pakken."
                 : "Du kan starte klargjøringen her. Varselet blir stående til den nye versjonen kjører.";
-            get("server-update-start").hidden = busy || ready || installing;
+            get("server-update-start").hidden = canStart || busy || ready || installing || autoBusy;
+            const automatic = get("server-update-auto");
+            automatic.hidden = !canStart || busy || installing || autoBusy || offline;
+            automatic.elements.version.value = update;
         }
         powerForm.hidden = !power;
         get("host-power-enable").hidden = power || offline;
@@ -80,6 +86,7 @@
         alertDialog.showModal();
         poll();
     };
+    alertDialog.onclose = () => { get("server-update-auto").elements.password.value = ""; };
     get("host-power-button").onclick = () => {
         powerStatus.hidden = true;
         powerDialog.showModal();

@@ -63,6 +63,7 @@ type app struct {
 	usbPending       map[string]*usbRequest
 	updates          updates.Checker
 	updateStage      *updates.Stager
+	autoUpdate       autoUpdateQueue
 	updateNoticeMu   sync.Mutex
 	maintenance      maintenanceGate
 	nodeActionMu     sync.Mutex
@@ -345,6 +346,7 @@ func serve(dir, listen, adminListen string, imageLocal bool) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	a.updateStage = updates.NewStager(ctx, &a.updates, filepath.Join(dir, "update-stage"), "server_"+runtime.GOARCH, version)
+	a.autoUpdate.load(dir)
 	a.slicer = newSlicer(ctx, dir)
 	go a.failure.run(ctx, a)
 	var slicerPrinters []string
@@ -403,9 +405,12 @@ func serve(dir, listen, adminListen string, imageLocal bool) error {
 		return err
 	}
 	defer listener.Close()
+	go a.runAutoUpdate(ctx)
 	if os.Getenv("RUNTIME_DIRECTORY") == filepath.Dir(serverReadyFile) && adminReady {
 		if err := writeJSONFile(serverReadyFile, serverReady{Version: version, PID: os.Getpid()}); err != nil {
 			log.Printf("Kunne ikke skrive oppstartskontroll: %v", err)
+		} else {
+			go confirmPendingVersion(ctx)
 		}
 	}
 	log.Printf("Centauri3D lytter med HTTPS på %s", listen)
@@ -439,6 +444,8 @@ func (a *app) routes() http.Handler {
 	mux.HandleFunc("GET /v1/timelapse", a.authed(a.timelapse))
 	mux.HandleFunc("GET /v1/update", a.authed(a.serverUpdate))
 	mux.HandleFunc("POST /v1/update", a.authed(a.serverUpdateAction))
+	mux.HandleFunc("GET /v1/update/node", a.authed(a.nodeUpdateAPI))
+	mux.HandleFunc("POST /v1/update/node", a.authed(a.nodeUpdateAPI))
 	mux.HandleFunc("POST /v1/upload", a.authed(a.guardPrinterMutation(a.upload)))
 	mux.HandleFunc("GET /v1/slicer", a.authed(a.slicerAPI))
 	mux.HandleFunc("POST /v1/slicer", a.authed(a.guardPrinterMutation(a.slicerAPI)))

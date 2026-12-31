@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"net/url"
 	"os"
 
 	"centauri3d/internal/updates"
@@ -46,10 +47,23 @@ func (r *Remote) ServerUpdate() (string, error) {
 }
 
 func (r *Remote) ServerUpdateAction(action, version, password string) error {
+	return r.maintenanceAction("/v1/update", action, version, password)
+}
+
+func (r *Remote) NodeUpdate(id string) (string, error) {
+	data, err := r.request("GET", "/v1/update/node?id="+url.QueryEscape(id), "", nil, 0)
+	return string(data), err
+}
+
+func (r *Remote) NodeUpdateAction(id, action, version, password string) error {
+	return r.maintenanceAction("/v1/update/node?id="+url.QueryEscape(id), action, version, password)
+}
+
+func (r *Remote) maintenanceAction(path, action, version, password string) error {
 	data, err := json.Marshal(struct{ Action, Version, Password string }{action, version, password})
 	if err != nil {
 		return err
 	}
-	_, err = r.request("POST", "/v1/update", "application/json", bytes.NewReader(data), int64(len(data)))
+	_, err = r.request("POST", path, "application/json", bytes.NewReader(data), int64(len(data)))
 	return err
 }

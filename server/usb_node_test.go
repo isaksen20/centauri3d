@@ -67,6 +67,33 @@ func TestSerialPortMustBeUSB(t *testing.T) {
 	}
 }
 
+func TestUSBNodeShutdownRequiresSeparatePermission(t *testing.T) {
+	const peerToken = "usb_" + "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+	id := digest(peerToken)
+	a := &app{directory: t.TempDir(), usbRole: usbRole{Role: "node", Peers: map[string]usbPeer{
+		id: {Label: "Main server"},
+	}}}
+	if err := a.manageUSBPeer("shutdown-on", id); err == nil {
+		t.Fatal("enabled shutdown without granting maintenance access first")
+	}
+	if err := a.manageUSBPeer("maintenance-on", id); err != nil {
+		t.Fatal(err)
+	}
+	req := httptest.NewRequest(http.MethodPost, "/node/maintenance/shutdown", nil)
+	req.Header.Set("Authorization", "Bearer "+peerToken)
+	w := httptest.NewRecorder()
+	a.nodeMaintenance(w, req, a.usbConfig(), "/maintenance/shutdown")
+	if w.Code != http.StatusForbidden {
+		t.Fatalf("maintenance alone allowed shutdown: HTTP %d", w.Code)
+	}
+	if err := a.manageUSBPeer("shutdown-on", id); err != nil || !a.usbConfig().Peers[id].Shutdown {
+		t.Fatalf("shutdown permission was not set: %v", err)
+	}
+	if err := a.manageUSBPeer("maintenance-off", id); err != nil || a.usbConfig().Peers[id].Shutdown {
+		t.Fatalf("shutdown permission survived removing maintenance: %v", err)
+	}
+}
+
 func TestSelectingUSBNodeOpensSetupOnce(t *testing.T) {
 	const admin = "1234567890123456789012345678901234567890123"
 	a := &app{

@@ -23,20 +23,27 @@ func (a *app) serverUpdate(w http.ResponseWriter, r *http.Request) {
 	result, err := a.updates.Check(r.Context(), "server_"+runtime.GOARCH, version, false)
 	stage := a.stageStatus()
 	installation := installState(updateAgentState)
-	if err != nil {
-		if stage.Phase == "idle" && installation.Phase == "" {
-			fail(w, http.StatusBadGateway, err.Error())
-			return
-		}
-	}
-	jsonReply(w, http.StatusOK, struct {
+	power := powerAvailable()
+	report := struct {
 		updates.Status
-		Stage      updates.StageStatus `json:"stage"`
-		Install    installStatus       `json:"install"`
-		CanStage   bool                `json:"can_stage"`
-		CanInstall bool                `json:"can_install"`
-		Platform   updatePlatform      `json:"platform"`
-	}{result, stage, installation, a.updateStage != nil, installerAvailable(), currentUpdatePlatform()})
+		UpdateError string                    `json:"update_error,omitempty"`
+		Stage       updates.StageStatus       `json:"stage"`
+		Install     installStatus             `json:"install"`
+		CanStage    bool                      `json:"can_stage"`
+		CanInstall  bool                      `json:"can_install"`
+		CanStart    bool                      `json:"can_start"`
+		Auto        updates.AutoInstallStatus `json:"auto"`
+		Reboot      bool                      `json:"reboot"`
+		Shutdown    bool                      `json:"shutdown"`
+		Nodes       []nodeUpdateRow           `json:"nodes,omitempty"`
+		Platform    updatePlatform            `json:"platform"`
+	}{Status: result, Stage: stage, Install: installation, CanStage: a.updateStage != nil, CanInstall: installerAvailable(),
+		CanStart: installerAvailable(), Auto: a.autoUpdate.status(),
+		Reboot: power, Shutdown: power, Nodes: a.nodeUpdateRows(), Platform: currentUpdatePlatform()}
+	if err != nil {
+		report.UpdateError = err.Error()
+	}
+	jsonReply(w, http.StatusOK, report)
 }
 
 type updatePlatform struct {
@@ -62,13 +69,22 @@ func currentUpdatePlatform() updatePlatform {
 	return p
 }
 
-func (a *app) serverUpdateAction(w http.ResponseWriter, r *http.Request) {
-	var action struct{ Action, Version, Password string }
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 2048)).Decode(&action); err != nil {
+type updateActionRequest struct{ Action, Version, Password string }
+
+func readUpdateAction(w http.ResponseWriter, r *http.Request, action *updateActionRequest) bool {
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 2048)).Decode(action); err != nil {
 		fail(w, http.StatusBadRequest, "Ugyldig oppdateringsforespørsel")
+		return false
+	}
+	return true
+}
+
+func (a *app) serverUpdateAction(w http.ResponseWriter, r *http.Request) {
+	var action updateActionRequest
+	if !readUpdateAction(w, r, &action) {
 		return
 	}
-	if action.Action != "stage" && action.Action != "install" && action.Action != "activate" {
+	if !validMaintenanceAction(action.Action) {
 		fail(w, http.StatusBadRequest, "Ukjent oppdateringshandling")
 		return
 	}
@@ -76,7 +92,16 @@ func (a *app) serverUpdateAction(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	if action.Action == "stage" {
+	if hostPowerAction(action.Action) {
+		a.performHostPower(w, r, action.Action, user)
+		return
+	}
+	if action.Action == "start" {
+		if err := a.queueAutoUpdate(action.Version, user); err != nil {
+			fail(w, http.StatusConflict, err.Error())
+			return
+		}
+	} else if action.Action == "stage" {
 		if !a.beginUpdateStage(w) {
 			return
 		}
@@ -126,6 +151,10 @@ func (a *app) startUpdateStage(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *app) beginUpdateStage(w http.ResponseWriter) bool {
+	if a.autoUpdate.status().Active() {
+		fail(w, http.StatusConflict, "Serveren har allerede en automatisk installasjon i kø")
+		return false
+	}
 	if a.updateStage == nil {
 		fail(w, http.StatusServiceUnavailable, "Oppdateringslageret er utilgjengelig")
 		return false
@@ -149,8 +178,9 @@ func (a *app) showUpdateStage(w http.ResponseWriter, r *http.Request) {
 	stage := a.stageStatus()
 	jsonReply(w, http.StatusOK, struct {
 		updates.StageStatus
-		Install installStatus `json:"install"`
-	}{stage, installState(updateAgentState)})
+		Install installStatus             `json:"install"`
+		Auto    updates.AutoInstallStatus `json:"auto"`
+	}{stage, installState(updateAgentState), a.autoUpdate.status()})
 }
 
 func (a *app) downloadStagedUpdate(w http.ResponseWriter, r *http.Request) {

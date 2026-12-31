@@ -131,7 +131,11 @@ public final class MainActivity extends Activity {
     private Runnable closeFailureSettings=this::showSettings;
     private LinearLayout updateSummary;
     private final Runnable serverStagePoll=this::refreshServerStage;
+    private final Runnable nodeStagePoll=this::refreshNodeStage;
     private JSONObject appUpdate, serverUpdate;
+    private JSONObject nodeUpdate;
+    private String nodeUpdateID="", nodeUpdateName="", nodeUpdateError="";
+    private boolean maintenancePowerQueued;
     private String appUpdateError="", serverUpdateError="";
     private long nextUpdateCheck;
     private boolean checkingUpdates;
@@ -215,6 +219,7 @@ public final class MainActivity extends Activity {
         if (monitorSwitch!=null && screen.equals("overview"))
             monitorSwitch.setChecked(monitorEnabled());
         checkUpdates(screen.equals("updates"));
+        if (screen.equals("node-updates")) refreshNodeStage();
         if (screen.equals("camera")) startCamera(false);
         else if (screen.equals("overview")) updatePreview();
         if (sliceViewer!=null) sliceViewer.onResume();
@@ -245,6 +250,7 @@ public final class MainActivity extends Activity {
         visible = false;
         timer.removeCallbacks(clock);
         timer.removeCallbacks(serverStagePoll);
+        timer.removeCallbacks(nodeStagePoll);
         if (sliceViewer!=null) sliceViewer.onPause();
         stopCamera();
         super.onPause();
@@ -779,6 +785,7 @@ public final class MainActivity extends Activity {
     }
 
     private void updatesPage() {
+        maintenancePowerQueued=false;
         scaffold("updates","CENTAURI3D",getString(R.string.oppdateringer),this::closeUpdates);
         showUpdateDetails();
         checkUpdates(true);
@@ -1013,59 +1020,152 @@ public final class MainActivity extends Activity {
             LinearLayout server=card(body);
             label(server,getString(R.string.heading_paret_server));
             JSONObject report=checkedServer==remote?serverUpdate:null;
-            if (report!=null) paragraph(server,getString(R.string.server_running_version,report.optString("installed")));
-            String serverLatest=availableVersion(report);
-            JSONObject stage=report==null?null:report.optJSONObject("stage");
-            JSONObject install=report==null?null:report.optJSONObject("install");
-            String installPhase=install==null?"":install.optString("phase");
-            String installFailure=install==null?"":install.optString("failure");
-            boolean canStage=report!=null && report.optBoolean("can_stage");
-            boolean canInstall=report!=null && report.optBoolean("can_install");
-            String phase=stage==null?"":stage.optString("phase");
-            if (installPhase.equals("restart_required")) {
-                String target=install.optString("version");
-                paragraph(server,getString(R.string.server_restart_required,target));
-                if (canInstall) full(server,getString(R.string.server_activate),true,() -> requestServerUpdate("activate",target));
-            } else if (installPhase.equals("installing") || installPhase.equals("activating")) {
-                int text=installFailure.equals("rolling_back")?R.string.server_rolling_back:
-                        installPhase.equals("installing")?R.string.server_installing:R.string.server_activating;
-                paragraph(server,getString(text));
-                timer.postDelayed(serverStagePoll,3000);
-            } else if (installPhase.equals("recovery")) {
-                paragraph(server,getString(R.string.server_recovery_required));
-            } else if (phase.equals("checking") || phase.equals("downloading")) {
-                long bytes=stage.optLong("received");
-                long size=stage.optLong("size");
-                int percent=(int)(100*Math.min(Math.max(bytes,0),Math.max(size,1))/Math.max(size,1));
-                paragraph(server,size>0?getString(R.string.server_stage_progress,percent):getString(R.string.server_stage_checking));
-                timer.postDelayed(serverStagePoll,3000);
-            } else if (phase.equals("ready")) {
-                String target=stage.optString("version");
-                if (canInstall) {
-                    paragraph(server,getString(R.string.server_install_ready,target));
-                    full(server,getString(R.string.server_install),true,() -> requestServerUpdate("install",target));
-                } else paragraph(server,getString(R.string.server_stage_ready,target));
-                if (canStage && !serverLatest.isEmpty() && !target.equals(serverLatest)) {
-                    paragraph(server,getString(R.string.server_available,serverLatest));
-                    full(server,getString(R.string.server_stage),true,() -> requestServerUpdate("stage",""));
-                }
-            } else if (phase.equals("failed")) {
-                paragraph(server,getString(R.string.server_stage_failed));
-                if (canStage) full(server,getString(R.string.server_stage),true,() -> requestServerUpdate("stage",""));
-            } else if (!serverLatest.isEmpty()) {
-                if (canStage) {
-                    paragraph(server,getString(R.string.server_available,serverLatest));
-                    full(server,getString(R.string.server_stage),true,() -> requestServerUpdate("stage",""));
-                } else paragraph(server,(getString(R.string.versjon)+" ")+serverLatest+(" "+getString(R.string.er_tilgjengelig_velg_oppdateringer_last_ned_oppdatering)));
-            } else paragraph(server,!serverUpdateError.isEmpty()?serverUpdateError:serverUpdate==null?getString(R.string.henter_serverstatus):getString(R.string.serveren_er_oppdatert));
-            if (installFailure.equals("rolled_back"))
-                paragraph(server,getString(R.string.server_rolled_back,install.optString("version"),install.optString("previous")));
-            else if (installPhase.equals("failed")) paragraph(server,getString(installFailure.equals("previous_package")
-                    ?R.string.server_previous_package_missing:R.string.server_install_failed));
-            else if (installPhase.equals("complete")) paragraph(server,getString(R.string.server_install_complete,install.optString("version")));
-            if (report!=null) showServerReleaseInfo(server,report,serverLatest);
+            String problem=report==null?serverUpdateError:report.optString("update_error");
+            String address=prefs.getString("address", "");
+            showHostUpdate(server,report,"",address.isEmpty()?getString(R.string.paired_server_target):address,problem,serverStagePoll);
+            if (report!=null) {
+                showServerReleaseInfo(server,report,availableVersion(report));
+                showMaintenanceNodes(report.optJSONArray("nodes"));
+            }
         }
         full(body,checkingUpdates?getString(R.string.sjekker):getString(R.string.sjekk_etter_oppdateringer),false,() -> checkUpdates(true));
+    }
+
+    private void showMaintenanceNodes(JSONArray nodes) {
+        if (nodes==null || nodes.length()==0) return;
+        LinearLayout section=card(body);
+        label(section,getString(R.string.maintenance_nodes));
+        for (int i=0;i<nodes.length();i++) {
+            JSONObject node=nodes.optJSONObject(i);
+            if (node==null || node.optString("id").isEmpty()) continue;
+            String id=node.optString("id"), name=node.optString("name"), address=node.optString("address");
+            if (!address.isEmpty()) name+=" · "+address;
+            String target=name;
+            full(section,target,false,() -> openNodeMaintenance(id,target));
+        }
+    }
+
+    private void openNodeMaintenance(String id, String name) {
+        if (!useRemote || remote==null) return;
+        nodeUpdateID=id;
+        nodeUpdateName=name;
+        nodeUpdate=null;
+        nodeUpdateError="";
+        maintenancePowerQueued=false;
+        scaffold("node-updates",name,getString(R.string.oppdateringer),this::updatesPage);
+        showNodeMaintenance();
+        refreshNodeStage();
+    }
+
+    private void showNodeMaintenance() {
+        timer.removeCallbacks(nodeStagePoll);
+        body.removeAllViews();
+        String problem=nodeUpdate==null?nodeUpdateError:nodeUpdate.optString("problem");
+        showHostUpdate(card(body),nodeUpdate,nodeUpdateID,nodeUpdateName,problem,nodeStagePoll);
+        full(body,getString(R.string.sjekk_etter_oppdateringer),false,this::refreshNodeStage);
+    }
+
+    private void refreshNodeStage() {
+        if (!screen.equals("node-updates") || !visible || !useRemote || remote==null || busy) return;
+        Remote connection=remote;
+        long opened=page;
+        String id=nodeUpdateID;
+        async(() -> new JSONObject(connection.nodeUpdate(id)), report -> {
+            if (opened!=page || connection!=remote) return;
+            nodeUpdate=report;
+            nodeUpdateError="";
+            showNodeMaintenance();
+        }, error -> {
+            if (opened!=page || connection!=remote) return;
+            nodeUpdate=null;
+            nodeUpdateError=message(error);
+            showNodeMaintenance();
+            if (!maintenancePowerQueued) timer.postDelayed(nodeStagePoll,5000);
+        });
+    }
+
+    private void showHostUpdate(LinearLayout server, JSONObject report, String nodeID, String name, String problem, Runnable poll) {
+        if (report!=null) paragraph(server,getString(R.string.server_running_version,report.optString("installed")));
+        if (maintenancePowerQueued) {
+            paragraph(server,getString(R.string.host_shutdown_queued,name));
+            return;
+        }
+        boolean node=!nodeID.isEmpty();
+        String serverLatest=node && report!=null?report.optString("update"):availableVersion(report);
+        JSONObject stage=report==null?null:report.optJSONObject("stage");
+        JSONObject install=report==null?null:report.optJSONObject("install");
+        JSONObject automatic=report==null?null:report.optJSONObject("auto");
+        String installPhase=install==null?"":install.optString("phase");
+        String installFailure=install==null?"":install.optString("failure");
+        boolean canStage=report!=null && (node || report.optBoolean("can_stage"));
+        boolean canInstall=report!=null && report.optBoolean("can_install");
+        boolean canStart=report!=null && report.optBoolean("can_start");
+        String phase=stage==null?"":stage.optString("phase");
+        String autoPhase=automatic==null?"":automatic.optString("phase");
+        boolean autoBusy=autoPhase.equals("queued") || autoPhase.equals("preparing") || autoPhase.equals("waiting") || autoPhase.equals("submitting");
+        if (installPhase.equals("restart_required")) {
+            String target=install.optString("version");
+            paragraph(server,getString(R.string.server_restart_required,target));
+            if (canInstall) full(server,getString(R.string.server_activate_restart),true,() -> requestHostAction(nodeID,name,"activate",target));
+        } else if (installPhase.equals("installing") || installPhase.equals("activating")) {
+            int text=installFailure.equals("rolling_back")?R.string.server_rolling_back:
+                    installPhase.equals("installing")?R.string.server_installing:R.string.server_activating;
+            paragraph(server,getString(text));
+            timer.postDelayed(poll,3000);
+        } else if (installPhase.equals("recovery")) {
+            paragraph(server,getString(R.string.server_recovery_required));
+        } else if (phase.equals("checking") || phase.equals("downloading")) {
+            long bytes=stage.optLong("received");
+            long size=stage.optLong("size");
+            int percent=(int)(100*Math.min(Math.max(bytes,0),Math.max(size,1))/Math.max(size,1));
+            paragraph(server,size>0?getString(R.string.server_stage_progress,percent):getString(R.string.server_stage_checking));
+            timer.postDelayed(poll,3000);
+        } else if (autoBusy) {
+            paragraph(server,getString(autoPhase.equals("waiting")?R.string.server_auto_waiting:R.string.server_auto_preparing));
+            timer.postDelayed(poll,3000);
+        } else if (canStart && (!serverLatest.isEmpty() || phase.equals("ready"))) {
+            String target=serverLatest.isEmpty()?stage.optString("version"):serverLatest;
+            paragraph(server,getString(R.string.server_available,target));
+            full(server,getString(R.string.server_auto_start),true,() -> requestHostAction(nodeID,name,"start",target));
+        } else if (phase.equals("ready")) {
+            String target=stage.optString("version");
+            if (canInstall) {
+                paragraph(server,getString(R.string.server_install_ready,target));
+                full(server,getString(R.string.server_install),true,() -> requestHostAction(nodeID,name,"install",target));
+            } else paragraph(server,getString(R.string.server_stage_ready,target));
+            if (canStage && !serverLatest.isEmpty() && !target.equals(serverLatest)) {
+                paragraph(server,getString(R.string.server_available,serverLatest));
+                full(server,getString(R.string.server_stage),true,() -> requestHostAction(nodeID,name,"stage",""));
+            }
+        } else if (phase.equals("failed")) {
+            paragraph(server,getString(R.string.server_stage_failed));
+            if (canStage) full(server,getString(R.string.server_stage),true,() -> requestHostAction(nodeID,name,"stage",""));
+        } else if (!serverLatest.isEmpty()) {
+            if (canStage) {
+                paragraph(server,getString(R.string.server_available,serverLatest));
+                full(server,getString(R.string.server_stage),true,() -> requestHostAction(nodeID,name,"stage",""));
+            } else paragraph(server,(getString(R.string.versjon)+" ")+serverLatest+(" "+getString(R.string.er_tilgjengelig_velg_oppdateringer_last_ned_oppdatering)));
+        } else if (!problem.isEmpty()) paragraph(server,BackendMessages.render(this,problem));
+        else paragraph(server,report==null?getString(R.string.henter_serverstatus):getString(R.string.serveren_er_oppdatert));
+        if (installFailure.equals("rolled_back"))
+            paragraph(server,getString(R.string.server_rolled_back,install.optString("version"),install.optString("previous")));
+        else if (installPhase.equals("failed")) paragraph(server,getString(installFailure.equals("previous_package")
+                ?R.string.server_previous_package_missing:R.string.server_install_failed));
+        else if (installPhase.equals("complete")) paragraph(server,getString(R.string.server_install_complete,install.optString("version")));
+        if (autoPhase.equals("failed")) paragraph(server,BackendMessages.render(this,automatic.optString("problem")));
+        if (report==null) return;
+        boolean blocked=installPhase.equals("restart_required") || installPhase.equals("recovery")
+                || installPhase.equals("installing") || installPhase.equals("activating")
+                || phase.equals("checking") || phase.equals("downloading");
+        if (blocked) return;
+        if (report.optBoolean("reboot"))
+            full(server,getString(R.string.host_reboot),false,() -> requestHostAction(nodeID,name,"reboot",""));
+        if (report.optBoolean("shutdown"))
+            full(server,getString(R.string.host_shutdown),false,() -> requestHostAction(nodeID,name,"shutdown",""));
+        else if (node && report.has("allow_shutdown") && !report.optBoolean("allow_shutdown"))
+            paragraph(server,getString(R.string.node_allow_shutdown_help));
+        else if (!node && report.has("shutdown") && !report.optBoolean("reboot"))
+            paragraph(server,getString(R.string.host_power_enable_help));
     }
 
     private void showServerReleaseInfo(LinearLayout server, JSONObject report, String latest) {
@@ -1082,46 +1182,69 @@ public final class MainActivity extends Activity {
                 new AlertDialog.Builder(this).setTitle(R.string.server_release_notes).setMessage(notes).setPositiveButton("OK",null).show());
     }
 
-    private void requestServerUpdate(String action, String target) {
-        if (busy || !useRemote || remote==null || checkedServer!=remote) return;
+    private void requestHostAction(String nodeID, String name, String action, String target) {
+        if (busy || !useRemote || remote==null || (nodeID.isEmpty() && checkedServer!=remote)) return;
         Remote connection=remote;
-        int title=action.equals("install")?R.string.server_install:
-                action.equals("activate")?R.string.server_activate:R.string.server_stage;
+        long opened=page;
+        boolean node=!nodeID.isEmpty();
+        Runnable poll=node?nodeStagePoll:serverStagePoll;
+        int title;
+        switch (action) {
+            case "reboot": title=R.string.host_reboot; break;
+            case "shutdown": title=R.string.host_shutdown; break;
+            case "install": title=R.string.server_install; break;
+            case "activate": title=R.string.server_activate_restart; break;
+            case "start": title=R.string.server_auto_start; break;
+            default: title=R.string.server_stage;
+        }
         LinearLayout form=new LinearLayout(this);
         form.setOrientation(LinearLayout.VERTICAL);
         form.setPadding(dp(24),dp(8),dp(24),0);
         if (action.equals("activate")) paragraph(form,getString(R.string.server_restart_required,target));
+        else if (action.equals("start")) paragraph(form,getString(R.string.server_auto_confirm,target));
+        else if (action.equals("reboot")) paragraph(form,getString(R.string.host_confirm_reboot,name));
+        else if (action.equals("shutdown")) paragraph(form,getString(R.string.host_confirm_shutdown,name));
         EditText field=input(form,getString(R.string.server_admin_password),"","",true);
         field.setSaveEnabled(false);
-        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(title).setView(form)
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(getString(title)+" · "+name).setView(form)
                 .setNegativeButton(R.string.avbryt,null).setPositiveButton(R.string.bekreft,null).create();
         dialog.setOnShowListener(shown -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(button -> {
-            if (field.length()==0 || connection!=remote || !useRemote) return;
+            if (field.length()==0 || connection!=remote || !useRemote || opened!=page) return;
             String password=field.getText().toString();
             field.getText().clear();
             dialog.dismiss();
-            timer.removeCallbacks(serverStagePoll);
+            timer.removeCallbacks(poll);
             busy=true;
             showOperation(getString(title));
             async(() -> {
-                connection.serverUpdateAction(action,target,password);
+                if (node) connection.nodeUpdateAction(nodeID,action,target,password);
+                else connection.serverUpdateAction(action,target,password);
                 return true;
-            }, done -> finishServerUpdateRequest(connection,""), error -> finishServerUpdateRequest(connection,message(error)));
+            }, done -> finishHostRequest(connection,opened,poll,node,name,action,""),
+                    error -> finishHostRequest(connection,opened,poll,node,name,action,message(error)));
         }));
         dialog.show();
     }
 
-    private void finishServerUpdateRequest(Remote connection, String error) {
+    private void finishHostRequest(Remote connection, long opened, Runnable poll, boolean node, String name, String action, String error) {
         busy=false;
         showOperation("");
-        if (connection!=remote || !useRemote || !screen.equals("updates")) return;
+        if (connection!=remote || !useRemote || opened!=page) return;
+        timer.removeCallbacks(poll);
         if (!error.isEmpty()) showError(error);
-        timer.removeCallbacks(serverStagePoll);
-        timer.postDelayed(serverStagePoll,1200);
+        else if (action.equals("shutdown")) {
+            maintenancePowerQueued=true;
+            if (node) showNodeMaintenance();
+            else showUpdateDetails();
+            return;
+        } else if (action.equals("reboot")) {
+            Toast.makeText(this,getString(R.string.host_reboot_queued,name),Toast.LENGTH_LONG).show();
+        }
+        timer.postDelayed(poll,1200);
     }
 
     private void refreshServerStage() {
-        if (!screen.equals("updates") || !useRemote || remote==null || !visible || checkingUpdates) return;
+        if (!screen.equals("updates") || !useRemote || remote==null || !visible || checkingUpdates || busy) return;
         Remote connection=remote;
         async(() -> new JSONObject(connection.serverUpdate()), report -> {
             if (!screen.equals("updates") || connection!=remote || !useRemote) return;

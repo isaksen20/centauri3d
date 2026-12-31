@@ -536,6 +536,11 @@
     <string name="server_install_ready">Serveren har verifisert pakke %1$s.</string>
     <string name="server_install">Installer serveroppdatering</string>
     <string name="server_activate">Aktiver serveroppdatering</string>
+    <string name="server_activate_restart">Aktiver og start Centauri3D på nytt</string>
+    <string name="server_auto_start">Last ned og installer oppdateringen</string>
+    <string name="server_auto_confirm">Versjon %1$s installeres når skriverne er ledige. Aktivering gjøres etterpå.</string>
+    <string name="server_auto_waiting">Venter på ledige skrivere før automatisk installasjon.</string>
+    <string name="server_auto_preparing">Klargjør pakken for automatisk installasjon …</string>
     <string name="server_admin_password">Administratorpassord for serveren</string>
     <string name="server_restart_required">Versjon %1$s er installert. Aktivering starter Centauri3D-tjenesten på nytt når skriverne er ledige.</string>
     <string name="server_installing">Serveren installerer den signerte pakken …</string>
@@ -546,4 +551,14 @@
     <string name="server_install_failed">Serverinstallasjonen mislyktes. Se Oppdateringer i serverens kontrollpanel.</string>
     <string name="server_install_complete">Versjon %1$s kjører og bestod oppstartskontrollen.</string>
     <string name="server_recovery_required">Oppdateringen krever lokal gjenoppretting. Se Oppdateringer i serverens kontrollpanel.</string>
+    <string name="paired_server_target">Paret server</string>
+    <string name="maintenance_nodes">SKRIVERNODER</string>
+    <string name="host_reboot">Start enheten på nytt</string>
+    <string name="host_shutdown">Slå av enheten</string>
+    <string name="host_confirm_reboot">Vil du starte hele Linux-enheten %1$s på nytt? Skriverne må være ledige.</string>
+    <string name="host_confirm_shutdown">Vil du slå av %1$s? Du må starte den igjen ved enheten. Skriverne må være ledige.</string>
+    <string name="host_reboot_queued">%1$s starter på nytt om noen sekunder.</string>
+    <string name="host_shutdown_queued">%1$s slår seg av om noen sekunder.</string>
+    <string name="host_power_enable_help">Aktiver strømstyring for serveren i Centauri3D Control.</string>
+    <string name="node_allow_shutdown_help">Tillat avslutning for hovedserveren under Serverrolle på noden for å kunne slå den av.</string>
 </resources>

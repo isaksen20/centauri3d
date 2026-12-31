@@ -14,16 +14,20 @@ func TestServerUpdateActionsRequirePairingAndAdministratorPassword(t *testing.T)
 	a := &app{credentials: newCredentials("admin", password), limit: make(map[string]quota),
 		sessions: map[string]session{digest(paired): {Expires: time.Now().Add(time.Hour)}}}
 	for _, tc := range []struct {
-		name, bearer, password string
-		want                   int
+		name, path, action, bearer, password string
+		want                                 int
 	}{
-		{"no pairing", "", password, http.StatusUnauthorized},
-		{"incorrect password", paired, "incorrect", http.StatusForbidden},
-		{"authorized action", paired, password, http.StatusServiceUnavailable},
+		{"no pairing", "/v1/update", "stage", "", password, http.StatusUnauthorized},
+		{"incorrect password", "/v1/update", "stage", paired, "incorrect", http.StatusForbidden},
+		{"authorized action", "/v1/update", "stage", paired, password, http.StatusServiceUnavailable},
+		{"server shutdown with incorrect password", "/v1/update", "shutdown", paired, "incorrect", http.StatusForbidden},
+		{"node reboot without pairing", "/v1/update/node?id=usb-node", "reboot", "", password, http.StatusUnauthorized},
+		{"node shutdown with incorrect password", "/v1/update/node?id=usb-node", "shutdown", paired, "incorrect", http.StatusForbidden},
+		{"node activate with incorrect password", "/v1/update/node?id=usb-node", "activate", paired, "incorrect", http.StatusForbidden},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			body := strings.NewReader(`{"action":"stage","password":"` + tc.password + `"}`)
-			req := httptest.NewRequest(http.MethodPost, "/v1/update", body)
+			body := strings.NewReader(`{"action":"` + tc.action + `","password":"` + tc.password + `"}`)
+			req := httptest.NewRequest(http.MethodPost, tc.path, body)
 			if tc.bearer != "" {
 				req.Header.Set("Authorization", "Bearer "+tc.bearer)
 			}

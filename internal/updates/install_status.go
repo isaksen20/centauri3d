@@ -7,6 +7,20 @@ type InstallStatus struct {
 	Failure  string `json:"failure,omitempty"`
 }
 
+type AutoInstallStatus struct {
+	Phase   string `json:"phase,omitempty"`
+	Version string `json:"version,omitempty"`
+	Problem string `json:"problem,omitempty"`
+}
+
+func (s AutoInstallStatus) Active() bool {
+	switch s.Phase {
+	case "queued", "preparing", "waiting", "submitting":
+		return true
+	}
+	return false
+}
+
 func (s InstallStatus) BlocksWork() bool {
 	switch s.Phase {
 	case "installing", "restart_required", "activating", "recovery":

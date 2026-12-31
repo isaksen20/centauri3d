@@ -14,13 +14,17 @@ import (
 )
 
 type NodeUpdateStatus struct {
-	Installed  string                `json:"installed"`
-	Update     string                `json:"update"`
-	Problem    string                `json:"problem,omitempty"`
-	Stage      updates.StageStatus   `json:"stage"`
-	Install    updates.InstallStatus `json:"install"`
-	CanInstall bool                  `json:"can_install"`
-	Reboot     bool                  `json:"reboot"`
+	Installed     string                    `json:"installed"`
+	Update        string                    `json:"update"`
+	Problem       string                    `json:"problem,omitempty"`
+	Stage         updates.StageStatus       `json:"stage"`
+	Install       updates.InstallStatus     `json:"install"`
+	CanInstall    bool                      `json:"can_install"`
+	Reboot        bool                      `json:"reboot"`
+	Shutdown      bool                      `json:"shutdown"`
+	AllowShutdown bool                      `json:"allow_shutdown"`
+	CanStart      bool                      `json:"can_start"`
+	Auto          updates.AutoInstallStatus `json:"auto"`
 }
 
 var nodeMaintenanceHTTP = client(25 * time.Second)
@@ -38,9 +42,7 @@ func (h *Hub) NodeMaintenance(ctx context.Context, id, operation, target string)
 	case "status":
 	case "stage":
 		method = http.MethodPost
-	case "reboot":
-		method, endpoint = http.MethodPost, "/maintenance/reboot"
-	case "install", "activate":
+	case "reboot", "shutdown", "start", "install", "activate":
 		method, endpoint = http.MethodPost, "/maintenance/"+operation
 	default:
 		return NodeUpdateStatus{}, errors.New("Ukjent vedlikeholdshandling")
@@ -60,7 +62,7 @@ func (h *Hub) NodeMaintenance(ctx context.Context, id, operation, target string)
 		return NodeUpdateStatus{}, err
 	}
 	request.Header.Set("Authorization", "Bearer "+p.Key)
-	if operation == "install" || operation == "activate" {
+	if operation == "start" || operation == "install" || operation == "activate" {
 		query := request.URL.Query()
 		query.Set("version", target)
 		request.URL.RawQuery = query.Encode()
@@ -80,7 +82,7 @@ func (h *Hub) NodeMaintenance(ctx context.Context, id, operation, target string)
 		}
 		return NodeUpdateStatus{}, errors.New("Noden avviste vedlikeholdshandlingen")
 	}
-	if operation == "reboot" {
+	if operation == "reboot" || operation == "shutdown" {
 		return NodeUpdateStatus{}, nil
 	}
 	var status NodeUpdateStatus

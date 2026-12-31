@@ -40,6 +40,7 @@
 {{if .Maintenance}}
 <button name="peer_action" value="maintenance-off">Fjern vedlikeholdstilgang</button>
 {{if .InstallUpdates}}<button name="peer_action" value="install-off">Fjern installasjonstilgang</button>{{else}}<button name="peer_action" value="install-on">Tillat installasjon og aktivering</button>{{end}}
+{{if .Shutdown}}<button name="peer_action" value="shutdown-off">Fjern tilgang til avslutning</button>{{else}}<button name="peer_action" value="shutdown-on">Tillat avslutning av noden</button>{{end}}
 {{else}}<button name="peer_action" value="maintenance-on">Tillat klargjøring og omstart</button>{{end}}
 <button name="peer_action" value="revoke">Fjern tilgang</button>
 </form>

@@ -11,11 +11,13 @@ import (
 )
 
 type controlAlerts struct {
-	Update   string              `json:"update,omitempty"`
-	Stage    updates.StageStatus `json:"stage"`
-	Install  installStatus       `json:"install"`
-	Problems []string            `json:"problems,omitempty"`
-	Power    bool                `json:"power"`
+	Update   string                    `json:"update,omitempty"`
+	Stage    updates.StageStatus       `json:"stage"`
+	Install  installStatus             `json:"install"`
+	Auto     updates.AutoInstallStatus `json:"auto"`
+	CanStart bool                      `json:"can_start"`
+	Problems []string                  `json:"problems,omitempty"`
+	Power    bool                      `json:"power"`
 }
 
 func (a *app) updateNotice(ctx context.Context) (string, error) {
@@ -57,6 +59,11 @@ func (a *app) showControlAlerts(w http.ResponseWriter, r *http.Request) {
 	alert.Update, err = a.updateNotice(r.Context())
 	alert.Stage = a.stageStatus()
 	alert.Install = installState(updateAgentState)
+	alert.Auto = a.autoUpdate.status()
+	alert.CanStart = installerAvailable()
+	if alert.Update == "" && alert.Auto.Active() {
+		alert.Update = alert.Auto.Version
+	}
 	if alert.Update == "" && alert.Stage.Phase == "ready" && alert.Stage.Version != "" {
 		alert.Update = alert.Stage.Version
 	}
@@ -68,6 +75,9 @@ func (a *app) showControlAlerts(w http.ResponseWriter, r *http.Request) {
 	}
 	if alert.Install.NeedsAttention() {
 		alert.Problems = append(alert.Problems, "Serveroppdateringen trenger oppfølging. Se Oppdateringer.")
+	}
+	if alert.Auto.Phase == "failed" {
+		alert.Problems = append(alert.Problems, "Automatisk installasjon stoppet. Se Oppdateringer for status.")
 	}
 	if a.failure != nil {
 		a.failure.mu.Lock()

@@ -26,12 +26,12 @@ if [ ! -f "$state/provisioned" ]; then
     if [ -x "$control" ]; then
         systemctl disable lightdm.service
     fi
-    if [ -f /usr/lib/systemd/system/centauri3d-host-power.socket ]; then
-        systemctl enable --now centauri3d-host-power.socket
-    fi
-    if [ -f /usr/lib/systemd/system/centauri3d-updater.socket ]; then
-        systemctl enable --now centauri3d-updater.socket
-    fi
+    # The bundled units grant the centauri3d service access to these two local sockets.
+    for socket in centauri3d-host-power.socket centauri3d-updater.socket; do
+        if [ -f "/usr/lib/systemd/system/$socket" ]; then
+            systemctl enable --now "$socket"
+        fi
+    done
     install -d -m 0755 "$state"
     touch "$state/provisioned"
 fi
