@@ -21,15 +21,23 @@ func (h *Hub) IsLocalUSB(id string) bool {
 }
 
 func (h *Hub) NodeReconnect(ctx context.Context, id string, start bool) (Object, error) {
-	p, err := h.get(id)
-	if err != nil || p.Kind != "marlin" || !usbpair.ValidToken(p.Key) {
-		return nil, errors.New("USB-noden må være paret med hovedserveren")
-	}
 	method := http.MethodGet
 	if start {
 		method = http.MethodPost
 	}
-	response, err := p.requestContext(ctx, lanHTTP, method, "/serial/reconnect", "", nil)
+	return h.nodeSerialRequest(ctx, id, method, "/serial/reconnect")
+}
+
+func (h *Hub) NodeDisconnect(ctx context.Context, id string) (Object, error) {
+	return h.nodeSerialRequest(ctx, id, http.MethodPost, "/serial/disconnect")
+}
+
+func (h *Hub) nodeSerialRequest(ctx context.Context, id, method, path string) (Object, error) {
+	p, err := h.get(id)
+	if err != nil || p.Kind != "marlin" || !usbpair.ValidToken(p.Key) {
+		return nil, errors.New("USB-noden må være paret med hovedserveren")
+	}
+	response, err := p.requestContext(ctx, lanHTTP, method, path, "", nil)
 	if err != nil {
 		return nil, err
 	}

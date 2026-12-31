@@ -25,11 +25,18 @@ git_github() { git -c credential.helper= -c 'credential.helper=!gh auth git-cred
 tag=$(python3 scripts/prepare-release.py "$temp/assets" "${ANDROID_BUILD_TOOLS:-$ANDROID_HOME/build-tools/35.0.0}/apksigner" "$notes")
 python3 scripts/sign-release.py "$temp/assets/release.json" "$temp/assets/release-signed.json" --key "$CENTAURI_UPDATE_SIGNING_KEY"
 set -- "$temp/assets/"*
+images=
 if [ "${CENTAURI_RELEASE_IMAGES:-0}" = 1 ]; then
-    cp "$temp/assets/SHA256SUMS" "$temp/assets/SHA256SUMS-all"
     boards=$(python3 -c 'import json; print(" ".join(json.load(open("deploy/armbian/images.json"))))')
     for board in $boards; do
-        name="Centauri3D-OS-${tag#v}-1-$board.img.xz"
+        images="$images Centauri3D-OS-${tag#v}-1-$board.img.xz"
+    done
+elif [ "${CENTAURI_RELEASE_RPI:-0}" = 1 ]; then
+    images="Centauri3D-OS-${tag#v}-1-rpi4b.img.xz Centauri3D-Control-${tag#v}-1-rpi4b.img.xz"
+fi
+if [ -n "$images" ]; then
+    cp "$temp/assets/SHA256SUMS" "$temp/assets/SHA256SUMS-all"
+    for name in $images; do
         (cd dist && sha256sum -c "$name.sha256")
         cat "dist/$name.sha256" >> "$temp/assets/SHA256SUMS-all"
         set -- "$@" "$root/dist/$name" "$root/dist/$name.sha256"
@@ -57,7 +64,7 @@ if ! gh release view "$tag" --repo "$repo" >/dev/null 2>&1; then
     gh release create "$tag" --repo "$repo" --title "Centauri3D ${tag#v}" --target main --draft --notes-file "$notes"
 fi
 if [ "$(gh release view "$tag" --repo "$repo" --json isDraft --jq .isDraft)" = true ]; then
-    if [ "${CENTAURI_RELEASE_IMAGES:-0}" = 1 ]; then
+    if [ -n "$images" ]; then
         gh release view "$tag" --repo "$repo" --json assets --jq '.assets[] | select(.state=="uploaded") | .digest + "  " + .name' > "$temp/existing"
         for file do
             name=${file##*/}
@@ -73,7 +80,7 @@ fi
 mkdir "$temp/verify"
 gh release download "$tag" --repo "$repo" --dir "$temp/verify" \
     --pattern '*.apk' --pattern '*.deb' --pattern 'SHA256SUMS' --pattern 'release.json' --pattern 'release-signed.json'
-if [ "${CENTAURI_RELEASE_IMAGES:-0}" = 1 ]; then
+if [ -n "$images" ]; then
     gh release view "$tag" --repo "$repo" --json assets --jq '.assets[] | select(.state=="uploaded") | .digest + "  " + .name' > "$temp/uploaded"
     for file do
         name=${file##*/}

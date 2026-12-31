@@ -36,6 +36,7 @@ func (a *app) controlRoutes(routes *http.ServeMux) {
 		{"control.css", "text/css; charset=utf-8"},
 		{"control.js", "text/javascript; charset=utf-8"},
 		{"control-toolbar.js", "text/javascript; charset=utf-8"},
+		{"octoprint-control.js", "text/javascript; charset=utf-8"},
 		{"printer-wizard.js", "text/javascript; charset=utf-8"},
 	} {
 		routes.HandleFunc("GET /admin/"+asset.name, func(w http.ResponseWriter, r *http.Request) {
@@ -44,11 +45,18 @@ func (a *app) controlRoutes(routes *http.ServeMux) {
 			w.Write(data)
 		})
 	}
+	routes.HandleFunc("GET /admin/control/octoprint", a.webOctoManagement)
+	routes.HandleFunc("POST /admin/control/octoprint", a.webOctoManagement)
 	routes.HandleFunc("GET /admin/control/data/{op}", a.controlData)
 	routes.HandleFunc("POST /admin/control/action", a.controlAction)
 	routes.HandleFunc("POST /admin/control/connect-serial", func(w http.ResponseWriter, r *http.Request) {
 		if a.controlMutation(w, r) {
 			a.serialEndpoint(w, r, false)
+		}
+	})
+	routes.HandleFunc("POST /admin/control/disconnect-serial", func(w http.ResponseWriter, r *http.Request) {
+		if a.controlMutation(w, r) {
+			a.disconnectSerial(w, r, false)
 		}
 	})
 	routes.HandleFunc("POST /admin/control/upload", a.controlUpload)

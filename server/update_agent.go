@@ -233,6 +233,16 @@ func runUpdateAgent(input io.Reader, reply *json.Encoder, dir string, host updat
 	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Minute)
 	defer cancel()
 	switch request.Action {
+	case "restart-octoprint":
+		if request.Version != "octoprint" || state.BlocksWork() {
+			return errors.New("Fullfør Centauri3D-oppdateringen før omstart av OctoPrint")
+		}
+		ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
+		defer cancel()
+		if err := restartOctoAddon(ctx); err != nil {
+			return err
+		}
+		return reply.Encode(agentReply{OK: true})
 	case "install-addon":
 		if state.BlocksWork() {
 			return errors.New("Fullfør Centauri3D-oppdateringen før du oppdaterer tillegg")
@@ -439,7 +449,7 @@ func backupUpdateSettings(source, state string) error {
 		return err
 	}
 	defer os.RemoveAll(dir)
-	for _, name := range []string{"credentials.json", "server-settings.json", "printers.json", "sessions.json", "tls.crt", "tls.key", "usb-node.json", "serial-connection.json", "failure-settings.json", "slicer.json"} {
+	for _, name := range []string{"credentials.json", "server-settings.json", "printers.json", "sessions.json", "tls.crt", "tls.key", "usb-node.json", "serial-connection.json", "printer-power.json", "failure-settings.json", "slicer.json"} {
 		in, err := os.OpenFile(filepath.Join(source, name), os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
 		if os.IsNotExist(err) {
 			continue

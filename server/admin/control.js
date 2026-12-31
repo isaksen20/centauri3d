@@ -68,6 +68,7 @@ function showTab(next) {
         get("files-panel").hidden = tab !== "file-preview";
     }
     if (tab === "timelapses" && printer) loadVideos().catch(error => showMessage(error.message));
+    if (tab === "plugins" && printer) document.dispatchEvent(new Event("centauri-octoprint"));
     renderCamera();
     if (tab === "temperature") drawChart();
 }
@@ -267,6 +268,9 @@ function renderState() {
     get("state").textContent = serial?.active ? "Kobler til …" : (names[status.state] || "Ukjent status");
     get("connect-serial").hidden = !status.usb_reconnect || status.state !== "offline" || Boolean(serial?.active);
     get("connect-serial").disabled = pending;
+    get("disconnect-serial").hidden = !status.usb_reconnect || status.state !== "idle";
+    get("disconnect-serial").disabled = pending;
+    get("show-octoprint").hidden = !status.octoprint_management;
     get("serial-error").hidden = status.state !== "offline" || !serial?.error;
     get("serial-error").textContent = serial?.error || "";
     get("filename").textContent = filename || "Ingen aktiv utskrift";
@@ -394,6 +398,7 @@ async function perform(action) {
 }
 
 get("connect-serial").onclick = () => perform(() => request("connect-serial", {}, ""));
+get("disconnect-serial").onclick = () => perform(() => request("disconnect-serial", {}, ""));
 const command = args => request("action", {}, JSON.stringify(args));
 for (const button of tabs) button.onclick = () => showTab(button.dataset.panel);
 for (const button of document.querySelectorAll("[data-command], [data-axis]")) {
@@ -490,6 +495,7 @@ function selectPrinter() {
     get("upload-status").hidden = true;
     selected = "";
     status = {};
+    if (tab === "plugins") showTab(touch ? "overview" : "temperature");
     temperatureHistory = [];
     modelSource = "";
     get("files").replaceChildren();

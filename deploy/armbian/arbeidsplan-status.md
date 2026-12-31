@@ -182,3 +182,17 @@ Bjellen og Oppdateringer i nett og Android viser kvalifiserte pakker på hovedse
 Web bruker den innloggede økten og CSRF-kontrollen. Android bruker eksisterende paring. Oppdateringer og lagring av kamerainnstillinger bruker disse øktene uten å etterspørre hovedserverens passord på nytt. Godkjenning av endrede nodetilganger krever fortsatt nodens legitimasjon. Vedlikeholdslås og verifisering av pakker brukes som før.
 
 Skriverveiviseren kan åpnes etter førstegangsoppsettet. Web og Android deler en tilkoblingstest som bruker den samme adresse- og drivervalideringen som registrering av en ny skriver. Testen lagrer ingen skriver. En USB-node godkjennes fortsatt med den eksisterende paringen.
+
+## OctoPrint-plugins per node og nytt Pi-bilde
+
+OctoPrint administreres fra egen Plugins-fane på den valgte USB-noden og fra Android. Støtten bruker Plugin Manager på den eksisterende, avgrensede OctoPrint-tjenesten. Nettpanelet viser pluginstatus, USB-port, baudrate, automatisk tilkobling og historikk når jobbjournalen er installert. Koble fra krever ledig skriver. Nodeinstallasjon krever delegert installasjonstilgang. Hovedserveren sender aldri OctoPrint-nøkkelen til appen.
+
+| Plugin | Støtte |
+|---|---|
+| Centauri3D Job History | Installert, brukt og avinstallert mot OctoPrint 2.0.3 med simulert Marlin på en pseudoterminal. |
+| Lokalt installerte OctoPrint-plugins i pluginmappen | Visning og styring gjennom OctoPrints Plugin Manager der den angir støtte. |
+| Innebygde plugins og plugins fra OctoPrints Debian-pakke | Visning av status. Pakkehåndtering følger OctoPrint-pakken. |
+| PrintSheriff | Centauri3D har egen lokal integrasjon. OctoPrint-pluginen er en egen backend. |
+| PrintTimeGenius og andre pakkebaserte tredjepartsplugins | Krever separat testing og en installasjonsmåte for ekstra pakker i den avgrensede OctoPrint-tjenesten. |
+
+Raspberry Pi-utgaven og Control-utgaven med touch inkluderer samme nye Centauri3D-server og OctoPrint USB-pakken. Bildene er testbilder. Fysisk oppstart av de nye bildefilene gjenstår.

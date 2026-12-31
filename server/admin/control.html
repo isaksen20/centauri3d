@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="/admin/style.css">
 <link rel="stylesheet" href="/admin/control.css">
 <script defer src="/admin/control.js"></script>
+<script defer src="/admin/octoprint-control.js"></script>
 <script defer src="/admin/addon-updates.js"></script>
 <script defer src="/admin/control-toolbar.js"></script>
 </head>
@@ -69,6 +70,7 @@
 <label>Skriver<select id="printer">{{range .Printers}}<option value="{{.ID}}" data-kind="{{.Kind}}">{{.Name}}</option>{{end}}</select></label>
 <p id="state" role="status">Henter status …</p>
 <button id="connect-serial" class="primary" hidden>Koble til</button>
+<button id="disconnect-serial" hidden>Koble fra</button>
 <p id="serial-error" role="status" hidden></p>
 {{else}}
 <p>Ingen skrivere er lagt til.</p><a class="control-link" href="/admin#printers">Legg til skriver</a>
@@ -107,6 +109,7 @@
 <button data-panel="movement" aria-pressed="false">Styring</button>
 <button data-panel="file-preview" aria-pressed="false"><span class="web-label">G-kode</span><span class="touch-label">Filer</span></button>
 <button data-panel="timelapses" class="web-tab" aria-pressed="false" hidden>Timelapse</button>
+<button id="show-octoprint" data-panel="plugins" aria-pressed="false" hidden>Plugins</button>
 <a class="control-link" href="/admin#settings">Innstillinger</a>
 </nav>
 <div class="control-content">
@@ -151,6 +154,19 @@
 </div>
 <div data-content="file-preview" hidden>
 <article id="file-detail"><h2 id="selected-file">Velg en G-kodefil</h2><img id="file-image" alt="Forhåndsvisning av valgt modell" hidden><p id="file-placeholder" hidden>Filen har ingen tilgjengelig forhåndsvisning.</p><button id="start" disabled>Skriv ut</button></article>
+</div>
+<div data-content="plugins" hidden>
+<article class="stack">
+<div class="section-head"><h2>OctoPrint</h2><button id="octo-refresh">Oppdater</button></div>
+<p id="octo-message" role="status">Henter OctoPrint-status …</p>
+<div id="octo-settings" class="stack" hidden>
+<p id="octo-status"></p>
+<label class="tick"><input type="checkbox" id="octo-autoconnect"> Koble til USB-skriveren automatisk når OctoPrint starter</label>
+<button id="octo-restart" hidden>Start OctoPrint på nytt</button>
+</div>
+<div class="stack" id="octo-plugins"></div>
+<div class="stack" id="octo-history"></div>
+</article>
 </div>
 <div data-content="timelapses" hidden><article><h2>Timelapse</h2><ul id="videos"></ul></article></div>
 </div>

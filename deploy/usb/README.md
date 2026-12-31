@@ -122,3 +122,17 @@ Omstart fra hovedserveren krever hovedserverens administratorpassord. Noden kont
 ```sh
 sudo systemctl enable --now centauri3d-host-power.socket
 ```
+
+## Plugins og USB-tilkobling fra Centauri3D Control
+
+Velg en paret OctoPrint USB-node i utskriftsvisningen og åpne **Plugins** mellom Timelapse og Innstillinger. Android har samme nodevalg under **Snarveier** på skriveroversikten. OctoPrint-versjon, seriell port, baudrate og automatisk tilkobling vises for den valgte noden. Sentral administrasjon forutsetter vedlikeholdstilgang til noden. Installasjon, fjerning, endring av pluginstatus og omstart av OctoPrint forutsetter også installasjonstilgang.
+
+Noden bruker sitt eget OctoPrint Plugin Manager-API. Engine-pakken, innebygde plugins og pakker i den skrivebeskyttede Python-installasjonen administreres gjennom pakkeoppdatering. Centauri3D-katalogen leverer gjennomgåtte enkeltfil-plugins. Første valg er **Centauri3D Job History**, som registrerer de siste 100 fullførte, mislykkede eller avbrutte utskriftene lokalt. Webpanelet viser historikken. Funksjonalitet som avhenger av OctoPrints egne webmaler, ekstra Python-pakker eller bredere nettverkstilgang trenger separat integrasjon.
+
+**Koble fra** er tilgjengelig under Tilkobling når USB-skriveren er ledig. Velg **Koble til** for å koble til igjen.
+
+## Strøm til USB-skriveren fra Home Assistant
+
+Opprett to automatiseringer i Home Assistant. Hver får én [lokal webhook som tillater POST](https://www.home-assistant.io/triggers/webhook/) og en egen lang, tilfeldig ID. La den ene automatiseringen slå på skriverens eksisterende bryter, og den andre slå den av. Bruk separate på- og avhandlinger slik at gjentatte forespørsler gir samme resultat.
+
+Åpne **Skrivere → Strøm via Home Assistant** for USB-skriveren på Centauri3D-hovedserveren. Oppgi Home Assistants private IPv4-adresse med port og begge webhook-ID-ene. Home Assistant må være tilgjengelig fra skriverens node. Deretter vises strømknappen i den parede Android-appen. Centauri3D avviser avslåing uten bekreftet ledig skriverstatus. Kvitteringen i appen viser at Home Assistant mottok forespørselen. Avlesning av bryterens faktiske strømstatus gjøres i Home Assistant.

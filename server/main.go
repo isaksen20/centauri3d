@@ -61,6 +61,7 @@ type app struct {
 	usbRole          usbRole
 	usbReady         atomic.Bool
 	serial           serialState
+	printerPower     map[string]printerPowerConfig
 	usbPending       map[string]*usbRequest
 	updates          updates.Checker
 	updateStage      *updates.Stager
@@ -355,6 +356,9 @@ func serve(dir, listen, adminListen string, imageLocal bool) error {
 	a.serverContext = ctx
 	a.updateStage = updates.NewStager(ctx, &a.updates, filepath.Join(dir, "update-stage"), "server_"+runtime.GOARCH, version)
 	a.autoUpdate.load(dir)
+	if err := readJSONFile(filepath.Join(dir, "printer-power.json"), &a.printerPower); err != nil && !os.IsNotExist(err) {
+		return err
+	}
 	a.slicer = newSlicer(ctx, dir)
 	go a.failure.run(ctx, a)
 	var slicerPrinters []string
@@ -443,6 +447,9 @@ func (a *app) routes() http.Handler {
 	mux.HandleFunc("POST /v1/pair/remote", func(w http.ResponseWriter, r *http.Request) { a.pairInvitation(w, r, true) })
 	mux.HandleFunc("POST /v1/logout", a.authed(a.logout))
 	mux.HandleFunc("POST /v1/call/{op}", a.authed(a.call))
+	mux.HandleFunc("GET /v1/octoprint", a.authed(a.octoManagementAPI))
+	mux.HandleFunc("POST /v1/octoprint", a.authed(a.octoManagementAPI))
+	mux.HandleFunc("POST /v1/printer-power", a.authed(a.printerPowerAPI))
 	mux.HandleFunc("GET /v1/update/addons", a.authed(a.addonUpdatesAPI))
 	mux.HandleFunc("POST /v1/update/addons", a.authed(a.addonUpdatesAPI))
 	mux.HandleFunc("GET /v1/photo", a.authed(a.photo))
@@ -630,6 +637,10 @@ func (a *app) logout(w http.ResponseWriter, r *http.Request) {
 }
 func (a *app) call(w http.ResponseWriter, r *http.Request) {
 	op := r.PathValue("op")
+	if op == "disconnect-serial" {
+		a.disconnectSerial(w, r, false)
+		return
+	}
 	if op == "connect-serial" {
 		a.serialEndpoint(w, r, false)
 		return

@@ -192,6 +192,10 @@ func (a *app) usbEdge(proxy http.Handler) http.Handler {
 				http.NotFound(w, r)
 				return
 			}
+			if endpoint == "/serial/disconnect" && r.Method == http.MethodPost {
+				a.disconnectSerial(w, r, true)
+				return
+			}
 			if endpoint == "/serial/reconnect" && (r.Method == http.MethodGet || r.Method == http.MethodPost) {
 				a.serialEndpoint(w, r, true)
 				return

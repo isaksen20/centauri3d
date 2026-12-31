@@ -588,4 +588,25 @@
     <string name="addon_waiting">Venter på at skriverne skal bli ledige.</string>
     <string name="addon_installing">Installerer oppdateringen.</string>
     <string name="wizard_test_connection">Test tilkobling</string>
+    <string name="disconnect_usb">Koble fra</string>
+    <string name="octo_plugins">Plugins</string>
+    <string name="octo_loading">Henter OctoPrint-status …</string>
+    <string name="octo_safe_mode">Sikker modus</string>
+    <string name="octo_autoconnect">Koble til USB-skriveren når OctoPrint starter</string>
+    <string name="octo_restart">Start OctoPrint på nytt</string>
+    <string name="octo_restart_message">OctoPrint starter på nytt på denne noden.</string>
+    <string name="octo_refresh">Oppdater</string>
+    <string name="octo_permission">Du trenger installasjonstilgang på noden for å administrere plugins.</string>
+    <string name="octo_enabled">Aktiv</string>
+    <string name="octo_disabled">Deaktivert</string>
+    <string name="octo_pending">Venter på omstart</string>
+    <string name="octo_disable">Deaktiver</string>
+    <string name="octo_enable">Aktiver</string>
+    <string name="octo_uninstall">Avinstaller</string>
+    <string name="octo_install">Installer</string>
+    <string name="octo_catalog_history">Lokal logg over fullførte, mislykkede og avbrutte utskrifter.</string>
+    <string name="printer_power">Strøm til skriver</string>
+    <string name="printer_power_on">Slå på</string>
+    <string name="printer_power_off">Slå av</string>
+    <string name="printer_power_sent">Forespørselen er sendt til Home Assistant.</string>
 </resources>

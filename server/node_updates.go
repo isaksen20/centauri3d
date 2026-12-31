@@ -176,6 +176,16 @@ func (a *app) nodeMaintenance(w http.ResponseWriter, r *http.Request, config usb
 		http.NotFound(w, r)
 		return
 	}
+	if endpoint == "/maintenance/printer-power" && r.Method == http.MethodPost {
+		a.nodePrinterPower(w, r)
+		return
+	}
+	if endpoint == "/maintenance/octoprint" && (r.Method == http.MethodGet || r.Method == http.MethodPost) {
+		if action, ok := a.readOctoAction(w, r); ok {
+			a.serveOctoManagement(w, r, action, peer.InstallUpdates, peer.Label)
+		}
+		return
+	}
 	if endpoint == "/maintenance/addons" {
 		a.nodeAddonUpdates(w, r, peer.InstallUpdates)
 		return

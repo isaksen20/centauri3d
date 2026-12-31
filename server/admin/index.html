@@ -91,6 +91,20 @@
 <label class="tick"><input type="checkbox" name="clear_key"> Fjern lagret API-nøkkel</label>
 <div><button class="primary" name="action" value="edit">Lagre skriver</button></div>
 </form>
+{{if eq .Kind "marlin"}}
+<details class="editor">
+<summary>Strøm via Home Assistant</summary>
+<form class="stack editor" method="post" action="/admin/action">
+{{template "csrf" $}}<input type="hidden" name="id" value="{{.ID}}">
+<label>Lokal Home Assistant-adresse<input name="ha_address" value="{{index $.PowerTargets .ID}}" placeholder="192.168.1.20:8123" maxlength="180"></label>
+<label>Webhook-ID for på<input name="ha_on" type="password" autocomplete="off" placeholder="Tomt felt beholder lagret ID" maxlength="128"></label>
+<label>Webhook-ID for av<input name="ha_off" type="password" autocomplete="off" placeholder="Tomt felt beholder lagret ID" maxlength="128"></label>
+<label class="tick"><input type="checkbox" name="ha_remove"> Fjern Home Assistant-oppsett</label>
+<p class="muted">Bruk to lokale Home Assistant-automatiseringer som tillater POST. Koble hver webhook til riktig av- eller på-handling for skriveren.</p>
+<button name="action" value="printer-power-settings">Lagre strømoppsett</button>
+</form>
+</details>
+{{end}}
 <form class="remove" method="post" action="/admin/action">{{template "csrf" $}}<input type="hidden" name="id" value="{{.ID}}">
 <label class="tick"><input type="checkbox" name="confirm" required> Bekreft fjerning</label><button class="danger" name="action" value="remove">Fjern skriver</button></form>
 </details>

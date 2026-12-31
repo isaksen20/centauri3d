@@ -331,7 +331,7 @@ func (a *app) printersIdle(ctx context.Context, allowOffline bool) bool {
 		}
 		switch strings.ToLower(data.State) {
 		case "operational", "ready":
-		case "offline", "closed":
+		case "offline", "closed", "offline after error":
 			if !allowOffline {
 				return false
 			}

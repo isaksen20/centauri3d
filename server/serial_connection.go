@@ -44,6 +44,7 @@ type serialConnection struct {
 		Ports          []string
 		Baudrates      []int
 		PortPreference string
+		Autoconnect    bool
 	}
 }
 
@@ -253,6 +254,8 @@ func (a *app) updateSerialStatus(id string, result any) {
 		return
 	}
 	status["usb_reconnect"] = true
+	status["octoprint_management"] = true
+	status["printer_power"] = a.configuredPrinterPower(id).Address != ""
 	var connection bridge.Object
 	if a.hub.IsLocalUSB(id) {
 		a.serial.mu.Lock()
@@ -266,4 +269,49 @@ func (a *app) updateSerialStatus(id string, result any) {
 	if connection != nil {
 		status["usb_connection"] = connection
 	}
+}
+
+func (a *app) disconnectSerial(w http.ResponseWriter, r *http.Request, local bool) {
+	id := r.URL.Query().Get("id")
+	if !local && !a.hub.IsLocalUSB(id) {
+		reply, err := a.hub.NodeDisconnect(r.Context(), id)
+		if err != nil {
+			fail(w, http.StatusBadGateway, err.Error())
+			return
+		}
+		jsonReply(w, http.StatusOK, reply)
+		return
+	}
+	config := a.usbConfig()
+	if config.Role != "node" || config.Key == "" {
+		fail(w, http.StatusConflict, "USB-noden mangler OctoPrint-oppsett")
+		return
+	}
+	if !a.maintenance.arm() {
+		fail(w, http.StatusConflict, "Vent til pågående skriverhandlinger er ferdige")
+		return
+	}
+	defer a.maintenance.disarm()
+	if installState(updateAgentState).BlocksWork() || !a.printersIdle(r.Context(), true) {
+		fail(w, http.StatusConflict, "Bare en ledig USB-skriver kan kobles fra")
+		return
+	}
+	connection, err := octoSerial(r.Context(), usbSerialHTTP, octoConnectionURL, config.Key, "", 0)
+	if err != nil {
+		fail(w, http.StatusBadGateway, err.Error())
+		return
+	}
+	if !connection.disconnected() {
+		state := strings.ToLower(connection.Current.State)
+		if !connection.connected() || (state != "operational" && state != "ready") {
+			fail(w, http.StatusConflict, "Bare en ledig USB-skriver kan kobles fra")
+			return
+		}
+		octo := octoManager{key: config.Key}
+		if err := octo.post(r.Context(), "/api/connection", bridge.Object{"command": "disconnect"}, nil); err != nil {
+			fail(w, http.StatusBadGateway, err.Error())
+			return
+		}
+	}
+	jsonReply(w, http.StatusOK, bridge.Object{})
 }

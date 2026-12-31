@@ -1697,6 +1697,11 @@ public final class MainActivity extends Activity {
         linkStatus.setPadding(dp(16),0,dp(16),dp(6));
         LinearLayout details=row();
         details.addView(linkStatus,new LinearLayout.LayoutParams(0,-2,1));
+        if (section.equals("overview") && useRemote && remote!=null && status.optBoolean("printer_power")) {
+            Button power=button("⏻",false,this::printerPower);
+            power.setContentDescription(getString(R.string.printer_power));
+            details.addView(power,new LinearLayout.LayoutParams(dp(48),-2));
+        }
         if (section.equals("overview")) {
             Button arrange=button(editingTiles?getString(R.string.ferdig):getString(R.string.flytt_fliser),false,() -> {
                 editingTiles=!editingTiles;
@@ -1738,6 +1743,7 @@ public final class MainActivity extends Activity {
             case "history": loadHistory(); break;
             case "timelapses": loadTimelapses(); break;
             case "camera": openCamera(); break;
+            case "octoprint": loadOctoPrint(); break;
             default: break;
         }
     }
@@ -1764,13 +1770,15 @@ public final class MainActivity extends Activity {
             String previous = serialConnectionDetails();
             String previousState = status.optString("state");
             JSONObject before = status.optJSONObject("caps");
+            boolean changedTools=status.optBoolean("printer_power")!=next.optBoolean("printer_power")
+                    || status.optBoolean("octoprint_management")!=next.optBoolean("octoprint_management");
             status = next;
             startPrintMonitor(next);
             boolean recovered=!connectionNote.isEmpty();
             connectionNote = "";
             if (first || recovered) diagnostics.event("Skriverstatus mottatt");
             JSONObject after = status.optJSONObject("caps");
-            if (first || before==null || (after!=null && !before.toString().equals(after.toString()))) {
+            if (first || changedTools || before==null || (after!=null && !before.toString().equals(after.toString()))) {
                 dashboard(screen);
             } else {
                 updateLink();
@@ -1857,11 +1865,36 @@ public final class MainActivity extends Activity {
         return connection == null ? "" : connection.toString();
     }
 
+    private void printerPower() {
+        Remote connection=remote;
+        String id=printerId;
+        if (connection==null || id.isEmpty() || busy) return;
+        boolean idle=idle();
+        String[] options=idle ? new String[]{getString(R.string.printer_power_on),getString(R.string.printer_power_off)}
+                : new String[]{getString(R.string.printer_power_on)};
+        new AlertDialog.Builder(this).setTitle(R.string.printer_power).setItems(options,(dialog,index) -> {
+            boolean on=index==0;
+            Runnable send=() -> {
+                if (connection!=remote || !id.equals(printerId)) return;
+                operation(getString(R.string.printer_power),() -> {
+                    connection.printerPower(id,on);
+                    return true;
+                }, done -> {
+                    Toast.makeText(this,R.string.printer_power_sent,Toast.LENGTH_LONG).show();
+                    refresh(false);
+                });
+            };
+            if (on) send.run();
+            else confirm(getString(R.string.printer_power_off),printer.optString("name"),send);
+        }).show();
+    }
+
     private void addSerialConnectionCard() {
         if (!status.optBoolean("usb_reconnect")) return;
         JSONObject connection = status.optJSONObject("usb_connection");
         boolean connecting = connection != null && connection.optBoolean("active");
-        if (!connecting && !status.optString("state").equals("offline")) return;
+        boolean connected=status.optString("state").equals("idle");
+        if (!connecting && !connected && !status.optString("state").equals("offline")) return;
         LinearLayout panel = card(body);
         label(panel,getString(R.string.serial_connection_heading));
         if (connecting) {
@@ -1873,9 +1906,15 @@ public final class MainActivity extends Activity {
         }
         final boolean mode = useRemote;
         final String id = printerId;
-        full(panel,getString(R.string.koble_til),true,() ->
-                operation(getString(R.string.kobler_til_skriver),
-                        () -> call(mode,"connect-serial",id,null), result -> refresh(false)));
+        if (connected) {
+            full(panel,getString(R.string.disconnect_usb),false,() ->
+                    operation(getString(R.string.disconnect_usb),
+                            () -> call(mode,"disconnect-serial",id,null), result -> refresh(false)));
+        } else {
+            full(panel,getString(R.string.koble_til),true,() ->
+                    operation(getString(R.string.kobler_til_skriver),
+                            () -> call(mode,"connect-serial",id,null), result -> refresh(false)));
+        }
     }
 
     private void renderOverview() {
@@ -2027,13 +2066,15 @@ public final class MainActivity extends Activity {
                 }
             }
         }
-        if (cap("canvas") || cap("history") || cap("timelapse")) {
+        boolean octoManagement=useRemote && remote!=null && status.optBoolean("octoprint_management");
+        if (cap("canvas") || cap("history") || cap("timelapse") || octoManagement) {
             LinearLayout c=overviewTile(tiles,"tools",getString(R.string.snarveier));
             LinearLayout actions=row();
             if (cap("canvas")) tile(actions,"CANVAS",false,() -> dashboard("canvas"));
             if (cap("history")) tile(actions,getString(R.string.historikk),false,() -> dashboard("history"));
             c.addView(actions);
             if (cap("timelapse")) full(c,getString(R.string.tidsforlop),false,() -> dashboard("timelapses"));
+            if (octoManagement) full(c,getString(R.string.octo_plugins),false,() -> dashboard("octoprint"));
         }
         if (hasTelemetry()) {
             LinearLayout telemetry=overviewTile(tiles,"telemetry",getString(R.string.skriverdata));
@@ -3157,6 +3198,90 @@ public final class MainActivity extends Activity {
             }
         }
         return false;
+    }
+
+    private void loadOctoPrint() {
+        Remote connection=remote;
+        String id=printerId;
+        if (connection==null || !useRemote || id.isEmpty()) return;
+        operation(getString(R.string.octo_loading),() -> new JSONObject(connection.octoPrint(id,"")),
+                report -> renderOctoPrint(connection,id,report));
+    }
+
+    private void renderOctoPrint(Remote connection, String id, JSONObject report) {
+        body.removeAllViews();
+        LinearLayout settings=card(body);
+        label(settings,"OctoPrint "+report.optString("version"));
+        String port=report.optString("port");
+        int baud=report.optInt("baud");
+        if (!port.isEmpty()) paragraph(settings,port+(baud>0?" · "+baud+" baud":""));
+        if (report.optBoolean("safe_mode")) paragraph(settings,getString(R.string.octo_safe_mode));
+        CheckBox auto=new CheckBox(this);
+        auto.setText(R.string.octo_autoconnect);
+        auto.setChecked(report.optBoolean("auto_connect"));
+        auto.setEnabled(report.optBoolean("can_change"));
+        settings.addView(auto);
+        if (report.optBoolean("can_change")) full(settings,getString(R.string.lagre),false,() ->
+                octoAction(connection,id,json("action","autoconnect","auto_connect",auto.isChecked())));
+        if (report.optBoolean("can_restart")) full(settings,getString(R.string.octo_restart),false,() ->
+                confirm(getString(R.string.octo_restart),getString(R.string.octo_restart_message),
+                        () -> octoAction(connection,id,json("action","restart"))));
+        if (!report.optString("notice").isEmpty()) paragraph(settings,BackendMessages.render(this,report.optString("notice")));
+        full(settings,getString(R.string.octo_refresh),false,this::loadOctoPrint);
+        boolean canInstall=report.optBoolean("can_install");
+        if (!canInstall) paragraph(settings,getString(R.string.octo_permission));
+
+        JSONArray installed=report.optJSONArray("plugins");
+        JSONArray catalog=report.optJSONArray("catalog");
+        HashSet<String> known=new HashSet<>();
+        label(body,getString(R.string.octo_plugins));
+        if (installed!=null) {
+            for (int i=0;i<installed.length();i++) {
+                JSONObject plugin=installed.optJSONObject(i);
+                if (plugin==null) continue;
+                String key=plugin.optString("key"), name=plugin.optString("name",key);
+                known.add(key);
+                if (plugin.optBoolean("bundled")) continue;
+                LinearLayout row=card(body);
+                label(row,name+" "+plugin.optString("version"));
+                paragraph(row,getString(plugin.optBoolean("enabled")?R.string.octo_enabled:R.string.octo_disabled));
+                if (!plugin.optString("pending").isEmpty()) paragraph(row,getString(R.string.octo_pending));
+                if (canInstall && plugin.optBoolean("can_toggle")) {
+                    boolean enabled=plugin.optBoolean("enabled");
+                    full(row,getString(enabled?R.string.octo_disable:R.string.octo_enable),false,() ->
+                            octoAction(connection,id,json("action",enabled?"disable":"enable","plugin",key)));
+                }
+                if (canInstall && plugin.optBoolean("can_uninstall")) full(row,getString(R.string.octo_uninstall),false,() ->
+                        confirm(getString(R.string.octo_uninstall),name,() ->
+                                octoAction(connection,id,json("action","uninstall","plugin",key))));
+            }
+        }
+        if (catalog!=null && canInstall) {
+            for (int i=0;i<catalog.length();i++) {
+                JSONObject plugin=catalog.optJSONObject(i);
+                if (plugin==null || known.contains(plugin.optString("key"))) continue;
+                String key=plugin.optString("key"), name=plugin.optString("name",key);
+                LinearLayout row=card(body);
+                label(row,name);
+                if (key.equals("centauri3d_job_history")) paragraph(row,getString(R.string.octo_catalog_history));
+                full(row,getString(R.string.octo_install),true,() -> confirm(getString(R.string.octo_install),name,() ->
+                        octoAction(connection,id,json("action","install","plugin",key))));
+            }
+        }
+    }
+
+    private void octoAction(Remote connection, String id, JSONObject action) {
+        if (connection!=remote || !id.equals(printerId)) return;
+        operation(getString(R.string.octo_loading),() -> new JSONObject(connection.octoPrint(id,action.toString())),
+                report -> {
+                    if (action.optString("action").equals("restart")) {
+                        Toast.makeText(this,R.string.octo_restart_message,Toast.LENGTH_SHORT).show();
+                        long opened=page;
+                        timer.postDelayed(() -> {
+                            if (page==opened && screen.equals("octoprint")) loadOctoPrint();
+                        },2000);
+                    } else renderOctoPrint(connection,id,report);
+                });
     }
 
     private void loadHistory() {

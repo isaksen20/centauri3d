@@ -21,6 +21,14 @@ func Open(file string) (*Local, error) {
 	return &Local{hub}, nil
 }
 func (l *Local) Call(op, id, input string) (string, error) {
+	if op == "disconnect-serial" {
+		v, err := l.hub.NodeDisconnect(context.Background(), id)
+		if err != nil {
+			return "", err
+		}
+		data, err := json.Marshal(v)
+		return string(data), err
+	}
 	if op == "connect-serial" {
 		v, err := l.hub.NodeReconnect(context.Background(), id, true)
 		if err != nil {

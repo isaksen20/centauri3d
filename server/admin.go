@@ -47,6 +47,7 @@ type shownPairing struct{ ID, Label, Expiry string }
 
 type adminData struct {
 	USBAvailable              bool
+	PowerTargets              map[string]string
 	CameraSettingsAvailable   bool
 	ShowUpdates               bool
 	Version, UpdateError      string
@@ -247,6 +248,12 @@ func (a *app) renderAdmin(w http.ResponseWriter, r *http.Request, data adminData
 		a.Unlock()
 		sort.Slice(data.Pairings, func(i, j int) bool { return data.Pairings[i].Expiry < data.Pairings[j].Expiry })
 		data.Printers = a.hub.List()
+		data.PowerTargets = make(map[string]string)
+		for _, printer := range data.Printers {
+			if a.hub.IsUSB(printer.ID) {
+				data.PowerTargets[printer.ID] = a.configuredPrinterPower(printer.ID).Address
+			}
+		}
 		if data.ShowUpdates {
 			data.UpdatePlatform = currentUpdatePlatform()
 			if data.Update.Latest.Size > 0 {
@@ -456,7 +463,7 @@ func (a *app) adminAction(w http.ResponseWriter, r *http.Request) {
 	data := adminData{CSRF: s.CSRF}
 	var err error
 	switch value("action") {
-	case "add", "edit", "rename", "remove":
+	case "add", "edit", "rename", "remove", "printer-power-settings":
 		if !a.maintenanceRequest(w) {
 			return
 		}
@@ -504,6 +511,12 @@ func (a *app) adminAction(w http.ResponseWriter, r *http.Request) {
 		} else {
 			err = a.hub.Update(d, value("clear_key") == "on")
 			data.Notice = "Skriveren er oppdatert."
+		}
+	case "printer-power-settings":
+		err = a.editPrinterPower(value("id"), value("ha_address"), value("ha_on"), value("ha_off"), value("ha_remove") == "on")
+		if err == nil {
+			http.Redirect(w, r, "/admin#printers", http.StatusSeeOther)
+			return
 		}
 	case "rename":
 		_, err = a.hub.Rename(value("id"), value("name"))
