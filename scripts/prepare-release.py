@@ -2,6 +2,7 @@
 """Stage the three public packages and their update manifest."""
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -35,17 +36,28 @@ def main():
         "android": (version, f"Centauri3D-{version}.apk"),
         **{f"server_{arch}": (debian, f"centauri3d_{debian}_{arch}.deb") for arch in ("amd64", "arm64")},
     }
+    usb_file = os.environ.get("CENTAURI_USB_RELEASE_DEB")
+    if usb_file:
+        usb_path = Path(usb_file)
+        usb_version = subprocess.check_output([*deb_tool, "-f", usb_path, "Version"], text=True).strip()
+        usb_name = f"centauri3d-usb_{usb_version}_arm64.deb"
+        if usb_path.name != usb_name or not re.fullmatch(r"[0-9]{1,8}\.[0-9]{1,8}\.[0-9]{1,8}(?:-[0-9]{1,8})?", usb_version):
+            raise SystemExit("USB-pakken har ugyldig navn eller versjon.")
+        files["usb_arm64"] = (usb_version, usb_name)
+
     stage.mkdir(parents=True, exist_ok=True)
     components = {}
     sums = []
     for component, (release, name) in files.items():
-        source = ROOT / "dist" / name
+        source = usb_path if component == "usb_arm64" else ROOT / "dist" / name
         if component == "android":
             certs = subprocess.check_output([apksigner, "verify", "--print-certs", source], text=True)
             if re.findall(r"certificate SHA-256 digest: ([0-9a-f]+)", certs) != [SIGNER]:
                 raise SystemExit("APK-en må bruke samme Centauri3D-signatur som tidligere versjoner.")
         else:
-            for key, value in (("Package", "centauri3d"), ("Version", release), ("Architecture", component.removeprefix("server_"))):
+            package = "centauri3d-usb" if component == "usb_arm64" else "centauri3d"
+            arch = "arm64" if component == "usb_arm64" else component.removeprefix("server_")
+            for key, value in (("Package", package), ("Version", release), ("Architecture", arch)):
                 if subprocess.check_output([*deb_tool, "-f", source, key], text=True).strip() != value:
                     raise SystemExit(f"Uventet {key} i {name}")
         shutil.copyfile(source, stage / name)

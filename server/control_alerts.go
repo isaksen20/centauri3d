@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"runtime"
 
+	"centauri3d/bridge"
 	"centauri3d/internal/updates"
 )
 
@@ -18,6 +19,7 @@ type controlAlerts struct {
 	CanStart bool                      `json:"can_start"`
 	Problems []string                  `json:"problems,omitempty"`
 	Power    bool                      `json:"power"`
+	Addons   []bridge.AddonUpdate      `json:"addons,omitempty"`
 }
 
 func (a *app) updateNotice(ctx context.Context) (string, error) {
@@ -61,6 +63,7 @@ func (a *app) showControlAlerts(w http.ResponseWriter, r *http.Request) {
 	alert.Install = installState(updateAgentState)
 	alert.Auto = a.autoUpdate.status()
 	alert.CanStart = installerAvailable()
+	alert.Addons = a.allAddonUpdates(r.Context())
 	if alert.Update == "" && alert.Auto.Active() {
 		alert.Update = alert.Auto.Version
 	}

@@ -13,8 +13,10 @@
     let pending = false;
     let timer = null;
 
-    function showAlerts({update, stage = {}, install = {}, auto = {}, can_start: canStart, problems = [], power, offline = false}) {
-        const count = Number(Boolean(update)) + problems.length;
+    function showAlerts({update, stage = {}, install = {}, auto = {}, can_start: canStart, problems = [], addons = [], power, offline = false}) {
+        const visibleAddons = addons.filter(addon => addon.available || ["waiting","installing","failed"].includes(addon.phase));
+        const count = Number(Boolean(update)) + problems.length + visibleAddons.length;
+        document.dispatchEvent(new CustomEvent("centauri-addons", {detail: offline ? [] : visibleAddons}));
         bell.setAttribute("aria-label", count ? "Servervarsler: " + count + " aktive" : "Servervarsler");
         counter.hidden = !count;
         counter.textContent = count;
@@ -77,7 +79,7 @@
             showAlerts({...last, problems: [message], power: false, offline: true});
         } finally {
             pending = false;
-            const busy = ["checking", "downloading"].includes(last.stage?.phase);
+            const busy = ["checking", "downloading"].includes(last.stage?.phase) || last.addons?.some(addon => addon.phase === "waiting" || addon.phase === "installing");
             timer = setTimeout(poll, busy ? 2000 : 15000);
         }
     }

@@ -38,5 +38,6 @@ test -x squashfs-root/AppRun
 as_root install -d -m 0755 /opt/centauri3d-orca
 as_root cp -a --no-preserve=ownership squashfs-root/. /opt/centauri3d-orca/
 as_root chmod -R a+rX /opt/centauri3d-orca
+printf '%s\n' "$version" | as_root tee /opt/centauri3d-orca/.centauri3d-version >/dev/null
 echo "Ferdig. Last Slicer-siden på nytt og aktiver sliceren."
 CENTAURI3D_ORCA

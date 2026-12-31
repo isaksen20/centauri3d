@@ -65,6 +65,7 @@ type app struct {
 	updates          updates.Checker
 	updateStage      *updates.Stager
 	autoUpdate       autoUpdateQueue
+	addonUpdates     addonInstaller
 	updateNoticeMu   sync.Mutex
 	maintenance      maintenanceGate
 	nodeActionMu     sync.Mutex
@@ -161,6 +162,11 @@ func main() {
 	switch mode {
 	case "version":
 		fmt.Println(version)
+	case "orca-addon-version":
+		if os.Geteuid() == 0 {
+			log.Fatal("OrcaSlicer-versjonen må leses som en vanlig Linux-bruker")
+		}
+		fmt.Println(managedOrcaVersion(context.Background()))
 	case "update-agent":
 		err = updateAgent()
 	case "update-recover":
@@ -437,6 +443,8 @@ func (a *app) routes() http.Handler {
 	mux.HandleFunc("POST /v1/pair/remote", func(w http.ResponseWriter, r *http.Request) { a.pairInvitation(w, r, true) })
 	mux.HandleFunc("POST /v1/logout", a.authed(a.logout))
 	mux.HandleFunc("POST /v1/call/{op}", a.authed(a.call))
+	mux.HandleFunc("GET /v1/update/addons", a.authed(a.addonUpdatesAPI))
+	mux.HandleFunc("POST /v1/update/addons", a.authed(a.addonUpdatesAPI))
 	mux.HandleFunc("GET /v1/photo", a.authed(a.photo))
 	mux.HandleFunc("GET /v1/failure-image", a.authed(a.failureImage))
 	mux.HandleFunc("GET /v1/failure-settings", a.authed(a.failureSettingsAPI))

@@ -173,6 +173,10 @@ func (a *app) nodeMaintenance(w http.ResponseWriter, r *http.Request, config usb
 		http.NotFound(w, r)
 		return
 	}
+	if endpoint == "/maintenance/addons" {
+		a.nodeAddonUpdates(w, r, peer.InstallUpdates)
+		return
+	}
 	switch {
 	case (endpoint == "/maintenance/reboot" || endpoint == "/maintenance/shutdown") && r.Method == http.MethodPost:
 		action := strings.TrimPrefix(endpoint, "/maintenance/")

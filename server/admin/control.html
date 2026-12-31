@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="/admin/style.css">
 <link rel="stylesheet" href="/admin/control.css">
 <script defer src="/admin/control.js"></script>
+<script defer src="/admin/addon-updates.js"></script>
 <script defer src="/admin/control-toolbar.js"></script>
 </head>
 <body class="control {{if eq .ControlView "touch"}}touch{{end}}" data-view="{{.ControlView}}">
@@ -46,6 +47,7 @@
 </form>
 <a href="/admin/updates#updates" class="control-link">Åpne oppdateringer</a>
 </section>
+{{template "addon-updates" .}}
 </dialog>
 <dialog id="host-power" class="toolbar-dialog" aria-labelledby="host-power-heading">
 <form method="dialog" class="section-head"><h2 id="host-power-heading">Strømstyring</h2><button>Lukk</button></form>

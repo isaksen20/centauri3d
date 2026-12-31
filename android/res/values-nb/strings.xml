@@ -583,4 +583,8 @@
     <string name="printer_actions">Handlinger for %1$s</string>
     <string name="rename_printer">Endre visningsnavn</string>
     <string name="printer_name_required">Skriv inn et navn på inntil 100 tegn.</string>
+    <string name="addon_updates">Oppdateringer for tillegg</string>
+    <string name="addon_update">Oppdater</string>
+    <string name="addon_waiting">Venter på at skriverne skal bli ledige.</string>
+    <string name="addon_installing">Installerer oppdateringen.</string>
 </resources>

@@ -211,6 +211,15 @@ func runUpdateAgent(input io.Reader, reply *json.Encoder, dir string, host updat
 	if err != nil || json.Unmarshal(line, &request) != nil || request.Version == "" {
 		return errors.New("Ugyldig oppdateringsforespørsel")
 	}
+	if request.Action == "refresh-addon-index" && request.Version == "apt" {
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+		defer cancel()
+		if output, err := addonCommand(ctx, "/usr/bin/apt-get", "-o", "APT::Update::Error-Mode=any", "update").CombinedOutput(); err != nil {
+			log.Printf("APT oppdatering av pakkelisten: %v\n%s", err, output)
+			return errors.New("APT kunne ikke oppdatere pakkelisten")
+		}
+		return reply.Encode(agentReply{OK: true})
+	}
 	lock, err := openUpdateLock(dir)
 	if err != nil {
 		return errors.New("Kunne ikke åpne vedlikeholdslåsen")
@@ -224,6 +233,14 @@ func runUpdateAgent(input io.Reader, reply *json.Encoder, dir string, host updat
 	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Minute)
 	defer cancel()
 	switch request.Action {
+	case "install-addon":
+		if state.BlocksWork() {
+			return errors.New("Fullfør Centauri3D-oppdateringen før du oppdaterer tillegg")
+		}
+		if err := installAddon(ctx, dir, request.Version, request.Manifest); err != nil {
+			return err
+		}
+		return reply.Encode(agentReply{OK: true})
 	case "install":
 		if state.BlocksWork() {
 			return errors.New("Avslutt den forrige oppdateringen før du starter en ny")

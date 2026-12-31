@@ -6,7 +6,7 @@
 <link rel="icon" href="/admin/logo.png" type="image/png">
 <title>Centauri3D Control</title>
 <link rel="stylesheet" href="/admin/style.css">
-{{if .ShowUpdates}}<script defer src="/admin/update-stage.js"></script><script defer src="/admin/node-updates.js"></script>{{end}}
+{{if .ShowUpdates}}<script defer src="/admin/update-stage.js"></script><script defer src="/admin/node-updates.js"></script><script defer src="/admin/addon-updates.js"></script>{{end}}
 </head>
 <body>
 <header class="top"><a class="brand" href="/admin"><img class="brand-mark" src="/admin/logo.png" alt="" width="34" height="34"> Centauri3D Control</a>{{if not (or .Setup .Login)}}<form method="post" action="/admin/action"><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="quiet" name="action" value="logout">Logg ut</button></form>{{end}}</header>
@@ -275,6 +275,7 @@
 {{end}}
 <form method="get" action="/admin/updates#updates"><button>Sjekk etter oppdatering</button></form>
 </article>
+{{template "addon-updates" .}}
 {{if .NodeUpdates}}
 <div id="node-updates" class="stack" data-csrf="{{.CSRF}}">
 <h3>Skrivernoder</h3>

@@ -1028,9 +1028,67 @@ public final class MainActivity extends Activity {
             if (report!=null) {
                 showServerReleaseInfo(server,report,availableVersion(report));
                 showMaintenanceNodes(report.optJSONArray("nodes"));
+                showAddonUpdates(report.optJSONArray("addons"));
             }
         }
         full(body,checkingUpdates?getString(R.string.sjekker):getString(R.string.sjekk_etter_oppdateringer),false,() -> checkUpdates(true));
+    }
+
+    private void showAddonUpdates(JSONArray addons) {
+        if (addons==null) return;
+        LinearLayout section=null;
+        boolean working=false;
+        for (int i=0;i<addons.length();i++) {
+            JSONObject addon=addons.optJSONObject(i);
+            if (addon==null) continue;
+            String available=addon.optString("available"), phase=addon.optString("phase");
+            boolean pending=phase.equals("waiting") || phase.equals("installing");
+            if (available.isEmpty() && !pending && !phase.equals("failed")) continue;
+            if (section==null) {
+                section=card(body);
+                label(section,getString(R.string.addon_updates));
+            }
+            String host=addon.optString("host");
+            String name=addon.optString("name")+(host.isEmpty()?"":" · "+host);
+            String version=addon.optString("installed")+(available.isEmpty()?"":" → "+available);
+            paragraph(section,name+" · "+version);
+            if (pending) {
+                working=true;
+                paragraph(section,getString(phase.equals("waiting")?R.string.addon_waiting:R.string.addon_installing));
+            } else if (!addon.optString("message").isEmpty()) {
+                paragraph(section,BackendMessages.render(this,addon.optString("message")));
+            }
+            if (!available.isEmpty() && addon.optBoolean("can_update") && !pending) {
+                full(section,getString(R.string.addon_update),true,
+                        () -> confirmAddonUpdate(name,available,addon.optString("node"),addon.optString("id")));
+            }
+        }
+        if (working) {
+            timer.removeCallbacks(serverStagePoll);
+            timer.postDelayed(serverStagePoll,2500);
+        }
+    }
+
+    private void confirmAddonUpdate(String name, String version, String node, String addon) {
+        Remote connection=remote;
+        if (!useRemote || connection==null || busy) return;
+        LinearLayout form=column();
+        form.setPadding(dp(24),dp(6),dp(24),0);
+        EditText field=input(form,getString(R.string.server_admin_password),"","",true);
+        field.setSaveEnabled(false);
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(name+" "+version).setView(form)
+                .setNegativeButton(R.string.avbryt,null).setPositiveButton(R.string.addon_update,null).create();
+        dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(view -> {
+            if (connection!=remote || field.length()==0 || busy) return;
+            String password=field.getText().toString();
+            field.getText().clear();
+            dialog.dismiss();
+            operation(getString(R.string.addon_update),() -> {
+                connection.installAddonUpdate(node,addon,password);
+                return true;
+            }, done -> refreshServerStage());
+        }));
+        dialog.show();
     }
 
     private void showMaintenanceNodes(JSONArray nodes) {

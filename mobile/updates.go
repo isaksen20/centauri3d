@@ -84,3 +84,12 @@ func (r *Remote) maintenanceAction(path, action, version, password string) error
 	_, err = r.request("POST", path, "application/json", bytes.NewReader(data), int64(len(data)))
 	return err
 }
+
+func (r *Remote) InstallAddonUpdate(node, addon, password string) error {
+	data, err := json.Marshal(map[string]string{"node": node, "addon": addon, "password": password})
+	if err != nil {
+		return err
+	}
+	_, err = r.request("POST", "/v1/update/addons", "application/json", bytes.NewReader(data), int64(len(data)))
+	return err
+}

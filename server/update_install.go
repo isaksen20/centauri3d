@@ -27,7 +27,13 @@ func sendAgentRequest(ctx context.Context, socket string, request agentRequest, 
 		return errors.New("Fikk ikke kontakt med oppdateringsagenten")
 	}
 	defer conn.Close()
-	_ = conn.SetDeadline(time.Now().Add(45 * time.Second))
+	timeout := 45 * time.Second
+	if request.Action == "install-addon" {
+		timeout = 9 * time.Minute
+	} else if request.Action == "refresh-addon-index" {
+		timeout = 3 * time.Minute
+	}
+	_ = conn.SetDeadline(time.Now().Add(timeout))
 	if err := json.NewEncoder(conn).Encode(request); err != nil {
 		return errors.New("Kunne ikke sende oppdateringsforespørselen")
 	}

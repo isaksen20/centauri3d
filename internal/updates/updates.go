@@ -135,6 +135,8 @@ func (m Manifest) Check(component, installed string) (Status, error) {
 			return status, errors.New("Android-versjonen samsvarer ikke med utgivelsen")
 		}
 		filename = "Centauri3D-" + asset.Version + ".apk"
+	case "usb_arm64":
+		filename = "centauri3d-usb_" + asset.Version + "_arm64.deb"
 	case "server_amd64", "server_arm64":
 		if base, _, ok := strings.Cut(asset.Version, "-"); !ok || "v"+base != m.Tag {
 			return status, errors.New("Debian-versjonen samsvarer ikke med utgivelsen")
@@ -158,7 +160,8 @@ func (m Manifest) Check(component, installed string) (Status, error) {
 	if current == nil {
 		return status, errors.New("Ugyldig installert Centauri3D-versjon")
 	}
-	if current[2] != "" && current[1] == strings.TrimPrefix(m.Tag, "v") {
+	base := strings.SplitN(asset.Version, "-", 2)[0]
+	if current[2] != "" && current[1] == base {
 		// Debian sorts a tilde suffix before the base release.
 		status.Available = true
 	} else {
@@ -225,6 +228,7 @@ func (c *Checker) load(ctx context.Context) (Manifest, error) {
 	if err != nil {
 		return m, err
 	}
+	req.Header.Set("Accept-Encoding", "identity")
 	client := http.Client{Timeout: 5 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error {
 		return http.ErrUseLastResponse
 	}}

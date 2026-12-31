@@ -584,4 +584,8 @@
     <string name="printer_actions">Actions for %1$s</string>
     <string name="rename_printer">Change display name</string>
     <string name="printer_name_required">Enter a display name of up to 100 characters.</string>
+    <string name="addon_updates">Add-on updates</string>
+    <string name="addon_update">Update</string>
+    <string name="addon_waiting">Waiting for the printers to become idle.</string>
+    <string name="addon_installing">Installing the update.</string>
 </resources>

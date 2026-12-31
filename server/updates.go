@@ -14,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	"centauri3d/bridge"
 	"centauri3d/internal/updates"
 )
 
@@ -37,9 +38,10 @@ func (a *app) serverUpdate(w http.ResponseWriter, r *http.Request) {
 		Shutdown    bool                      `json:"shutdown"`
 		Nodes       []nodeUpdateRow           `json:"nodes,omitempty"`
 		Platform    updatePlatform            `json:"platform"`
+		Addons      []bridge.AddonUpdate      `json:"addons,omitempty"`
 	}{Status: result, Stage: stage, Install: installation, CanStage: a.updateStage != nil, CanInstall: installerAvailable(),
 		CanStart: installerAvailable(), Auto: a.autoUpdate.status(),
-		Reboot: power, Shutdown: power, Nodes: a.nodeUpdateRows(), Platform: currentUpdatePlatform()}
+		Reboot: power, Shutdown: power, Nodes: a.nodeUpdateRows(), Platform: currentUpdatePlatform(), Addons: a.allAddonUpdates(r.Context())}
 	if err != nil {
 		report.UpdateError = err.Error()
 	}

@@ -122,6 +122,13 @@ func (a *app) adminRoutes() http.Handler {
 	})
 	routes.HandleFunc("GET /admin", a.showAdmin)
 	routes.HandleFunc("GET /admin/addons", a.adminAddons)
+	routes.HandleFunc("GET /admin/updates/addons", a.webAddonUpdates)
+	routes.HandleFunc("POST /admin/updates/addons", a.webAddonUpdates)
+	routes.HandleFunc("GET /admin/addon-updates.js", func(w http.ResponseWriter, r *http.Request) {
+		script, _ := adminFiles.ReadFile("admin/addon-updates.js")
+		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
+		w.Write(script)
+	})
 	routes.HandleFunc("GET /admin/camera", a.cameraSettings)
 	routes.HandleFunc("POST /admin/camera", a.cameraSettings)
 	routes.HandleFunc("GET /admin/camera/preview", a.cameraSettingsPreview)
