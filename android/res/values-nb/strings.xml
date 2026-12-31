@@ -627,6 +627,11 @@
     <string name="profile_rectangle">Rektangulær</string>
     <string name="profile_circle">Rund</string>
     <string name="profile_origin">Nullpunkt</string>
+    <string name="profile_offset_x">Forskyvning X (mm)</string>
+    <string name="profile_offset_y">Forskyvning Y (mm)</string>
+    <string name="profile_offset_hint">Valgfri forskyvning fra valgt hjørne eller sentrum. Positiv X går mot høyre og positiv Y bakover.</string>
+    <string name="profile_offset_reset">Nullstill forskyvning</string>
+    <string name="profile_offset_error">Skriv inn en verdi mellom −3000 og 3000 mm.</string>
     <string name="profile_corner">Hjørne</string>
     <string name="profile_center">Sentrum</string>
     <string name="profile_kinematics">Kinematikk</string>

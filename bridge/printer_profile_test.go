@@ -1,6 +1,7 @@
 package bridge
 
 import (
+	"math"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -33,12 +34,15 @@ func TestPrinterProfileRoundTripAndIdleGuard(t *testing.T) {
 	if hub.List()[0].Profile != nil {
 		t.Fatal("legacy printer should have no profile")
 	}
-	args := []byte(`{"profile":{"x":220,"y":220,"z":250,"shape":"circle","origin":"center","extruders":1,"nozzle":0.4}}`)
+	args := []byte(`{"profile":{"x":220,"y":220,"z":250,"shape":"circle","origin":"center","origin_x":-115.5,"origin_y":2.25,"extruders":1,"nozzle":0.4}}`)
 	result, err := hub.Call("printer_profile", "one", args)
 	if err != nil || result.(Device).Key != "" || result.(Device).Profile.X != 220 {
 		t.Fatalf("saving profile: %v, %v", result, err)
 	}
 	state = "paused"
+	if _, err := hub.Call("printer_profile", "one", args); err != nil {
+		t.Fatalf("unchanged offset should not require an idle printer: %v", err)
+	}
 	if _, err := hub.Call("printer_profile", "one", []byte(`{"profile":null}`)); err == nil {
 		t.Fatal("paused job allowed a profile change")
 	}
@@ -49,6 +53,9 @@ func TestPrinterProfileRoundTripAndIdleGuard(t *testing.T) {
 	again, err := NewHub(path)
 	if err != nil || again.List()[0].Profile.Z != 250 {
 		t.Fatalf("reload profile: %v", err)
+	}
+	if got := again.List()[0].Profile; got.OriginX != -115.5 || got.OriginY != 2.25 {
+		t.Fatalf("offsets did not survive rename and reload: %+v", got)
 	}
 	returned := again.List()[0]
 	returned.Profile.X = 91
@@ -70,6 +77,13 @@ func TestValidatePrinterProfile(t *testing.T) {
 	if err := validateProfile(p); err != nil {
 		t.Fatal(err)
 	}
+	for _, invalid := range []float64{3000.01, -3000.01, math.Inf(1), math.NaN()} {
+		p.OriginY = invalid
+		if validateProfile(p) == nil {
+			t.Fatalf("invalid offset %v was accepted", invalid)
+		}
+	}
+	p.OriginY = 0
 	p.Nozzle = 4
 	if validateProfile(p) == nil {
 		t.Fatal("invalid nozzle diameter was accepted")

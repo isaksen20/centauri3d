@@ -17,6 +17,8 @@ type PrinterProfile struct {
 	Z          float64 `json:"z"`
 	Shape      string  `json:"shape"`
 	Origin     string  `json:"origin"`
+	OriginX    float64 `json:"origin_x,omitempty"`
+	OriginY    float64 `json:"origin_y,omitempty"`
 	Kinematics string  `json:"kinematics,omitempty"`
 	Extruders  int     `json:"extruders"`
 	Nozzle     float64 `json:"nozzle"`
@@ -41,6 +43,11 @@ func validateProfile(profile PrinterProfile) error {
 	}
 	if profile.Origin != "corner" && profile.Origin != "center" {
 		return errors.New("Velg hjørne eller sentrum som nullpunkt")
+	}
+	for _, offset := range []float64{profile.OriginX, profile.OriginY} {
+		if math.IsNaN(offset) || math.Abs(offset) > 3000 {
+			return errors.New("Nullpunktforskyvningen må være mellom −3000 og 3000 mm")
+		}
 	}
 	if profile.Extruders < 1 || profile.Extruders > 16 {
 		return errors.New("Velg mellom 1 og 16 ekstrudere")

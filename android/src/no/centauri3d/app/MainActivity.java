@@ -1617,6 +1617,13 @@ public final class MainActivity extends Activity {
                 R.string.profile_rectangle,R.string.profile_circle);
         Spinner origin=profileChoice(section,R.string.profile_origin,origins,profile.optString("origin"),
                 R.string.profile_corner,R.string.profile_center);
+        EditText offsetX=profileOffset(section,R.string.profile_offset_x,profile,"origin_x");
+        EditText offsetY=profileOffset(section,R.string.profile_offset_y,profile,"origin_y");
+        paragraph(section,getString(R.string.profile_offset_hint));
+        full(section,getString(R.string.profile_offset_reset),false,() -> {
+            offsetX.setText("");
+            offsetY.setText("");
+        });
         Spinner mechanics=profileChoice(section,R.string.profile_kinematics,kinematics,profile.optString("kinematics"),
                 R.string.profile_unspecified,R.string.profile_cartesian,R.string.profile_corexy,R.string.profile_delta,R.string.profile_other);
         EditText extruders=profileNumber(section,getString(R.string.profile_extruders),profile,"extruders",false);
@@ -1637,18 +1644,20 @@ public final class MainActivity extends Activity {
         section.addView(volume);
         Runnable preview=() -> {
             double x=profileDecimal(sizes[0]), y=profileDecimal(sizes[1]), z=profileDecimal(sizes[2]);
+            double dx=profileOffsetValue(offsetX), dy=profileOffsetValue(offsetY);
             boolean round=shape.getSelectedItemPosition()==1;
-            boolean valid=x>=1&&x<=3000 && y>=1&&y<=3000 && z>=1&&z<=3000 && (!round||x==y);
+            boolean valid=x>=1&&x<=3000 && y>=1&&y<=3000 && z>=1&&z<=3000 && (!round||x==y)
+                    && Math.abs(dx)<=3000 && Math.abs(dy)<=3000;
             plate.setVisibility(valid?View.VISIBLE:View.GONE);
             volume.setVisibility(valid?View.VISIBLE:View.GONE);
             if (valid) {
-                plate.setPlate(x,y,round,origin.getSelectedItemPosition()==1);
+                plate.setPlate(x,y,round,origin.getSelectedItemPosition()==1,dx,dy);
                 java.text.NumberFormat format=java.text.NumberFormat.getNumberInstance(getResources().getConfiguration().getLocales().get(0));
                 format.setMaximumFractionDigits(2);
                 volume.setText(format.format(x)+" × "+format.format(y)+" × "+format.format(z)+" mm (X × Y × Z)");
             }
         };
-        for (EditText field:sizes) field.addTextChangedListener(new TextWatcher() {
+        for (EditText field:new EditText[]{sizes[0],sizes[1],sizes[2],offsetX,offsetY}) field.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s,int start,int count,int after) {}
             @Override public void onTextChanged(CharSequence s,int start,int before,int count) { preview.run(); }
             @Override public void afterTextChanged(Editable s) {}
@@ -1692,9 +1701,17 @@ public final class MainActivity extends Activity {
                     });
         });
         full(section,getString(R.string.lagre),true,() -> {
+            for (EditText field:new EditText[]{offsetX,offsetY}) {
+                if (!(Math.abs(profileOffsetValue(field))<=3000)) {
+                    field.setError(getString(R.string.profile_offset_error));
+                    field.requestFocus();
+                    return;
+                }
+            }
             JSONObject draft=json("model",value(model),"x",profileDecimal(sizes[0]),"y",profileDecimal(sizes[1]),
                     "z",profileDecimal(sizes[2]),"shape",shapes[shape.getSelectedItemPosition()],
                     "origin",origins[origin.getSelectedItemPosition()],"kinematics",kinematics[mechanics.getSelectedItemPosition()],
+                    "origin_x",profileOffsetValue(offsetX),"origin_y",profileOffsetValue(offsetY),
                     "extruders",(int)profileDecimal(extruders),"nozzle",profileDecimal(nozzle),
                     "heated_bed",bed.isChecked(),"heated_chamber",chamber.isChecked());
             operation(getString(R.string.lagre),() -> call(mode,"printer_profile",id,json("profile",draft)),reply -> showPrinters());
@@ -1731,6 +1748,23 @@ public final class MainActivity extends Activity {
             return Double.isFinite(number)?number:0;
         } catch (NumberFormatException error) {
             return 0;
+        }
+    }
+
+    private EditText profileOffset(LinearLayout form,int label,JSONObject profile,String key) {
+        EditText field=input(form,getString(label),"",profile.optString(key),false);
+        field.setKeyListener(android.text.method.DigitsKeyListener.getInstance("0123456789-.,"));
+        field.setRawInputType(InputType.TYPE_CLASS_NUMBER|InputType.TYPE_NUMBER_FLAG_DECIMAL|InputType.TYPE_NUMBER_FLAG_SIGNED);
+        return field;
+    }
+
+    private double profileOffsetValue(EditText field) {
+        String entry=value(field);
+        if (entry.isEmpty()) return 0;
+        try {
+            return Double.parseDouble(entry.replace(',','.'));
+        } catch (NumberFormatException error) {
+            return Double.NaN;
         }
     }
 

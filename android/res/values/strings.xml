@@ -628,6 +628,11 @@
     <string name="profile_rectangle">Rectangular</string>
     <string name="profile_circle">Round</string>
     <string name="profile_origin">Origin</string>
+    <string name="profile_offset_x">X origin offset (mm)</string>
+    <string name="profile_offset_y">Y origin offset (mm)</string>
+    <string name="profile_offset_hint">Optional offset from the selected corner or center. Positive X moves right and positive Y moves toward the back.</string>
+    <string name="profile_offset_reset">Reset origin offset</string>
+    <string name="profile_offset_error">Enter a value between −3000 and 3000 mm.</string>
     <string name="profile_corner">Corner</string>
     <string name="profile_center">Center</string>
     <string name="profile_kinematics">Kinematics</string>

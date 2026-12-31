@@ -3,6 +3,7 @@ package main
 import (
 	"crypto/subtle"
 	"log"
+	"math"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -84,15 +85,20 @@ func (a *app) suggestPrinterProfile(w http.ResponseWriter, r *http.Request) {
 
 func profileFromForm(values url.Values) *bridge.PrinterProfile {
 	read := func(key string) float64 {
-		value, err := strconv.ParseFloat(strings.ReplaceAll(strings.TrimSpace(values.Get(key)), ",", "."), 64)
-		if err != nil {
+		raw := strings.TrimSpace(values.Get(key))
+		if raw == "" {
 			return 0
+		}
+		value, err := strconv.ParseFloat(strings.ReplaceAll(raw, ",", "."), 64)
+		if err != nil {
+			return math.NaN()
 		}
 		return value
 	}
 	extruders, _ := strconv.Atoi(values.Get("extruders"))
 	return &bridge.PrinterProfile{Model: values.Get("model"), X: read("x"), Y: read("y"), Z: read("z"),
 		Shape: values.Get("shape"), Origin: values.Get("origin"), Kinematics: values.Get("kinematics"),
+		OriginX: read("origin_x"), OriginY: read("origin_y"),
 		Extruders: extruders, Nozzle: read("nozzle"), HeatedBed: values.Get("heated_bed") == "on",
 		Chamber: values.Get("heated_chamber") == "on"}
 }
@@ -104,6 +110,11 @@ func profileValues(p *bridge.PrinterProfile) url.Values {
 	}
 	for key, value := range map[string]float64{"x": p.X, "y": p.Y, "z": p.Z, "nozzle": p.Nozzle} {
 		v.Set(key, strconv.FormatFloat(value, 'f', -1, 64))
+	}
+	for key, value := range map[string]float64{"origin_x": p.OriginX, "origin_y": p.OriginY} {
+		if value != 0 {
+			v.Set(key, strconv.FormatFloat(value, 'f', -1, 64))
+		}
 	}
 	v.Set("extruders", strconv.Itoa(p.Extruders))
 	v.Set("model", p.Model)

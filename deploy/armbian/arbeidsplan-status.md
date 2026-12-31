@@ -209,7 +209,7 @@ Centauri3D bruker porten som er valgt i OctoPrint, eller porten som sist var til
 
 Centauri3D kan lagre en valgfri profil per registrerte skriver. Profilen finnes under **Skrivere → Skriverprofil** i nettgrensesnittet og i menyen ved skriveren i Android. Brukeren kan registrere modell, byggevolum, plateform, nullpunkt, kinematikk, ekstrudere og dyse samt oppvarmet plate og kammer. Forhåndsvisningen viser platens proporsjoner, nullpunkt og alle tre mål. Endringer krever en bekreftet ledig skriver. Eksisterende installasjoner kan fortsatt bruke skrivere uten profil. Skriverens fastvare og Orca-profilene styrer fremdeles de tekniske utskriftsinnstillingene.
 
-Den første leveransen av profiler bruker manuelle mål. Forslag fra skriveren, forskyvninger og en egen RepRapFirmware-adapter er videre arbeid. Go-testene dekker eldre registreringer, validering, bevaring ved navnebytte og sperre under en pauset utskrift. Firefox med simulert Moonraker bekreftet forhåndsvisning, lagring, sperre under utskrift og fjerning.
+Den første leveransen av profiler bruker manuelle mål. En egen RepRapFirmware-adapter er videre arbeid. Go-testene dekker eldre registreringer, validering, bevaring ved navnebytte og sperre under en pauset utskrift. Firefox med simulert Moonraker bekreftet forhåndsvisning, lagring, sperre under utskrift og fjerning.
 
 Android-emulatoren bekreftet at et lagret byggevolum åpnes, at forhåndsvisningen oppdateres når Z endres, og at målet lagres gjennom den lokale broen.
 
@@ -222,3 +222,7 @@ Android-emulatoren bekreftet at et lagret byggevolum åpnes, at forhåndsvisning
 - OctoPrint bruker aktiv skriveprofil, med unntak av den generiske fabrikkprofilen. Nyere USB-noder kan hente profilen via godkjent paring. Reléet tillater kun lesing av profillisten. [OctoPrint](https://docs.octoprint.org/en/main/api/printerprofiles.html)
 
 Go-testene kontrollerer ufullstendige svar, OctoPrints aktive profil og lesetilgangen på USB-noden. Firefox og Android-emulatoren bekreftet at forslaget må godkjennes før feltene fylles ut og at godkjenning alene ikke lagrer profilen.
+
+## Forskyvning av nullpunkt
+
+Skriverprofilen kan lagre X- og Y-forskyvning fra hjørnet foran til venstre eller fra platens sentrum. Positive verdier går mot høyre og bakover. Prikken i forhåndsvisningen markerer nullpunktet, også når det ligger utenfor byggeplaten. **Nullstill forskyvning** tømmer feltene før lagring. Eldre profiler og tomme felt bruker 0 mm. Forskyvningen beskriver byggeplaten i Centauri3D. Fastvaren og Orca-profilene bruker sine egne koordinater.

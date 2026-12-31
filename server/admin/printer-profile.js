@@ -2,7 +2,9 @@
 
 const form = document.getElementById("printer-profile");
 const preview = document.querySelector(".profile-preview");
+const diagram = preview.querySelector(".profile-diagram");
 const plate = preview.querySelector(".profile-plate");
+const zero = preview.querySelector(".profile-zero");
 const caption = preview.querySelector("figcaption");
 const dimensions = new Intl.NumberFormat(document.documentElement.lang, {maximumFractionDigits: 2});
 
@@ -11,16 +13,37 @@ function showPlate() {
     const round = form.elements.shape.value === "circle";
     form.elements.y.setCustomValidity(round && y !== x && Number.isFinite(y) && Number.isFinite(x)
         ? "En rund byggeplate må ha samme mål for X og Y." : "");
-    preview.hidden = ![x, y, z].every(size => size >= 1 && size <= 3000) || (round && x !== y);
+    const [offsetX, offsetY] = ["origin_x", "origin_y"].map(key => {
+        const field = form.elements[key];
+        return field.validity.valid && field.value === "" ? 0 : field.valueAsNumber;
+    });
+    preview.hidden = ![x, y, z].every(size => size >= 1 && size <= 3000) || (round && x !== y)
+        || ![offsetX, offsetY].every(offset => Math.abs(offset) <= 3000);
     if (preview.hidden) return;
-    plate.style.width = 150 * x / Math.max(x, y) + "px";
-    plate.style.height = 150 * y / Math.max(x, y) + "px";
+    const anchor = form.elements.origin.value === "center" ? 0.5 : 0;
+    const zeroX = x * anchor + offsetX, zeroY = y * anchor + offsetY;
+    const minX = Math.min(0, zeroX), minY = Math.min(0, zeroY);
+    const width = Math.max(x, zeroX) - minX, height = Math.max(y, zeroY) - minY;
+    const scale = 150 / Math.max(width, height);
+    const px = value => value * scale + "px";
+    diagram.style.width = px(width);
+    diagram.style.height = px(height);
+    plate.style.width = px(x);
+    plate.style.height = px(y);
+    plate.style.left = px(-minX);
+    plate.style.bottom = px(-minY);
     plate.classList.toggle("round", round);
-    plate.classList.toggle("center", form.elements.origin.value === "center");
+    zero.style.left = px(zeroX - minX);
+    zero.style.bottom = px(zeroY - minY);
     caption.textContent = [x, y, z].map(value => dimensions.format(value)).join(" × ") + " mm (X × Y × Z)";
 }
 
 form.addEventListener("input", showPlate);
+document.getElementById("profile-reset-offset").addEventListener("click", () => {
+    form.elements.origin_x.value = "";
+    form.elements.origin_y.value = "";
+    showPlate();
+});
 showPlate();
 
 const fetchSuggestion = document.getElementById("profile-fetch");

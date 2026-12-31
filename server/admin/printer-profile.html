@@ -41,10 +41,19 @@
 <label>Antall ekstrudere<input name="extruders" value="{{.Values.Get "extruders"}}" type="number" min="1" max="16" step="1" required></label>
 <label>Dysediameter (mm)<input name="nozzle" value="{{.Values.Get "nozzle"}}" type="number" min="0.05" max="3" step="any" required></label>
 </div>
+<fieldset>
+<legend>Forskyvning av nullpunkt</legend>
+<p class="muted" id="profile-offset-help">Valgfri forskyvning fra valgt hjørne eller sentrum. Positiv X går mot høyre og positiv Y bakover.</p>
+<div class="fields">
+<label>Forskyvning X (mm)<input name="origin_x" value="{{.Values.Get "origin_x"}}" type="number" min="-3000" max="3000" step="any" aria-describedby="profile-offset-help"></label>
+<label>Forskyvning Y (mm)<input name="origin_y" value="{{.Values.Get "origin_y"}}" type="number" min="-3000" max="3000" step="any" aria-describedby="profile-offset-help"></label>
+</div>
+<button type="button" id="profile-reset-offset">Nullstill forskyvning</button>
+</fieldset>
 <label class="tick"><input type="checkbox" name="heated_bed" {{if .Values.Get "heated_bed"}}checked{{end}}> Oppvarmet byggeplate</label>
 <label class="tick"><input type="checkbox" name="heated_chamber" {{if .Values.Get "heated_chamber"}}checked{{end}}> Oppvarmet kammer</label>
 <figure class="profile-preview" hidden>
-<div class="profile-plate"><span></span></div>
+<div class="profile-diagram" aria-hidden="true"><div class="profile-plate"></div><span class="profile-zero"></span></div>
 <figcaption></figcaption>
 </figure>
 <div><button class="primary" name="action" value="save">Lagre skriverprofil</button></div>
