@@ -50,6 +50,9 @@ func (a *app) nodePeerAccess(w http.ResponseWriter, r *http.Request, id string, 
 	next.Peers = maps.Clone(next.Peers)
 	peer.Maintenance, peer.InstallUpdates, peer.Shutdown = change.Maintenance, change.Install, change.Shutdown
 	next.Peers[id] = peer
+	if next.SlicerIssuer == id && !peer.Maintenance {
+		next.SlicerDigest, next.SlicerIssuer = "", ""
+	}
 	if err := writeJSONFile(filepath.Join(a.directory, "usb-node.json"), next); err != nil {
 		fail(w, http.StatusInternalServerError, "Kunne ikke lagre nodetilgangene")
 		return

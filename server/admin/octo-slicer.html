@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OctoPrint API · Centauri3D</title>
+<link rel="stylesheet" href="/admin/style.css">
+<script defer src="/admin/octo-slicer.js"></script>
+</head>
+<body>
+<header class="top"><a class="brand" href="/admin#settings">Centauri3D</a><a href="/admin#printers">Tilbake til skrivere</a></header>
+<main class="profile-page"><section class="stack" aria-labelledby="octo-slicer-title">
+<h1 id="octo-slicer-title">OctoPrint API</h1>
+<p>{{.Name}}</p>
+{{if .Error}}
+<p class="message error" role="alert">{{.Error}}</p>
+<p>For parede noder må begge enheter ha støtte for slicertilgang, og hovedserveren må ha vedlikeholdstilgang.</p>
+{{else}}
+<p>Koble sliceren på laptopen til denne noden på lokalnettet.</p>
+<label>Vertsadresse <input id="octo-slicer-address" type="url" value="{{.Address}}" readonly></label>
+<div><button type="button" data-copy="octo-slicer-address">Kopier adresse</button></div>
+{{if .Key}}
+<label>API-nøkkel <input id="octo-slicer-key" value="{{.Key}}" readonly autocomplete="off" spellcheck="false"></label>
+<div><button type="button" data-copy="octo-slicer-key">Kopier API-nøkkel</button></div>
+<p>Centauri3D viser den nye nøkkelen her én gang. Lim den inn i sliceren før du lukker siden.</p>
+{{else if .Enabled}}
+<p>En API-nøkkel er aktiv. Opprett en ny nøkkel hvis du trenger å kopiere en på nytt.</p>
+{{else}}
+<p>Opprett en nøkkel for å gi sliceren tilgang.</p>
+{{end}}
+<form class="printer-actions" method="post" action="{{.FormURL}}">
+{{template "csrf" .}}
+<button class="primary" name="action" value="create" {{if .Enabled}}data-confirm="Vil du erstatte den aktive nøkkelen? Sliceren må bruke den nye nøkkelen."{{end}}>{{if .Enabled}}Opprett ny nøkkel{{else}}Opprett API-nøkkel{{end}}</button>
+{{if .Enabled}}<button class="danger" name="action" value="revoke" data-confirm="Vil du trekke tilbake slicerens tilgang?">Trekk tilbake tilgang</button>{{end}}
+</form>
+<div><a href="{{.FormURL}}&amp;certificate=1">Last ned sertifikat til sliceren</a></div>
+<ol>
+<li>Velg <strong>OctoPrint</strong> som vertstype i OrcaSlicer.</li>
+<li>Lim inn vertsadressen og API-nøkkelen. Velg den nedlastede PEM-filen i sertifikatfeltet.</li>
+<li>Trykk <strong>Test</strong> i OrcaSlicer.</li>
+</ol>
+<p id="octo-slicer-copy-status" role="status"></p>
+{{end}}
+</section></main>
+</body>
+</html>

@@ -138,3 +138,11 @@ Noden bruker sitt eget OctoPrint Plugin Manager-API. Engine-pakken, innebygde pl
 Opprett to automatiseringer i Home Assistant. Hver får én [lokal webhook som tillater POST](https://www.home-assistant.io/triggers/webhook/) og en egen lang, tilfeldig ID. La den ene automatiseringen slå på skriverens eksisterende bryter, og den andre slå den av. Bruk separate på- og avhandlinger slik at gjentatte forespørsler gir samme resultat.
 
 Åpne **Skrivere → Strøm via Home Assistant** for USB-skriveren på Centauri3D-hovedserveren. Oppgi Home Assistants private IPv4-adresse med port og begge webhook-ID-ene. Home Assistant må være tilgjengelig fra skriverens node. Deretter vises strømknappen i den parede Android-appen. Centauri3D avviser avslåing uten bekreftet ledig skriverstatus. Kvitteringen i appen viser at Home Assistant mottok forespørselen. Avlesning av bryterens faktiske strømstatus gjøres i Home Assistant.
+
+## Koble OrcaSlicer på laptopen til noden
+
+Åpne **Skrivere → OctoPrint API** ved den valgte noden på hovedserveren. Du finner også siden under **Serverrolle → OctoPrint API for slicer** på noden. Bruk **Opprett API-nøkkel** og kopier nøkkelen som vises. Last ned sertifikatet fra samme side.
+
+I OrcaSlicer velger du vertstypen **OctoPrint**, limer inn vertsadressen og API-nøkkelen, velger den nedlastede PEM-filen i sertifikatfeltet og trykker **Test**. Sertifikatfilen brukes bare for den skriververten. Laptopen må kunne nå nodens lokale IP på TCP 8557.
+
+Oppsettet gir sliceren tilgang til å teste forbindelsen og sende G-kode til nodens OctoPrint. For en paret node kreves begge serverpakker og vedlikeholdstilgang på noden. Bruk **Trekk tilbake tilgang** eller erstatt nøkkelen fra samme side.

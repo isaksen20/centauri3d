@@ -186,6 +186,10 @@ func (a *app) nodeMaintenance(w http.ResponseWriter, r *http.Request, config usb
 		}
 		return
 	}
+	if endpoint == "/maintenance/octoprint-slicer" {
+		a.nodeOctoSlicer(w, r, digest(bearer))
+		return
+	}
 	if endpoint == "/maintenance/addons" {
 		a.nodeAddonUpdates(w, r, peer.InstallUpdates)
 		return

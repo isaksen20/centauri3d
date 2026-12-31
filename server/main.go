@@ -55,34 +55,36 @@ type session struct {
 	Expires time.Time
 }
 type app struct {
-	terminal         *terminalState
-	serverContext    context.Context
-	usbAvailable     bool
-	usbRole          usbRole
-	usbReady         atomic.Bool
-	serial           serialState
-	printerPower     map[string]printerPowerConfig
-	roomCameras      []roomCamera
-	usbPending       map[string]*usbRequest
-	updates          updates.Checker
-	updateStage      *updates.Stager
-	autoUpdate       autoUpdateQueue
-	addonUpdates     addonInstaller
-	updateNoticeMu   sync.Mutex
-	maintenance      maintenanceGate
-	nodeActionMu     sync.Mutex
-	nodeUpdateTarget string
-	slicer           *slicerState
-	failure          *failureMonitor
-	hub              *bridge.Hub
-	directory        string
-	credentials      credentials
-	credentialMu     sync.RWMutex
-	settings         adminSettings
-	browserSessions  map[string]browserSession
-	started          time.Time
-	apiPort          string
-	pairingMu        sync.Mutex
+	terminal            *terminalState
+	serverContext       context.Context
+	usbAvailable        bool
+	usbRole             usbRole
+	usbReady            atomic.Bool
+	serial              serialState
+	printerPower        map[string]printerPowerConfig
+	roomCameras         []roomCamera
+	usbPending          map[string]*usbRequest
+	updates             updates.Checker
+	updateStage         *updates.Stager
+	autoUpdate          autoUpdateQueue
+	addonUpdates        addonInstaller
+	updateNoticeMu      sync.Mutex
+	maintenance         maintenanceGate
+	nodeActionMu        sync.Mutex
+	octoSlicerTLS       octoSlicerTLS
+	octoSlicerListening atomic.Bool
+	nodeUpdateTarget    string
+	slicer              *slicerState
+	failure             *failureMonitor
+	hub                 *bridge.Hub
+	directory           string
+	credentials         credentials
+	credentialMu        sync.RWMutex
+	settings            adminSettings
+	browserSessions     map[string]browserSession
+	started             time.Time
+	apiPort             string
+	pairingMu           sync.Mutex
 	sync.Mutex
 	sessions    map[string]session
 	limit       map[string]quota

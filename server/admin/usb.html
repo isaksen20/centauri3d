@@ -16,6 +16,7 @@
 </form>
 {{if eq .Role "node"}}
 <p><a href="{{.Address}}">Åpne USB-oppsett</a></p>
+<p><a href="/admin/octoprint-slicer">OctoPrint API for slicer</a></p>
 <p>Velg USB-port og hastighet i OctoPrint. Opprett en API-nøkkel og lagre den her. Hovedserveren finner noden når USB-skriveren er tilkoblet.</p>
 <p>{{if .Ready}}Skriveren er tilkoblet og kan oppdages.{{else}}Venter på en tilkoblet USB-skriver og en gyldig API-nøkkel.{{end}}</p>
 <h2>Godkjenn skrivertilkoblinger</h2>

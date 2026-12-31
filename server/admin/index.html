@@ -93,6 +93,7 @@
 <div><button class="primary" name="action" value="edit">Lagre skriver</button></div>
 </form>
 {{if eq .Kind "marlin"}}
+<p class="printer-actions"><a href="/admin/octoprint-slicer{{if ne .Address "http://127.0.0.1:5000"}}?id={{.ID}}{{end}}">OctoPrint API</a></p>
 <details class="editor">
 <summary>Strøm via Home Assistant</summary>
 <form class="stack editor" method="post" action="/admin/action">
@@ -318,6 +319,7 @@
 <button type="button" data-node-reboot disabled>Start noden på nytt</button>
 <button type="button" data-node-shutdown disabled>Slå av noden</button>
 <a href="{{.Admin}}">Åpne nodens oppdateringer</a>
+<a href="/admin/octoprint-slicer?id={{.ID}}">OctoPrint API</a>
 <button type="button" data-node-access>Nodetilganger</button>
 {{if .SSH}}<a href="{{.SSH}}">SSH-terminal</a>{{end}}
 </div>

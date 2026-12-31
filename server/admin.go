@@ -152,6 +152,13 @@ func (a *app) adminRoutes() http.Handler {
 	routes.HandleFunc("GET /admin/terminal", a.terminalSettings)
 	routes.HandleFunc("POST /admin/terminal", a.terminalSettings)
 	routes.HandleFunc("/admin/linux/", a.terminalProxy)
+	routes.HandleFunc("GET /admin/octoprint-slicer", a.octoSlicerSettings)
+	routes.HandleFunc("POST /admin/octoprint-slicer", a.octoSlicerSettings)
+	routes.HandleFunc("GET /admin/octo-slicer.js", func(w http.ResponseWriter, r *http.Request) {
+		script, _ := adminFiles.ReadFile("admin/octo-slicer.js")
+		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
+		_, _ = w.Write(script)
+	})
 	routes.HandleFunc("GET /admin/usb", a.usbSetup)
 	routes.HandleFunc("POST /admin/usb", a.usbSetup)
 	routes.HandleFunc("GET /admin/usb/connect", a.usbConnect)

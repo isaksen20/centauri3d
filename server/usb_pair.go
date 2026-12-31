@@ -108,6 +108,9 @@ func (a *app) manageUSBPeer(action, id string) error {
 			}
 			next.Peers[id] = peer
 		}
+		if next.SlicerIssuer == id && !next.Peers[id].Maintenance {
+			next.SlicerDigest, next.SlicerIssuer = "", ""
+		}
 		if err := writeJSONFile(filepath.Join(a.directory, "usb-node.json"), next); err != nil {
 			return errors.New("Kunne ikke lagre tilgangen")
 		}

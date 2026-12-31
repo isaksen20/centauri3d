@@ -26,9 +26,11 @@ const usbCookie = "centauri3d_usb"
 const usbPort = usbpair.Port
 
 type usbRole struct {
-	Role  string
-	Key   string
-	Peers map[string]usbPeer `json:",omitempty"`
+	Role         string
+	Key          string
+	Peers        map[string]usbPeer `json:",omitempty"`
+	SlicerDigest string             `json:",omitempty"`
+	SlicerIssuer string             `json:",omitempty"`
 }
 
 func (a *app) usbConfig() usbRole {
@@ -80,6 +82,7 @@ func (a *app) usbSetup(w http.ResponseWriter, r *http.Request) {
 		if role == "main" {
 			next.Key = ""
 			next.Peers = nil
+			next.SlicerDigest, next.SlicerIssuer = "", ""
 		} else if value := strings.TrimSpace(r.PostForm.Get("key")); value != "" {
 			next.Key = value
 		}
@@ -342,6 +345,7 @@ func (a *app) serveUSBNode(ctx context.Context, adminListen string) {
 		return
 	}
 	target := &url.URL{Scheme: "http", Host: "127.0.0.1:5000"}
+	a.serveOctoSlicer(ctx, host, usbProxy(target))
 	srv := &http.Server{Handler: a.usbEdge(usbProxy(target)), ReadHeaderTimeout: 5 * time.Second,
 		IdleTimeout: 60 * time.Second, MaxHeaderBytes: 32 << 10,
 		TLSConfig: &tls.Config{MinVersion: tls.VersionTLS13}}
