@@ -404,7 +404,7 @@
     <string name="velg_50_100_130_eller_160" formatted="false">"Elige 50, 100, 130 o 160 %"</string>
     <string name="velg_en_gcode_gco_eller_g_fil" formatted="false">"Seleccione un archivo .gcode, .gco o .g"</string>
     <string name="velg_et_canvas_spor_for_hver_filfarge" formatted="false">"Elige una ranura de CANVAS para cada color del archivo."</string>
-    <string name="velg_et_steg_pa_0_1_1" formatted="false">"Elige un paso de 0,1, 1, 10 o 100 mm"</string>
+    <string name="velg_et_steg_pa_0_1_1" formatted="false">"Elige un paso de 0,1, 0,5, 1, 10 o 100 mm"</string>
     <string name="velg_ett_canvas_spor_for_hver_farge" formatted="false">"Seleccione una pista CANVAS para cada color en el archivo"</string>
     <string name="velg_montert_spole" formatted="false">"Selecciona una bobina cargada"</string>
     <string name="velg_sprak" formatted="false">"Elige un idioma"</string>
@@ -504,4 +504,10 @@
     <string name="server_stage_progress">Preparando el paquete del servidor (%1$d %%)</string>
     <string name="server_stage_ready">El paquete del servidor %1$s está listo. Descárgalo desde Actualizaciones en el panel del servidor.</string>
     <string name="server_stage_failed">No se pudo preparar el paquete. Consulta Actualizaciones en el panel del servidor.</string>
+    <string name="tile_layout">Diseño de tarjetas</string>
+    <string name="tile_one_column">Una columna</string>
+    <string name="tile_two_columns">Dos columnas</string>
+    <string name="motion_no_camera">Sin cámara</string>
+    <string name="motion_zoom_in">Acercar cámara</string>
+    <string name="motion_zoom_out">Alejar cámara</string>
 </resources>

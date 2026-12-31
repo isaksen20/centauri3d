@@ -422,7 +422,7 @@
     <string name="velg_50_100_130_eller_160" formatted="false">"Velg 50, 100, 130 eller 160 %"</string>
     <string name="velg_en_gcode_gco_eller_g_fil" formatted="false">"Velg en .gcode-, .gco- eller .g-fil"</string>
     <string name="velg_et_canvas_spor_for_hver_filfarge" formatted="false">"Velg et CANVAS-spor for hver filfarge."</string>
-    <string name="velg_et_steg_pa_0_1_1" formatted="false">"Velg et steg på 0,1, 1, 10 eller 100 mm"</string>
+    <string name="velg_et_steg_pa_0_1_1" formatted="false">"Velg et steg på 0,1, 0,5, 1, 10 eller 100 mm"</string>
     <string name="velg_ett_canvas_spor_for_hver_farge" formatted="false">"Velg ett CANVAS-spor for hver farge i filen"</string>
     <string name="velg_montert_spole" formatted="false">"Velg montert spole"</string>
     <string name="velg_sprak" formatted="false">"Velg språk"</string>
@@ -614,4 +614,10 @@
     <string name="camera_wall_empty">Ingen tilgjengelige kameraer på denne serveren.</string>
     <string name="camera_wall_stale">Venter på nytt bilde</string>
     <string name="room_camera_setup">Legg til ESP32 og andre romkameraer under Innstillinger → Romkameraer på serveren.</string>
+    <string name="tile_layout">Flisoppsett</string>
+    <string name="tile_one_column">Én kolonne</string>
+    <string name="tile_two_columns">To kolonner</string>
+    <string name="motion_no_camera">Ingen kamera</string>
+    <string name="motion_zoom_in">Zoom inn på kamera</string>
+    <string name="motion_zoom_out">Zoom ut fra kamera</string>
 </resources>

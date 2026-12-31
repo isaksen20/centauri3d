@@ -105,10 +105,16 @@ func (c serialConnection) disconnected() bool {
 }
 
 func (c serialConnection) port(last serialRecord) (string, error) {
-	for _, candidate := range []string{last.Port, c.Options.PortPreference} {
-		if isUSBPort(candidate) && slices.Contains(c.Options.Ports, candidate) {
-			return candidate, nil
+	// OctoPrint's explicit preference also lets the operator deliberately
+	// change the USB device after replacing or moving a printer.
+	for _, candidate := range []string{c.Options.PortPreference, last.Port} {
+		if !isUSBPort(candidate) {
+			continue
 		}
+		if !slices.Contains(c.Options.Ports, candidate) {
+			return "", errors.New("Den valgte USB-porten er ikke tilgjengelig på noden")
+		}
+		return candidate, nil
 	}
 	var ports []string
 	for _, port := range c.Options.Ports {
@@ -155,7 +161,7 @@ func reconnectSerial(ctx context.Context, read func() (serialConnection, error),
 		return initial, err
 	}
 	rates := []int{0}
-	if last.Baud > 0 && slices.Contains(initial.Options.Baudrates, last.Baud) {
+	if port == last.Port && last.Baud > 0 && slices.Contains(initial.Options.Baudrates, last.Baud) {
 		rates = []int{last.Baud, 0}
 	}
 	for _, rate := range rates {
@@ -165,6 +171,13 @@ func reconnectSerial(ctx context.Context, read func() (serialConnection, error),
 		}
 		if !state.disconnected() {
 			return state, errors.New("OctoPrint kobler allerede til eller skriveren er opptatt")
+		}
+		currentPort, err := state.port(last)
+		if err != nil {
+			return state, err
+		}
+		if currentPort != port {
+			return state, errors.New("USB-porten ble endret under tilkobling")
 		}
 		if err := connect(port, rate); err != nil {
 			return state, err

@@ -404,7 +404,7 @@
     <string name="velg_50_100_130_eller_160" formatted="false">"Veldu 50, 100, 130 eða 160 %"</string>
     <string name="velg_en_gcode_gco_eller_g_fil" formatted="false">"Veldu .gcode, .gco eða .g skrá"</string>
     <string name="velg_et_canvas_spor_for_hver_filfarge" formatted="false">"Veldu CANVAS-rauf fyrir hvern lit í skránni."</string>
-    <string name="velg_et_steg_pa_0_1_1" formatted="false">"Veldu stig á 0,1, 1, 10 eða 100 mm"</string>
+    <string name="velg_et_steg_pa_0_1_1" formatted="false">"Veldu stig á 0,1, 0,5, 1, 10 eða 100 mm"</string>
     <string name="velg_ett_canvas_spor_for_hver_farge" formatted="false">"Veldu eitt CANVAS-spor fyrir hverja lit í skráinni"</string>
     <string name="velg_montert_spole" formatted="false">"Veldu uppsetta spólu"</string>
     <string name="velg_sprak" formatted="false">"Veldu tungumál"</string>
@@ -504,4 +504,10 @@
     <string name="server_stage_progress">Undirbý pakka netþjónsins (%1$d %%)</string>
     <string name="server_stage_ready">Netþjónspakki %1$s er tilbúinn. Sæktu hann undir Uppfærslur í stjórnborði netþjónsins.</string>
     <string name="server_stage_failed">Undirbúningur mistókst. Athugaðu Uppfærslur í stjórnborði netþjónsins.</string>
+    <string name="tile_layout">Skipulag reita</string>
+    <string name="tile_one_column">Einn dálkur</string>
+    <string name="tile_two_columns">Tveir dálkar</string>
+    <string name="motion_no_camera">Engin myndavél</string>
+    <string name="motion_zoom_in">Þysja inn</string>
+    <string name="motion_zoom_out">Þysja út</string>
 </resources>

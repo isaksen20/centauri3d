@@ -504,4 +504,10 @@
     <string name="server_stage_progress">正在准备服务器软件包（%1$d%%）</string>
     <string name="server_stage_ready">服务器软件包 %1$s 已就绪。请在服务器控制面板的“更新”中下载。</string>
     <string name="server_stage_failed">软件包准备失败。请查看服务器控制面板中的“更新”。</string>
+    <string name="tile_layout">卡片布局</string>
+    <string name="tile_one_column">单列</string>
+    <string name="tile_two_columns">双列</string>
+    <string name="motion_no_camera">无摄像头</string>
+    <string name="motion_zoom_in">放大摄像头画面</string>
+    <string name="motion_zoom_out">缩小摄像头画面</string>
 </resources>

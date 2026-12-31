@@ -404,7 +404,7 @@
     <string name="velg_50_100_130_eller_160" formatted="false">"Wählen Sie 50, 100, 130 oder 160 %"</string>
     <string name="velg_en_gcode_gco_eller_g_fil" formatted="false">"Wählen Sie eine .gcode-, .gco- oder .g-Datei"</string>
     <string name="velg_et_canvas_spor_for_hver_filfarge" formatted="false">"Wählen Sie für jede Dateifarbe ein CANVAS-Fach."</string>
-    <string name="velg_et_steg_pa_0_1_1" formatted="false">"Wählen Sie einen Schritt von 0,1, 1, 10 oder 100 mm"</string>
+    <string name="velg_et_steg_pa_0_1_1" formatted="false">"Wählen Sie einen Schritt von 0,1, 0,5, 1, 10 oder 100 mm"</string>
     <string name="velg_ett_canvas_spor_for_hver_farge" formatted="false">"Wählen Sie einen CANVAS-Spur für jede Farbe in der Datei"</string>
     <string name="velg_montert_spole" formatted="false">"Eingelegte Spule auswählen"</string>
     <string name="velg_sprak" formatted="false">"Sprache auswählen"</string>
@@ -504,4 +504,10 @@
     <string name="server_stage_progress">Serverpaket wird vorbereitet (%1$d %%)</string>
     <string name="server_stage_ready">Serverpaket %1$s ist bereit. Laden Sie es unter Updates im Server-Kontrollpanel herunter.</string>
     <string name="server_stage_failed">Vorbereitung fehlgeschlagen. Öffnen Sie Updates im Server-Kontrollpanel.</string>
+    <string name="tile_layout">Kachellayout</string>
+    <string name="tile_one_column">Eine Spalte</string>
+    <string name="tile_two_columns">Zwei Spalten</string>
+    <string name="motion_no_camera">Keine Kamera</string>
+    <string name="motion_zoom_in">Kamera heranzoomen</string>
+    <string name="motion_zoom_out">Kamera herauszoomen</string>
 </resources>

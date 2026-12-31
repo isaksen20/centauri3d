@@ -66,6 +66,33 @@ func TestReconnectSerialUsesKnownRateThenAutomatic(t *testing.T) {
 	}
 }
 
+func TestSerialReconnectKeepsAssignedPort(t *testing.T) {
+	const assigned = "/dev/serial/by-id/usb-marlin"
+	const other = "/dev/ttyUSB1"
+	connection := serialConnection{}
+	connection.Current.State = "Closed"
+	connection.Options.Ports = []string{other}
+	last := serialRecord{assigned, 115200}
+	_, err := reconnectSerial(context.Background(), func() (serialConnection, error) {
+		return connection, nil
+	}, func(port string, rate int) error {
+		t.Fatalf("attempted to open %s at %d baud instead of the assigned port", port, rate)
+		return nil
+	}, last, time.Millisecond)
+	if err == nil {
+		t.Fatal("missing assigned port should prevent reconnect")
+	}
+
+	connection.Options.Ports = append(connection.Options.Ports, assigned)
+	if port, err := connection.port(last); err != nil || port != assigned {
+		t.Fatalf("saved port = %q, err = %v", port, err)
+	}
+	connection.Options.PortPreference = other
+	if port, err := connection.port(last); err != nil || port != other {
+		t.Fatalf("explicit port = %q, err = %v", port, err)
+	}
+}
+
 func TestNodeRecoversOctoPrintKeyWithoutChangingPairedPeers(t *testing.T) {
 	dir := t.TempDir()
 	file := filepath.Join(dir, "printers.json")

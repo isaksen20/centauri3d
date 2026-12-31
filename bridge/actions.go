@@ -173,7 +173,7 @@ func (p *Printer) ccAction(command, file string, s, a Object) error {
 		if command == "move" {
 			step := num(a["value"])
 			if !jogStep(step) {
-				return errors.New("Velg et steg på 0,1, 1, 10 eller 100 mm")
+				return errors.New("Velg et steg på 0,1, 0,5, 1, 10 eller 100 mm")
 			}
 			args["Step"] = step
 		}
@@ -272,7 +272,7 @@ func axisAvailable(axis string, axes Object) bool {
 }
 func jogStep(value float64) bool {
 	switch math.Abs(value) {
-	case 0.1, 1, 10, 100:
+	case 0.1, 0.5, 1, 10, 100:
 		return true
 	default:
 		return false

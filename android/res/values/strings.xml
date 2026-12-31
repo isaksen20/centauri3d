@@ -422,7 +422,7 @@
     <string name="velg_50_100_130_eller_160" formatted="false">"Choose 50, 100, 130 or 160%"</string>
     <string name="velg_en_gcode_gco_eller_g_fil" formatted="false">"Select a .gcode, .gco or .g file"</string>
     <string name="velg_et_canvas_spor_for_hver_filfarge" formatted="false">"Choose a CANVAS slot for each colour in the file."</string>
-    <string name="velg_et_steg_pa_0_1_1" formatted="false">"Choose a step of 0,1, 1, 10 or 100 mm"</string>
+    <string name="velg_et_steg_pa_0_1_1" formatted="false">"Choose a step of 0,1, 0,5, 1, 10 or 100 mm"</string>
     <string name="velg_ett_canvas_spor_for_hver_farge" formatted="false">"Select one CANVAS track for each color in the file"</string>
     <string name="velg_montert_spole" formatted="false">"Select a loaded spool"</string>
     <string name="velg_sprak" formatted="false">"Choose a language"</string>
@@ -615,4 +615,10 @@
     <string name="camera_wall_empty">No available cameras on this server.</string>
     <string name="camera_wall_stale">Waiting for a new picture</string>
     <string name="room_camera_setup">Add ESP32 and other room cameras under Settings → Room cameras on the server.</string>
+    <string name="tile_layout">Tile layout</string>
+    <string name="tile_one_column">One column</string>
+    <string name="tile_two_columns">Two columns</string>
+    <string name="motion_no_camera">No camera</string>
+    <string name="motion_zoom_in">Zoom camera in</string>
+    <string name="motion_zoom_out">Zoom camera out</string>
 </resources>

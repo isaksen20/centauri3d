@@ -132,12 +132,38 @@
 <article id="motion" hidden>
 <h2>Akser</h2>
 <div class="jog">
-<button class="y-plus" data-axis="y" data-sign="1">↑ Y+</button><button class="y-minus" data-axis="y" data-sign="-1">↓ Y−</button>
-<button class="x-minus" data-axis="x" data-sign="-1">← X−</button><button class="x-plus" data-axis="x" data-sign="1">→ X+</button>
-<button class="home" data-command="home" aria-label="Kjør aksene hjem">⌂</button>
-<button class="z-plus" data-axis="z" data-sign="1">↑ Z+</button><button class="z-minus" data-axis="z" data-sign="-1">↓ Z−</button>
+<div class="jog-side jog-left">
+<button class="jog-upper" data-axis="z" data-sign="1" id="jog-z-up">Z+</button>
+<button data-axis="z" data-command="home" aria-label="Kjør Z hjem">⌂ Z</button>
+<button class="jog-lower" data-axis="z" data-sign="-1" id="jog-z-down">Z−</button>
 </div>
-<label>Steglengde<select id="step"><option value="0.1">0,1 mm</option><option value="1" selected>1 mm</option><option value="10">10 mm</option></select></label>
+<div class="jog-ring">
+<button class="jog-sector y-plus" data-axis="y" data-sign="1"><span>Y+</span></button>
+<button class="jog-sector x-plus" data-axis="x" data-sign="1"><span>X+</span></button>
+<button class="jog-sector y-minus" data-axis="y" data-sign="-1"><span>Y−</span></button>
+<button class="jog-sector x-minus" data-axis="x" data-sign="-1"><span>X−</span></button>
+<div class="jog-preview">
+<img id="jog-camera" alt="Bildestrøm fra skriveren" hidden>
+<span id="jog-camera-status">Ingen kamera</span>
+<button id="jog-camera-retry" type="button" hidden>Prøv igjen</button>
+</div>
+</div>
+<div class="jog-side jog-right">
+<button class="jog-upper" data-axis="y" data-command="home" aria-label="Kjør Y hjem">⌂ Y</button>
+<div class="jog-zoom">
+<button id="jog-zoom-in" type="button" aria-label="Zoom inn på kamera" title="Zoom inn på kamera">⊕</button>
+<button id="jog-zoom-out" type="button" aria-label="Zoom ut fra kamera" title="Zoom ut fra kamera">⊖</button>
+</div>
+<button class="jog-lower" data-axis="x" data-command="home" aria-label="Kjør X hjem">⌂ X</button>
+</div>
+</div>
+<div id="jog-steps" role="group" aria-label="Steglengde">
+<button data-step="0.5" aria-pressed="false">0,5 mm</button>
+<button data-step="1" aria-pressed="true">1 mm</button>
+<button data-step="10" aria-pressed="false">10 mm</button>
+<button data-step="100" aria-pressed="false">100 mm</button>
+</div>
+<button id="jog-home-all" data-command="home" data-axis="xyz">Kjør alle aksene hjem</button>
 </article>
 <div class="stack">
 <article><h2>Temperatur</h2><div id="motion-temperatures"></div></article>

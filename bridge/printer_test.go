@@ -171,6 +171,7 @@ func TestCC1SpeedsAndMotionMatchTheWebPanel(t *testing.T) {
 		{"fan", 403, Object{"fan": "BoxFan", "value": 40.0}, Object{"TargetFanSpeed": Object{"ModelFan": 50.0, "BoxFan": 40.0, "AuxiliaryFan": 0.0}}},
 		{"light", 403, Object{"on": false}, Object{"LightStatus": Object{"SecondLight": false, "RgbLight": []any{0.0, 0.0, 0.0}}}},
 		{"move", 401, Object{"axis": "x", "value": -100.0}, Object{"Axis": "X", "Step": -100.0}},
+		{"move", 401, Object{"axis": "y", "value": 0.5}, Object{"Axis": "Y", "Step": 0.5}},
 		{"home", 402, Object{"axis": "z"}, Object{"Axis": "Z"}},
 		{"home", 402, Object{"axis": "xyz"}, Object{"Axis": "XYZ"}},
 	} {

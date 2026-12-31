@@ -200,3 +200,7 @@ Raspberry Pi-utgaven og Control-utgaven med touch inkluderer samme nye Centauri3
 ## Kameraoversikt for en paret server
 
 Android viser alle tilgjengelige skriverkameraer og serverens romkameraer under **Kameraer**. **Paret server** viser bare romkameraene. Forhåndsvisninger oppdateres for synlige kort med begrenset samtidighet. Åpne et kort for større JPEG- eller MJPEG-visning. Oppsettet på serveren lagrer en privat adresse per ESP32- eller romkamera. Den parede appen får navn og kamerabilder via serveren. Oppsett i nettgrensesnitt, tilgangskontroll, JPEG-forhåndsvisning og MJPEG-strøm ble testet mot en simulert ESP32-tjener.
+
+## Fast USB-port ved gjentilkobling
+
+Centauri3D bruker porten som er valgt i OctoPrint, eller porten som sist var tilkoblet dersom OctoPrint står på automatisk portvalg. Hvis porten mangler, viser Centauri3D en feilmelding i tilkoblingskortet. Et bevisst bytte av port i OctoPrint overstyrer den gamle porten. Tidligere baudrate prøves bare på samme port. Go-testene dekker manglende port, bytte av port og automatisk baudrate.

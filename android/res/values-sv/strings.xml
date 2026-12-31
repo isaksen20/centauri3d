@@ -404,7 +404,7 @@
     <string name="velg_50_100_130_eller_160" formatted="false">"Välj 50, 100, 130 eller 160 %"</string>
     <string name="velg_en_gcode_gco_eller_g_fil" formatted="false">"Välj en .gcode-, .gco- eller .g-fil"</string>
     <string name="velg_et_canvas_spor_for_hver_filfarge" formatted="false">"Välj en CANVAS-plats för varje färg i filen."</string>
-    <string name="velg_et_steg_pa_0_1_1" formatted="false">"Välj ett steg på 0,1, 1, 10 eller 100 mm"</string>
+    <string name="velg_et_steg_pa_0_1_1" formatted="false">"Välj ett steg på 0,1, 0,5, 1, 10 eller 100 mm"</string>
     <string name="velg_ett_canvas_spor_for_hver_farge" formatted="false">"Välj ett CANVAS-spår för varje färg i filen"</string>
     <string name="velg_montert_spole" formatted="false">"Välj en monterad spole"</string>
     <string name="velg_sprak" formatted="false">"Välj språk"</string>
@@ -504,4 +504,10 @@
     <string name="server_stage_progress">Förbereder serverpaketet (%1$d %%)</string>
     <string name="server_stage_ready">Serverpaket %1$s är klart. Ladda ner det under Uppdateringar i serverns kontrollpanel.</string>
     <string name="server_stage_failed">Förberedelsen misslyckades. Kontrollera Uppdateringar i serverns kontrollpanel.</string>
+    <string name="tile_layout">Rutlayout</string>
+    <string name="tile_one_column">En kolumn</string>
+    <string name="tile_two_columns">Två kolumner</string>
+    <string name="motion_no_camera">Ingen kamera</string>
+    <string name="motion_zoom_in">Zooma in kameran</string>
+    <string name="motion_zoom_out">Zooma ut kameran</string>
 </resources>

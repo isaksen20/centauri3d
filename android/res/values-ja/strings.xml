@@ -404,7 +404,7 @@
     <string name="velg_50_100_130_eller_160" formatted="false">"50, 100, 130 または 160 % を選択してください"</string>
     <string name="velg_en_gcode_gco_eller_g_fil" formatted="false">".gcode, .gco,または .gファイルを選択"</string>
     <string name="velg_et_canvas_spor_for_hver_filfarge" formatted="false">"ファイルの色ごとに CANVAS のスロットを選択してください。"</string>
-    <string name="velg_et_steg_pa_0_1_1" formatted="false">"0.1, 1, 10 mm または 100 mm のステップを選択してください"</string>
+    <string name="velg_et_steg_pa_0_1_1" formatted="false">"0.1, 0.5, 1, 10 mm または 100 mm のステップを選択してください"</string>
     <string name="velg_ett_canvas_spor_for_hver_farge" formatted="false">"ファイル内の各色の CANVAS スポーを選択します"</string>
     <string name="velg_montert_spole" formatted="false">"装着済みのスプールを選択"</string>
     <string name="velg_sprak" formatted="false">"言語を選択"</string>
@@ -504,4 +504,10 @@
     <string name="server_stage_progress">サーバーパッケージを準備中（%1$d%%）</string>
     <string name="server_stage_ready">サーバーパッケージ %1$s の準備ができました。サーバーのコントロールパネルの「更新」からダウンロードしてください。</string>
     <string name="server_stage_failed">準備に失敗しました。サーバーのコントロールパネルの「更新」を確認してください。</string>
+    <string name="tile_layout">タイルの配置</string>
+    <string name="tile_one_column">1 列</string>
+    <string name="tile_two_columns">2 列</string>
+    <string name="motion_no_camera">カメラなし</string>
+    <string name="motion_zoom_in">カメラを拡大</string>
+    <string name="motion_zoom_out">カメラを縮小</string>
 </resources>

@@ -146,6 +146,7 @@ final class BackendMessages {
             case "Utskriftshastighet kan endres under utskrift": return context.getString(R.string.utskriftshastighet_kan_endres_under_utskrift_402);
             case "Varmeren er utilgjengelig": return context.getString(R.string.varmeren_er_utilgjengelig);
             case "Velg en .gcode-, .gco- eller .g-fil": return context.getString(R.string.velg_en_gcode_gco_eller_g_fil);
+            case "Velg et steg på 0,1, 0,5, 1, 10 eller 100 mm":
             case "Velg et steg på 0,1, 1, 10 eller 100 mm": return context.getString(R.string.velg_et_steg_pa_0_1_1);
             case "Velg ett CANVAS-spor for hver farge i filen": return context.getString(R.string.velg_ett_canvas_spor_for_hver_farge);
             case "Vent til CC1 er ledig før du laster ned tidsforløpet": return context.getString(R.string.vent_til_cc1_er_ledig_for_du);

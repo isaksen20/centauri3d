@@ -17,6 +17,9 @@ let selected = "";
 let pending = false;
 let polling = false;
 let cameraSource = "";
+let jogCameraSource = "";
+let jogZoom = 1;
+let jogStep = 1;
 let modelSource = "";
 let fileVersion = 0;
 
@@ -70,6 +73,7 @@ function showTab(next) {
     if (tab === "timelapses" && printer) loadVideos().catch(error => showMessage(error.message));
     if (tab === "plugins" && printer) document.dispatchEvent(new Event("centauri-octoprint"));
     renderCamera();
+    renderJogCamera();
     if (tab === "temperature") drawChart();
 }
 
@@ -93,6 +97,41 @@ function renderCamera() {
     } else {
         camera.removeAttribute("src");
     }
+}
+
+function renderJogCamera() {
+    if (!printer) return;
+    const camera = get("jog-camera");
+    const fallback = get("jog-camera-status");
+    const retry = get("jog-camera-retry");
+    const next = !touch && tab === "movement" && status.caps?.motion && status.caps.camera
+        ? address("data/camera", {preview: "1"}) : "";
+    get("jog-zoom-in").disabled = !next || jogZoom >= 3;
+    get("jog-zoom-out").disabled = !next || jogZoom <= 1;
+    camera.style.transform = "scale(" + jogZoom + ")";
+    if (jogCameraSource === next) return;
+    jogCameraSource = next;
+    camera.hidden = true;
+    fallback.hidden = false;
+    fallback.textContent = touch ? "" : next ? "Henter kamerabilde …" : "Ingen kamera";
+    retry.hidden = true;
+    if (!next) {
+        camera.removeAttribute("src");
+        return;
+    }
+    camera.onload = () => {
+        if (jogCameraSource !== next) return;
+        camera.hidden = false;
+        fallback.hidden = true;
+        retry.hidden = true;
+    };
+    camera.onerror = () => {
+        if (jogCameraSource !== next) return;
+        camera.hidden = true;
+        fallback.hidden = true;
+        retry.hidden = false;
+    };
+    camera.src = next;
 }
 
 function setCameraFullscreen(expanded) {
@@ -292,11 +331,14 @@ function renderState() {
     get("upload").disabled = pending || !caps.upload || status.state !== "idle";
     get("start").disabled = pending || !selected || !caps.printControl || status.state !== "idle";
     get("motion").hidden = !caps.motion;
-    for (const button of document.querySelectorAll(".jog button")) {
+    for (const button of document.querySelectorAll("#motion [data-axis]")) {
         const axis = button.dataset.axis;
         const axes = status.motion_axes;
-        button.disabled = pending || status.state !== "idle" || Boolean(axes && (axis ? !axes[axis] : !axes.x || !axes.y || !axes.z));
+        button.disabled = pending || status.state !== "idle" || Boolean(axes && (axis === "xyz" ? !axes.x || !axes.y || !axes.z : !axes[axis]));
     }
+    const cc1 = printer?.selectedOptions[0]?.dataset.kind === "cc1";
+    get("jog-z-up").textContent = cc1 ? "Z ↑" : "Z+";
+    get("jog-z-down").textContent = cc1 ? "Z ↓" : "Z−";
     get("speed-panel").hidden = !caps.speed;
     for (const field of get("speed-form").elements) field.disabled = pending || !connected || caps.speed_enabled === false;
     if (!touch) document.querySelector('[data-panel="timelapses"]').hidden = !caps.timelapse;
@@ -309,6 +351,7 @@ function renderState() {
     renderTemperatures(get("temperatures"));
     renderTemperatures(get("motion-temperatures"));
     renderCamera();
+    renderJogCamera();
     if (tab === "temperature") drawChart();
 }
 
@@ -401,11 +444,26 @@ get("connect-serial").onclick = () => perform(() => request("connect-serial", {}
 get("disconnect-serial").onclick = () => perform(() => request("disconnect-serial", {}, ""));
 const command = args => request("action", {}, JSON.stringify(args));
 for (const button of tabs) button.onclick = () => showTab(button.dataset.panel);
+const jogSteps = document.querySelectorAll("#jog-steps button");
+for (const button of jogSteps) button.onclick = () => {
+    jogStep = Number(button.dataset.step);
+    for (const step of jogSteps) step.setAttribute("aria-pressed", String(step === button));
+};
+get("jog-camera-retry").onclick = () => {
+    jogCameraSource = "";
+    renderJogCamera();
+};
+get("jog-zoom-in").onclick = () => { jogZoom = Math.min(3, jogZoom + .5); renderJogCamera(); };
+get("jog-zoom-out").onclick = () => { jogZoom = Math.max(1, jogZoom - .5); renderJogCamera(); };
 for (const button of document.querySelectorAll("[data-command], [data-axis]")) {
     button.onclick = () => {
         const {axis, sign, command: name} = button.dataset;
         if (name === "cancel" && !window.confirm("Avbryte utskriften?")) return;
-        const args = axis ? {command: "move", axis, value: Number(sign) * Number(get("step").value)} : {command: name};
+        if (name === "home" && !window.confirm("Kontroller at byggeplaten er fri før du kjører aksen hjem.")) return;
+        if (sign && jogStep === 100 && !window.confirm("Kontroller at aksen har fri bane før du flytter 100 mm.")) return;
+        const opposite = axis === "z" && printer?.selectedOptions[0]?.dataset.kind === "cc1";
+        const args = sign ? {command: "move", axis, value: Number(sign) * jogStep * (opposite ? -1 : 1)}
+            : axis ? {command: name, axis} : {command: name};
         perform(() => command(args));
     };
 }
@@ -492,6 +550,7 @@ get("camera-retry").onclick = () => {
 };
 
 function selectPrinter() {
+    jogZoom = 1;
     get("upload-status").hidden = true;
     selected = "";
     status = {};

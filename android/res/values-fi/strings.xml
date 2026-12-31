@@ -404,7 +404,7 @@
     <string name="velg_50_100_130_eller_160" formatted="false">"Valitse 50, 100, 130 tai 160 %"</string>
     <string name="velg_en_gcode_gco_eller_g_fil" formatted="false">"Valitse .gcode-, .gco- tai .g-tiedosto"</string>
     <string name="velg_et_canvas_spor_for_hver_filfarge" formatted="false">"Valitse CANVAS-paikka tiedoston jokaiselle värille."</string>
-    <string name="velg_et_steg_pa_0_1_1" formatted="false">"Valitse askel 0,1, 1, 10 tai 100 mm"</string>
+    <string name="velg_et_steg_pa_0_1_1" formatted="false">"Valitse askel 0,1, 0,5, 1, 10 tai 100 mm"</string>
     <string name="velg_ett_canvas_spor_for_hver_farge" formatted="false">"Valitse yksi CANVAS-jälki jokaisesta väristä tiedostossa"</string>
     <string name="velg_montert_spole" formatted="false">"Valitse ladattu kela"</string>
     <string name="velg_sprak" formatted="false">"Valitse kieli"</string>
@@ -504,4 +504,10 @@
     <string name="server_stage_progress">Valmistellaan palvelinpakettia (%1$d %%)</string>
     <string name="server_stage_ready">Palvelinpaketti %1$s on valmis. Lataa se palvelimen hallintapaneelin Päivitykset-kohdasta.</string>
     <string name="server_stage_failed">Valmistelu epäonnistui. Tarkista Päivitykset palvelimen hallintapaneelista.</string>
+    <string name="tile_layout">Ruutuasettelu</string>
+    <string name="tile_one_column">Yksi sarake</string>
+    <string name="tile_two_columns">Kaksi saraketta</string>
+    <string name="motion_no_camera">Ei kameraa</string>
+    <string name="motion_zoom_in">Lähennä kameraa</string>
+    <string name="motion_zoom_out">Loitonna kameraa</string>
 </resources>

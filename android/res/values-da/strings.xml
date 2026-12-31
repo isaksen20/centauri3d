@@ -404,7 +404,7 @@
     <string name="velg_50_100_130_eller_160" formatted="false">"Vælg 50, 100, 130 eller 160 %"</string>
     <string name="velg_en_gcode_gco_eller_g_fil" formatted="false">"Vælg en .gcode-, .gco- eller .g-fil"</string>
     <string name="velg_et_canvas_spor_for_hver_filfarge" formatted="false">"Vælg en CANVAS-plads for hver farve i filen."</string>
-    <string name="velg_et_steg_pa_0_1_1" formatted="false">"Vælg et steg på 0,1, 1, 10 eller 100 mm"</string>
+    <string name="velg_et_steg_pa_0_1_1" formatted="false">"Vælg et steg på 0,1, 0,5, 1, 10 eller 100 mm"</string>
     <string name="velg_ett_canvas_spor_for_hver_farge" formatted="false">"Vælg et CANVAS-spor for hver farve i filen"</string>
     <string name="velg_montert_spole" formatted="false">"Vælg en monteret spole"</string>
     <string name="velg_sprak" formatted="false">"Vælg sprog"</string>
@@ -504,4 +504,10 @@
     <string name="server_stage_progress">Klargør serverpakken (%1$d %%)</string>
     <string name="server_stage_ready">Serverpakke %1$s er klar. Hent den under Opdateringer i serverens kontrolpanel.</string>
     <string name="server_stage_failed">Klargøringen mislykkedes. Se Opdateringer i serverens kontrolpanel.</string>
+    <string name="tile_layout">Fliselayout</string>
+    <string name="tile_one_column">Én kolonne</string>
+    <string name="tile_two_columns">To kolonner</string>
+    <string name="motion_no_camera">Intet kamera</string>
+    <string name="motion_zoom_in">Zoom ind på kameraet</string>
+    <string name="motion_zoom_out">Zoom ud på kameraet</string>
 </resources>

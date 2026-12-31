@@ -42,9 +42,40 @@ progress{width:100%;accent-color:var(--green)}
 .heater{display:grid;grid-template-columns:1fr minmax(64px,90px) auto;align-items:end;gap:8px;margin:8px 0}
 .heater p{font-size:.93rem;overflow-wrap:anywhere}
 .heater output{display:block;color:var(--green)}
-.jog{display:grid;grid-template-columns:repeat(3,1fr) .8fr;grid-template-rows:repeat(3,minmax(50px,1fr));gap:6px;margin-bottom:12px}
-.y-plus{grid-area:1/2}.y-minus{grid-area:3/2}.x-minus{grid-area:2/1}.home{grid-area:2/2}.x-plus{grid-area:2/3}.z-plus{grid-area:1/4}.z-minus{grid-area:3/4}
-.jog button{font-size:1.15rem;touch-action:manipulation}
+.jog{display:grid;grid-template-columns:minmax(39px,1fr) minmax(0,4.6fr) minmax(39px,1fr);gap:clamp(3px,1vw,8px);align-items:stretch;max-width:570px;margin:0 auto 12px;color:var(--green)}
+.jog button{padding:0;min-width:0;min-height:0;border:0;color:var(--green);border-radius:0;touch-action:manipulation}
+.jog button:disabled{color:var(--muted);opacity:.55}
+.jog button:enabled:is(:hover,:focus-visible,:active){color:var(--green);background:#263825}
+.jog-ring{position:relative;aspect-ratio:1;overflow:hidden;border-radius:50%;border:2px solid var(--green);background:var(--bg);isolation:isolate}
+.jog-ring::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-conic-gradient(from 44.65deg,var(--green) 0 .7deg,transparent .7deg 90deg);z-index:1}
+.jog .jog-sector{position:absolute;inset:0;width:100%;height:100%;background:var(--bg);font-size:clamp(.82rem,2vw,1.25rem);font-weight:700}
+.jog-sector span{position:absolute;transform:translate(-50%,-50%)}
+.y-plus{clip-path:polygon(0 0,100% 0,50% 50%)}.y-plus span{top:8%;left:50%}
+.x-plus{clip-path:polygon(100% 0,100% 100%,50% 50%)}.x-plus span{top:50%;left:92%}
+.y-minus{clip-path:polygon(100% 100%,0 100%,50% 50%)}.y-minus span{top:92%;left:50%}
+.x-minus{clip-path:polygon(0 100%,0 0,50% 50%)}.x-minus span{top:50%;left:8%}
+.jog-preview{position:absolute;inset:16%;z-index:2;display:grid;place-items:center;overflow:hidden;border:2px solid var(--green);border-radius:50%;background:var(--bg);text-align:center}
+#jog-camera{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#jog-camera-status{color:var(--muted);font-size:.8rem;padding:0 8px}
+#jog-camera-retry{font-size:.8rem;padding:8px;border:1px solid var(--green);border-radius:6px}
+.jog-side{display:grid;grid-template-rows:1fr 1.15fr 1fr;gap:5%;padding-block:4%}
+.jog-side>button,.jog-zoom{position:relative;background:var(--green);isolation:isolate;border:0}
+.jog-side>button::before,.jog-zoom::before{content:"";position:absolute;inset:1.5px;background:var(--bg);clip-path:var(--jog-shape);z-index:-1}
+.jog-side>button:enabled:is(:hover,:focus-visible,:active){background:var(--green)}
+.jog-side>button:enabled:is(:hover,:focus-visible,:active)::before{background:#263825}
+.jog-upper,.jog-lower{clip-path:var(--jog-shape)}
+.jog-left .jog-upper{--jog-shape:polygon(0 0,100% 0,74% 100%,0 100%);padding-right:12%}
+.jog-left .jog-lower{--jog-shape:polygon(0 0,74% 0,100% 100%,0 100%);padding-right:12%}
+.jog-right .jog-upper{--jog-shape:polygon(0 0,100% 0,100% 100%,26% 100%);padding-left:12%}
+.jog-right .jog-lower{--jog-shape:polygon(26% 0,100% 0,100% 100%,0 100%);padding-left:12%}
+.jog-zoom{display:grid;grid-template-rows:1fr 1fr;padding:1.5px}
+.jog-zoom button{background:transparent;font-size:1.2rem}
+#jog-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;max-width:570px;margin:auto}
+#jog-steps button{padding:5px 1px;font-size:.83rem}
+#jog-steps button[aria-pressed=true]{background:var(--green);color:var(--bg)}
+#jog-home-all{margin:9px auto 0;display:block}
+.control .control-columns.movement{grid-template-columns:minmax(0,1.8fr) minmax(175px,1fr)}
+@media(max-width:960px){.control .control-columns.movement{grid-template-columns:minmax(0,1fr)}}
 .touch-tab,.touch-label{display:none}
 .wizard article{width:min(100%,560px);display:grid;gap:12px}
 .wizard .muted{margin:0}
@@ -61,7 +92,6 @@ progress{width:100%;accent-color:var(--green)}
 .touch .job-summary{grid-template-columns:1fr 1fr}
 .touch .model{min-height:130px}
 .touch #percent{font-size:2rem}
-.touch .jog button{min-height:53px}
 @media(max-width:680px){.control:not(.touch) .control-shell{display:flex;flex-direction:column}.control-links{gap:8px;font-size:.82rem}.heater{grid-template-columns:1fr 62px auto}.control:not(.touch) .control-columns{grid-template-columns:1fr}}
 @media(max-width:530px){.touch .movement,.touch .job-summary{grid-template-columns:1fr}.control .top{padding:0 10px}.control-links a:first-child{display:none}.touch .control-navigation button,.touch .control-navigation a{font-size:.82rem;padding:5px}}
 

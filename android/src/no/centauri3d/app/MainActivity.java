@@ -114,6 +114,7 @@ public final class MainActivity extends Activity {
     private boolean editingTiles;
     private boolean draggingTile;
     private int movementStep=1;
+    private float motionCameraZoom=1f;
     private final HashMap<String,PrinterSummary> printerSummaries = new HashMap<>();
     private final HashSet<String> pendingSummaries = new HashSet<>();
     private final ArrayList<Runnable> controlRefresh = new ArrayList<>();
@@ -231,7 +232,7 @@ public final class MainActivity extends Activity {
         checkUpdates(screen.equals("updates"));
         if (screen.equals("node-updates")) refreshNodeStage();
         if (screen.equals("camera")) startCamera(false);
-        else if (screen.equals("overview")) updatePreview();
+        else if (screen.equals("overview") || screen.equals("control")) updatePreview();
         else if (screen.equals("camera-wall")) timer.post(wallRefresh);
         else if (screen.equals("wall-viewer")) startWallViewer();
         if (sliceViewer!=null) sliceViewer.onResume();
@@ -826,6 +827,10 @@ public final class MainActivity extends Activity {
         else welcome();
     }
 
+    private int tileColumnCount() {
+        return prefs.getInt("tileColumns",2)==1 ? 1 : 2;
+    }
+
     private void showSettings() {
         scaffold("settings","Centauri3D",getString(R.string.innstillinger),this::closeSettings);
         LinearLayout card=card(body);
@@ -834,6 +839,17 @@ public final class MainActivity extends Activity {
         label(card,getString(R.string.sprak));
         paragraph(card,language==null?getString(R.string.systemsprak):language);
         full(card,getString(R.string.velg_sprak),true,() -> pickLanguage(false));
+        LinearLayout layout=card(body);
+        label(layout,getString(R.string.tile_layout));
+        full(layout,getString(tileColumnCount()==2?R.string.tile_two_columns:R.string.tile_one_column),false,() ->
+                new AlertDialog.Builder(this).setTitle(R.string.tile_layout)
+                        .setSingleChoiceItems(new String[]{getString(R.string.tile_one_column),getString(R.string.tile_two_columns)},
+                                tileColumnCount()-1,(dialog,which) -> {
+                                    prefs.edit().putInt("tileColumns",which+1).apply();
+                                    dialog.dismiss();
+                                    showSettings();
+                                })
+                        .setNegativeButton(android.R.string.cancel,null).show());
         if (useRemote && remote!=null && printers.length()>0) {
             LinearLayout detection=card(body);
             label(detection,getString(R.string.failure_settings_title));
@@ -1513,7 +1529,10 @@ public final class MainActivity extends Activity {
     }
     private void select(JSONObject item) {
         lastCameraFrame=null;
-        if (!printerId.equals(item.optString("id"))) canvasSelections.clear();
+        if (!printerId.equals(item.optString("id"))) {
+            canvasSelections.clear();
+            motionCameraZoom=1f;
+        }
         printer = item;
         printerId = item.optString("id");
         status = new JSONObject();
@@ -1956,8 +1975,7 @@ public final class MainActivity extends Activity {
             return;
         }
         addSerialConnectionCard();
-        boolean compact = getResources().getConfiguration().screenWidthDp>=340 &&
-                getResources().getConfiguration().screenHeightDp < 1.45*getResources().getConfiguration().screenWidthDp;
+        boolean compact = tileColumnCount()==2;
         if (editingTiles) {
             paragraph(body,getString(R.string.hold_inne_og_dra_en_flis_eller));
             space(body,10);
@@ -1967,8 +1985,8 @@ public final class MainActivity extends Activity {
             LinearLayout split=row();
             split.setGravity(Gravity.TOP);
             left=column(); right=column();
-            split.addView(left,new LinearLayout.LayoutParams(0,-2,6));
-            LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,5);
+            split.addView(left,new LinearLayout.LayoutParams(0,-2,1));
+            LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);
             p.leftMargin=dp(8);
             split.addView(right,p);
             body.addView(split);
@@ -3620,7 +3638,7 @@ public final class MainActivity extends Activity {
 
     private void addWallCamera(JSONObject device, boolean room) {
         WallCameraTile tile=new WallCameraTile(device.optString("id"),device.optString("name"),room);
-        int columns=getResources().getConfiguration().screenWidthDp>=340?2:1;
+        int columns=tileColumnCount();
         int index=wallCameras.size();
         LinearLayout line;
         if (index%columns==0) {
@@ -3639,11 +3657,14 @@ public final class MainActivity extends Activity {
         line.addView(panel,params);
         label(panel,tile.name);
         tile.picture=new ImageView(this);
-        tile.picture.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        tile.picture.setAdjustViewBounds(true);
+        tile.picture.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        // Keep the tile visible to the snapshot scheduler before the first frame.
+        tile.picture.setMinimumHeight(dp(columns>1?104:166));
         tile.picture.setBackground(shape(BG,EDGE,8));
         tile.picture.setContentDescription(tile.name);
         tile.picture.setOnClickListener(view -> openWallCamera(tile));
-        panel.addView(tile.picture,new LinearLayout.LayoutParams(-1,dp(columns>1?104:166)));
+        panel.addView(tile.picture,new LinearLayout.LayoutParams(-1,-2));
         tile.status=text(getString(R.string.henter_kamerabilde),12,MUTED,false);
         panel.addView(tile.status);
         wallCameras.add(tile);
@@ -3666,6 +3687,7 @@ public final class MainActivity extends Activity {
                 tile.fetching=false;
                 wallRequests--;
                 if (!visible || bitmap==null) return;
+                if (tile.picture.getMinimumHeight()>0) tile.picture.setMinimumHeight(0);
                 tile.picture.setImageBitmap(bitmap);
                 tile.status.setVisibility(View.GONE);
             }, error -> {
@@ -3713,9 +3735,9 @@ public final class MainActivity extends Activity {
         container.addView(notice);
     }
     private void updatePreview() {
-        if (!visible||!screen.equals("overview")||image==null) return;
+        if (!visible||(!screen.equals("overview")&&!screen.equals("control"))) return;
         Rect measured=new Rect();
-        if (!editingTiles && image.getGlobalVisibleRect(measured) && measured.height()>=dp(24)) {
+        if (image!=null && cap("camera") && !editingTiles && image.getGlobalVisibleRect(measured) && measured.height()>=dp(24)) {
             startCamera(true);
         } else if (cameraPreview) {
             stopCamera();
@@ -3770,7 +3792,7 @@ public final class MainActivity extends Activity {
                     }
                     timer.postDelayed(() -> {
                         if (!visible||camera!=null||page!=token) return;
-                        if (preview && screen.equals("overview")) updatePreview();
+                        if (preview) updatePreview();
                         else if (!preview && screen.equals("camera")) startCamera(false);
                         else if (screen.equals("wall-viewer")) startWallViewer();
                     },1500);
@@ -3797,8 +3819,11 @@ public final class MainActivity extends Activity {
         int position=scroll.getScrollY();
         body.removeAllViews();
         controlRefresh.clear();
+        image=null;
+        notice=null;
         addSerialConnectionCard();
-        if (cap("motion") && idle()) motionControls();
+        if (cap("motion")) motionControls();
+        scroll.setOnScrollChangeListener((view,x,y,oldX,oldY) -> updatePreview());
         if (cap("speed")) {
             LinearLayout speeds=card(body);
             boolean allowed=!cc1()||status.optJSONObject("caps").optBoolean("speed_enabled",true);
@@ -3826,7 +3851,6 @@ public final class MainActivity extends Activity {
             LinearLayout c=card(body);
             lightControl(c);
         }
-        if (cap("motion") && !idle()) motionControls();
         JSONObject heaters=status.optJSONObject("heaters");
         if (keys(heaters)>0) {
             LinearLayout c=card(body);
@@ -3841,7 +3865,11 @@ public final class MainActivity extends Activity {
         }
         if (cap("emergency")) full(body,getString(R.string.nodstopp),false,() -> confirm(getString(R.string.nodstopp), getString(R.string.skriveren_stopper_umiddelbart_og_ma_gjenopprettes_lokalt),
                 () -> action(json("command","emergency"))));
-        scroll.post(() -> { if (screen.equals("control")) scroll.scrollTo(0,position); });
+        scroll.post(() -> {
+            if (!screen.equals("control")) return;
+            scroll.scrollTo(0,position);
+            updatePreview();
+        });
     }
 
     private int fanValue(String name) {
@@ -3903,8 +3931,21 @@ public final class MainActivity extends Activity {
         controlRefresh.add(update);
         if (!idle()) paragraph(c,getString(R.string.bevegelse_og_home_er_tilgjengelig_nar_skriveren));
         space(c,6);
+        MotionPad pad=new MotionPad(this,BG,GREEN);
+        c.addView(pad,new LinearLayout.LayoutParams(-1,-2));
+        bindMotion(pad.sector(0),"Y+","y",1);
+        bindMotion(pad.sector(1),"X+","x",1);
+        bindMotion(pad.sector(2),"Y−","y",-1);
+        bindMotion(pad.sector(3),"X−","x",-1);
+        bindMotion(pad.side(0),cc1()?"Z ↑":"Z+","z",cc1()?-1:1);
+        bindMotion(pad.side(1),"⌂ Z","z",0);
+        bindMotion(pad.side(2),cc1()?"Z ↓":"Z−","z",cc1()?1:-1);
+        bindMotion(pad.side(3),"⌂ Y","y",0);
+        bindMotion(pad.side(5),"⌂ X","x",0);
+        showMotionCamera(pad);
+        space(c,10);
         LinearLayout steps=row();
-        String[] stepsText={String.format(getResources().getConfiguration().getLocales().get(0),"%.1f mm",0.1),"1 mm","10 mm","100 mm"};
+        String[] stepsText={String.format(getResources().getConfiguration().getLocales().get(0),"%.1f mm",0.5),"1 mm","10 mm","100 mm"};
         Button[] buttons=new Button[stepsText.length];
         for (int i=0;i<stepsText.length;i++) {
             final int index=i;
@@ -3924,41 +3965,82 @@ public final class MainActivity extends Activity {
         }
         c.addView(steps);
         space(c,7);
-        JSONObject axes=status.optJSONObject("motion_axes");
-        LinearLayout top=row(),middle=row(),bottom=row();
-        motionButton(top,getString(R.string.home_x),"x",0,axes);
-        motionButton(top,"Y +","y",1,axes);
-        motionButton(top,cc1()?"Z ↑":"Z +","z",cc1()?-1:1,axes);
-        motionButton(middle,"X −","x",-1,axes);
-        motionButton(middle,getString(R.string.home_alle),"xyz",0,axes);
-        motionButton(middle,"X +","x",1,axes);
-        motionButton(bottom,getString(R.string.home_y),"y",0,axes);
-        motionButton(bottom,"Y −","y",-1,axes);
-        motionButton(bottom,cc1()?"Z ↓":"Z −","z",cc1()?1:-1,axes);
-        for (LinearLayout r:new LinearLayout[]{top,middle,bottom}) {
-            c.addView(r);
-            space(c,5);
-        }
-        LinearLayout homeZ=row();
-        motionButton(homeZ,getString(R.string.home_z),"z",0,axes);
-        if (homeZ.getChildCount()>0) c.addView(homeZ);
+        Button home=full(c,getString(R.string.home_alle),false,() -> {});
+        bindMotion(home,getString(R.string.home_alle),"xyz",0);
     }
-    private void motionButton(LinearLayout row,String caption,String axis,int direction,JSONObject axes) {
-        if (axes!=null && !(axis.equals("xyz")?axes.optBoolean("x")&&axes.optBoolean("y")&&axes.optBoolean("z"):axes.optBoolean(axis))) return;
-        tile(row,caption,axis.equals("xyz"),() -> {
+
+    private void showMotionCamera(MotionPad pad) {
+        FrameLayout preview=pad.preview();
+        boolean available=cap("camera");
+        if (available) {
+            image=new ImageView(this);
+            image.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            image.setContentDescription(getString(R.string.skriverens_kamera));
+            image.setScaleX(motionCameraZoom);
+            image.setScaleY(motionCameraZoom);
+            if (lastCameraFrame!=null) image.setImageBitmap(lastCameraFrame);
+            preview.addView(image,new FrameLayout.LayoutParams(-1,-1));
+            image.addOnLayoutChangeListener((view,l,t,r,b,ol,ot,or,ob) -> {
+                if (view==image) updatePreview();
+            });
+        }
+        notice=text(getString(available?R.string.henter_kamerabilde:R.string.motion_no_camera),12,MUTED,false);
+        notice.setGravity(Gravity.CENTER);
+        preview.addView(notice,new FrameLayout.LayoutParams(-1,-1));
+        if (available && lastCameraFrame!=null) notice.setVisibility(View.GONE);
+        LinearLayout zoom=pad.zoomControls();
+        Button in=button("⊕",false,() -> {});
+        Button out=button("⊖",false,() -> {});
+        in.setContentDescription(getString(R.string.motion_zoom_in));
+        out.setContentDescription(getString(R.string.motion_zoom_out));
+        for (Button button:new Button[]{in,out}) {
+            button.setMinHeight(0);
+            button.setMinimumHeight(0);
+            button.setTextColor(GREEN);
+            button.setTextSize(17);
+            button.setPadding(0,0,0,0);
+            button.setBackground(shape(BG,GREEN,4));
+            zoom.addView(button,new LinearLayout.LayoutParams(-1,0,1));
+        }
+        Runnable updateZoom=() -> {
+            if (image!=null) {
+                image.setScaleX(motionCameraZoom);
+                image.setScaleY(motionCameraZoom);
+            }
+            in.setEnabled(available && motionCameraZoom<3f);
+            out.setEnabled(available && motionCameraZoom>1f);
+            in.setAlpha(in.isEnabled()?1f:.45f);
+            out.setAlpha(out.isEnabled()?1f:.45f);
+        };
+        in.setOnClickListener(view -> { motionCameraZoom=Math.min(3f,motionCameraZoom+.5f); updateZoom.run(); });
+        out.setOnClickListener(view -> { motionCameraZoom=Math.max(1f,motionCameraZoom-.5f); updateZoom.run(); });
+        updateZoom.run();
+    }
+
+    private void bindMotion(Button button,String caption,String axis,int direction) {
+        button.setText(caption);
+        String home=axis.equals("x")?getString(R.string.home_x):axis.equals("y")?getString(R.string.home_y):
+                axis.equals("z")?getString(R.string.home_z):getString(R.string.home_alle);
+        if (direction==0) button.setContentDescription(home);
+        button.setOnClickListener(view -> {
             if (direction==0) {
-                confirm(caption,getString(R.string.kontroller_at_byggeplaten_er_fri),() -> action(json("command","home","axis",axis)));
+                confirm(home,getString(R.string.kontroller_at_byggeplaten_er_fri),() -> action(json("command","home","axis",axis)));
             } else {
-                double steps[]={0.1,1,10,100};
+                double[] steps={0.5,1,10,100};
                 double distance=direction*steps[movementStep];
                 Runnable move=() -> action(json("command","move","axis",axis,"value",distance));
                 if (movementStep==3) confirm(getString(R.string.flytt_100_mm),getString(R.string.kontroller_at_aksen_har_fri_bane),move);
                 else move.run();
             }
         });
-        View view=row.getChildAt(row.getChildCount()-1);
-        view.setEnabled(idle());
-        view.setAlpha(idle()?1f:.45f);
+        Runnable update=() -> {
+            JSONObject axes=status.optJSONObject("motion_axes");
+            boolean supported=axes==null || (axis.equals("xyz")?axes.optBoolean("x")&&axes.optBoolean("y")&&axes.optBoolean("z"):axes.optBoolean(axis));
+            button.setEnabled(supported && idle());
+            button.setAlpha(button.isEnabled()?1f:.55f);
+        };
+        update.run();
+        controlRefresh.add(update);
     }
 
     private final class ValueControl {

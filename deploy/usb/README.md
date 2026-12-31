@@ -9,6 +9,8 @@ USB-skrivernoden i dette testbildet krever Raspberry Pi 3 eller 4 med Debian 13-
 3. Veiviseren spør hvilken rolle Pi-en skal ha. Velg **USB-skrivernode · Marlin**, lagre og åpne **USB-oppsett**. Dette åpner OctoPrint på Pi-ens HTTPS-port 8555. Bruk samme IP eller vertsnavn som du logget inn med i Centauri3D.
 4. Fullfør OctoPrints veiviser. Koble til skriveren med USB, velg den faktiske serielle porten under **Connection**, velg hastigheten skriveren bruker, og trykk **Connect**. Bruk automatisk gjenoppkobling bare etter at riktig port og hastighet er valgt. Opprett en nøkkel under OctoPrints **User Settings → Application Keys** og kopier den. Lagre nøkkelen på **Serverrolle** i Centauri3D på Pi-en. Da vises noden i nettverkssøk mens OctoPrint har en tilkoblet USB-skriver.
 
+**USB-port ved gjentilkobling.** Bruk gjerne en fast port fra `/dev/serial/by-id` eller `/dev/serial/by-path` hvis den vises i OctoPrint. Når den valgte eller sist brukte porten mangler, viser Centauri3D en feilmelding. Ved bytte av skriver eller port kan du velge den nye porten eksplisitt i OctoPrints tilkoblingspanel.
+
 ## Velg hovedserver
 
 1. Installer `centauri3d_0.3.19~marlin3-1_amd64.deb` på Debian-serveren du vil bruke som hovedserver. For Raspberry Pi som allerede kjører forrige Centauri3D-testbilde kan du installere både ARM64-serverpakken og `centauri3d-usb_0.3.19~marlin3-1_arm64.deb` fra lokal konsoll med APT og restarte Centauri3D-tjenesten. Gjør det mens skriverne er ledige.
