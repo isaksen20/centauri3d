@@ -129,7 +129,7 @@ Oppdateringssidene viser kjørende versjon, Linux-utgave, arkitektur, filnavn og
 
 ## Anslått framdrift i hele planen
 
-Rundt 70 % er et grovt anslag basert på leveransene og akseptansetestene i de ti fasene.
+Rundt 75–80 % er et grovt anslag basert på leveransene og akseptansetestene i de ti fasene.
 
 | Fase | Status |
 |---|---|
@@ -138,7 +138,7 @@ Rundt 70 % er et grovt anslag basert på leveransene og akseptansetestene i de t
 | Web, kamera og strøm | Opplastingsfremdrift, fullskjerm, sentral kamerajustering og strømstyring finnes. |
 | OTA og migrering | Signerte pakker, kø, aktivering og tilbakeføring er implementert. Pi-oppdatering 0.3.31 er testet fysisk. Bred migrasjons- og avbruddstest samt APT-kanal gjenstår. |
 | Varsler og oppdatering | Web og Android kan starte oppdatering på hovedserver og godkjente noder. Bjellen viser også tilleggsoppdateringer. |
-| Skriverveiviser og USB | Veiviser og statusprobe i web og Android. Marlin via OctoPrint er testet på fysisk Pi. RepRapFirmware og full skriverprofil gjenstår. |
+| Skriverveiviser og USB | Veiviser, tilkoblingstest og valgfritt profilsteg i web og Android. Marlin via OctoPrint er testet på fysisk Pi. Egen RepRapFirmware-adapter og resterende felter for akse- og temperaturgrenser gjenstår. |
 | Klipper | Støtte for nettverk og lokal Moonraker. Fysisk Klipper over USB gjenstår. |
 | Tillegg | Katalog, installasjonsveiledning og styrte oppdateringer fra GUI og Android. Samlet installasjon og avinstallering gjenstår. |
 | OctoPrint-plugins og terminal | Terminal med separat Linux-pålogging og SSH-snarvei. Pluginmatrise og bredere integrasjon gjenstår. |
@@ -230,3 +230,9 @@ Skriverprofilen kan lagre X- og Y-forskyvning fra hjørnet foran til venstre ell
 ## Port og lokalt HTTPS-navn
 
 Førstegangsoppsettet fra minnekort leser `API_PORT` og `HTTPS_ADDRESS`. De samme valgene finnes under **Innstillinger → Server → Nettverk** og aktiveres ved omstart. Lokal oppdagelse og QR-kodene bruker den aktive app-porten. Avahi annonserer det valgte .local-navnet. Nettleserpanelet bruker et eget sertifikat for dette navnet og beholder det opprinnelige sertifikatet på localhost. Appen og nodeparingene fortsetter med sitt eksisterende sertifikat.
+
+## Skriverprofil i veiviseren
+
+Etter registrering i skriverveiviseren åpnes den samme profilredigeringen som for en eksisterende skriver. I Android skjer dette også etter godkjent USB-paring. Nettveiviseren beholder skjermmodusen gjennom USB-godkjenning og når brukeren fortsetter etter profilen. **Sett opp senere** beholder skriveren i listen og går videre. Forslag må fremdeles godkjennes i skjemaet før lagring. Profilendringer krever at skriveren svarer med ledig status.
+
+`go test ./...` og `go vet ./bridge ./server` bestod. Nettflyten ble testet med simulert Moonraker og USB-node, inkludert retur til berøringsgrensesnittet, lagring, hopp over og gjentatt avlesning av en godkjent USB-paring. Android-emulatoren bekreftet registrering av Moonraker og overgang til skriveroversikten etter **Sett opp senere**. Den signerte test-APK-en ble bygd og verifisert.

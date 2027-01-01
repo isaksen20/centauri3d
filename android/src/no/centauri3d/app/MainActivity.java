@@ -1581,19 +1581,29 @@ public final class MainActivity extends Activity {
     private void printerMenu(JSONObject item) {
         String[] actions={getString(R.string.printer_profile),getString(R.string.rename_printer),getString(R.string.fjern)};
         new AlertDialog.Builder(this).setTitle(item.optString("name")).setItems(actions,(dialog,index) -> {
-            if (index==0) editPrinterProfile(item);
+            if (index==0) editPrinterProfile(item,false);
             else if (index==1) renamePrinter(item);
             else removePrinter(item);
         }).show();
     }
 
-    private void editPrinterProfile(JSONObject item) {
+    private void finishAddingPrinter(JSONObject item) {
+        if (item.optJSONObject("profile")!=null) select(item);
+        else editPrinterProfile(item,true);
+    }
+
+    private void editPrinterProfile(JSONObject item,boolean setup) {
         boolean mode=useRemote;
         String id=item.optString("id");
         JSONObject stored=item.optJSONObject("profile");
         JSONObject profile=stored==null?new JSONObject():stored;
-        scaffold("printer-profile",item.optString("name"),getString(R.string.printer_profile),this::showPrinters);
+        Runnable back=setup?() -> select(item):this::showPrinters;
+        scaffold("printer-profile",item.optString("name"),getString(R.string.printer_profile),back);
         LinearLayout section=card(body);
+        if (setup) {
+            paragraph(section,getString(R.string.profile_setup_intro));
+            full(section,getString(R.string.profile_setup_later),false,back);
+        }
         paragraph(section,getString(R.string.profile_hint));
         Button fetchSuggestion=full(section,getString(R.string.profile_fetch),false,() -> {});
         TextView sourceLabel=text("",13,MUTED,false);
@@ -1714,7 +1724,10 @@ public final class MainActivity extends Activity {
                     "origin_x",profileOffsetValue(offsetX),"origin_y",profileOffsetValue(offsetY),
                     "extruders",(int)profileDecimal(extruders),"nozzle",profileDecimal(nozzle),
                     "heated_bed",bed.isChecked(),"heated_chamber",chamber.isChecked());
-            operation(getString(R.string.lagre),() -> call(mode,"printer_profile",id,json("profile",draft)),reply -> showPrinters());
+            operation(getString(R.string.lagre),() -> call(mode,"printer_profile",id,json("profile",draft)),reply -> {
+                if (setup) select(new JSONObject(reply));
+                else showPrinters();
+            });
         });
         if (stored!=null) full(section,getString(R.string.profile_remove),false,() -> confirm(getString(R.string.profile_remove),
                 getString(R.string.profile_remove_confirm),() -> operation(getString(R.string.profile_remove),
@@ -1886,7 +1899,7 @@ public final class MainActivity extends Activity {
         async(() -> new JSONObject(call(mode,"usb_pair_status",id,null)),result -> {
             if (page!=currentPage) return;
             switch (result.optString("state")) {
-                case "approved": select(result.getJSONObject("printer")); break;
+                case "approved": finishAddingPrinter(result.getJSONObject("printer")); break;
                 case "denied": showError(getString(R.string.usb_printer_denied)); break;
                 default: timer.postDelayed(() -> pollUSBPair(mode,id,currentPage),2000);
             }
@@ -1924,7 +1937,7 @@ public final class MainActivity extends Activity {
             JSONObject data = json("kind",values[kind.getSelectedItemPosition()],"address",value(address),
                     "name",value(name),"key",value(key),"camera",value(camera));
             boolean mode = useRemote;
-            operation(getString(R.string.kobler_til_skriver),() -> new JSONObject(call(mode,"add","",data)),this::select);
+            operation(getString(R.string.kobler_til_skriver),() -> new JSONObject(call(mode,"add","",data)),this::finishAddingPrinter);
         });
     }
 

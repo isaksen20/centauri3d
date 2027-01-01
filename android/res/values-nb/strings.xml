@@ -621,6 +621,8 @@
     <string name="motion_zoom_in">Zoom inn på kamera</string>
     <string name="motion_zoom_out">Zoom ut fra kamera</string>
     <string name="printer_profile">Skriverprofil</string>
+    <string name="profile_setup_intro">Skriveren er lagt til. Du kan lagre en profil nå eller sette den opp senere.</string>
+    <string name="profile_setup_later">Sett opp senere</string>
     <string name="profile_hint">Bruk målene fra skriverens spesifikasjoner. Skriveren bruker sine egne grenser for bevegelse og temperatur.</string>
     <string name="profile_model">Produsent og modell</string>
     <string name="profile_shape">Plateform</string>

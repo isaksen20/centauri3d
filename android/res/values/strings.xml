@@ -622,6 +622,8 @@
     <string name="motion_zoom_in">Zoom camera in</string>
     <string name="motion_zoom_out">Zoom camera out</string>
     <string name="printer_profile">Printer profile</string>
+    <string name="profile_setup_intro">Printer added. Save a profile now or set it up later.</string>
+    <string name="profile_setup_later">Set up later</string>
     <string name="profile_hint">Use the printer\'s specified dimensions. The printer applies its own movement and temperature limits.</string>
     <string name="profile_model">Manufacturer and model</string>
     <string name="profile_shape">Build plate shape</string>

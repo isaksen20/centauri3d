@@ -8,8 +8,9 @@
 <form id="usb-connect-status" method="post" action="/admin/usb/connect">
 <input type="hidden" name="csrf" value="{{.CSRF}}">
 <input type="hidden" name="request" value="{{.ID}}">
+<input type="hidden" name="setup" value="{{.Setup}}">
 <button>Kontroller tilkoblingen</button>
 </form>
 <p id="usb-connect-message" role="status">{{.Message}}</p>
-<p><a href="/admin#printers">Tilbake til skrivere</a></p>
+<p><a href="{{.Destination}}">Tilbake til skrivere</a></p>
 </article></main><script src="/admin/usb-connect.js" defer></script></body></html>

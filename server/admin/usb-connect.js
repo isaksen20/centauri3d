@@ -20,7 +20,7 @@ async function checkConnection() {
             const result = await res.json();
             if (result.state === "approved") {
                 finished = true;
-                window.location.assign("/admin#printers");
+                window.location.assign(result.next);
             } else if (result.state === "denied") {
                 finished = true;
                 status.textContent = "Tilkoblingen ble avvist på USB-skrivernoden.";

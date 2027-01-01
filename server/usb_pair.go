@@ -15,6 +15,7 @@ import (
 	"time"
 	"unicode"
 
+	"centauri3d/bridge"
 	"centauri3d/internal/lanpair"
 	"centauri3d/internal/usbpair"
 )
@@ -213,6 +214,7 @@ func (a *app) usbConnect(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	id := r.URL.Query().Get("request")
+	setup := r.URL.Query().Get("setup")
 	message := "Venter på godkjenning."
 	if r.Method == http.MethodPost {
 		if !adminForm(w, r) {
@@ -223,23 +225,31 @@ func (a *app) usbConnect(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		id = r.PostForm.Get("request")
+		setup = r.PostForm.Get("setup")
 		if !a.maintenanceRequest(w) {
 			return
 		}
 		defer a.maintenance.leave()
 		progress, err := a.hub.CheckUSBPair(r.Context(), id)
+		destination := "/admin#printers"
+		if progress.State == usbpair.Approved && progress.Printer != nil && setup != "" {
+			destination = profileSetupLocation(progress.Printer.ID, setup)
+		}
 		if r.Header.Get("Accept") == "application/json" {
 			if err != nil {
 				fail(w, http.StatusUnprocessableEntity, err.Error())
 			} else {
-				jsonReply(w, http.StatusOK, progress)
+				jsonReply(w, http.StatusOK, struct {
+					bridge.USBPairProgress
+					Next string `json:"next"`
+				}{progress, destination})
 			}
 			return
 		}
 		if err != nil {
 			message = err.Error()
 		} else if progress.State == usbpair.Approved {
-			http.Redirect(w, r, "/admin#printers", http.StatusSeeOther)
+			http.Redirect(w, r, destination, http.StatusSeeOther)
 			return
 		} else if progress.State == usbpair.Denied {
 			message = "Tilkoblingen ble avvist på USB-skrivernoden."
@@ -251,9 +261,14 @@ func (a *app) usbConnect(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	node := url.URL{Scheme: "https", Host: net.JoinHostPort(target.Hostname(), defaultAdminPort), Path: "/admin/usb"}
+	destination := "/admin#printers"
+	if setup != "" {
+		setup = controlView(setup)
+		destination = controlLocation(setup)
+	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := adminPage.ExecuteTemplate(w, "usb-connect.html", struct{ CSRF, ID, Node, Message string }{
-		session.CSRF, id, node.String(), message,
+	if err := adminPage.ExecuteTemplate(w, "usb-connect.html", struct{ CSRF, ID, Node, Message, Setup, Destination string }{
+		session.CSRF, id, node.String(), message, setup, destination,
 	}); err != nil {
 		log.Printf("Kunne ikke vise tilkobling til USB-node: %v", err)
 	}

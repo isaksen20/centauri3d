@@ -9,11 +9,12 @@
 <script defer src="/admin/printer-profile.js"></script>
 </head>
 <body>
-<header class="top"><a class="brand" href="/admin#printers"><img class="brand-mark" src="/admin/logo.png" alt="">Centauri3D</a><a href="/admin#printers">Tilbake til skrivere</a></header>
+<header class="top"><a class="brand" href="{{.Destination}}"><img class="brand-mark" src="/admin/logo.png" alt="">Centauri3D</a><a href="{{.Destination}}">{{if .Setup}}Sett opp senere{{else}}Tilbake til skrivere{{end}}</a></header>
 <main class="profile-page">
 <section>
 <h1>Skriverprofil</h1>
 <p>{{.Printer.Name}} · {{.Printer.Kind}}</p>
+{{if .Setup}}<p class="message" role="status">Skriveren er lagt til. Du kan lagre en profil nå eller sette den opp senere.</p>{{end}}
 <p class="muted">Bruk målene fra skriverens spesifikasjoner. Profilen beskriver byggevolumet i Centauri3D. Skriveren bruker sine egne grenser for bevegelse og temperatur.</p>
 {{if .Saved}}<p class="message" role="status">Skriverprofilen er lagret.</p>{{end}}
 {{if .Error}}<p class="message error" role="alert">{{.Error}}</p>{{end}}
@@ -56,9 +57,9 @@
 <div class="profile-diagram" aria-hidden="true"><div class="profile-plate"></div><span class="profile-zero"></span></div>
 <figcaption></figcaption>
 </figure>
-<div><button class="primary" name="action" value="save">Lagre skriverprofil</button></div>
+<div class="printer-actions"><button class="primary" name="action" value="save">{{if .Setup}}Lagre og fortsett{{else}}Lagre skriverprofil{{end}}</button>{{if .Setup}}<a href="{{.Destination}}">Sett opp senere</a>{{end}}</div>
 </form>
-{{if .Printer.Profile}}
+{{if and .Printer.Profile (not .Setup)}}
 <details><summary>Fjern lagret profil</summary>
 <form method="post">{{template "csrf" .}}<button class="danger" name="action" value="remove">Fjern profil</button></form>
 </details>

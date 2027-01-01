@@ -555,11 +555,20 @@ func (a *app) adminAction(w http.ResponseWriter, r *http.Request) {
 				var connection bridge.USBPairProgress
 				connection, err = a.hub.StartUSBPair(r.Context(), d.Address, d.Name, label)
 				if err == nil {
-					http.Redirect(w, r, "/admin/usb/connect?request="+url.QueryEscape(connection.ID), http.StatusSeeOther)
+					params := url.Values{"request": {connection.ID}}
+					if value("control_setup") == "1" {
+						params.Set("setup", controlView(value("view")))
+					}
+					http.Redirect(w, r, "/admin/usb/connect?"+params.Encode(), http.StatusSeeOther)
 					return
 				}
 			} else {
-				_, err = a.hub.Add(d)
+				var added bridge.Device
+				added, err = a.hub.Add(d)
+				if err == nil && value("control_setup") == "1" {
+					http.Redirect(w, r, profileSetupLocation(added.ID, value("view")), http.StatusSeeOther)
+					return
+				}
 				data.Notice = "Skriveren er lagt til."
 			}
 		} else {

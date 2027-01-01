@@ -12,6 +12,10 @@ import (
 	"centauri3d/bridge"
 )
 
+func profileSetupLocation(id, view string) string {
+	return "/admin/printer-profile?" + url.Values{"id": {id}, "setup": {controlView(view)}}.Encode()
+}
+
 func (a *app) printerProfile(w http.ResponseWriter, r *http.Request) {
 	key, session := a.adminSession(r)
 	if key == "" {
@@ -29,12 +33,17 @@ func (a *app) printerProfile(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
+	setup := r.URL.Query().Get("setup")
+	destination := "/admin#printers"
+	if setup != "" {
+		destination = controlLocation(setup)
+	}
 	data := struct {
-		Printer     *bridge.Device
-		CSRF, Error string
-		Values      url.Values
-		Saved       bool
-	}{Printer: printer, CSRF: session.CSRF, Values: profileValues(printer.Profile),
+		Printer                  *bridge.Device
+		CSRF, Error, Destination string
+		Values                   url.Values
+		Saved, Setup             bool
+	}{Printer: printer, CSRF: session.CSRF, Values: profileValues(printer.Profile), Destination: destination, Setup: setup != "",
 		Saved: r.Method == http.MethodGet && r.URL.Query().Get("saved") == "1"}
 	if r.Method == http.MethodPost {
 		if !adminForm(w, r) {
@@ -57,7 +66,10 @@ func (a *app) printerProfile(w http.ResponseWriter, r *http.Request) {
 		if _, err := a.hub.UpdateProfile(printer.ID, profile); err != nil {
 			data.Error = err.Error()
 		} else {
-			http.Redirect(w, r, "/admin/printer-profile?"+url.Values{"id": {printer.ID}, "saved": {"1"}}.Encode(), http.StatusSeeOther)
+			if !data.Setup {
+				destination = "/admin/printer-profile?" + url.Values{"id": {printer.ID}, "saved": {"1"}}.Encode()
+			}
+			http.Redirect(w, r, destination, http.StatusSeeOther)
 			return
 		}
 	}

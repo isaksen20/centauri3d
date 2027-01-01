@@ -218,6 +218,7 @@ func (h *Hub) CheckUSBPair(ctx context.Context, id string) (USBPairProgress, err
 					if err := h.Update(printer, false); err != nil {
 						return result, err
 					}
+					printer.Profile = existing.Profile
 					safe := public(printer)
 					attempt.finished, result.Printer = &safe, &safe
 					return result, nil
