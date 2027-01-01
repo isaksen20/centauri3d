@@ -43,11 +43,50 @@ func (p *Printer) suggestProfile() (profileSuggestion, error) {
 		}
 		fields = octoProfileSuggestion(obj(response["profiles"]))
 		source = "octoprint"
+	case "reprap":
+		axes, err := p.reprapModel("move.axes")
+		if err != nil {
+			return profileSuggestion{}, err
+		}
+		fields = reprapProfileSuggestion(arr(axes))
+		source = "reprap"
 	}
 	if len(fields) == 0 {
 		return profileSuggestion{}, errors.New("Skriveren ga ingen profilverdier. Fyll inn målene manuelt.")
 	}
 	return profileSuggestion{Source: source, Fields: fields}, nil
+}
+
+func reprapProfileSuggestion(axes []any) Object {
+	limits := make(map[string]float64)
+	seen := make(map[string]bool)
+	for _, raw := range axes {
+		axis := obj(raw)
+		letter := strings.ToLower(str(axis["letter"]))
+		switch letter {
+		case "x", "y", "z":
+		default:
+			continue
+		}
+		if seen[letter] {
+			delete(limits, letter+"_min")
+			delete(limits, letter+"_max")
+			continue
+		}
+		seen[letter] = true
+		if !numeric(axis["min"]) || !numeric(axis["max"]) {
+			continue
+		}
+		low, high := num(axis["min"]), num(axis["max"])
+		if low < high && math.Abs(low) <= 10000 && math.Abs(high) <= 10000 {
+			limits[letter+"_min"], limits[letter+"_max"] = low, high
+		}
+	}
+	if len(limits) == 0 {
+		return nil
+	}
+	// Axis travel can extend beyond the build plate.
+	return Object{"limits": limits}
 }
 
 func elegooProfileSuggestion(name string) (string, Object) {

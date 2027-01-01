@@ -1816,6 +1816,7 @@ public final class MainActivity extends Activity {
             case "elegoo_cc1_specs": return getString(R.string.profile_source_elegoo);
             case "moonraker": return getString(R.string.profile_source_moonraker);
             case "octoprint": return getString(R.string.profile_source_octoprint);
+            case "reprap": return getString(R.string.profile_source_reprap);
             default: return getString(R.string.skriver);
         }
     }

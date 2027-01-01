@@ -40,6 +40,8 @@ func TestRepRapFirmwareMonitorAndSessionRenewal(t *testing.T) {
 				return 200, `{"key":"job","result":{"file":{"fileName":"0:/gcodes/sample.gcode","size":200},"filePosition":50,"duration":60,"timesLeft":{"file":180}}}`
 			case "heat":
 				return 200, `{"key":"heat","result":{"bedHeaterMapping":[[0]],"heaters":[{"current":56,"active":60,"state":"active"}]}}`
+			case "move.axes":
+				return 200, `{"key":"move.axes","result":[{"letter":"Y","min":0,"max":245},{"letter":"X","min":-5,"max":251},{"letter":"Z","min":90,"max":3},{"letter":"U","min":0,"max":80}]}`
 			}
 		case "/rr_filelist":
 			if r.URL.Query().Get("dir") != "0:/gcodes" {
@@ -77,6 +79,28 @@ func TestRepRapFirmwareMonitorAndSessionRenewal(t *testing.T) {
 	}
 	if _, err := hub.Call("action", d.ID, []byte(`{"command":"pause"}`)); err == nil {
 		t.Fatal("read-only adapter accepted pause")
+	}
+	result, err = hub.Call("printer_profile_suggest", d.ID, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	suggestion := result.(profileSuggestion)
+	limits := suggestion.Fields["limits"].(map[string]float64)
+	if suggestion.Source != "reprap" || len(suggestion.Fields) != 1 || len(limits) != 4 ||
+		limits["x_min"] != -5 || limits["x_max"] != 251 || limits["y_min"] != 0 || limits["y_max"] != 245 {
+		t.Fatalf("unexpected RepRapFirmware profile suggestion: %+v", suggestion)
+	}
+}
+
+func TestRepRapProfileSuggestionRejectsAmbiguousAndIncompleteAxes(t *testing.T) {
+	axes := []any{
+		Object{"letter": "X", "min": 0.0, "max": 250.0},
+		Object{"letter": "X", "min": 0.0, "max": 260.0},
+		Object{"letter": "Y", "max": 250.0},
+		Object{"letter": "Z", "min": 0.0, "max": 10001.0},
+	}
+	if fields := reprapProfileSuggestion(axes); len(fields) != 0 {
+		t.Fatalf("unsafe axis limits suggested: %+v", fields)
 	}
 }
 

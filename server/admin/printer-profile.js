@@ -57,6 +57,7 @@ const sourceLabels = {
     elegoo_cc1_specs: "ELEGOO (modellspesifikasjon)",
     moonraker: "Moonraker (aksevandring)",
     octoprint: "Aktiv OctoPrint-profil",
+    reprap: "RepRapFirmware (aksegrenser)",
 };
 let suggestion;
 

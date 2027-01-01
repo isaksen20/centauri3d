@@ -670,5 +670,6 @@
     <string name="profile_review">Bruk de oppgitte verdiene i skjemaet og kontroller dem før du lagrer.</string>
     <string name="profile_source_moonraker">Moonraker (aksevandring)</string>
     <string name="profile_source_octoprint">Aktiv OctoPrint-profil</string>
+    <string name="profile_source_reprap">RepRapFirmware (aksegrenser)</string>
     <string name="profile_source_elegoo">ELEGOO (modellspesifikasjon)</string>
 </resources>

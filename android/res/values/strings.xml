@@ -671,5 +671,6 @@
     <string name="profile_review">Use the supplied values in the form and check them before saving.</string>
     <string name="profile_source_moonraker">Moonraker (axis travel)</string>
     <string name="profile_source_octoprint">Active OctoPrint profile</string>
+    <string name="profile_source_reprap">RepRapFirmware (axis limits)</string>
     <string name="profile_source_elegoo">ELEGOO (model specifications)</string>
 </resources>
