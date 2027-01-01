@@ -768,25 +768,20 @@ func (a *app) streamCameraSource(w http.ResponseWriter, r *http.Request, source 
 	w.Header().Set("Content-Type", "multipart/x-mixed-replace; boundary="+writer.Boundary())
 	w.Header().Set("X-Accel-Buffering", "no")
 	controller := http.NewResponseController(w)
-	var sent time.Time
-	preview := r.URL.Query().Get("preview") == "1"
 	for {
-		if !preview || time.Since(sent) >= 200*time.Millisecond {
-			if !authorized() {
-				return
-			}
-			controller.SetWriteDeadline(time.Now().Add(5 * time.Second))
-			part, err := writer.CreatePart(textproto.MIMEHeader{"Content-Type": {"image/jpeg"}, "Content-Length": {strconv.Itoa(len(frame))}})
-			if err != nil {
-				return
-			}
-			if _, err = part.Write(frame); err != nil {
-				return
-			}
-			if err = controller.Flush(); err != nil {
-				return
-			}
-			sent = time.Now()
+		if !authorized() {
+			return
+		}
+		controller.SetWriteDeadline(time.Now().Add(5 * time.Second))
+		part, err := writer.CreatePart(textproto.MIMEHeader{"Content-Type": {"image/jpeg"}, "Content-Length": {strconv.Itoa(len(frame))}})
+		if err != nil {
+			return
+		}
+		if _, err = part.Write(frame); err != nil {
+			return
+		}
+		if err = controller.Flush(); err != nil {
+			return
 		}
 		frame, err = stream.Next()
 		if err != nil {

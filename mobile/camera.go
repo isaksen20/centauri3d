@@ -18,27 +18,23 @@ type Camera struct {
 	cancel   context.CancelFunc
 	open     func(context.Context) (*bridge.JPEGStream, error)
 	stream   *bridge.JPEGStream
-	preview  bool
 	last     time.Time
 	snapshot bool
 }
 
-func newCamera(preview bool, open func(context.Context) (*bridge.JPEGStream, error)) *Camera {
+func newCamera(open func(context.Context) (*bridge.JPEGStream, error)) *Camera {
 	ctx, cancel := context.WithCancel(context.Background())
-	return &Camera{ctx: ctx, cancel: cancel, open: open, preview: preview}
+	return &Camera{ctx: ctx, cancel: cancel, open: open}
 }
-func (l *Local) Camera(id string, preview bool) *Camera {
-	return newCamera(preview, func(ctx context.Context) (*bridge.JPEGStream, error) {
+func (l *Local) Camera(id string, _ bool) *Camera {
+	return newCamera(func(ctx context.Context) (*bridge.JPEGStream, error) {
 		return l.hub.OpenCamera(ctx, id)
 	})
 }
-func (r *Remote) Camera(id string, preview bool) *Camera {
+func (r *Remote) Camera(id string, _ bool) *Camera {
 	path := "/v1/camera?id=" + url.QueryEscape(id)
-	if preview {
-		path += "&preview=1"
-	}
 	fallback := false
-	return newCamera(preview, func(ctx context.Context) (*bridge.JPEGStream, error) {
+	return newCamera(func(ctx context.Context) (*bridge.JPEGStream, error) {
 		endpoint := path
 		if fallback {
 			endpoint = "/v1/photo?id=" + url.QueryEscape(id)
@@ -107,20 +103,13 @@ func (c *Camera) Next() ([]byte, error) {
 		c.stream = stream
 		c.snapshot = !stream.Live()
 	}
-	for {
-		frame, err := c.stream.Next()
-		if err != nil || c.snapshot {
-			c.stream.Close()
-			c.stream = nil
-		}
-		if err != nil {
-			return nil, err
-		}
-		if c.snapshot || !c.preview || time.Since(c.last) >= 190*time.Millisecond {
-			c.last = time.Now()
-			return frame, nil
-		}
+	frame, err := c.stream.Next()
+	if err != nil || c.snapshot {
+		c.stream.Close()
+		c.stream = nil
 	}
+	c.last = time.Now()
+	return frame, err
 }
 
 func (r *Remote) RoomCameras() (string, error) {
@@ -153,7 +142,7 @@ func (r *Remote) WallSnapshot(id string, room bool) ([]byte, error) {
 }
 
 func (r *Remote) RoomCamera(id string) *Camera {
-	return newCamera(false, func(ctx context.Context) (*bridge.JPEGStream, error) {
+	return newCamera(func(ctx context.Context) (*bridge.JPEGStream, error) {
 		req, err := http.NewRequestWithContext(ctx, "GET", r.address+"/v1/room-camera/stream?id="+url.QueryEscape(id), nil)
 		if err != nil {
 			return nil, err

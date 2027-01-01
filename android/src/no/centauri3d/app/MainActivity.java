@@ -62,6 +62,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.Locale;
 import java.util.concurrent.Callable;
 import java.util.function.IntSupplier;
+import java.util.function.Consumer;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -79,6 +80,7 @@ public final class MainActivity extends Activity {
     private static final int TEXT = 0xfff1f6ed, MUTED = 0xffa5b5a5, GREEN = 0xff36f34f, RED = 0xffffa79c;
     private static final int PICK_FILE = 40, SCAN_PAIR = 41, SAVE_VIDEO = 42, PRINT_PERMISSION = 43, INSTALL_PERMISSION = 44;
     private static final int PICK_SLICE_MODEL = 45, PICK_SLICE_PROFILE = 46, SAVE_SLICE = 47;
+    private static final int WALL_STREAM_LIMIT = 6;
     private SlicePick pendingSlice;
     private SliceDraft sliceDraft;
     private BuildPlateView sliceViewer;
@@ -88,6 +90,7 @@ public final class MainActivity extends Activity {
     private final Handler timer = new Handler(Looper.getMainLooper());
     private final ExecutorService worker = Executors.newFixedThreadPool(3);
     private final ExecutorService cameraWorker = Executors.newSingleThreadExecutor();
+    private final ExecutorService wallCameraWorker = Executors.newFixedThreadPool(WALL_STREAM_LIMIT);
     private Diagnostics diagnostics;
     private long lastMemoryReport;
     private String scannedServer = "";
@@ -107,7 +110,7 @@ public final class MainActivity extends Activity {
     private final ArrayList<WallCameraTile> wallCameras=new ArrayList<>();
     private LinearLayout wallGrid;
     private TextView wallHint;
-    private int wallRequests, wallNext, waitWallSources;
+    private int waitWallSources;
     private boolean wallRoomOnly, wallViewerRoom;
     private String wallViewerId="";
 
@@ -267,13 +270,16 @@ public final class MainActivity extends Activity {
         timer.removeCallbacks(serverStagePoll);
         timer.removeCallbacks(nodeStagePoll);
         if (sliceViewer!=null) sliceViewer.onPause();
+        stopWallCameras();
         stopCamera();
         super.onPause();
     }
     @Override protected void onDestroy() {
         stopCamera();
+        stopWallCameras();
         if (sliceDraft!=null) sliceDraft.file.delete();
         cameraWorker.shutdownNow();
+        wallCameraWorker.shutdownNow();
         worker.shutdownNow();
         super.onDestroy();
     }
@@ -367,8 +373,9 @@ public final class MainActivity extends Activity {
 
     private void scaffold(String name, String eyebrow, String title, Runnable back) {
         timer.removeCallbacks(wallRefresh);
+        stopWallCameras();
         wallCameras.clear();
-        wallRequests=wallNext=waitWallSources=0;
+        waitWallSources=0;
         wallGrid=null;
         wallHint=null;
         leaveFullscreenCamera();
@@ -3874,7 +3881,8 @@ public final class MainActivity extends Activity {
         final boolean room;
         ImageView picture;
         TextView status;
-        boolean fetching;
+        Camera camera;
+        long retryAfter;
 
         WallCameraTile(String id,String name,boolean room) {
             this.id=id;
@@ -3957,7 +3965,7 @@ public final class MainActivity extends Activity {
         tile.picture=new ImageView(this);
         tile.picture.setAdjustViewBounds(true);
         tile.picture.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        // Keep the tile visible to the snapshot scheduler before the first frame.
+        // Reserve space for the first frame while the stream opens.
         tile.picture.setMinimumHeight(dp(columns>1?104:166));
         tile.picture.setBackground(shape(BG,EDGE,8));
         tile.picture.setContentDescription(tile.name);
@@ -3971,32 +3979,48 @@ public final class MainActivity extends Activity {
     private void pollCameraWall() {
         Remote connection=remote;
         if (!visible || !screen.equals("camera-wall") || connection==null) return;
-        long opened=page;
-        for (int count=0;count<wallCameras.size() && wallRequests<3;count++) {
-            WallCameraTile tile=wallCameras.get(wallNext++%wallCameras.size());
-            if (tile.fetching || !tile.picture.getGlobalVisibleRect(new Rect())) continue;
-            tile.fetching=true;
-            wallRequests++;
-            async(() -> {
-                try { return decodeCamera(connection.wallSnapshot(tile.id,tile.room),420); }
-                catch (OutOfMemoryError memory) { return null; }
-            }, bitmap -> {
-                if (opened!=page || connection!=remote) return;
-                tile.fetching=false;
-                wallRequests--;
-                if (!visible || bitmap==null) return;
-                if (tile.picture.getMinimumHeight()>0) tile.picture.setMinimumHeight(0);
-                tile.picture.setImageBitmap(bitmap);
-                tile.status.setVisibility(View.GONE);
-            }, error -> {
-                if (opened!=page || connection!=remote) return;
-                tile.fetching=false;
-                wallRequests--;
-                tile.status.setText(getString(R.string.camera_wall_stale));
-                tile.status.setVisibility(View.VISIBLE);
-            });
+        int active=0;
+        Rect bounds=new Rect();
+        for (WallCameraTile tile:wallCameras) {
+            if (tile.camera==null) continue;
+            if (tile.picture.getGlobalVisibleRect(bounds) && bounds.height()>=dp(24)) active++;
+            else stopWallCamera(tile);
         }
-        timer.postDelayed(wallRefresh,2500);
+        long now=android.os.SystemClock.elapsedRealtime();
+        for (WallCameraTile tile:wallCameras) {
+            if (active>=WALL_STREAM_LIMIT) break;
+            if (tile.camera!=null || now<tile.retryAfter || !tile.picture.getGlobalVisibleRect(bounds) || bounds.height()<dp(24)) continue;
+            startWallCamera(connection,tile);
+            active++;
+        }
+        timer.postDelayed(wallRefresh,300);
+    }
+
+    private void startWallCamera(Remote connection,WallCameraTile tile) {
+        Camera active=tile.room?connection.roomCamera(tile.id):connection.camera(tile.id,true);
+        tile.camera=active;
+        streamFrames(wallCameraWorker,active,420,frame -> {
+            if (tile.camera!=active || frame==null) return;
+            if (tile.picture.getMinimumHeight()>0) tile.picture.setMinimumHeight(0);
+            tile.picture.setImageBitmap(frame);
+            tile.status.setVisibility(View.GONE);
+        }, error -> {
+            if (tile.camera!=active) return;
+            stopWallCamera(tile);
+            tile.retryAfter=android.os.SystemClock.elapsedRealtime()+(error instanceof OutOfMemoryError?5000:1500);
+            tile.status.setText(getString(R.string.camera_wall_stale));
+            tile.status.setVisibility(View.VISIBLE);
+        });
+    }
+
+    private void stopWallCamera(WallCameraTile tile) {
+        Camera active=tile.camera;
+        tile.camera=null;
+        if (active!=null) active.close();
+    }
+
+    private void stopWallCameras() {
+        for (WallCameraTile tile:wallCameras) stopWallCamera(tile);
     }
 
     private void openWallCamera(WallCameraTile tile) {
@@ -4058,46 +4082,51 @@ public final class MainActivity extends Activity {
         cameraPreview=preview;
         diagnostics.event(preview?"Kamera: åpner forhåndsvisning":"Kamera: åpner full visning");
         long token=page;
+        streamFrames(cameraWorker,active,preview?560:1400,frame -> {
+            if (camera!=active||image==null||frame==null) return;
+            lastCameraFrame=frame;
+            image.setImageBitmap(frame);
+            if (fullscreenZoom!=null) fullscreenZoom.refreshFrame();
+            if (screen.equals("control")) updateMotionCameraCrop();
+            if (notice!=null) notice.setVisibility(View.GONE);
+        }, error -> {
+            if (camera!=active) return;
+            diagnostics.error("Kamera: strøm avbrutt",error);
+            stopCamera();
+            if (notice!=null) {
+                notice.setText(error instanceof OutOfMemoryError?getString(R.string.kameraet_trenger_mer_ledig_minne):message(error));
+                notice.setVisibility(View.VISIBLE);
+            }
+            if (error instanceof OutOfMemoryError) {
+                lastCameraFrame=null;
+                if (image!=null) image.setImageDrawable(null);
+                return;
+            }
+            timer.postDelayed(() -> {
+                if (!visible||camera!=null||page!=token) return;
+                if (preview) updatePreview();
+                else if (screen.equals("camera")) startCamera(false);
+                else if (screen.equals("wall-viewer")) startWallViewer();
+            },1500);
+        });
+    }
+
+    private void streamFrames(ExecutorService executor,Camera active,int maxSize,
+                              Consumer<Bitmap> onFrame,Consumer<Throwable> onError) {
         AtomicBoolean submitted=new AtomicBoolean();
-        cameraWorker.submit(() -> {
+        executor.submit(() -> {
             try {
                 while (!Thread.currentThread().isInterrupted()) {
                     byte[] bytes=active.next();
                     if (!submitted.compareAndSet(false,true)) continue;
-                    Bitmap frame=decodeCamera(bytes,preview?560:1400);
+                    Bitmap frame=decodeCamera(bytes,maxSize);
                     runOnUiThread(() -> {
-                        submitted.set(false);
-                        if (camera!=active||image==null) return;
-                        if (frame!=null) {
-                            lastCameraFrame=frame;
-                            image.setImageBitmap(frame);
-                            if (fullscreenZoom!=null) fullscreenZoom.refreshFrame();
-                            if (screen.equals("control")) updateMotionCameraCrop();
-                            if (notice!=null) notice.setVisibility(View.GONE);
-                        }
+                        try { onFrame.accept(frame); }
+                        finally { submitted.set(false); }
                     });
                 }
             } catch (Exception | OutOfMemoryError e) {
-                runOnUiThread(() -> {
-                    if (camera!=active) return;
-                    diagnostics.error("Kamera: strøm avbrutt",e);
-                    stopCamera();
-                    if (notice!=null) {
-                        notice.setText(e instanceof OutOfMemoryError?getString(R.string.kameraet_trenger_mer_ledig_minne):message(e));
-                        notice.setVisibility(View.VISIBLE);
-                    }
-                    if (e instanceof OutOfMemoryError) {
-                        lastCameraFrame=null;
-                        if (image!=null) image.setImageDrawable(null);
-                        return;
-                    }
-                    timer.postDelayed(() -> {
-                        if (!visible||camera!=null||page!=token) return;
-                        if (preview) updatePreview();
-                        else if (!preview && screen.equals("camera")) startCamera(false);
-                        else if (screen.equals("wall-viewer")) startWallViewer();
-                    },1500);
-                });
+                runOnUiThread(() -> onError.accept(e));
             } finally { active.close(); }
         });
     }

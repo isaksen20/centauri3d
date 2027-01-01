@@ -86,7 +86,7 @@ function renderCamera() {
     settings.hidden = !status.camera_settings;
     if (status.camera_settings && printer) settings.href = "/admin/camera?" + new URLSearchParams({id: printer.value});
     else settings.removeAttribute("href");
-    const next = card.hidden ? "" : address("data/camera", {preview: "1"});
+    const next = card.hidden ? "" : address("data/camera");
     if (cameraSource === next) return;
     cameraSource = next;
     const camera = get("camera");
@@ -116,7 +116,7 @@ function renderJogCamera() {
     const fallback = get("jog-camera-status");
     const retry = get("jog-camera-retry");
     const next = !touch && tab === "movement" && status.caps?.motion && status.caps.camera
-        ? address("data/camera", {preview: "1"}) : "";
+        ? address("data/camera") : "";
     get("jog-zoom-in").disabled = !next || jogZoom >= 4;
     get("jog-zoom-out").disabled = !next || jogZoom <= -2;
     updateJogCameraCrop(camera);
