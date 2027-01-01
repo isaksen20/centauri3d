@@ -12,6 +12,8 @@ Installer [Centauri3D-0.3.17.apk](https://github.com/isaksen20/centauri3d-releas
 2. Åpne **Lokalt nettverk** og velg **Søk på nettverket** eller **Oppgi IP**. Bruk skriverens lokale IP-adresse.
 3. Velg skriveren. For Klipper og OctoPrint kan du angi port og eventuell API-nøkkel. Eksempler er `192.168.1.123:7125` for Moonraker og `192.168.1.124:5000` for OctoPrint. Søk finner tjenester som svarer på det lokale subnettet. Bruk manuell adresse og API-nøkkel for skrivere som krever autentisering allerede ved oppdagelse.
 
+**RepRapFirmware 3.5 eller nyere** kan prøves som nettverksskriver. Oppgi skriverens lokale adresse, velg **RepRapFirmware 3.5+ · nettverk (test)**, og fyll inn eventuelt skriverpassord. Bruk **Test tilkobling** før du legger til skriveren. Denne testdriveren viser status, tilgjengelig fremdrift, temperaturer og filer i standardmappen `0:/gcodes`. Du bruker Duet Web Control til utskriftsstyring og opplasting. Direkte USB for RepRapFirmware gjenstår. [Duet3D om HTTP-grensesnittet](https://github.com/Duet3D/RepRapFirmware/wiki/HTTP-requests)
+
 Skriverlisten viser status for hver skriver med fremdrift og gjenstående tid under utskrift. **Flytt fliser** på oversikten lar deg dra en flis eller flytte den med pilknappene. Oppsettet lagres for hver skriver.
 
 ### Språk i Android-appen
@@ -179,6 +181,30 @@ Protokollreferanser: [CC1 SDCP](https://docs.opencentauri.cc/software/api/), [Mo
 Åpne **Oppdateringer** i appen. Når en nyere APK er tilgjengelig, velger du **Last ned og installer** og godkjenner i Android. Appen viser også tilgjengelige oppdateringer for den parede serveren. Under **Oppdateringer** i serverpanelet velger du **Sjekk etter oppdatering** og **Last ned oppdatering**. Åpne Debian-pakken i Discover på serveren eller installer den med apt. Serverinstallasjonen krever versjon 0.3.5 eller nyere for å kunne rapportere oppdateringer.
 
 Ved publisering bygges både APK-en og Debian-pakkene med de eksisterende byggeskriptene. Kjør deretter `scripts/publish-release.sh /sti/til/utgivelsesnotater.md` på byggemaskinen med GitHub-tilgang. Publiseringen kontrollerer APK-signaturen og Debian-pakkene, laster opp artefaktene og oppdaterer release.json etter verifisering.
+
+### Signert APT-kanal for Debian 13
+
+Bygg en utgave av pakkearkivet med `apt-utils`, `dpkg` og `gpg` på byggemaskinen. Bruk en egen OpenPGP-nøkkel for APT og de verifiserte Debian-pakkene fra samme Centauri3D-versjon.
+
+```sh
+sh scripts/build-apt.sh dist/apt-0.3.44-1 APT_NØKKELENS_HELE_FINGERAVTRYKK \
+  dist/centauri3d_0.3.44-1_amd64.deb dist/centauri3d_0.3.44-1_arm64.deb
+```
+
+Mappen inneholder både arkitekturindekser, signert `InRelease`, signatur for `Release` og den offentlige arkivnøkkelen. Publiser mappen samlet. Ved bruk av en fast kanaladresse må gamle pakker og indekser under `by-hash` beholdes lenge nok til at klienter med en eldre indeks kan fullføre. Publiser ny signert metadata før `Valid-Until` utløper etter 30 dager. Oppgi den offentlige nøkkelens hele fingeravtrykk gjennom en kanal brukerne allerede stoler på.
+
+Etter kontroll av fingeravtrykket kan den offentlige nøkkelen installeres i `/etc/apt/keyrings/centauri3d-archive-keyring.gpg`. Erstatt eksempeldomenet med en publisert adresse og lagre dette som `/etc/apt/sources.list.d/centauri3d.sources`.
+
+```deb822
+Types: deb
+URIs: https://pakker.example.org/centauri3d/
+Suites: centauri3d-trixie
+Components: main
+Architectures: amd64 arm64
+Signed-By: /etc/apt/keyrings/centauri3d-archive-keyring.gpg
+```
+
+Bruk `sudo apt update` og `sudo apt install -t centauri3d-trixie centauri3d` når skriverne er ledige. Denne manuelle installasjonen kan starte Centauri3D-tjenesten på nytt. Arkivet har lav standardprioritet i APT for å kreve et eksplisitt kanalvalg. Testarkivet er verifisert lokalt. Offentlig hosting og produksjonsnøkkel for APT gjenstår. [Debian om pakkesignering](https://www.debian.org/doc/manuals/debian-handbook/sect.package-authentication.en.html)
 
 ## Lisens
 

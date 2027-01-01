@@ -1525,6 +1525,7 @@ public final class MainActivity extends Activity {
             case "moonraker": return "Klipper";
             case "octoprint": return "OctoPrint";
             case "marlin": return "Marlin USB";
+            case "reprap": return "RepRapFirmware";
             default: return kind;
         }
     }
@@ -1976,8 +1977,8 @@ public final class MainActivity extends Activity {
         LinearLayout c = card(body);
         EditText address = input(c,getString(R.string.ip_adresse),"192.168.1.110",found.optString("address"),false);
         EditText name = input(c,getString(R.string.visningsnavn),getString(R.string.valgfritt),found.optString("name"),false);
-        String[] labels = {getString(R.string.oppdag_automatisk),"Centauri Carbon 1","Klipper / Moonraker","OctoPrint"};
-        String[] values = {"auto","cc1","moonraker","octoprint"};
+        String[] labels = {getString(R.string.oppdag_automatisk),"Centauri Carbon 1","Klipper / Moonraker","OctoPrint",getString(R.string.reprap_beta)};
+        String[] values = {"auto","cc1","moonraker","octoprint","reprap"};
         c.addView(text(getString(R.string.skrivertype),13,MUTED,true));
         Spinner kind = new Spinner(this);
         ArrayAdapter<String> choices = new ArrayAdapter<>(this,android.R.layout.simple_spinner_item,labels);
@@ -1985,7 +1986,7 @@ public final class MainActivity extends Activity {
         kind.setAdapter(choices);
         for (int i=1;i<values.length;i++) if (values[i].equals(found.optString("kind"))) kind.setSelection(i);
         c.addView(kind,new LinearLayout.LayoutParams(-1,dp(46)));
-        EditText key = input(c,getString(R.string.api_nokkel),getString(R.string.hvis_skriveren_krever_det),"",true);
+        EditText key = input(c,getString(R.string.printer_access_key),getString(R.string.hvis_skriveren_krever_det),"",true);
         EditText camera = input(c,getString(R.string.kamerasti),getString(R.string.valgfritt_f_eks_webcam_action_snapshot),"",false);
 
         TextView testResult=text("",14,MUTED,false);
@@ -3142,10 +3143,10 @@ public final class MainActivity extends Activity {
                 preview.setContentDescription(getString(R.string.file_preview));
                 preview.setVisibility(View.GONE);
                 c.addView(preview,new LinearLayout.LayoutParams(-1,dp(110)));
-                previews.add(new FilePreview(name,c,preview));
+                if (!cap("readOnly")) previews.add(new FilePreview(name,c,preview));
                 LinearLayout line=row();
                 if (cap("printControl")) tile(line,getString(R.string.skriv_ut),true,() -> printFile(name));
-                tile(line,getString(R.string.slett),false,() -> confirm(getString(R.string.slett_fil),name,() -> action(json("command","delete","file",name))));
+                if (!cap("readOnly")) tile(line,getString(R.string.slett),false,() -> confirm(getString(R.string.slett_fil),name,() -> action(json("command","delete","file",name))));
                 space(c,7);
                 c.addView(line);
             }

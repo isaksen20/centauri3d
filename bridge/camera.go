@@ -212,6 +212,8 @@ func (p *Printer) openCamera(ctx context.Context) (*JPEGStream, error) {
 	switch p.Kind {
 	case "cc1":
 		return p.openCCCamera(ctx)
+	case "reprap":
+		return nil, errors.New("Kamera er foreløpig utilgjengelig for RepRapFirmware")
 	case "marlin":
 		res, err := p.marlinCameraRequest(ctx, cameraHTTP, "stream")
 		if err != nil {
@@ -221,9 +223,10 @@ func (p *Printer) openCamera(ctx context.Context) (*JPEGStream, error) {
 	}
 	endpoint := p.Camera
 	if endpoint == "" {
-		if p.Kind == "moonraker" {
+		switch p.Kind {
+		case "moonraker":
 			endpoint = p.moonCamera()
-		} else {
+		case "octoprint":
 			endpoint = p.octoCamera()
 		}
 	}

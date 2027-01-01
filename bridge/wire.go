@@ -86,7 +86,11 @@ func (p *Printer) requestSized(ctx context.Context, c *http.Client, method, endp
 	if p.Kind == "marlin" && u.Scheme == "https" {
 		endpoint = "/node" + endpoint
 	}
-	r, err := newRequest(method, strings.TrimSuffix(u.String(), "/")+endpoint, contentType, p.Key, body)
+	key := p.Key
+	if p.Kind == "reprap" {
+		key = "" // The RepRapFirmware password is only sent to rr_connect.
+	}
+	r, err := newRequest(method, strings.TrimSuffix(u.String(), "/")+endpoint, contentType, key, body)
 	if err != nil {
 		return nil, err
 	}

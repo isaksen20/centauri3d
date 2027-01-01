@@ -588,6 +588,8 @@
     <string name="addon_waiting">Venter på at skriverne skal bli ledige.</string>
     <string name="addon_installing">Installerer oppdateringen.</string>
     <string name="wizard_test_connection">Test tilkobling</string>
+    <string name="reprap_beta">RepRapFirmware 3.5+ · nettverk (test)</string>
+    <string name="printer_access_key">API-nøkkel eller skriverpassord</string>
     <string name="disconnect_usb">Koble fra</string>
     <string name="octo_plugins">Plugins</string>
     <string name="octo_loading">Henter OctoPrint-status …</string>

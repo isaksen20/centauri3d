@@ -249,8 +249,14 @@ Klipper via Moonraker kan foreslå aksegrenser for kartesisk og CoreXY og temper
 
 | Arbeid | Gjenstående akseptanse |
 |---|---|
-| Oppdateringer | Bygg og test en signert APT-kanal. Kjør installasjon, oppgradering og avbrudd med de faktiske amd64- og arm64-pakkene. |
-| Fastvare | Implementer og prøv RepRapFirmware mot faktisk maskinvare. Test lokal Klipper/Moonraker med en kompatibel USB-MCU. |
+| Oppdateringer | Signert APT-arkiv er testet lokalt. Produksjonsnøkkel, offentlig publisering og oppgradering fra kanalen på faktiske amd64- og arm64-verter gjenstår. |
+| Fastvare | RepRapFirmware 3.5+ har en skrivebeskyttet testdriver over nettverk. Fysisk Duet-test, utskriftsstyring og USB-adapter gjenstår. Test lokal Klipper/Moonraker med en kompatibel USB-MCU. |
 | Minnekort | Avslutt førstegangsoppsett og test oppstart, Wi-Fi, USB og oppdatering på de Orange Pi-kortene som skal annonseres som støttet. Bruk separat testmedium ved strømbrudd- og recovery-test. |
 | Tillegg | Verifiser installasjon, avinstallering og feilflyt per støttet plattform. Oppdater OctoPrint-listen med testet plugin-versjon og funksjonsstøtte. |
 | Utgivelse | Kjør samlet regresjonstest for CC1 med CANVAS, simulert og fysisk USB der tilgjengelig, Android og oppdateringer. Før inn resultat og begrensninger før ny pakke- eller OS-utgivelse. |
+
+## Signert APT-arkiv og første RepRapFirmware-driver
+
+`scripts/build-apt.sh` bygger et signert arkiv for Debian 13 med amd64 og arm64. Testen brukte faktisk APT mot et lokalt HTTP-arkiv og en separat testnøkkel. Begge nedlastede pakker ble sammenlignet byte for byte. APT avviste både en ukjent nøkkel og en endret pakkeindeks. APT beholdt den installerte testversjonen som standardkandidat og valgte nyere pakke da testkanalen ble valgt eksplisitt. Produksjonsnøkkel og offentlig arkiv er ikke opprettet.
+
+RepRapFirmware 3.5+ kan velges manuelt i nettveiviseren, serverinnstillingene og Android. Driveren bruker egen HTTP-økt, fornyer økten ved utløp og leser utskriftsstatus, fremdrift, temperaturer og filer i `0:/gcodes`. Skriveoperasjoner er sperret i Centauri3D. Go-testene dekker øktfornyelse, avvisning av eldre IP-baserte økter, sideinndelt filliste og sperret jobbkontroll. Nettveiviser, status og filliste ble også testet mot simulert RepRapFirmware. Den signerte Android-testpakken ble bygd og verifisert. [Duet3D om HTTP-økter og objektmodellen](https://github.com/Duet3D/RepRapFirmware/wiki/HTTP-requests)

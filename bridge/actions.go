@@ -56,6 +56,9 @@ func (p *Printer) action(a Object) error {
 }
 
 func (p *Printer) applyAction(command string, s, a Object) error {
+	if p.Kind == "reprap" {
+		return errors.New("RepRapFirmware støtter foreløpig bare overvåking i Centauri3D")
+	}
 	state := str(s["state"])
 	caps := obj(s["caps"])
 	job := command == "start" || command == "pause" || command == "resume" || command == "cancel"

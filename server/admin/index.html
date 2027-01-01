@@ -84,10 +84,10 @@
 <div class="fields">
 <label>Visningsnavn<input name="name" value="{{.Name}}" required maxlength="100"></label>
 <label>Skriveradresse<input name="address" value="{{.Address}}" required maxlength="160"></label>
-<label>Skrivertype<select name="kind"><option value="cc1" {{if eq .Kind "cc1"}}selected{{end}}>Centauri Carbon 1</option><option value="moonraker" {{if eq .Kind "moonraker"}}selected{{end}}>Klipper / Moonraker</option><option value="octoprint" {{if eq .Kind "octoprint"}}selected{{end}}>OctoPrint</option><option value="marlin" {{if eq .Kind "marlin"}}selected{{end}}>Marlin USB</option></select></label>
+<label>Skrivertype<select name="kind"><option value="cc1" {{if eq .Kind "cc1"}}selected{{end}}>Centauri Carbon 1</option><option value="moonraker" {{if eq .Kind "moonraker"}}selected{{end}}>Klipper / Moonraker</option><option value="octoprint" {{if eq .Kind "octoprint"}}selected{{end}}>OctoPrint</option><option value="marlin" {{if eq .Kind "marlin"}}selected{{end}}>Marlin USB</option><option value="reprap" {{if eq .Kind "reprap"}}selected{{end}}>RepRapFirmware 3.5+ · nettverk (test)</option></select></label>
 <label>Kamerasti<input name="camera" value="{{.Camera}}" placeholder="/webcam/?action=stream" maxlength="200"></label>
 <label>Fingeravtrykk for USB-node<input name="fingerprint" value="{{.Fingerprint}}" maxlength="128"></label>
-<label>Ny API-nøkkel<input type="password" name="api_key" autocomplete="off" placeholder="Tomt felt beholder nøkkelen" maxlength="512"></label>
+<label>Ny API-nøkkel eller skriverpassord<input type="password" name="api_key" autocomplete="off" placeholder="Tomt felt beholder tilgangen" maxlength="512"></label>
 </div>
 <label class="tick"><input type="checkbox" name="clear_key"> Fjern lagret API-nøkkel</label>
 <div><button class="primary" name="action" value="edit">Lagre skriver</button></div>
@@ -119,9 +119,9 @@
 <div class="fields">
 <label>Skriveradresse<input name="address" placeholder="192.168.1.110" required maxlength="160"></label>
 <label>Navn<input name="name" placeholder="Valgfritt" maxlength="100"></label>
-<label>Skrivertype<select name="kind"><option value="auto">Oppdag automatisk</option><option value="cc1">Centauri Carbon 1</option><option value="moonraker">Klipper / Moonraker</option><option value="octoprint">OctoPrint</option><option value="marlin">Marlin USB</option></select></label>
+<label>Skrivertype<select name="kind"><option value="auto">Oppdag automatisk</option><option value="cc1">Centauri Carbon 1</option><option value="moonraker">Klipper / Moonraker</option><option value="octoprint">OctoPrint</option><option value="marlin">Marlin USB</option><option value="reprap">RepRapFirmware 3.5+ · nettverk (test)</option></select></label>
 <label>Fingeravtrykk for USB-node<input name="fingerprint" maxlength="128" placeholder="Ved Marlin USB på en annen server"></label>
-<label>API-nøkkel<input type="password" name="api_key" autocomplete="off" maxlength="512"></label>
+<label>API-nøkkel eller skriverpassord<input type="password" name="api_key" autocomplete="off" maxlength="512"></label>
 <label>Kamerasti<input name="camera" placeholder="/webcam/?action=stream" maxlength="200"></label>
 </div>
 <p class="muted">Hvis Moonraker kjører på denne serveren og krever API-nøkkel, bruk <code>http://127.0.0.1:7125</code> som skriveradresse.</p>

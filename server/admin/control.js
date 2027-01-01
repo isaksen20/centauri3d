@@ -342,6 +342,10 @@ function renderState() {
     get("cancel").disabled = pending || !caps.printControl || !["printing", "paused", "busy"].includes(status.state);
     get("upload").disabled = pending || !caps.upload || status.state !== "idle";
     get("start").disabled = pending || !selected || !caps.printControl || status.state !== "idle";
+    pause.hidden = caps.readOnly === true;
+    get("cancel").hidden = caps.readOnly === true;
+    get("upload").closest("label").hidden = caps.readOnly === true;
+    get("start").hidden = caps.readOnly === true;
     get("motion").hidden = !caps.motion;
     for (const button of document.querySelectorAll("#motion [data-axis]")) {
         const axis = button.dataset.axis;

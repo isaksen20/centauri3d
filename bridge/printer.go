@@ -33,6 +33,8 @@ func (p *Printer) snapshot() (Object, error) {
 		return p.moonStatus()
 	case "octoprint", "marlin":
 		return p.octoStatus()
+	case "reprap":
+		return p.reprapStatus()
 	}
 	return nil, errors.New("Ukjent skriver")
 }
@@ -484,6 +486,12 @@ func (p *Printer) files() ([]Object, error) {
 			if validFile(name) {
 				out = append(out, Object{"name": name, "size": v["size"]})
 			}
+		}
+	case "reprap":
+		var err error
+		out, err = p.reprapFiles()
+		if err != nil {
+			return nil, err
 		}
 	}
 	sort.Slice(out, func(i, j int) bool {

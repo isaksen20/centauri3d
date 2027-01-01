@@ -43,6 +43,7 @@ type Printer struct {
 	ccAttributesAt  time.Time
 	usbTransportMu  sync.Mutex
 	usbTransport    *http.Transport
+	reprap          reprapSession
 	ccCameraMu      sync.Mutex
 	ccCameraAddress string
 }
@@ -98,6 +99,10 @@ func validate(d Device) error {
 	}
 	switch d.Kind {
 	case "auto", "cc1", "moonraker", "octoprint":
+	case "reprap":
+		if d.Camera != "" {
+			return errors.New("Kamera er foreløpig utilgjengelig for RepRapFirmware")
+		}
 	case "marlin":
 		if d.Key == "" || d.Camera != "" {
 			return errors.New("Marlin USB krever en OctoPrint API-nøkkel")
@@ -187,7 +192,7 @@ func preparePrinter(d Device) (Device, error) {
 		d = found
 	}
 	if d.Name == "" {
-		d.Name = map[string]string{"cc1": "Centauri Carbon", "moonraker": "Klipper", "octoprint": "OctoPrint", "marlin": "Marlin USB"}[d.Kind]
+		d.Name = map[string]string{"cc1": "Centauri Carbon", "moonraker": "Klipper", "octoprint": "OctoPrint", "marlin": "Marlin USB", "reprap": "RepRapFirmware"}[d.Kind]
 	}
 	if d.Kind == "moonraker" {
 		u, _ := d.endpoint()
@@ -382,6 +387,9 @@ func (h *Hub) upload(ctx context.Context, id, name string, r io.Reader, requireI
 	p, err := h.get(id)
 	if err != nil {
 		return nil, err
+	}
+	if p.Kind == "reprap" {
+		return nil, errors.New("RepRapFirmware støtter foreløpig bare overvåking i Centauri3D")
 	}
 	if !validFile(name) || path.Base(name) != name {
 		return nil, errors.New("Velg en .gcode-, .gco- eller .g-fil")

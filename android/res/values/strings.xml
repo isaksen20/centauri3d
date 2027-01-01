@@ -589,6 +589,8 @@
     <string name="addon_waiting">Waiting for the printers to become idle.</string>
     <string name="addon_installing">Installing the update.</string>
     <string name="wizard_test_connection">Test connection</string>
+    <string name="reprap_beta">RepRapFirmware 3.5+ · network (test)</string>
+    <string name="printer_access_key">API key or printer password</string>
     <string name="disconnect_usb">Disconnect</string>
     <string name="octo_plugins">Plugins</string>
     <string name="octo_loading">Checking OctoPrint…</string>
