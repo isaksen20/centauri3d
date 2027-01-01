@@ -634,6 +634,16 @@
     <string name="profile_offset_hint">Valgfri forskyvning fra valgt hjørne eller sentrum. Positiv X går mot høyre og positiv Y bakover.</string>
     <string name="profile_offset_reset">Nullstill forskyvning</string>
     <string name="profile_offset_error">Skriv inn en verdi mellom −3000 og 3000 mm.</string>
+    <string name="profile_limits">Akse- og temperaturgrenser</string>
+    <string name="profile_limits_hint">Valgfrie referanseverdier fra skriverens spesifikasjoner. Oppgi begge verdiene for en akse. Skriverens fastvare håndhever grensene for bevegelse og temperatur.</string>
+    <string name="profile_axis_min">Minimum %1$s (mm)</string>
+    <string name="profile_axis_max">Maksimum %1$s (mm)</string>
+    <string name="profile_nozzle_max">Maks. dysetemperatur (°C)</string>
+    <string name="profile_bed_max">Maks. platetemperatur (°C)</string>
+    <string name="profile_chamber_max">Maks. kammertemperatur (°C)</string>
+    <string name="profile_axis_error">Oppgi begge grensene mellom −10000 og 10000 mm. Minimum må være lavere enn maksimum.</string>
+    <string name="profile_temperature_error">Skriv inn en temperatur mellom 1 og 1000 °C.</string>
+    <string name="profile_limits_update_server">Serveren lagret grunnopplysningene. Oppdater Centauri3D-serveren for å lagre referansegrensene.</string>
     <string name="profile_corner">Hjørne</string>
     <string name="profile_center">Sentrum</string>
     <string name="profile_kinematics">Kinematikk</string>

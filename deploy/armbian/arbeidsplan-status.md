@@ -138,7 +138,7 @@ Rundt 75–80 % er et grovt anslag basert på leveransene og akseptansetestene i
 | Web, kamera og strøm | Opplastingsfremdrift, fullskjerm, sentral kamerajustering og strømstyring finnes. |
 | OTA og migrering | Signerte pakker, kø, aktivering og tilbakeføring er implementert. Pi-oppdatering 0.3.31 er testet fysisk. Bred migrasjons- og avbruddstest samt APT-kanal gjenstår. |
 | Varsler og oppdatering | Web og Android kan starte oppdatering på hovedserver og godkjente noder. Bjellen viser også tilleggsoppdateringer. |
-| Skriverveiviser og USB | Veiviser, tilkoblingstest og valgfritt profilsteg i web og Android. Marlin via OctoPrint er testet på fysisk Pi. Egen RepRapFirmware-adapter og resterende felter for akse- og temperaturgrenser gjenstår. |
+| Skriverveiviser og USB | Veiviser, tilkoblingstest og valgfri profil med akse- og temperaturgrenser i web og Android. Marlin via OctoPrint er testet på fysisk Pi. Egen RepRapFirmware-adapter gjenstår. |
 | Klipper | Støtte for nettverk og lokal Moonraker. Fysisk Klipper over USB gjenstår. |
 | Tillegg | Katalog, installasjonsveiledning og styrte oppdateringer fra GUI og Android. Samlet installasjon og avinstallering gjenstår. |
 | OctoPrint-plugins og terminal | Terminal med separat Linux-pålogging og SSH-snarvei. Pluginmatrise og bredere integrasjon gjenstår. |
@@ -236,3 +236,21 @@ Førstegangsoppsettet fra minnekort leser `API_PORT` og `HTTPS_ADDRESS`. De samm
 Etter registrering i skriverveiviseren åpnes den samme profilredigeringen som for en eksisterende skriver. I Android skjer dette også etter godkjent USB-paring. Nettveiviseren beholder skjermmodusen gjennom USB-godkjenning og når brukeren fortsetter etter profilen. **Sett opp senere** beholder skriveren i listen og går videre. Forslag må fremdeles godkjennes i skjemaet før lagring. Profilendringer krever at skriveren svarer med ledig status.
 
 `go test ./...` og `go vet ./bridge ./server` bestod. Nettflyten ble testet med simulert Moonraker og USB-node, inkludert retur til berøringsgrensesnittet, lagring, hopp over og gjentatt avlesning av en godkjent USB-paring. Android-emulatoren bekreftet registrering av Moonraker og overgang til skriveroversikten etter **Sett opp senere**. Den signerte test-APK-en ble bygd og verifisert.
+
+## Akse- og temperaturgrenser
+
+Skriverprofilen kan lagre minimum og maksimum for hver akse samt makstemperatur for dyse, plate og kammer. De valgfrie feltene vises under **Akse- og temperaturgrenser**. Verdiene er referanser for brukeren. Fastvaren håndhever grensene, og eksisterende profiler kan åpnes med tomme felt. Ny server beholder de lagrede grensene når en eldre klient redigerer grunnopplysningene i profilen.
+
+Klipper via Moonraker kan foreslå aksegrenser for kartesisk og CoreXY og temperaturgrenser for dyse og plate når verdiene finnes i aktiv konfigurasjon. Kammergrense kan fylles ut manuelt. For skrivere med flere dyser foreslås en felles temperaturgrense bare når alle dysene oppgir samme grense. Brukeren godkjenner og kontrollerer forslaget før lagring. [Moonraker](https://moonraker.readthedocs.io/en/latest/printer_objects/#toolhead) · [Klipper](https://www.klipper3d.org/Config_Reference.html#extruder)
+
+`go test ./...` og `go vet ./bridge ./server` bestod. Firefox med simulert Moonraker bekreftet at forslaget krever godkjenning, at et ufullstendig aksepar avvises og at null, negative verdier og manuelt registrert kammergrense overlever lagring. Android-emulatoren viste de lagrede X-grensene i det utvidede profilskjemaet. Den signerte Android-testpakken ble bygd og verifisert.
+
+## Gjenstående før ferdigmelding
+
+| Arbeid | Gjenstående akseptanse |
+|---|---|
+| Oppdateringer | Bygg og test en signert APT-kanal. Kjør installasjon, oppgradering og avbrudd med de faktiske amd64- og arm64-pakkene. |
+| Fastvare | Implementer og prøv RepRapFirmware mot faktisk maskinvare. Test lokal Klipper/Moonraker med en kompatibel USB-MCU. |
+| Minnekort | Avslutt førstegangsoppsett og test oppstart, Wi-Fi, USB og oppdatering på de Orange Pi-kortene som skal annonseres som støttet. Bruk separat testmedium ved strømbrudd- og recovery-test. |
+| Tillegg | Verifiser installasjon, avinstallering og feilflyt per støttet plattform. Oppdater OctoPrint-listen med testet plugin-versjon og funksjonsstøtte. |
+| Utgivelse | Kjør samlet regresjonstest for CC1 med CANVAS, simulert og fysisk USB der tilgjengelig, Android og oppdateringer. Før inn resultat og begrensninger før ny pakke- eller OS-utgivelse. |

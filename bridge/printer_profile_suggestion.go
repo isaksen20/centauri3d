@@ -90,6 +90,7 @@ func addProfileNozzle(fields Object, nozzle float64) {
 
 func moonProfileSuggestion(status Object) Object {
 	fields := Object{}
+	limits := map[string]float64{}
 	settings := obj(obj(status["configfile"])["settings"])
 	kinematics := str(obj(settings["printer"])["kinematics"])
 	switch kinematics {
@@ -98,9 +99,13 @@ func moonProfileSuggestion(status Object) Object {
 		minimum, maximum := arr(toolhead["axis_minimum"]), arr(toolhead["axis_maximum"])
 		if len(minimum) >= 3 && len(maximum) >= 3 {
 			size := [3]float64{}
-			for i := range size {
+			for i, axis := range []string{"x", "y", "z"} {
 				if numeric(minimum[i]) && numeric(maximum[i]) {
-					size[i] = num(maximum[i]) - num(minimum[i])
+					low, high := num(minimum[i]), num(maximum[i])
+					size[i] = high - low
+					if math.Abs(low) <= 10000 && math.Abs(high) <= 10000 && low < high {
+						limits[axis+"_min"], limits[axis+"_max"] = low, high
+					}
 				}
 			}
 			addProfileVolume(fields, size[0], size[1], size[2])
@@ -111,11 +116,16 @@ func moonProfileSuggestion(status Object) Object {
 	}
 	if exists(settings, "heater_bed") {
 		fields["heated_bed"] = true
+		if maximum := num(obj(settings["heater_bed"])["max_temp"]); validProfileTemperature(maximum) {
+			limits["bed_max"] = maximum
+		}
 	}
 	// A single size can describe the profile only if all tool nozzles agree.
 	extruders := 0
 	nozzle := num(obj(settings["extruder"])["nozzle_diameter"])
+	maximum := num(obj(settings["extruder"])["max_temp"])
 	sameNozzle := true
+	sameTemperature := true
 	for name, section := range settings {
 		if name != "extruder" {
 			suffix, ok := strings.CutPrefix(name, "extruder")
@@ -126,12 +136,19 @@ func moonProfileSuggestion(status Object) Object {
 		}
 		extruders++
 		sameNozzle = sameNozzle && num(obj(section)["nozzle_diameter"]) == nozzle
+		sameTemperature = sameTemperature && num(obj(section)["max_temp"]) == maximum
 	}
 	if extruders > 0 && extruders <= 16 {
 		fields["extruders"] = extruders
 		if sameNozzle {
 			addProfileNozzle(fields, nozzle)
 		}
+		if sameTemperature && validProfileTemperature(maximum) {
+			limits["nozzle_max"] = maximum
+		}
+	}
+	if len(limits) != 0 {
+		fields["limits"] = limits
 	}
 	return fields
 }

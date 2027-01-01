@@ -635,6 +635,16 @@
     <string name="profile_offset_hint">Optional offset from the selected corner or center. Positive X moves right and positive Y moves toward the back.</string>
     <string name="profile_offset_reset">Reset origin offset</string>
     <string name="profile_offset_error">Enter a value between −3000 and 3000 mm.</string>
+    <string name="profile_limits">Axis and temperature limits</string>
+    <string name="profile_limits_hint">Optional reference values from the printer specifications. Enter both bounds for each axis. The firmware enforces movement and temperature limits.</string>
+    <string name="profile_axis_min">%1$s minimum (mm)</string>
+    <string name="profile_axis_max">%1$s maximum (mm)</string>
+    <string name="profile_nozzle_max">Maximum nozzle temperature (°C)</string>
+    <string name="profile_bed_max">Maximum bed temperature (°C)</string>
+    <string name="profile_chamber_max">Maximum chamber temperature (°C)</string>
+    <string name="profile_axis_error">Enter both bounds between −10000 and 10000 mm, with the minimum below the maximum.</string>
+    <string name="profile_temperature_error">Enter a temperature between 1 and 1000 °C.</string>
+    <string name="profile_limits_update_server">The server saved the basic profile. Update Centauri3D Server to save the reference limits.</string>
     <string name="profile_corner">Corner</string>
     <string name="profile_center">Center</string>
     <string name="profile_kinematics">Kinematics</string>

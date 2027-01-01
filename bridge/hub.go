@@ -123,10 +123,7 @@ func validate(d Device) error {
 }
 func public(d Device) Device {
 	d.Key = ""
-	if d.Profile != nil {
-		profile := *d.Profile
-		d.Profile = &profile
-	}
+	d.Profile = copyPrinterProfile(d.Profile)
 	return d
 }
 

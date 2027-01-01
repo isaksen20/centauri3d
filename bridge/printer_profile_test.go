@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -34,14 +35,18 @@ func TestPrinterProfileRoundTripAndIdleGuard(t *testing.T) {
 	if hub.List()[0].Profile != nil {
 		t.Fatal("legacy printer should have no profile")
 	}
-	args := []byte(`{"profile":{"x":220,"y":220,"z":250,"shape":"circle","origin":"center","origin_x":-115.5,"origin_y":2.25,"extruders":1,"nozzle":0.4}}`)
+	args := []byte(`{"profile":{"x":220,"y":220,"z":250,"shape":"circle","origin":"center","origin_x":-115.5,"origin_y":2.25,"extruders":1,"nozzle":0.4,"limits":{"x_min":-110,"x_max":110,"z_min":0,"z_max":250,"nozzle_max":285}}}`)
 	result, err := hub.Call("printer_profile", "one", args)
 	if err != nil || result.(Device).Key != "" || result.(Device).Profile.X != 220 {
 		t.Fatalf("saving profile: %v, %v", result, err)
 	}
 	state = "paused"
 	if _, err := hub.Call("printer_profile", "one", args); err != nil {
-		t.Fatalf("unchanged offset should not require an idle printer: %v", err)
+		t.Fatalf("unchanged profile should not require an idle printer: %v", err)
+	}
+	changed := strings.Replace(string(args), `"nozzle_max":285`, `"nozzle_max":290`, 1)
+	if _, err := hub.Call("printer_profile", "one", []byte(changed)); err == nil {
+		t.Fatal("paused job allowed a temperature reference change")
 	}
 	if _, err := hub.Call("printer_profile", "one", []byte(`{"profile":null}`)); err == nil {
 		t.Fatal("paused job allowed a profile change")
@@ -58,13 +63,43 @@ func TestPrinterProfileRoundTripAndIdleGuard(t *testing.T) {
 		t.Fatalf("offsets did not survive rename and reload: %+v", got)
 	}
 	returned := again.List()[0]
+	if value, present := returned.Profile.Limits["z_min"]; !present || value != 0 || returned.Profile.Limits["nozzle_max"] != 285 {
+		t.Fatalf("limits did not survive rename and reload: %+v", returned.Profile.Limits)
+	}
 	returned.Profile.X = 91
-	if again.List()[0].Profile.X != 220 {
+	returned.Profile.Limits["nozzle_max"] = 100
+	if current := again.List()[0].Profile; current.X != 220 || current.Limits["nozzle_max"] != 285 {
 		t.Fatal("client must not be able to modify stored profile")
 	}
 	state = "standby"
+	legacy := []byte(`{"profile":{"model":"Updated by an older client","x":220,"y":220,"z":250,"shape":"circle","origin":"center","extruders":1,"nozzle":0.4}}`)
+	if result, err := again.Call("printer_profile", "one", legacy); err != nil || result.(Device).Profile.Limits["nozzle_max"] != 285 {
+		t.Fatalf("legacy edit lost reference limits: %v, %v", result, err)
+	}
+	cleared := strings.Replace(string(legacy), `"nozzle":0.4`, `"nozzle":0.4,"limits":{}`, 1)
+	if result, err := again.Call("printer_profile", "one", []byte(cleared)); err != nil || len(result.(Device).Profile.Limits) != 0 {
+		t.Fatalf("explicit empty limits did not clear saved references: %v, %v", result, err)
+	}
 	if _, err := again.Call("printer_profile", "one", []byte(`{"profile":null}`)); err != nil || again.List()[0].Profile != nil {
 		t.Fatalf("remove profile: %v", err)
+	}
+}
+
+func TestValidatePrinterProfileLimits(t *testing.T) {
+	p := PrinterProfile{X: 220, Y: 220, Z: 240, Shape: "rectangle", Origin: "corner", Nozzle: 0.4, Extruders: 1}
+	for _, invalid := range []map[string]float64{
+		{"x_min": 0}, {"y_max": 250}, {"z_min": 1, "z_max": 0}, {"z_min": 0, "z_max": 0},
+		{"x_min": -10001, "x_max": 100}, {"y_min": math.NaN(), "y_max": 100},
+		{"nozzle_max": 0}, {"bed_max": math.Inf(1)}, {"chamber_max": 1001}, {"unknown": 1},
+	} {
+		p.Limits = invalid
+		if validateProfile(p) == nil {
+			t.Errorf("invalid limits accepted: %v", invalid)
+		}
+	}
+	p.Limits = map[string]float64{"x_min": -30, "x_max": 0, "chamber_max": 85.5}
+	if err := validateProfile(p); err != nil {
+		t.Fatal(err)
 	}
 }
 

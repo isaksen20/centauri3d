@@ -1,6 +1,8 @@
 "use strict";
 
 const form = document.getElementById("printer-profile");
+const limits = document.getElementById("profile-limits");
+const limitFields = Array.from(limits.querySelectorAll("input"));
 const preview = document.querySelector(".profile-preview");
 const diagram = preview.querySelector(".profile-diagram");
 const plate = preview.querySelector(".profile-plate");
@@ -39,6 +41,7 @@ function showPlate() {
 }
 
 form.addEventListener("input", showPlate);
+limits.addEventListener("invalid", () => { limits.open = true; }, true);
 document.getElementById("profile-reset-offset").addEventListener("click", () => {
     form.elements.origin_x.value = "";
     form.elements.origin_y.value = "";
@@ -88,6 +91,13 @@ useSuggestion.addEventListener("click", () => {
         const field = form.elements[key];
         if (field.type === "checkbox") field.checked = suggestion[key];
         else field.value = suggestion[key];
+    }
+    for (const field of limitFields) {
+        const key = field.name.slice("limit_".length);
+        if (suggestion.limits && Object.hasOwn(suggestion.limits, key)) {
+            field.value = suggestion.limits[key];
+            limits.open = true;
+        }
     }
     useSuggestion.hidden = true;
     showPlate();

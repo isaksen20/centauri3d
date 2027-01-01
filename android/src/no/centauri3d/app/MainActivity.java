@@ -1647,6 +1647,25 @@ public final class MainActivity extends Activity {
         chamber.setChecked(profile.optBoolean("heated_chamber"));
         section.addView(bed);
         section.addView(chamber);
+        JSONObject savedLimits=profile.optJSONObject("limits");
+        String[] limitKeys={"x_min","x_max","y_min","y_max","z_min","z_max","nozzle_max","bed_max","chamber_max"};
+        int[] temperatureLabels={R.string.profile_nozzle_max,R.string.profile_bed_max,R.string.profile_chamber_max};
+        EditText[] limitFields=new EditText[limitKeys.length];
+        LinearLayout limitPanel=column();
+        full(section,getString(R.string.profile_limits),false,() ->
+                limitPanel.setVisibility(limitPanel.getVisibility()==View.VISIBLE?View.GONE:View.VISIBLE));
+        section.addView(limitPanel);
+        limitPanel.setVisibility(View.GONE);
+        paragraph(limitPanel,getString(R.string.profile_limits_hint));
+        for (int i=0;i<axes.length;i++) {
+            String axis=axes[i].toUpperCase(Locale.ROOT);
+            limitFields[i*2]=profileLimit(limitPanel,getString(R.string.profile_axis_min,axis),savedLimits,limitKeys[i*2]);
+            limitFields[i*2+1]=profileLimit(limitPanel,getString(R.string.profile_axis_max,axis),savedLimits,limitKeys[i*2+1]);
+        }
+        for (int i=0;i<temperatureLabels.length;i++) {
+            int index=axes.length*2+i;
+            limitFields[index]=profileLimit(limitPanel,getString(temperatureLabels[i]),savedLimits,limitKeys[index]);
+        }
         PrinterPlatePreview plate=new PrinterPlatePreview(this,GREEN);
         section.addView(plate,new LinearLayout.LayoutParams(-1,dp(144)));
         TextView volume=text("",13,MUTED,false);
@@ -1704,6 +1723,13 @@ public final class MainActivity extends Activity {
                                     if (fields.has("nozzle")) nozzle.setText(fields.optString("nozzle"));
                                     if (fields.has("heated_bed")) bed.setChecked(fields.optBoolean("heated_bed"));
                                     if (fields.has("heated_chamber")) chamber.setChecked(fields.optBoolean("heated_chamber"));
+                                    JSONObject suggestedLimits=fields.optJSONObject("limits");
+                                    if (suggestedLimits!=null) {
+                                        for (int i=0;i<limitKeys.length;i++) {
+                                            if (suggestedLimits.has(limitKeys[i])) limitFields[i].setText(suggestedLimits.optString(limitKeys[i]));
+                                        }
+                                        limitPanel.setVisibility(View.VISIBLE);
+                                    }
                                     sourceLabel.setText(suggested);
                                     sourceLabel.setVisibility(View.VISIBLE);
                                     preview.run();
@@ -1718,14 +1744,49 @@ public final class MainActivity extends Activity {
                     return;
                 }
             }
+            ArrayList<Object> limits=new ArrayList<>();
+            for (int i=0;i<axes.length;i++) {
+                EditText low=limitFields[i*2], high=limitFields[i*2+1];
+                boolean hasLow=!value(low).isEmpty(), hasHigh=!value(high).isEmpty();
+                if (!hasLow && !hasHigh) continue;
+                double min=profileOffsetValue(low), max=profileOffsetValue(high);
+                if (!hasLow || !hasHigh || !(Math.abs(min)<=10000 && Math.abs(max)<=10000 && min<max)) {
+                    limitPanel.setVisibility(View.VISIBLE);
+                    EditText invalid=hasLow?high:low;
+                    invalid.setError(getString(R.string.profile_axis_error));
+                    invalid.requestFocus();
+                    return;
+                }
+                limits.add(limitKeys[i*2]);
+                limits.add(min);
+                limits.add(limitKeys[i*2+1]);
+                limits.add(max);
+            }
+            for (int i=axes.length*2;i<limitKeys.length;i++) {
+                EditText field=limitFields[i];
+                if (value(field).isEmpty()) continue;
+                double maximum=profileOffsetValue(field);
+                if (!(maximum>=1 && maximum<=1000)) {
+                    limitPanel.setVisibility(View.VISIBLE);
+                    field.setError(getString(R.string.profile_temperature_error));
+                    field.requestFocus();
+                    return;
+                }
+                limits.add(limitKeys[i]);
+                limits.add(maximum);
+            }
             JSONObject draft=json("model",value(model),"x",profileDecimal(sizes[0]),"y",profileDecimal(sizes[1]),
                     "z",profileDecimal(sizes[2]),"shape",shapes[shape.getSelectedItemPosition()],
                     "origin",origins[origin.getSelectedItemPosition()],"kinematics",kinematics[mechanics.getSelectedItemPosition()],
                     "origin_x",profileOffsetValue(offsetX),"origin_y",profileOffsetValue(offsetY),
                     "extruders",(int)profileDecimal(extruders),"nozzle",profileDecimal(nozzle),
-                    "heated_bed",bed.isChecked(),"heated_chamber",chamber.isChecked());
-            operation(getString(R.string.lagre),() -> call(mode,"printer_profile",id,json("profile",draft)),reply -> {
-                if (setup) select(new JSONObject(reply));
+                    "heated_bed",bed.isChecked(),"heated_chamber",chamber.isChecked(),"limits",json(limits.toArray()));
+            operation(getString(R.string.lagre),() -> new JSONObject(call(mode,"printer_profile",id,json("profile",draft))),reply -> {
+                if (!limits.isEmpty() && reply.getJSONObject("profile").optJSONObject("limits")==null) {
+                    showError(getString(R.string.profile_limits_update_server));
+                    return;
+                }
+                if (setup) select(reply);
                 else showPrinters();
             });
         });
@@ -1765,7 +1826,11 @@ public final class MainActivity extends Activity {
     }
 
     private EditText profileOffset(LinearLayout form,int label,JSONObject profile,String key) {
-        EditText field=input(form,getString(label),"",profile.optString(key),false);
+        return profileLimit(form,getString(label),profile,key);
+    }
+
+    private EditText profileLimit(LinearLayout form,String label,JSONObject profile,String key) {
+        EditText field=input(form,label,"",profile==null?"":profile.optString(key),false);
         field.setKeyListener(android.text.method.DigitsKeyListener.getInstance("0123456789-.,"));
         field.setRawInputType(InputType.TYPE_CLASS_NUMBER|InputType.TYPE_NUMBER_FLAG_DECIMAL|InputType.TYPE_NUMBER_FLAG_SIGNED);
         return field;

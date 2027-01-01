@@ -2,7 +2,9 @@ package bridge
 
 import (
 	"errors"
+	"maps"
 	"math"
+	"reflect"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -11,19 +13,20 @@ import (
 // PrinterProfile describes the build volume. Drivers continue to use the
 // printer's own settings and limits for movement, heating and jobs.
 type PrinterProfile struct {
-	Model      string  `json:"model,omitempty"`
-	X          float64 `json:"x"`
-	Y          float64 `json:"y"`
-	Z          float64 `json:"z"`
-	Shape      string  `json:"shape"`
-	Origin     string  `json:"origin"`
-	OriginX    float64 `json:"origin_x,omitempty"`
-	OriginY    float64 `json:"origin_y,omitempty"`
-	Kinematics string  `json:"kinematics,omitempty"`
-	Extruders  int     `json:"extruders"`
-	Nozzle     float64 `json:"nozzle"`
-	HeatedBed  bool    `json:"heated_bed"`
-	Chamber    bool    `json:"heated_chamber"`
+	Model      string             `json:"model,omitempty"`
+	X          float64            `json:"x"`
+	Y          float64            `json:"y"`
+	Z          float64            `json:"z"`
+	Shape      string             `json:"shape"`
+	Origin     string             `json:"origin"`
+	OriginX    float64            `json:"origin_x,omitempty"`
+	OriginY    float64            `json:"origin_y,omitempty"`
+	Kinematics string             `json:"kinematics,omitempty"`
+	Extruders  int                `json:"extruders"`
+	Nozzle     float64            `json:"nozzle"`
+	HeatedBed  bool               `json:"heated_bed"`
+	Chamber    bool               `json:"heated_chamber"`
+	Limits     map[string]float64 `json:"limits,omitempty"`
 }
 
 func validateProfile(profile PrinterProfile) error {
@@ -63,7 +66,45 @@ func validateProfile(profile PrinterProfile) error {
 	if !validProfileModel(profile.Model) {
 		return errors.New("Modellnavnet kan ha inntil 100 tegn")
 	}
+	for key, value := range profile.Limits {
+		switch key {
+		case "x_min", "x_max", "y_min", "y_max", "z_min", "z_max":
+			if !(math.Abs(value) <= 10000) {
+				return errors.New("Aksegrensene må være mellom −10000 og 10000 mm")
+			}
+		case "nozzle_max", "bed_max", "chamber_max":
+			if !validProfileTemperature(value) {
+				return errors.New("Temperaturgrensene må være mellom 1 og 1000 °C")
+			}
+		default:
+			return errors.New("Ukjent grense i skriverprofilen")
+		}
+	}
+	for _, axis := range []string{"x", "y", "z"} {
+		minimum, hasMin := profile.Limits[axis+"_min"]
+		maximum, hasMax := profile.Limits[axis+"_max"]
+		if (hasMin || hasMax) && (!hasMin || !hasMax || maximum <= minimum) {
+			return errors.New("Oppgi både minimum og maksimum for hver akse. Maksimum må være større enn minimum")
+		}
+	}
 	return nil
+}
+
+func validProfileTemperature(value float64) bool {
+	return value >= 1 && value <= 1000
+}
+
+func copyPrinterProfile(profile *PrinterProfile) *PrinterProfile {
+	if profile == nil {
+		return nil
+	}
+	next := *profile
+	if len(profile.Limits) == 0 {
+		next.Limits = nil
+	} else {
+		next.Limits = maps.Clone(profile.Limits)
+	}
+	return &next
 }
 
 func validProfileModel(model string) bool {
@@ -73,13 +114,16 @@ func validProfileModel(model string) bool {
 // UpdateProfile checks the live print state under the same lock as printer
 // commands before replacing the saved profile of this printer.
 func (h *Hub) UpdateProfile(id string, profile *PrinterProfile) (Device, error) {
+	// Clients built before limits were introduced omit the field. An explicit
+	// empty object clears it, while removing the whole profile still removes all fields.
+	keepLimits := profile != nil && profile.Limits == nil
 	if profile != nil {
-		next := *profile
+		next := copyPrinterProfile(profile)
 		next.Model = strings.TrimSpace(next.Model)
-		if err := validateProfile(next); err != nil {
+		if err := validateProfile(*next); err != nil {
 			return Device{}, err
 		}
-		profile = &next
+		profile = next
 	}
 	current, err := h.get(id)
 	if err != nil {
@@ -87,7 +131,10 @@ func (h *Hub) UpdateProfile(id string, profile *PrinterProfile) (Device, error) 
 	}
 	current.Lock()
 	d := current.Device
-	if (d.Profile == nil && profile == nil) || (d.Profile != nil && profile != nil && *d.Profile == *profile) {
+	if keepLimits && d.Profile != nil {
+		profile.Limits = maps.Clone(d.Profile.Limits)
+	}
+	if reflect.DeepEqual(d.Profile, profile) {
 		current.unlockPrinter()
 		return public(d), nil
 	}

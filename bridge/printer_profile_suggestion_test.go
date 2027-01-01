@@ -14,7 +14,7 @@ func TestProfileSuggestionUsesMoonrakerWithoutSaving(t *testing.T) {
 		}
 		return 200, `{"result":{"status":{
 		  "toolhead":{"axis_minimum":[-2,0,0,0],"axis_maximum":[250,215,260,0]},
-		  "configfile":{"settings":{"printer":{"kinematics":"corexy"},"extruder":{"nozzle_diameter":0.4},"heater_bed":{}}}
+		  "configfile":{"settings":{"printer":{"kinematics":"corexy"},"extruder":{"nozzle_diameter":0.4,"max_temp":300},"heater_bed":{"max_temp":120}}}
 		}}}`
 	})
 	hub, _ := NewHub("")
@@ -28,6 +28,14 @@ func TestProfileSuggestionUsesMoonrakerWithoutSaving(t *testing.T) {
 		suggestion.Fields["heated_bed"] != true || suggestion.Fields["origin"] != nil || hub.List()[0].Profile != nil {
 		t.Fatalf("invalid or persisted suggestion: %+v", suggestion)
 	}
+	limits, ok := suggestion.Fields["limits"].(map[string]float64)
+	if zero, present := limits["z_min"]; !ok || !present || zero != 0 ||
+		limits["x_min"] != -2 || limits["x_max"] != 250 || limits["nozzle_max"] != 300 || limits["bed_max"] != 120 {
+		t.Fatalf("wrong Moonraker reference limits: %+v", limits)
+	}
+	if _, present := limits["chamber_max"]; present {
+		t.Fatal("suggestion guessed a chamber heater")
+	}
 }
 
 func TestMoonProfileSuggestionDoesNotGuessDimensionsOrNozzle(t *testing.T) {
@@ -35,13 +43,20 @@ func TestMoonProfileSuggestionDoesNotGuessDimensionsOrNozzle(t *testing.T) {
 	if err := json.Unmarshal([]byte(`{
 	  "toolhead":{"axis_minimum":[-20,0,0],"axis_maximum":[null,200,240]},
 	  "configfile":{"settings":{"printer":{"kinematics":"cartesian"},
-	      "extruder":{"nozzle_diameter":0.4},"extruder1":{"nozzle_diameter":0.6}}}
+	      "extruder":{"nozzle_diameter":0.4,"max_temp":300},"extruder1":{"nozzle_diameter":0.6,"max_temp":270}}}
 	}`), &status); err != nil {
 		t.Fatal(err)
 	}
 	fields := moonProfileSuggestion(status)
 	if fields["x"] != nil || fields["nozzle"] != nil || fields["extruders"] != 2 {
 		t.Fatalf("unexpected incomplete profile: %v", fields)
+	}
+	limits := fields["limits"].(map[string]float64)
+	if _, present := limits["x_min"]; present {
+		t.Fatal("suggestion accepted incomplete X range")
+	}
+	if _, present := limits["nozzle_max"]; present {
+		t.Fatal("suggestion merged different nozzle limits")
 	}
 }
 

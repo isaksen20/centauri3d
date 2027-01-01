@@ -53,6 +53,21 @@
 </fieldset>
 <label class="tick"><input type="checkbox" name="heated_bed" {{if .Values.Get "heated_bed"}}checked{{end}}> Oppvarmet byggeplate</label>
 <label class="tick"><input type="checkbox" name="heated_chamber" {{if .Values.Get "heated_chamber"}}checked{{end}}> Oppvarmet kammer</label>
+<details id="profile-limits" {{if .Error}}open{{end}}>
+<summary>Akse- og temperaturgrenser</summary>
+<p class="muted">Valgfrie referanseverdier fra skriverens spesifikasjoner. Oppgi begge verdiene for en akse. Skriverens fastvare håndhever grensene for bevegelse og temperatur.</p>
+<div class="fields">
+<label>Minimum X (mm)<input name="limit_x_min" value="{{.Values.Get "limit_x_min"}}" type="number" min="-10000" max="10000" step="any"></label>
+<label>Maksimum X (mm)<input name="limit_x_max" value="{{.Values.Get "limit_x_max"}}" type="number" min="-10000" max="10000" step="any"></label>
+<label>Minimum Y (mm)<input name="limit_y_min" value="{{.Values.Get "limit_y_min"}}" type="number" min="-10000" max="10000" step="any"></label>
+<label>Maksimum Y (mm)<input name="limit_y_max" value="{{.Values.Get "limit_y_max"}}" type="number" min="-10000" max="10000" step="any"></label>
+<label>Minimum Z (mm)<input name="limit_z_min" value="{{.Values.Get "limit_z_min"}}" type="number" min="-10000" max="10000" step="any"></label>
+<label>Maksimum Z (mm)<input name="limit_z_max" value="{{.Values.Get "limit_z_max"}}" type="number" min="-10000" max="10000" step="any"></label>
+<label>Maks. dysetemperatur (°C)<input name="limit_nozzle_max" value="{{.Values.Get "limit_nozzle_max"}}" type="number" min="1" max="1000" step="any"></label>
+<label>Maks. platetemperatur (°C)<input name="limit_bed_max" value="{{.Values.Get "limit_bed_max"}}" type="number" min="1" max="1000" step="any"></label>
+<label>Maks. kammertemperatur (°C)<input name="limit_chamber_max" value="{{.Values.Get "limit_chamber_max"}}" type="number" min="1" max="1000" step="any"></label>
+</div>
+</details>
 <figure class="profile-preview" hidden>
 <div class="profile-diagram" aria-hidden="true"><div class="profile-plate"></div><span class="profile-zero"></span></div>
 <figcaption></figcaption>
