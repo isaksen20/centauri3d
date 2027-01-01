@@ -24,6 +24,7 @@ gh release download "$tag" --repo "$repo" --dir "$work/assets" \
 go run ./scripts/verify-apt-assets.go "$work/assets" "$version"
 sh scripts/build-apt.sh "$work/staged" "$CENTAURI_APT_ARCHIVE_FINGERPRINT" \
     "$work/assets/centauri3d_${version}_amd64.deb" "$work/assets/centauri3d_${version}_arm64.deb"
+cmp deploy/apt/centauri3d-archive-keyring.gpg "$work/staged/centauri3d-archive-keyring.gpg"
 
 pages="$work/pages"
 remote_head=$(git_github ls-remote --heads "$remote" "refs/heads/$branch")
@@ -51,13 +52,7 @@ mkdir -p "$pages/apt"
 cp -a "$work/staged/." "$pages/apt/"
 printf '%s\n' "$version" > "$pages/apt/version"
 touch "$pages/.nojekyll"
-cat > "$pages/apt/centauri3d.sources" <<EOF
-Types: deb
-URIs: $public/
-Suites: centauri3d-trixie
-Components: main
-Signed-By: /etc/apt/keyrings/centauri3d-archive-keyring.gpg
-EOF
+cp deploy/apt/centauri3d.sources "$pages/apt/centauri3d.sources"
 fingerprint=$(printf '%s' "$CENTAURI_APT_ARCHIVE_FINGERPRINT" | tr '[:lower:]' '[:upper:]')
 cat > "$pages/index.html" <<EOF
 <!doctype html>

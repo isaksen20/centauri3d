@@ -182,6 +182,8 @@ Protokollreferanser: [CC1 SDCP](https://docs.opencentauri.cc/software/api/), [Mo
 
 Ved publisering bygges både APK-en og Debian-pakkene med de eksisterende byggeskriptene. Kjør deretter `scripts/publish-release.sh /sti/til/utgivelsesnotater.md` på byggemaskinen med GitHub-tilgang. Publiseringen kontrollerer APK-signaturen og Debian-pakkene, laster opp artefaktene og oppdaterer release.json etter verifisering.
 
+GitHub Actions bygger og tester Debian-pakkene på amd64 og arm64. Testene dekker nyinstallasjon og migrering fra 0.3.45 i isolerte Debian 13-miljøer. Testpakkene ligger ved arbeidsflytkjøringen. Offentlige pakker signeres og publiseres separat med utgivelsesskriptet.
+
 ### Signert APT-kanal for Debian 13
 
 Den [offentlige APT-kanalen](https://isaksen20.github.io/centauri3d-releases/) leverer Centauri3D for amd64 og arm64. Hent den offentlige nøkkelen og kildedefinisjonen.

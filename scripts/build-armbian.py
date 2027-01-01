@@ -12,6 +12,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 OVERLAY = ROOT / "deploy/armbian"
+APT_FILES = ROOT / "deploy/apt"
 UNIT = "centauri3d-image-setup.service"
 CHUNK_SIZE = 4 * 1024 * 1024
 
@@ -89,7 +90,9 @@ def packages_for(partition, package, version, work, control, usb):
         "apt-get", "-o", "APT::Architecture=arm64", "-o", f"Dir::State::status={status}",
         "--no-install-recommends", "--no-remove",
     )
-    extra = (OVERLAY / "control/display-packages").read_text().splitlines() if control else []
+    extra = ["ca-certificates"]
+    if control:
+        extra.extend((OVERLAY / "control/display-packages").read_text().splitlines())
     local = [staged_package]
     if usb:
         staged_usb = packages / usb.name
@@ -126,8 +129,12 @@ def add_overlay(partition, archives, work, console_boot, control, boot_config, t
     share = "/usr/local/share/centauri3d-image"
     packages = f"{share}/packages"
     files = {f"{systemd}/{UNIT}": OVERLAY / UNIT, f"{lib}/setup": OVERLAY / "setup"}
+    files.update({
+        "/etc/apt/keyrings/centauri3d-archive-keyring.gpg": APT_FILES / "centauri3d-archive-keyring.gpg",
+        "/etc/apt/sources.list.d/centauri3d.sources": APT_FILES / "centauri3d.sources",
+    })
     files.update({f"{packages}/{file.name}": file for file in archives})
-    directories = [lib, share, packages]
+    directories = [lib, share, packages, "/etc/apt/keyrings"]
     if boot_config:
         directories.append(f"{systemd}/centauri3d.service.d")
         files[f"{systemd}/centauri3d.service.d/30-first-boot.conf"] = OVERLAY / "first-boot.conf"

@@ -50,6 +50,8 @@ Denne flyten gjelder nyere Raspberry Pi-testbilder. Eldre bilder og Orange Pi br
 
 ### Test en signert serveroppdatering
 
+Nye minnekortbilder fra dette byggeoppsettet har Centauri3Ds signerte Debian 13-kilde og offentlige arkivnøkkel inkludert. Når skriverne er ledige, kan du velge **Oppdateringer → Oppdater server via APT**. På eldre bilder legger du til kilden én gang. [APT-veiledning](https://isaksen20.github.io/centauri3d-releases/)
+
 Pakk ut oppdateringstesten på Pi-en og kjør kommandoene fra mappen med den signerte listen og ARM64-pakken. Vent til skriverne er ledige. Debian oppgraderer serveren og restarter tjenesten.
 
 ```sh

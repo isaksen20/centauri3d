@@ -249,7 +249,7 @@ Klipper via Moonraker kan foreslå aksegrenser for kartesisk og CoreXY og temper
 
 | Arbeid | Gjenstående akseptanse |
 |---|---|
-| Oppdateringer | Signert APT-kanal er publisert på GitHub Pages. Oppgradering er verifisert på Debian 13 med amd64 og emulert arm64. Fysisk Armbian-akseptansetest av den nye APT-kilden gjenstår. |
+| Oppdateringer | APT-knappen er verifisert på fysisk Raspberry Pi med ARM64. Test av migrering fra de eldste støttede avbildningene, avbrutt installasjon på fysisk testmedium og førstegangsoppstart med APT-kilden innebygd gjenstår. |
 | Fastvare | RepRapFirmware 3.5+ har en skrivebeskyttet testdriver over nettverk. Fysisk Duet-test, utskriftsstyring og USB-adapter gjenstår. Test lokal Klipper/Moonraker med en kompatibel USB-MCU. |
 | Minnekort | Avslutt førstegangsoppsett og test oppstart, Wi-Fi, USB og oppdatering på de Orange Pi-kortene som skal annonseres som støttet. Bruk separat testmedium ved strømbrudd- og recovery-test. |
 | Tillegg | Verifiser installasjon, avinstallering og feilflyt per støttet plattform. Oppdater OctoPrint-listen med testet plugin-versjon og funksjonsstøtte. |
@@ -262,5 +262,9 @@ Klipper via Moonraker kan foreslå aksegrenser for kartesisk og CoreXY og temper
 Den offentlige kanalen `centauri3d-trixie` bruker en egen produksjonsnøkkel og leverer den stabile Centauri3D-pakken `0.3.44-1` via HTTPS. Publiseringsskriptet verifiserer begge Debian-pakkene mot det signerte utgivelsesmanifestet og beholder tidligere pakker og indekser som APT kan ha i bruk. [APT-kanal og installasjon](https://isaksen20.github.io/centauri3d-releases/)
 
 Oppgradering via den offentlige kanalen fra `0.3.43-1` til `0.3.44-1` bestod i et Debian 13-miljø på amd64 og i en emulert Debian 13-maskin på arm64. Begge testene bekreftet at APT krevde eksplisitt valg av kanalen, at den installerte binæren rapporterte riktig versjon, og at innlogging, TLS-filer, skriverregistrering og øktdata ble bevart. Testene utsatte tjenestestart og brukte syntetiske skriverdata.
+
+Den fysiske Raspberry Pi-noden oppgraderte fra `0.3.45-1` til `0.3.46-1` via APT-knappen etter at arkivnøkkel og kilde var lagt til. Systemd-agenten startet Centauri3D på nytt og bekreftet versjonen. Hovedserveren fikk kontakt igjen, og USB-skriveren rapporterte ledig.
+
+Armbian-bygget legger nå inn den dedikerte nøkkelen og kilden i nye Debian 13-bilder. `python3 scripts/test-image-overlay.py` kontrollerer filer, tilgangsmoduser, nøkkelens fingeravtrykk og at den eksisterende Debian-kilden består, både med og uten Raspberry Pi-oppstartskonfigurasjon. Fysiske oppstartstester av nye bilder gjenstår. GitHub-arbeidsflyten `Debian-pakketest` bygger og tester pakker på begge arkitekturer og lagrer testartefakter.
 
 RepRapFirmware 3.5+ kan velges manuelt i nettveiviseren, serverinnstillingene og Android. Driveren bruker egen HTTP-økt, fornyer økten ved utløp og leser utskriftsstatus, fremdrift, temperaturer og filer i `0:/gcodes`. Skriveoperasjoner er sperret i Centauri3D. Go-testene dekker øktfornyelse, avvisning av eldre IP-baserte økter, sideinndelt filliste og sperret jobbkontroll. Nettveiviser, status og filliste ble også testet mot simulert RepRapFirmware. Den signerte Android-testpakken ble bygd og verifisert. [Duet3D om HTTP-økter og objektmodellen](https://github.com/Duet3D/RepRapFirmware/wiki/HTTP-requests)

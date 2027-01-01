@@ -1,0 +1,76 @@
+name: Debian-pakketest
+
+on:
+  push:
+    branches: [main, 'codex/**']
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Debian 13 (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+            baseline-sha256: a5349d797f2ed5f7f1251878c0e519c8c80de45a3b5b62ad54a0b6af5bc910b9
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+            baseline-sha256: 2f7baa62cf551abeb8fff168b299b7f8acb241db6d52f065f3189947b6be6e46
+    env:
+      ARCH: ${{ matrix.arch }}
+      BASELINE_SHA256: ${{ matrix.baseline-sha256 }}
+      DEBIAN_IMAGE: debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
+      GOTOOLCHAIN: local
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version: '1.26.12'
+      - name: Go-tester
+        run: |
+          go mod verify
+          go test ./...
+          go vet ./...
+      - name: Kontroller APT-kilden i Armbian-overlegget
+        if: matrix.arch == 'amd64'
+        run: python3 scripts/test-image-overlay.py
+      - name: Bygg Debian-pakkene
+        run: sh scripts/build-deb.sh
+      - name: Test nyinstallasjon og migrering
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's/.*android:versionName="\([0-9][0-9.]*\)".*/\1/p' android/AndroidManifest.xml)
+          candidate="centauri3d_${version}-1_${ARCH}.deb"
+          baseline="centauri3d_0.3.45-1_${ARCH}.deb"
+          mkdir -p tested
+          cp "dist/$candidate" tested/
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --retry 3 \
+            -o "$RUNNER_TEMP/$baseline" "https://github.com/isaksen20/centauri3d-releases/releases/download/v0.3.45/$baseline"
+          printf '%s  %s\n' "$BASELINE_SHA256" "$RUNNER_TEMP/$baseline" | sha256sum -c
+          docker run --rm -v "$PWD/tested:/release:ro" \
+            -v "$PWD/scripts/test-deb-install.sh:/test-deb-install.sh:ro" \
+            "$DEBIAN_IMAGE" sh /test-deb-install.sh "/release/$candidate"
+          docker run --rm -v "$PWD/tested:/release:ro" \
+            -v "$RUNNER_TEMP/$baseline:/previous.deb:ro" \
+            -v "$PWD/scripts/test-deb-install.sh:/test-deb-install.sh:ro" \
+            "$DEBIAN_IMAGE" sh /test-deb-install.sh "/release/$candidate" /previous.deb
+          (cd tested && sha256sum "$candidate" > SHA256SUMS)
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: debian-testpakke-${{ matrix.arch }}
+          path: tested/
+          if-no-files-found: error
+          retention-days: 7
