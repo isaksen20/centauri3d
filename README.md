@@ -184,27 +184,29 @@ Ved publisering bygges både APK-en og Debian-pakkene med de eksisterende bygges
 
 ### Signert APT-kanal for Debian 13
 
-Bygg en utgave av pakkearkivet med `apt-utils`, `dpkg` og `gpg` på byggemaskinen. Bruk en egen OpenPGP-nøkkel for APT og de verifiserte Debian-pakkene fra samme Centauri3D-versjon.
+Den [offentlige APT-kanalen](https://isaksen20.github.io/centauri3d-releases/) leverer Centauri3D for amd64 og arm64. Hent den offentlige nøkkelen og kildedefinisjonen.
 
 ```sh
-sh scripts/build-apt.sh dist/apt-0.3.44-1 APT_NØKKELENS_HELE_FINGERAVTRYKK \
-  dist/centauri3d_0.3.44-1_amd64.deb dist/centauri3d_0.3.44-1_arm64.deb
+curl -fSLO https://isaksen20.github.io/centauri3d-releases/apt/centauri3d-archive-keyring.gpg
+curl -fSLO https://isaksen20.github.io/centauri3d-releases/apt/centauri3d.sources
+gpg --show-keys --fingerprint centauri3d-archive-keyring.gpg
 ```
 
-Mappen inneholder både arkitekturindekser, signert `InRelease`, signatur for `Release` og den offentlige arkivnøkkelen. Publiser mappen samlet. Ved bruk av en fast kanaladresse må gamle pakker og indekser under `by-hash` beholdes lenge nok til at klienter med en eldre indeks kan fullføre. Publiser ny signert metadata før `Valid-Until` utløper etter 30 dager. Oppgi den offentlige nøkkelens hele fingeravtrykk gjennom en kanal brukerne allerede stoler på.
+Kontroller at fingeravtrykket er `699C BDA5 1B77 58D9 7EF7 DAD6 53DC AD05 7666 090F`. Installer deretter APT-kilden. Vent til skriverne er ledige før installasjon eller oppgradering. En manuell APT-oppgradering kan starte Centauri3D-tjenesten på nytt. Kanalen har lav standardprioritet og velges eksplisitt med `-t centauri3d-trixie`.
 
-Etter kontroll av fingeravtrykket kan den offentlige nøkkelen installeres i `/etc/apt/keyrings/centauri3d-archive-keyring.gpg`. Erstatt eksempeldomenet med en publisert adresse og lagre dette som `/etc/apt/sources.list.d/centauri3d.sources`.
-
-```deb822
-Types: deb
-URIs: https://pakker.example.org/centauri3d/
-Suites: centauri3d-trixie
-Components: main
-Architectures: amd64 arm64
-Signed-By: /etc/apt/keyrings/centauri3d-archive-keyring.gpg
+```sh
+sudo install -d -m 0755 /etc/apt/keyrings
+sudo install -m 0644 centauri3d-archive-keyring.gpg /etc/apt/keyrings/
+sudo install -m 0644 centauri3d.sources /etc/apt/sources.list.d/
+sudo apt update
+sudo apt install -t centauri3d-trixie centauri3d
 ```
 
-Bruk `sudo apt update` og `sudo apt install -t centauri3d-trixie centauri3d` når skriverne er ledige. Denne manuelle installasjonen kan starte Centauri3D-tjenesten på nytt. Arkivet har lav standardprioritet i APT for å kreve et eksplisitt kanalvalg. Testarkivet er verifisert lokalt. Offentlig hosting og produksjonsnøkkel for APT gjenstår. [Debian om pakkesignering](https://www.debian.org/doc/manuals/debian-handbook/sect.package-authentication.en.html)
+#### Publisere og fornye APT-kanalen
+
+Kjør `scripts/publish-apt.sh vX.Y.Z` med `GNUPGHOME` for APT-nøkkelen og `CENTAURI_APT_ARCHIVE_FINGERPRINT` satt til hele fingeravtrykket. `CENTAURI_APT_PASSPHRASE_FILE` kan peke på en lokal passfrasefil. Byggemaskinen trenger Go, GitHub CLI, GnuPG, `apt-utils` og `dpkg`.
+
+Skriptet henter bare en offentlig stabil GitHub-utgivelse, verifiserer begge Debian-pakkene mot Centauri3Ds signerte utgivelsesmanifest og publiserer arkivet på `gh-pages`. GitHub Pages publiserer grenen samlet. Tidligere pakker og `by-hash`-indekser beholdes. Kjør samme kommando med gjeldende tag for å fornye de signerte indeksene før de utløper etter 90 dager. Sett `CENTAURI_RELEASE_APT=1` ved kjøring av `scripts/publish-release.sh` for å publisere APT-kanalen som siste del av neste utgivelse. [Debian om pakkesignering](https://www.debian.org/doc/manuals/debian-handbook/sect.package-authentication.en.html)
 
 ## Lisens
 

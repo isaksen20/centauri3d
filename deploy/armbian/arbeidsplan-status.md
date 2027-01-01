@@ -249,7 +249,7 @@ Klipper via Moonraker kan foreslå aksegrenser for kartesisk og CoreXY og temper
 
 | Arbeid | Gjenstående akseptanse |
 |---|---|
-| Oppdateringer | Signert APT-arkiv er testet lokalt. Produksjonsnøkkel, offentlig publisering og oppgradering fra kanalen på faktiske amd64- og arm64-verter gjenstår. |
+| Oppdateringer | Signert APT-kanal er publisert på GitHub Pages. Oppgradering er verifisert på Debian 13 med amd64 og emulert arm64. Fysisk Armbian-akseptansetest av den nye APT-kilden gjenstår. |
 | Fastvare | RepRapFirmware 3.5+ har en skrivebeskyttet testdriver over nettverk. Fysisk Duet-test, utskriftsstyring og USB-adapter gjenstår. Test lokal Klipper/Moonraker med en kompatibel USB-MCU. |
 | Minnekort | Avslutt førstegangsoppsett og test oppstart, Wi-Fi, USB og oppdatering på de Orange Pi-kortene som skal annonseres som støttet. Bruk separat testmedium ved strømbrudd- og recovery-test. |
 | Tillegg | Verifiser installasjon, avinstallering og feilflyt per støttet plattform. Oppdater OctoPrint-listen med testet plugin-versjon og funksjonsstøtte. |
@@ -257,6 +257,10 @@ Klipper via Moonraker kan foreslå aksegrenser for kartesisk og CoreXY og temper
 
 ## Signert APT-arkiv og første RepRapFirmware-driver
 
-`scripts/build-apt.sh` bygger et signert arkiv for Debian 13 med amd64 og arm64. Testen brukte faktisk APT mot et lokalt HTTP-arkiv og en separat testnøkkel. Begge nedlastede pakker ble sammenlignet byte for byte. APT avviste både en ukjent nøkkel og en endret pakkeindeks. APT beholdt den installerte testversjonen som standardkandidat og valgte nyere pakke da testkanalen ble valgt eksplisitt. Produksjonsnøkkel og offentlig arkiv er ikke opprettet.
+`scripts/build-apt.sh` bygger et signert arkiv for Debian 13 med amd64 og arm64. Testen brukte APT mot et lokalt HTTP-arkiv og en separat testnøkkel. Begge nedlastede pakker ble sammenlignet byte for byte. APT avviste både en ukjent nøkkel og en endret pakkeindeks. APT beholdt den installerte testversjonen som standardkandidat og valgte nyere pakke da testkanalen ble valgt eksplisitt.
+
+Den offentlige kanalen `centauri3d-trixie` bruker en egen produksjonsnøkkel og leverer den stabile Centauri3D-pakken `0.3.44-1` via HTTPS. Publiseringsskriptet verifiserer begge Debian-pakkene mot det signerte utgivelsesmanifestet og beholder tidligere pakker og indekser som APT kan ha i bruk. [APT-kanal og installasjon](https://isaksen20.github.io/centauri3d-releases/)
+
+Oppgradering via den offentlige kanalen fra `0.3.43-1` til `0.3.44-1` bestod i et Debian 13-miljø på amd64 og i en emulert Debian 13-maskin på arm64. Begge testene bekreftet at APT krevde eksplisitt valg av kanalen, at den installerte binæren rapporterte riktig versjon, og at innlogging, TLS-filer, skriverregistrering og øktdata ble bevart. Testene utsatte tjenestestart og brukte syntetiske skriverdata.
 
 RepRapFirmware 3.5+ kan velges manuelt i nettveiviseren, serverinnstillingene og Android. Driveren bruker egen HTTP-økt, fornyer økten ved utløp og leser utskriftsstatus, fremdrift, temperaturer og filer i `0:/gcodes`. Skriveoperasjoner er sperret i Centauri3D. Go-testene dekker øktfornyelse, avvisning av eldre IP-baserte økter, sideinndelt filliste og sperret jobbkontroll. Nettveiviser, status og filliste ble også testet mot simulert RepRapFirmware. Den signerte Android-testpakken ble bygd og verifisert. [Duet3D om HTTP-økter og objektmodellen](https://github.com/Duet3D/RepRapFirmware/wiki/HTTP-requests)

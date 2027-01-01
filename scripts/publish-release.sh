@@ -108,3 +108,6 @@ if ! git -C "$temp/repo" diff --cached --quiet; then
     git -C "$temp/repo" -c user.name=Centauri3D -c user.email=centauri3d@users.noreply.github.com commit -m "Publiser oppdateringer for $tag"
     git_github -C "$temp/repo" push origin HEAD:main
 fi
+if [ "${CENTAURI_RELEASE_APT:-0}" = 1 ]; then
+    sh scripts/publish-apt.sh "$tag"
+fi

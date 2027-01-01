@@ -11,6 +11,10 @@ fingerprint=$(printf '%s' "$2" | tr '[:lower:]' '[:upper:]')
 amd64=$(realpath -- "$3")
 arm64=$(realpath -- "$4")
 suite=centauri3d-trixie
+passphrase_file=${CENTAURI_APT_PASSPHRASE_FILE:-}
+if [ -n "$passphrase_file" ]; then
+    passphrase_file=$(realpath -- "$passphrase_file")
+fi
 
 case "$fingerprint" in
     *[!0-9A-F]*) printf '%s\n' "Oppgi hele fingeravtrykket til APT-nøkkelen." >&2; exit 2 ;;
@@ -36,6 +40,13 @@ archive_tool() {
 check_package() {
     test "$(archive_tool dpkg-deb -f "$1" Package)" = centauri3d &&
         test "$(archive_tool dpkg-deb -f "$1" Architecture)" = "$2"
+}
+
+sign_metadata() {
+    if [ -n "$passphrase_file" ]; then
+        set -- --pinentry-mode loopback --passphrase-file "$passphrase_file" "$@"
+    fi
+    gpg --batch --local-user "$fingerprint" --digest-algo SHA256 "$@"
 }
 
 if ! check_package "$amd64" amd64 || ! check_package "$arm64" arm64; then
@@ -90,14 +101,12 @@ pool=pool/main/c/centauri3d
         done
     done
     {
-        printf 'Valid-Until: %s\n' "$(LC_ALL=C date -u -d '+30 days' -R)"
+        printf 'Valid-Until: %s\n' "$(LC_ALL=C date -u -d '+90 days' -R)"
         cat checksums
     } > "$index/Release"
     unlink checksums
-    gpg --batch --local-user "$fingerprint" --digest-algo SHA256 \
-        --output "$index/InRelease" --clearsign "$index/Release"
-    gpg --batch --local-user "$fingerprint" --digest-algo SHA256 \
-        --output "$index/Release.gpg" --armor --detach-sign "$index/Release"
+    sign_metadata --output "$index/InRelease" --clearsign "$index/Release"
+    sign_metadata --output "$index/Release.gpg" --armor --detach-sign "$index/Release"
     gpg --batch --export "$fingerprint" > centauri3d-archive-keyring.gpg
     test -s centauri3d-archive-keyring.gpg
 )
