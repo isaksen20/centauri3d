@@ -262,8 +262,10 @@
 </form>
 {{else if eq .Phase "complete"}}
 <p class="message" role="status">Centauri3D {{.Version}} ble aktivert og bestod oppstartskontrollen.</p>
+{{else if eq .Phase "up_to_date"}}
+<p class="message" role="status">APT fant ingen nyere Centauri3D-versjon.</p>
 {{else if eq .Phase "failed"}}
-<p class="message error" role="alert">{{if eq .Failure "rolled_back"}}Versjon {{.Version}} bestod ikke oppstartskontrollen. Versjon {{.Previous}} ble gjenopprettet og kjører igjen.{{else if eq .Failure "previous_package"}}Serveren kunne ikke sikre en verifisert kopi av den installerte pakken. Vent til GitHub er tilgjengelig før du prøver igjen.{{else if eq .Failure "recovered"}}Serveren kjører igjen etter lokal gjenoppretting. Oppdateringen ble ikke aktivert.{{else}}Installeringen stoppet under forberedelsen. Se oppdateringsloggen på serveren før du prøver igjen.{{end}}</p>
+<p class="message error" role="alert">{{if eq .Failure "rolled_back"}}Versjon {{.Version}} bestod ikke oppstartskontrollen. Versjon {{.Previous}} ble gjenopprettet og kjører igjen.{{else if eq .Failure "previous_package"}}Serveren kunne ikke sikre en verifisert kopi av den installerte pakken. Vent til GitHub er tilgjengelig før du prøver igjen.{{else if eq .Failure "recovered"}}Serveren kjører igjen etter lokal gjenoppretting. Oppdateringen ble ikke aktivert.{{else if eq .Failure "apt"}}APT kunne ikke hente eller kontrollere Centauri3D-pakken. Se oppdateringsloggen på serveren.{{else}}Installeringen stoppet under forberedelsen. Se oppdateringsloggen på serveren før du prøver igjen.{{end}}</p>
 {{else if eq .Phase "recovery"}}
 <p class="message error" role="alert">Oppdateringen trenger oppfølging. Sjekk <code>journalctl -u 'centauri3d-updater@*'</code>. Når den installerte Centauri3D-tjenesten kjører igjen, kan en lokal administrator oppheve sperren med <code>sudo centauri3d update-recover</code>.</p>
 {{end}}
@@ -285,6 +287,19 @@
 {{end}}
 {{end}}
 {{if and (not .UpdateInstall.BlocksWork) (not .UpdateAuto.Active) (ne .UpdateStage.Phase "checking") (ne .UpdateStage.Phase "downloading")}}
+{{if .UpdateInstallerAvailable}}
+{{if .UpdateAPTConfigured}}
+<form method="post" action="/admin/updates/install" class="stack">
+{{template "csrf" .}}
+<p>Sjekker den signerte APT-kanalen. Hvis en nyere pakke finnes, oppgraderes Centauri3D og tjenesten startes på nytt.</p>
+<button name="action" value="apt-upgrade">Oppdater server via APT</button>
+</form>
+{{else}}
+<p><a href="https://isaksen20.github.io/centauri3d-releases/">Legg til den signerte APT-kanalen</a> for å oppdatere serveren via APT.</p>
+{{end}}
+{{else if .UpdateAPTConfigured}}
+<p>Aktiver oppdateringsagenten lokalt med <code>sudo systemctl enable --now centauri3d-updater.socket</code>.</p>
+{{end}}
 {{if and .UpdateInstallerAvailable (or .Update.Available (eq .UpdateStage.Phase "ready"))}}
 <form method="post" action="/admin/updates/install" class="stack">
 {{template "csrf" .}}

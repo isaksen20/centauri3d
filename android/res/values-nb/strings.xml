@@ -583,6 +583,11 @@
     <string name="printer_actions">Handlinger for %1$s</string>
     <string name="rename_printer">Endre visningsnavn</string>
     <string name="printer_name_required">Skriv inn et navn på inntil 100 tegn.</string>
+    <string name="server_apt_upgrade">Oppdater server via APT</string>
+    <string name="server_apt_setup">Legg til den signerte APT-kanalen på serveren først. Du finner veiledningen under Oppdateringer i nettgrensesnittet.</string>
+    <string name="server_apt_confirm">Serveren sjekker den signerte APT-kanalen. Hvis en nyere pakke finnes, oppgraderes Centauri3D og tjenesten startes på nytt.</string>
+    <string name="server_apt_up_to_date">APT fant ingen nyere Centauri3D-versjon.</string>
+    <string name="server_apt_failed">APT kunne ikke hente eller kontrollere Centauri3D-pakken. Sjekk oppdateringsloggen på serveren.</string>
     <string name="addon_updates">Oppdateringer for tillegg</string>
     <string name="addon_update">Oppdater</string>
     <string name="addon_waiting">Venter på at skriverne skal bli ledige.</string>

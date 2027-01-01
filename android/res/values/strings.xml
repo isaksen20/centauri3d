@@ -584,6 +584,11 @@
     <string name="printer_actions">Actions for %1$s</string>
     <string name="rename_printer">Change display name</string>
     <string name="printer_name_required">Enter a display name of up to 100 characters.</string>
+    <string name="server_apt_upgrade">Update server via APT</string>
+    <string name="server_apt_setup">Add the signed Centauri3D APT channel on the server first. Setup instructions are available under Updates in the web interface.</string>
+    <string name="server_apt_confirm">The server checks the signed APT channel. If a newer package is available, Centauri3D is upgraded and the service restarts.</string>
+    <string name="server_apt_up_to_date">APT found no newer Centauri3D version.</string>
+    <string name="server_apt_failed">APT could not fetch or verify the Centauri3D package. Check the update log on the server.</string>
     <string name="addon_updates">Add-on updates</string>
     <string name="addon_update">Update</string>
     <string name="addon_waiting">Waiting for the printers to become idle.</string>

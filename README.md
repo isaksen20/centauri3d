@@ -202,6 +202,8 @@ sudo apt update
 sudo apt install -t centauri3d-trixie centauri3d
 ```
 
+Etter oppsettet kan du også velge **Oppdater server via APT** under **Oppdateringer** i nettgrensesnittet og Android-appen. Hvis oppdateringsagenten er deaktivert, aktiver den én gang på serveren med `sudo systemctl enable --now centauri3d-updater.socket`. Serveren sjekker at alle skrivere er ledige, henter pakken via APT og starter Centauri3D-tjenesten på nytt ved oppgradering.
+
 #### Publisere og fornye APT-kanalen
 
 Kjør `scripts/publish-apt.sh vX.Y.Z` med `GNUPGHOME` for APT-nøkkelen og `CENTAURI_APT_ARCHIVE_FINGERPRINT` satt til hele fingeravtrykket. `CENTAURI_APT_PASSPHRASE_FILE` kan peke på en lokal passfrasefil. Byggemaskinen trenger Go, GitHub CLI, GnuPG, `apt-utils` og `dpkg`.

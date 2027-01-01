@@ -64,6 +64,7 @@ type adminData struct {
 	UpdateInstall                             installStatus
 	UpdateAuto                                updates.AutoInstallStatus
 	UpdateInstallerAvailable                  bool
+	UpdateAPTConfigured                       bool
 	NodeUpdates                               []nodeUpdateRow
 	Login, Setup                              bool
 	ControlLogin                              bool
@@ -317,6 +318,7 @@ func (a *app) renderAdmin(w http.ResponseWriter, r *http.Request, data adminData
 			data.UpdateInstall = installState(updateAgentState)
 			data.UpdateAuto = a.autoUpdate.status()
 			data.UpdateInstallerAvailable = installerAvailable()
+			data.UpdateAPTConfigured = aptUpgradeConfigured()
 		}
 		if a.failure != nil {
 			data.FailureReady = a.failure.ready()

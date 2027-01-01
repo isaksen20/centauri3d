@@ -24,6 +24,8 @@ func TestUpdateActionsUsePairingAndPowerRequiresPassword(t *testing.T) {
 		want                                 int
 	}{
 		{"no pairing", "/v1/update", "stage", "", password, http.StatusUnauthorized},
+		{"no pairing for apt", "/v1/update", "apt-upgrade", "", "", http.StatusUnauthorized},
+		{"apt action is local to the paired server", "/v1/update/node?id=usb-node", "apt-upgrade", paired, "", http.StatusBadRequest},
 		{"paired with legacy password field", "/v1/update", "stage", paired, "unused", http.StatusServiceUnavailable},
 		{"paired without password", "/v1/update", "stage", paired, "", http.StatusServiceUnavailable},
 		{"server shutdown with incorrect password", "/v1/update", "shutdown", paired, "incorrect", http.StatusForbidden},

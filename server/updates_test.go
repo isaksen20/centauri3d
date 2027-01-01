@@ -23,6 +23,8 @@ func TestUpdateStageRequiresAdminAndCSRF(t *testing.T) {
 		{"GET", "/admin/updates/staged-package", "", false, http.StatusUnauthorized},
 		{"POST", "/admin/updates/stage", "csrf=valid-csrf", false, http.StatusUnauthorized},
 		{"POST", "/admin/updates/stage", "csrf=bad-csrf", true, http.StatusForbidden},
+		{"POST", "/admin/updates/install", "csrf=valid-csrf&action=apt-upgrade", false, http.StatusUnauthorized},
+		{"POST", "/admin/updates/install", "csrf=bad-csrf&action=apt-upgrade", true, http.StatusForbidden},
 		{"GET", "/admin/updates/stage", "", true, http.StatusOK},
 	} {
 		r := httptest.NewRequest(test.method, "https://localhost"+test.path, strings.NewReader(test.form))

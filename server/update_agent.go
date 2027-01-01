@@ -233,6 +233,11 @@ func runUpdateAgent(input io.Reader, reply *json.Encoder, dir string, host updat
 	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Minute)
 	defer cancel()
 	switch request.Action {
+	case "apt-upgrade":
+		if request.Version != "apt" || state.BlocksWork() {
+			return errors.New("Fullfør den pågående oppdateringen før du bruker APT")
+		}
+		return agentAPTUpgrade(ctx, dir, reply, host)
 	case "restart-octoprint":
 		if request.Version != "octoprint" || state.BlocksWork() {
 			return errors.New("Fullfør Centauri3D-oppdateringen før omstart av OctoPrint")
@@ -367,7 +372,9 @@ func agentActivate(ctx context.Context, dir string, reply *json.Encoder, state i
 	if err := saveInstallState(dir, state); err != nil {
 		return errors.New("Kunne ikke lagre aktiveringsstatus")
 	}
-	_ = reply.Encode(agentReply{OK: true})
+	if reply != nil {
+		_ = reply.Encode(agentReply{OK: true})
+	}
 	activation, cancel := context.WithTimeout(ctx, 75*time.Second)
 	err = host.activate(activation, target)
 	cancel()

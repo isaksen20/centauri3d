@@ -33,6 +33,7 @@ func (a *app) serverUpdate(w http.ResponseWriter, r *http.Request) {
 		CanStage    bool                      `json:"can_stage"`
 		CanInstall  bool                      `json:"can_install"`
 		CanStart    bool                      `json:"can_start"`
+		CanAPT      bool                      `json:"can_apt_upgrade"`
 		Auto        updates.AutoInstallStatus `json:"auto"`
 		Reboot      bool                      `json:"reboot"`
 		Shutdown    bool                      `json:"shutdown"`
@@ -40,7 +41,7 @@ func (a *app) serverUpdate(w http.ResponseWriter, r *http.Request) {
 		Platform    updatePlatform            `json:"platform"`
 		Addons      []bridge.AddonUpdate      `json:"addons,omitempty"`
 	}{Status: result, Stage: stage, Install: installation, CanStage: a.updateStage != nil, CanInstall: installerAvailable(),
-		CanStart: installerAvailable(), Auto: a.autoUpdate.status(),
+		CanStart: installerAvailable(), CanAPT: installerAvailable() && aptUpgradeConfigured(), Auto: a.autoUpdate.status(),
 		Reboot: power, Shutdown: power, Nodes: a.nodeUpdateRows(), Platform: currentUpdatePlatform(), Addons: a.allAddonUpdates(r.Context())}
 	if err != nil {
 		report.UpdateError = err.Error()
@@ -86,7 +87,7 @@ func (a *app) serverUpdateAction(w http.ResponseWriter, r *http.Request) {
 	if !readUpdateAction(w, r, &action) {
 		return
 	}
-	if !validMaintenanceAction(action.Action) {
+	if !validMaintenanceAction(action.Action) && action.Action != "apt-upgrade" {
 		fail(w, http.StatusBadRequest, "Ukjent oppdateringshandling")
 		return
 	}

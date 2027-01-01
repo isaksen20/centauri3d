@@ -1299,14 +1299,19 @@ public final class MainActivity extends Activity {
         if (installFailure.equals("rolled_back"))
             paragraph(server,getString(R.string.server_rolled_back,install.optString("version"),install.optString("previous")));
         else if (installPhase.equals("failed")) paragraph(server,getString(installFailure.equals("previous_package")
-                ?R.string.server_previous_package_missing:R.string.server_install_failed));
+                ?R.string.server_previous_package_missing:installFailure.equals("apt")?R.string.server_apt_failed:R.string.server_install_failed));
         else if (installPhase.equals("complete")) paragraph(server,getString(R.string.server_install_complete,install.optString("version")));
+        else if (installPhase.equals("up_to_date")) paragraph(server,getString(R.string.server_apt_up_to_date));
         if (autoPhase.equals("failed")) paragraph(server,BackendMessages.render(this,automatic.optString("problem")));
         if (report==null) return;
         boolean blocked=installPhase.equals("restart_required") || installPhase.equals("recovery")
                 || installPhase.equals("installing") || installPhase.equals("activating")
                 || phase.equals("checking") || phase.equals("downloading");
         if (blocked) return;
+        if (!node && !autoBusy && report.optBoolean("can_apt_upgrade"))
+            full(server,getString(R.string.server_apt_upgrade),false,() -> requestHostAction(nodeID,name,"apt-upgrade",""));
+        else if (!node && !autoBusy && canInstall && report.has("can_apt_upgrade"))
+            paragraph(server,getString(R.string.server_apt_setup));
         if (report.optBoolean("reboot"))
             full(server,getString(R.string.host_reboot),false,() -> requestHostAction(nodeID,name,"reboot",""));
         if (report.optBoolean("shutdown"))
@@ -1344,6 +1349,7 @@ public final class MainActivity extends Activity {
             case "install": title=R.string.server_install; break;
             case "activate": title=R.string.server_activate_restart; break;
             case "start": title=R.string.server_auto_start; break;
+            case "apt-upgrade": title=R.string.server_apt_upgrade; break;
             default: title=R.string.server_stage;
         }
         LinearLayout form=new LinearLayout(this);
@@ -1351,6 +1357,7 @@ public final class MainActivity extends Activity {
         form.setPadding(dp(24),dp(8),dp(24),0);
         if (action.equals("activate")) paragraph(form,getString(R.string.server_restart_required,target));
         else if (action.equals("start")) paragraph(form,getString(R.string.server_auto_confirm,target));
+        else if (action.equals("apt-upgrade")) paragraph(form,getString(R.string.server_apt_confirm));
         else if (action.equals("reboot")) paragraph(form,getString(R.string.host_confirm_reboot,name));
         else if (action.equals("shutdown")) paragraph(form,getString(R.string.host_confirm_shutdown,name));
         boolean power=action.equals("reboot") || action.equals("shutdown");

@@ -71,6 +71,9 @@ func (a *app) performUpdate(ctx context.Context, action, target, actor string) e
 	if action == "install" && a.autoUpdate.status().Active() {
 		return errors.New("Serveren har allerede en automatisk installasjon i kø")
 	}
+	if action == "apt-upgrade" {
+		target = "apt"
+	}
 	return a.performUpdateOnHost(ctx, action, target, actor, nil)
 }
 
@@ -84,8 +87,16 @@ func (a *app) performUpdateOnHost(ctx context.Context, action, target, actor str
 	defer a.maintenance.disarm()
 
 	state := installState(updateAgentState)
-	if action == "install" && state.BlocksWork() {
+	if (action == "install" || action == "apt-upgrade") && state.BlocksWork() {
 		return errors.New("Fullfør den pågående oppdateringen først")
+	}
+	if action == "apt-upgrade" {
+		if !aptUpgradeConfigured() {
+			return errors.New("Legg til den signerte Centauri3D-kilden og arkivnøkkelen på serveren først")
+		}
+		if a.autoUpdate.status().Active() {
+			return errors.New("Serveren har allerede en automatisk installasjon i kø")
+		}
 	}
 	if action == "activate" && (state.Phase != "restart_required" || state.Version != target) {
 		return errors.New("Ingen tilsvarende oppdatering venter på aktivering")
@@ -151,7 +162,7 @@ func (a *app) adminInstallUpdate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	action := r.PostForm.Get("action")
-	if action != "start" && action != "install" && action != "activate" {
+	if action != "start" && action != "install" && action != "activate" && action != "apt-upgrade" {
 		fail(w, http.StatusBadRequest, "Velg installasjon eller aktivering.")
 		return
 	}
